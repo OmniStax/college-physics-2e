@@ -187,10 +187,10 @@ function outline(ctx, l, t, r, b, color) {
   function draw() {
     const { ctx } = begin(d.c);
     const f = model(), tau = cy.now(), after = tau > f.ts, cpr = F.ref('probe'), cm = C('momentum');
-    /* the sky at one true scale, 37 km across on 1220 units, so 10.9 km fits under the headline: the
+    /* the sky at one true scale, 40 km across on 1220 units, which leaves a row for the key above it: the
        highest flight the sliders make (60°, or a nose pushed off hard at 40 s while still climbing)
        tops out under 10 km, and the farthest nose is 31 km out and 2 km up when the body lands */
-    const box = { l: 90, r: 1310, t: 110, b: 470 }, SK = 1220 / 37000;
+    const box = { l: 90, r: 1310, t: 110, b: 470 }, SK = 1220 / 40000;
     const X = (m) => box.l + m * SK, Y = (m) => box.b - m * SK;
     line(ctx, 30, box.b, 1370, box.b, PAL.muted, 3);
     scale(ctx, (km) => X(km * 1000), 0, 35, 5, box.b + 20, 'km', 1);
@@ -207,30 +207,30 @@ function outline(ctx, l, t, r, b, color) {
     if (after) { curveXY(ctx, (q) => N(q).x, (q) => N(q).y, f.ts, t, cpr, 3); curveXY(ctx, (q) => B(q).x, (q) => B(q).y, f.ts, t, cpr, 3); }
     shape(ctx, BODY, pb.x, pb.y, ang(f.body), PS, cpr, 0.3); shape(ctx, NOSE, pn.x, pn.y, ang(f.nose), PS, cpr, 0.85);
     cross(ctx, pc.x, pc.y, PAL.panel, 17); cross(ctx, pc.x, pc.y, C('position'), 14);
-    text(ctx, 'the probe is drawn far larger than life', 40, 116, PAL.muted, { size: 17 });
     /* the momentum of the two pieces together, in a panel of its own as the book sets it apart, on one
        scale: 3,200 kg·m/s to the unit, so neither component passes 136 units */
-    const pp = { l: 1040, r: 1330, t: 96, b: 380 }, o = { x: 1076, y: 246 }, LP = 1 / 3200, py = f.py(t);
+    const pp = { l: 1040, r: 1330, t: 96, b: 392 }, o = { x: 1076, y: 248 }, LP = 1 / 3200, py = f.py(t);
     ctx.save(); ctx.strokeStyle = PAL.rule; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(pp.l, pp.t, pp.r - pp.l, pp.b - pp.t, 6); ctx.stroke(); ctx.restore();
     text(ctx, 'momentum of the system', pp.r - 14, pp.t + 20, PAL.muted, { size: 17, align: 'right' });
     arrow(ctx, o.x, o.y, o.x + f.px * LP, o.y, cm, 5);
     if (Math.abs(py * LP) > 7) arrow(ctx, o.x, o.y, o.x, o.y - py * LP, cm, 5); else dot(ctx, o.x, o.y, cm, true, 5);
     text(ctx, 'pₓ = ' + whole(f.px) + ' kg·m/s', o.x + 16, o.y - 26, cm, { size: 18, weight: 600 });
     text(ctx, 'pᵧ = ' + whole(Math.round(py / 100) * 100) + ' kg·m/s', o.x + 16, o.y + 28, cm, { size: 18, weight: 600 });
-    const lab = F.labeller(ctx, 826, { headline: 2 });
-    lab.place({ l: pp.l, r: pp.r, t: pp.t, b: pp.b }); lab.place({ l: 0, r: 1400, t: box.b + 2, b: 560 }); lab.place({ l: 30, r: 340, t: 100, b: 132 });
-    [[pn, 20], [pb, 40]].forEach(([p, r]) => lab.place({ l: p.x - r, r: p.x + r, t: p.y - r, b: p.y + r }));
-    if (after) { lab.add('nose, 250 kg', pn.x, pn.y, 0.7, -0.7, cpr, 19, 30); lab.add('body, 750 kg', pb.x, pb.y, -0.7, 0.7, cpr, 19, 44); }
-    else lab.add('the probe, 1,000 kg', pb.x, pb.y, 0.7, 0.7, cpr, 19, 50);
-    lab.add('center of mass', pc.x, pc.y, -0.7, -0.75, C('position'), 19, 30);
-    lab.flush();
+    /* what is what, in a row above the sky, since a name beside a piece would land on the ground or the panel */
+    legend(ctx, { l: 30, r: 1030, t: 96, b: 470 }, [
+      { s: 'nose, 250 kg', draw: (c, x, y) => shape(c, NOSE, x + 22, y + 11, 0, 1.1, cpr, 0.85) },
+      { s: 'body, 750 kg', draw: (c, x, y) => shape(c, BODY, x + 24, y + 11, 0, 0.6, cpr, 0.3) },
+      { s: 'center of mass', draw: (c, x, y) => cross(c, x + 22, y + 11, C('position'), 11) },
+      { s: 'path of the whole probe', color: PAL.muted, w: 3, dash: [10, 10] },
+    ], { corner: 'tl', row: true, panel: false, size: 17 });
+    text(ctx, 'the probe is drawn far larger than life', 1330, box.b - 20, PAL.muted, { size: 17, align: 'right' });
     /* the graph: fixed at 0 to 100 s (the longest flight, at 60°, lasts 88 s) by 0 to 500,000 kg·m/s,
        the whole momentum of the launch, so that what the pieces trade can be read; the vertical
        momentum falls out of it through zero at the top of the flight and is pinned at the edge */
     const gb = { l: 250, r: 1240, t: 590, b: 760 };
     const ax = axes(ctx, gb, [0, 100], [0, 500000], { xl: 't (s)', yl: 'p (kg·m/s)', xc: C('time'), yc: cm, nx: 5, ny: 4, fx: (v) => fmt(v, 0), fy: (v) => whole(v) });
     line(ctx, ax.X(f.ts), gb.t, ax.X(f.ts), gb.b, C('time'), 2, [4, 8]);
-    text(ctx, 'the nose is pushed off', ax.X(f.ts) + 10, gb.b - 14, C('time'), { size: 17, bg: alpha(PAL.panel, 0.85) });
+    text(ctx, 'the nose is pushed off', ax.X(f.ts) + 10, gb.t + 15, C('time'), { size: 17, bg: alpha(PAL.panel, 0.85) });
     const R = [0, f.end];
     plot(ctx, ax, (q) => f.py(q), cm, { w: 4, x: R, dash: [12, 8] });
     plot(ctx, ax, (q) => MN * f.nose.vx(q), cm, { w: 3, x: R, dash: [3, 6] });

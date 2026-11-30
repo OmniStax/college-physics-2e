@@ -31,7 +31,7 @@ const cap = (L, m) => Math.max(0, Math.min(L, m));
    8.4 s reaches 34.8 m/s).
 ===================================================================== */
 (function () {
-  const d = sim('sim-car', 790);
+  const d = sim('sim-car', 830);
   const Fa = ctl(d.controls, { label: '\\kFa', cls: 'force', min: 0, max: 1400, step: 10, value: 700, unit: 'N', dec: 0, aria: 'applied force between the tires and the road', onInput: reset,
     specials: [{ at: () => ff.v, label: 'equilibrium' }] });
   const ff = ctl(d.controls, { label: '\\kff', cls: 'force', min: 0, max: 1400, step: 10, value: 700, unit: 'N', dec: 0, aria: 'air friction on the car', onInput: reset,
@@ -50,15 +50,15 @@ const cap = (L, m) => Math.max(0, Math.min(L, m));
   }
   const cy = cycle(span, 1.2);
   function reset() { cy.reset(); }
-  const GY = 340, S = 3, X0 = 272, X1 = 1108, KH = 0.1, LW = 150;
-  const GB = { l: 170, r: 1250, t: 520, b: 716 };
+  const GY = 352, S = 4, X0 = 306, X1 = 1060, KH = 0.1, LW = 160;
+  const GB = { l: 170, r: 1250, t: 560, b: 750 };
   let hits = [];
   function draw() {
     const { ctx } = begin(d.c);
     const cf = C('force'), cv = C('velocity'), cc = F.ref('car');
     const a = acc(), net = Fa.v - ff.v, ok = Math.abs(net) < 1e-9, T = span(), t = Math.min(cy.now(), T);
     const s = v0.v * t + 0.5 * a * t * t, v = Math.max(0, v0.v + a * t);
-    const x = X0 + (X1 - X0) * Math.min(1, s / ROAD), cgy = GY - 60;
+    const x = X0 + (X1 - X0) * Math.min(1, s / ROAD), cgy = GY - 78;
     hits = [];
     /* the road, and the car on it with its windows */
     line(ctx, 30, GY, 1370, GY, PAL.muted, 3);
@@ -67,11 +67,11 @@ const cap = (L, m) => Math.max(0, Math.min(L, m));
     ctx.beginPath(); ctx.moveTo(4, -21); ctx.lineTo(14, -21); ctx.lineTo(24, -11); ctx.lineTo(4, -11); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(-10, -21); ctx.lineTo(0, -21); ctx.lineTo(0, -11); ctx.lineTo(-19, -11); ctx.closePath(); ctx.fill();
     ctx.restore();
-    hits.push({ x, y: GY - 70, r: 60, name: 'the car, ' + N0(M) + ' kg' });
+    hits.push({ x, y: GY - 90, r: 70, name: 'the car, ' + N0(M) + ' kg' });
     /* the four normal forces, one up into each tire, the far pair a little to the right as the book's view shows them */
-    [-72, -44, 72, 100].forEach((o, i) => {
+    [-96, -62, 96, 130].forEach((o, i) => {
       arrow(ctx, x + o, GY + 8 + LW / 4, x + o, GY + 8, cf, 4);
-      text(ctx, 'N', x + o + (i % 2 ? 16 : -16), GY + 34, cf, { size: 20, weight: 600, align: 'center' });
+      text(ctx, 'N', x + o + (i % 2 ? 17 : -17), GY + 36, cf, { size: 20, weight: 600, align: 'center' });
       hits.push({ x: x + o, y: GY + 26, r: 16, name: 'normal force on one tire, a quarter of ' + N0(M * G) + ' N' });
     });
     /* the weight, from the middle of the body */
@@ -80,15 +80,15 @@ const cap = (L, m) => Math.max(0, Math.min(L, m));
     text(ctx, 'w', x + 32, cgy + LW - 14, cf, { size: 22, weight: 600, align: 'center' });
     hits.push({ x: x + 14, y: cgy + LW - 30, r: 26, name: 'weight of the car, ' + N0(M * G) + ' N' });
     /* the tires' push forward, ending where the rear tire meets the road, and the air friction, ending at the nose */
-    const La = Fa.v * KH, Lf = ff.v * KH, ya = GY - 12, yf = GY - 58;
-    if (La >= 4) arrow(ctx, x - 98 - La, ya, x - 98, ya, cf, 5);
-    text(ctx, 'F_app = ' + N0(Fa.v) + ' N', x - 104, ya - 26, cf, { size: 21, weight: 600, align: 'right' });
-    if (Lf >= 4) arrow(ctx, x + 130 + Lf, yf, x + 130, yf, cf, 5);
-    text(ctx, 'f = ' + N0(ff.v) + ' N', x + 138, yf - 26, cf, { size: 21, weight: 600, align: 'left' });
-    hits.push({ x: x - 98 - La / 2, y: ya, r: 30, name: 'applied force between the tires and the road' }, { x: x + 130 + Lf / 2, y: yf, r: 30, name: 'air friction' });
+    const La = Fa.v * KH, Lf = ff.v * KH, ya = GY - 14, yf = GY - 76;
+    if (La >= 4) arrow(ctx, x - 132 - La, ya, x - 132, ya, cf, 5);
+    text(ctx, 'F_app = ' + N0(Fa.v) + ' N', x - 168, ya - 28, cf, { size: 21, weight: 600, align: 'right' });
+    if (Lf >= 4) arrow(ctx, x + 172 + Lf, yf, x + 172, yf, cf, 5);
+    text(ctx, 'f = ' + N0(ff.v) + ' N', x + 180, yf - 28, cf, { size: 21, weight: 600, align: 'left' });
+    hits.push({ x: x - 132 - La / 2, y: ya, r: 30, name: 'applied force between the tires and the road' }, { x: x + 172 + Lf / 2, y: yf, r: 30, name: 'air friction' });
     /* the velocity, above the roof: 6 units to the m/s */
-    if (v > 0.05) arrow(ctx, x - 70, GY - 150, x - 70 + v * 6, GY - 150, cv, 5);
-    text(ctx, 'v = ' + fmt(v, 1) + ' m/s' + (ok ? ', constant' : ''), x - 70, GY - 178, cv, { size: 22, weight: 600, align: 'left' });
+    if (v > 0.05) arrow(ctx, x - 90, GY - 186, x - 90 + v * 6, GY - 186, cv, 5);
+    text(ctx, 'v = ' + fmt(v, 1) + ' m/s' + (ok ? ', constant' : ''), x - 90, GY - 214, cv, { size: 22, weight: 600, align: 'left' });
     /* the speed against the clock */
     const g = axes(ctx, GB, [0, TMAX], [0, 40], { xl: 't (s)', xc: C('time'), yl: 'v (m/s)', yc: cv, nx: 5, ny: 4, fx: (q) => fmt(q, 0), fy: (q) => fmt(q, 0) });
     if (!ok) line(ctx, g.X(0), g.Y(v0.v), g.X(TMAX), g.Y(v0.v), alpha(PAL.ink, 0.4), 2, [10, 10]);
@@ -101,12 +101,12 @@ const cap = (L, m) => Math.max(0, Math.min(L, m));
     const rate = fmt(Math.abs(a), 2) + ' m/s';
     F.rich(ctx, ok ? ['the speed stays at ', [fmt(v0.v, 1) + ' m/s', cv], ': dynamic equilibrium']
       : ['the ' + N0(M) + ' kg car ' + (a > 0 ? 'gains ' : 'loses '), [rate, cv], ' each second: no equilibrium'],
-      GB.r - 10, a > 0 ? GB.b - 26 : GB.t + 22, { size: 19, align: 'right' });
+      GB.r, GB.t - 24, { size: 19, align: 'right' });
     headline(ctx, ok
       ? 'The ' + N0(Fa.v) + ' N from the tires and the ' + N0(ff.v) + ' N of air friction cancel, so the car keeps its ' + fmt(v0.v, 1) + ' m/s.'
       : 'A net force of ' + N0(Math.abs(net)) + ' N ' + (net > 0 ? 'forward speeds the car up' : 'backward slows the car down') + ', so it is not in equilibrium.');
-    readout(d.readout, `\\text{net}\;\\kFx = \\kFa - \\kff = ${NT(Fa.v)}\\ \\text{N} - ${NT(ff.v)}\\ \\text{N} = ${NT(net)}\\ \\text{N}`,
-      `$\\text{net}\;\\kFy = \\kN - \\kwgt = ${NT(M * G)}\\ \\text{N} - ${NT(M * G)}\\ \\text{N} = 0$`);
+    readout(d.readout, `\\text{net}\\;\\kFx = \\kFa - \\kff = ${NT(Fa.v)}\\ \\text{N} - ${NT(ff.v)}\\ \\text{N} = ${NT(net)}\\ \\text{N}`,
+      `$\\text{net}\\;\\kFy = \\kN - \\kwgt = ${NT(M * G)}\\ \\text{N} - ${NT(M * G)}\\ \\text{N} = 0$`);
   }
   hover(d.stage, () => hits);
   register(d.fig, { update: (dt) => cy.step(dt, () => 2), draw });
@@ -127,7 +127,7 @@ const cap = (L, m) => Math.max(0, Math.min(L, m));
    ends at 45°, where both lines still cross the shaft.
 ===================================================================== */
 (function () {
-  const d = sim('sim-stick', 650);
+  const d = sim('sim-stick', 690);
   const Fm = ctl(d.controls, { label: '\\kF', cls: 'force', min: 5, max: 60, step: 0.5, value: 30, unit: 'N', dec: 1, aria: 'size of each of the two forces', onInput: reset });
   const dd = ctl(d.controls, { label: 'd', cls: '', key: 'd', min: 0, max: 0.6, step: 0.02, value: 0.3, unit: 'm', dec: 2, aria: 'distance between the two lines of action on the right stick',
     specials: [{ at: 0, label: 'one line' }], onInput: reset });
@@ -141,9 +141,10 @@ const cap = (L, m) => Math.max(0, Math.min(L, m));
   function reset() { cy.reset(); }
   /* the stick in its own frame: shaft up the y-axis, blade off the lower end, two bands of tape */
   function stick(ctx, cx, cyy, turn, color, tapes) {
-    ctx.save(); ctx.translate(cx, cyy); ctx.rotate(LEAN + turn); ctx.fillStyle = color;
-    ctx.beginPath(); ctx.roundRect(AXX - HW, TOP, 2 * HW, HEEL - TOP, 5); ctx.fill();
-    ctx.save(); ctx.translate(AXX + HW, HEEL); ctx.rotate(-LEAN); ctx.beginPath(); ctx.roundRect(-190, -40, 190, 40, 6); ctx.fill(); ctx.restore();
+    const paint = () => { if (tapes) ctx.fill(); else ctx.stroke(); };   /* a copy of where it was is an outline only */
+    ctx.save(); ctx.translate(cx, cyy); ctx.rotate(LEAN + turn); ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(AXX - HW, TOP, 2 * HW, HEEL - TOP, 5); paint();
+    ctx.save(); ctx.translate(AXX + HW, HEEL); ctx.rotate(-LEAN); ctx.beginPath(); ctx.roundRect(-190, -40, 190, 40, 6); paint(); ctx.restore();
     if (tapes) {
       [[-262, -120], [30, 64]].forEach(([a, b]) => {
         ctx.fillStyle = PAL.soft; ctx.fillRect(AXX - HW - 3, a, 2 * HW + 6, b - a);
@@ -160,7 +161,7 @@ const cap = (L, m) => Math.max(0, Math.min(L, m));
     const { ctx } = begin(d.c);
     const cf = C('force'), cs = F.ref('stick'), L = Fm.v * (200 / 60), h = dd.v * SC / 2;
     const T = span(), t = Math.min(cy.now(), T), al = alphaOf(), th = Math.min(MAXT, 0.5 * al * t * t), apart = dd.v > 0;
-    const CY = 400, XL = 300, XR = 1090;
+    const CY = 432, XL = 300, XR = 1090;
     hits = [];
     const fs = fmt(Fm.v, 1) + ' N';
     /* one stick with its two forces on the lines Yu and Yl */
@@ -171,7 +172,7 @@ const cap = (L, m) => Math.max(0, Math.min(L, m));
       if (two) line(ctx, cx - 250, CY + Yl, cx + 260, CY + Yl, alpha(PAL.ink, 0.4), 2, [10, 10]);
       if (moving) {
         /* where it lay, and where it was at each whole second since */
-        for (let k = 0; k <= Math.floor(t + 1e-9) && k < T; k += 1) { const tk = 0.5 * al * k * k; if (th - tk > 0.012) F.faded(ctx, 0.16, [0, 0], () => stick(ctx, cx, CY, tk, cs, false)); }
+        for (let k = 0; k <= Math.floor(t + 1e-9) && k < T; k += 1) { const tk = 0.5 * al * k * k; if (th - tk > 0.012) stick(ctx, cx, CY, tk, alpha(cs, 0.5), false); }
       }
       stick(ctx, cx, CY, turn, cs, true);
       dot(ctx, cx, CY, PAL.panel, true, 7); dot(ctx, cx, CY, PAL.ink, true, 4);
@@ -188,25 +189,25 @@ const cap = (L, m) => Math.max(0, Math.min(L, m));
     scene(XR, th, PY - h, PY + h, apart);
     if (apart) vbracket(ctx, XR + 272, CY + PY - h, CY + PY + h, PAL.ink, 'd = ' + fmt(dd.v, 2) + ' m', -1);
     /* the book's two titles */
-    text(ctx, 'Equilibrium: remains stationary', XL, 112, PAL.ink, { size: 22, align: 'center' });
-    text(ctx, apart ? 'Nonequilibrium: rotation accelerates' : 'Equilibrium: remains stationary', XR, 112, PAL.ink, { size: 22, align: 'center' });
+    text(ctx, 'Equilibrium: remains stationary', XL, 134, PAL.ink, { size: 22, align: 'center' });
+    text(ctx, apart ? 'Nonequilibrium: rotation accelerates' : 'Equilibrium: remains stationary', XR, 134, PAL.ink, { size: 22, align: 'center' });
     /* the one free-body diagram, between them */
-    const fx = 700, fy = 300, k = 105 / 60, Lb = Fm.v * k;
+    const fx = 700, fy = 310, k = 150 / 60, Lb = Fm.v * k;
     text(ctx, 'Free-body diagram', fx, fy - 70, PAL.ink, { size: 21, align: 'center' });
     text(ctx, 'of either stick', fx, fy - 44, PAL.muted, { size: 18, align: 'center' });
     arrow(ctx, fx, fy, fx + Lb, fy, cf, 4); arrow(ctx, fx, fy, fx - Lb, fy, cf, 4);
     dot(ctx, fx, fy, cs, true, 8);
     text(ctx, 'F', fx + Lb / 2 + 4, fy + 28, cf, { size: 21, weight: 600, align: 'center' });
     text(ctx, 'F', fx - Lb / 2 - 4, fy + 28, cf, { size: 21, weight: 600, align: 'center' });
-    F.legend(ctx, { l: 540, r: 860, t: 470, b: 630 }, [
+    F.legend(ctx, { l: 540, r: 860, t: 500, b: 668 }, [
       { s: 'center of mass', color: PAL.ink, kind: 'dot' },
       { s: 'line of action', color: alpha(PAL.ink, 0.4), w: 2, dash: [10, 10] },
-      { s: 'the stick, each second before', color: alpha(cs, 0.3), kind: 'swatch' },
+      { s: 'where the stick was, each second', color: alpha(cs, 0.5), w: 2.5 },
     ], { corner: 'bottom', panel: false, size: 17 });
     headline(ctx, apart
       ? 'Both sticks feel ' + fs + ' and ' + fs + ', a net force of zero, yet the one whose forces are ' + fmt(dd.v, 2) + ' m apart turns faster and faster.'
       : 'With both pairs of forces on one line, neither stick moves.');
-    readout(d.readout, `\\text{net}\;\\kF = \\kF - \\kF = ${fmt(Fm.v, 1)}\\ \\text{N} - ${fmt(Fm.v, 1)}\\ \\text{N} = 0`);
+    readout(d.readout, `\\text{net}\\;\\kF = \\kF - \\kF = ${fmt(Fm.v, 1)}\\ \\text{N} - ${fmt(Fm.v, 1)}\\ \\text{N} = 0`);
   }
   hover(d.stage, () => hits);
   register(d.fig, { update: (dt) => cy.step(dt, () => 1), draw });

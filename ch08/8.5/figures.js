@@ -31,7 +31,7 @@ function names(ctx, x, y, color, l1, l2) {
    where the arrow would be too short to see, the value still said */
 function velocity(ctx, x, y, v, K, name, H) {
   const L = v * K, c = C('velocity'), s = name + ' = ' + (Math.abs(v) < 5e-7 ? '0' : f3(v) + ' m/s');
-  if (Math.abs(L) < 7) { dot(ctx, x, y, c, true, 5); F.label(ctx, s, x, y, { side: 'above', gap: 22, leader: false, color: c, size: 20, H }); return; }
+  if (Math.abs(L) < 12) { dot(ctx, x, y, c, true, 5); F.label(ctx, s, x, y, { side: 'above', gap: 22, leader: false, color: c, size: 20, H }); return; }
   arrow(ctx, x, y, x + L, y, c, 5);
   F.label(ctx, s, x + L / 2, y, { side: 'above', gap: 22, leader: false, color: c, size: 20, H });
 }
@@ -192,7 +192,7 @@ function velocity(ctx, x, y, v, K, name, H) {
 (function () {
   const H = 780;
   const d = sim('sim-recoil', H);
-  const m1 = ctl(d.controls, { label: '\\kmone', cls: 'mass', min: 0.05, max: 5, step: 0.05, value: 0.15, unit: 'kg', dec: 3, aria: 'mass of the object that is caught' });
+  const m1 = ctl(d.controls, { label: '\\kmone', cls: 'mass', min: 0.05, max: 5, step: 0.05, value: 0.15, unit: '', fmt: (v) => f3(v) + ' kg', aria: 'mass of the object that is caught' });
   const v1 = ctl(d.controls, { label: '\\kvone', cls: 'velocity', min: 1, max: 60, step: 0.5, value: 35, unit: 'm/s', dec: 1 });
   /* the catcher's mass on a logarithmic slider, 0.01 kg to 100 kg, read to three figures */
   const mass2 = (lg) => Number(Math.pow(10, lg).toPrecision(3));
@@ -239,10 +239,18 @@ function velocity(ctx, x, y, v, K, name, H) {
     const L2 = Math.log10(M2) + 2, px = g.X(L2), py = g.Y(fr);
     line(ctx, px, g0.b, px, py, cm, 2, [4, 8]); line(ctx, g0.l, py, px, py, alpha(PAL.ink, 0.5), 2, [4, 8]);
     dot(ctx, px, py, PAL.ink, true, 9);
-    F.label(ctx, 'v′/v₁ = KE′_{int}/KE_{int} = ' + f3(fr), px, py, { side: fr > 0.85 ? 'below' : fr < 0.15 ? 'above' : 'right', gap: 30, leader: false, size: 19, H });
+    /* the value sits where the falling curve is not: up and to the right of the point, under it where
+       the curve runs flat along the top, and over the curve's own height at the right-hand edge */
+    const said = 'v′/v₁ = KE′_{int}/KE_{int} = ' + f3(fr);
+    if (px > g0.r - 330) {
+      const yl = Math.min(py - 34, g.Y(f(L2 - 1.25)) - 24);
+      if (py - yl > 50) line(ctx, px, yl + 16, px, py - 14, alpha(PAL.ink, 0.5), 1.5, [5, 6]);
+      F.label(ctx, said, g0.r, yl, { side: 'left', gap: 0, leader: false, size: 19, H });
+    } else if (fr > 0.85) F.label(ctx, said, px, py + 36, { side: 'right', gap: 12, leader: false, size: 19, H });
+    else F.label(ctx, said, px, py, { side: 'right', gap: 24, leader: false, size: 19, H });
     const pct = f3(100 * fr) + '%';
     topline(ctx, 'The pair moves off with ' + pct + ' of the incoming velocity and keeps ' + pct + ' of the kinetic energy.');
-    tex(d.readout, `\\kvprime = \\frac{\\kmone}{\\kmone + \\kmtwo}\\kvone = \\frac{${f3(m1.v)}\\ \\text{kg}}{${f3(m1.v)}\\ \\text{kg} + ${f3(M2)}\\ \\text{kg}}(${f3(v1.v)}\\ \\text{m/s}) = ${f3(v)}\\ \\text{m/s} \\\\ \\kKEintprime = \\tfrac{1}{2}(\\kmone + \\kmtwo){\\kvprime}^{2} = \\tfrac{1}{2}(${f3(m1.v + M2, 4)}\\ \\text{kg})(${f3(v)}\\ \\text{m/s})^{2} = ${f3(kep)}\\ \\text{J}`);
+    tex(d.readout, `\\kvprime = \\frac{\\kmone}{\\kmone + \\kmtwo}\\kvone = \\frac{${f3(m1.v)}\\ \\text{kg}}{${f3(m1.v)}\\ \\text{kg} + ${f3(M2)}\\ \\text{kg}}(${f3(v1.v)}\\ \\text{m/s}) = ${f3(v)}\\ \\text{m/s} \\\\ \\kKEintprime = \\tfrac{1}{2}(\\kmone + \\kmtwo){\\kvprime}^{2} = \\tfrac{1}{2}(${String(Number((m1.v + M2).toPrecision(4)))}\\ \\text{kg})(${f3(v)}\\ \\text{m/s})^{2} = ${f3(kep)}\\ \\text{J}`);
   }
   register(d.fig, { update: () => {}, draw });
 })();
