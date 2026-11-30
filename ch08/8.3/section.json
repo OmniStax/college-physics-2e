@@ -144,10 +144,11 @@
    ],
    "draws": [
     "momentum",
-    "velocity",
     "position",
     "time",
-    "angle"
+    "angle",
+    "mass",
+    "acceleration"
    ],
    "ai": [
     {
@@ -888,7 +889,7 @@
   },
   {
    "id": "probe",
-   "label": "the space probe and its two halves",
+   "label": "the space probe, its nose and its body",
    "figures": [
     "sim-probe"
    ]

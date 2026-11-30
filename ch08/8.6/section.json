@@ -41,6 +41,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -61,7 +64,6 @@
    "draws": [
     "momentum",
     "velocity",
-    "energy",
     "mass",
     "angle"
    ],
@@ -85,6 +87,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "y name off the headline, energy lines inside the stage, note dropped"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: momenta tail to head with their x and y parts; contact geometry"
     }
    ]
   },
@@ -102,7 +108,8 @@
    "draws": [
     "velocity",
     "mass",
-    "angle"
+    "angle",
+    "energy"
    ],
    "ai": [
     {
@@ -124,6 +131,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "note cut to one line through the macros; caption names the defaults"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: room with doors, unseen velocity inside, kinetic energy bars"
     }
    ]
   },
@@ -132,7 +143,6 @@
    "kind": "sim",
    "draws": [
     "velocity",
-    "energy",
     "mass",
     "angle"
    ],
@@ -156,6 +166,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "label off the ball, level named clear of curve, readout on one line, note cut"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: aim slider, elastic or not, velocity triangle in its half circle"
     }
    ]
   }

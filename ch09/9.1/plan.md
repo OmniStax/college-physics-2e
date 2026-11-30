@@ -72,7 +72,7 @@ figures.
    tilts the speed graph at once (what equilibrium rules out) · arrows:
    kinematic (the book's green **v** arrow, so the car moves) and symbolic
    (the forces) · **moving**: the car crosses the stage with its forces
-   attached, 10 s of the drive in 5 s; the velocity arrow keeps its length
+   attached, 20 s of the drive in 5 s; the velocity arrow keeps its length
    while the forces balance and grows or shrinks when they do not · sliders
    $\kFa$ (0 to 1,400 N, default 700, force), $\kff$ (0 to 1,400 N, default
    700, force), each with a dashed circle at the other's value, and the
@@ -96,7 +96,7 @@ figures.
    never leave the stage; with F_app = f the speed line is flat and the v
    arrow keeps its length; with F_app > f the line rises by (F_app − f)/m
    each second and the car visibly gains; the car never runs backward: the
-   loop ends where it stops, at 10 s, or at the end of the road) · read off
+   loop ends where it stops, at 20 s, or at the end of the road) · read off
    the image (labels F_app, f, w, N at each of four tires, "v constant", net
    F = 0; the book prints no numbers, so the mass of 1,200 kg, the forces
    and the speed are ours; the alt text says f "points left, toward the
@@ -114,7 +114,7 @@ figures.
    from rest about its center of mass, the angle growing as t², leaving a
    faint copy of itself every second so the widening gaps show the speeding
    up; the left stick never moves · sliders: the size of the two forces
-   $\kF$ on both sticks (5 to 60 N, default 30.0, force) and the distance d
+   $\kF$ on both sticks (10 to 60 N, default 30.0, force) and the distance d
    between the lines of action on the right stick (0 to 0.60 m, default
    0.30, ink; a dashed circle at 0, where the right stick is the left one) ·
    headline: "Both sticks feel 30.0 N and 30.0 N, a net force of zero, yet
@@ -135,7 +135,7 @@ figures.
    the shaft's edge at every angle; the lines of action stay fixed in space
    and d apart, so the turning effect is constant and the angle is exactly
    ½αt², α proportional to F·d; the copies left each second are therefore
-   1 : 4 : 9 apart; at d = 0 nothing turns; the turn stops at 45° so both
+   1 : 4 : 9 apart; at d = 0 nothing turns; the turn stops at 35° so both
    lines still cross the shaft; no torque is named or written, which is
    9.2's) · read off the image (titles "Equilibrium: remains stationary"
    and "Nonequilibrium: rotation accelerates"; "net F = 0" on both;

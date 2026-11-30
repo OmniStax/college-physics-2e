@@ -266,10 +266,10 @@ function outline(ctx, l, t, r, b, color) {
    motion has a time in it, so the figure loops and takes the scrubber.
 ===================================================================== */
 (function () {
-  const d = sim('sim-center-of-mass', 800);
+  const d = sim('sim-center-of-mass', 786);
   /* cart 1 is the 0.50 kg cart of the section's AP items; a cart is 1.2 m long so that it reads on a
-     track long enough for 10 m/s; the carts meet at x = 0 at 0.8 s, half way through every run */
-  const M1 = 0.5, LC = 1.2, TC = 0.8, T = 1.6;
+     track long enough for 10 m/s; the carts meet at x = 0 at 0.6 s, half way through every run */
+  const M1 = 0.5, LC = 1.2, TC = 0.6, T = 1.2;
   const m2 = ctl(d.controls, { label: '\\km_{\\htmlData{ref=cart-2}{2}}', cls: 'mass', min: 0.2, max: 2, step: 0.1, value: 0.5, unit: 'kg', dec: 2, onInput: reset, aria: 'mass of cart 2' });
   const v1 = ctl(d.controls, { label: '\\kv_{\\htmlData{ref=cart-1}{1}}', cls: 'velocity', min: 0, max: 10, step: 0.5, value: 6, unit: 'm/s', dec: 1, onInput: reset, aria: 'velocity of cart 1' });
   const v2 = ctl(d.controls, { label: '\\kv_{\\htmlData{ref=cart-2}{2}}', cls: 'velocity', min: -4, max: 6, step: 0.5, value: 0, unit: 'm/s', dec: 1, onInput: reset, aria: 'velocity of cart 2' });
@@ -288,35 +288,35 @@ function outline(ctx, l, t, r, b, color) {
   function draw() {
     const { ctx } = begin(d.c);
     const f = model(), tau = cy.now(), aft = f.hits && tau >= TC, c1 = F.ref('cart-1'), c2 = F.ref('cart-2'), cx = C('position'), cv = C('velocity');
-    /* the track on one fixed scale, 72 units to the meter, 8.6 m either side of the place the carts meet,
-       which holds every start the sliders make; a cart that leaves it is clipped by the canvas */
-    const X = (m) => 700 + m * 72, yT = 262, W = LC * 72, a = f.x1(tau), b = f.x2(tau), c = f.cm(tau);
+    /* the track on one fixed scale, 92 units to the meter, 7 m either side of the place the carts meet,
+       which holds every start the sliders make; a cart thrown back faster than that leaves the canvas */
+    const X = (m) => 700 + m * 92, yT = 232, W = LC * 92, a = f.x1(tau), b = f.x2(tau), c = f.cm(tau);
     ctx.save(); ctx.fillStyle = PAL.soft; ctx.fillRect(60, yT, 1280, 16); ctx.restore(); line(ctx, 60, yT, 1340, yT, PAL.muted, 2);
-    scale(ctx, X, -8, 8, 2, yT + 92, 'm', 1);
-    /* the center of mass under the track, with a mark left behind every 0.2 s: evenly spaced marks are one velocity */
+    scale(ctx, X, -6, 6, 2, yT + 116, 'm', 1);
+    /* the center of mass under the track, with a mark left behind every 0.1 s: evenly spaced marks are one velocity */
     const yC = yT + 50;
-    line(ctx, X(c), 196, X(c), yC - 18, alpha(cx, 0.6), 2, [4, 6]);
-    for (let q = 0; q <= tau + 1e-6; q += 0.2) dot(ctx, X(f.cm(q)), yC, alpha(cx, 0.45), true, 5);
-    F.cart(ctx, X(a), yT - 42, W, 50, c1); F.cart(ctx, X(b), yT - 42, W, 50, c2);
-    text(ctx, '0.50 kg', X(a), yT - 42, C('mass'), { size: 18, weight: 600, align: 'center' });
-    text(ctx, fmt(f.M2, 2) + ' kg', X(b), yT - 42, C('mass'), { size: 18, weight: 600, align: 'center' });
+    line(ctx, X(c), yT - 84, X(c), yC - 18, alpha(cx, 0.6), 2, [4, 6]);
+    for (let q = 0; q <= tau + 1e-6; q += 0.1) dot(ctx, X(f.cm(q)), yC, alpha(cx, 0.45), true, 5);
+    F.cart(ctx, X(a), yT - 50, W, 60, c1); F.cart(ctx, X(b), yT - 50, W, 60, c2);
+    text(ctx, '0.50 kg', X(a), yT - 50, C('mass'), { size: 20, weight: 600, align: 'center' });
+    text(ctx, fmt(f.M2, 2) + ' kg', X(b), yT - 50, C('mass'), { size: 20, weight: 600, align: 'center' });
     cross(ctx, X(c), yC, PAL.panel, 17); cross(ctx, X(c), yC, cx, 14);
     /* velocities on one scale, 8 units to the m/s; cart 1's name to its left and cart 2's to its right */
-    const LV = 8, yV = yT - 92, va = aft ? f.w1 : f.u1, vb = aft ? f.w2 : f.u2, nm = aft ? ['v′₁', 'v′₂'] : ['v₁', 'v₂'];
+    const LV = 8, yV = yT - 106, va = aft ? f.w1 : f.u1, vb = aft ? f.w2 : f.u2, nm = aft ? ['v′₁', 'v′₂'] : ['v₁', 'v₂'];
     const vec = (x, v) => { if (Math.abs(v) * LV > 7) arrow(ctx, x, yV, x + v * LV, yV, cv, 4); else dot(ctx, x, yV, cv, true, 5); };
     vec(X(a), va); vec(X(b), vb);
     text(ctx, nm[0] + ' = ' + fmt(va, aft ? 2 : 1) + ' m/s', Math.max(150, Math.min(X(a), X(a) + va * LV) - 14), yV, cv, { size: 19, weight: 600, align: 'right' });
     text(ctx, nm[1] + ' = ' + fmt(vb, aft ? 2 : 1) + ' m/s', Math.min(1250, Math.max(X(b), X(b) + vb * LV) + 14), yV, cv, { size: 19, weight: 600 });
-    vec(X(c), f.vcm); arrow(ctx, X(c), yC, X(c) + f.vcm * LV, yC, cv, 4);
-    const right = X(c) < 900;
-    F.rich(ctx, [['center of mass, ', cx], ['v_{cm} = ' + fmt(f.vcm, 2) + ' m/s', cv]], right ? Math.max(X(c), X(c) + f.vcm * LV) + 26 : Math.min(X(c), X(c) + f.vcm * LV) - 26, yC, { size: 19, weight: 600, align: right ? 'left' : 'right', bg: PAL.panel });
-    /* the graph: fixed at 0 to 1.6 s, the length of every run, by ±8 m, the track above */
-    const box = { l: 250, r: 1240, t: 450, b: 730 };
-    const ax = axes(ctx, box, [0, T], [-8, 8], { xl: 't (s)', yl: 'x (m)', xc: C('time'), yc: cx, nx: 8, ny: 4, fx: (v) => fmt(v, 1), fy: (v) => fmt(v, 0) });
+    if (Math.abs(f.vcm) * LV > 7) arrow(ctx, X(c), yC, X(c) + f.vcm * LV, yC, cv, 4);
+    const cw = F.measure(ctx, 'center of mass, v_{cm} = ' + fmt(f.vcm, 2) + ' m/s', { size: 19, weight: 600 });
+    F.rich(ctx, [['center of mass, ', cx], ['v_{cm} = ' + fmt(f.vcm, 2) + ' m/s', cv]], clamp(X(c) - cw / 2, 70, 1330 - cw), yC + 32, { size: 19, weight: 600 });
+    /* the graph: fixed at 0 to 1.2 s, the length of every run, by ±6 m, the track above */
+    const box = { l: 250, r: 1240, t: 440, b: 716 };
+    const ax = axes(ctx, box, [0, T], [-6, 6], { xl: 't (s)', yl: 'x (m)', xc: C('time'), yc: cx, nx: 6, ny: 4, fx: (v) => fmt(v, 1), fy: (v) => fmt(v, 0) });
     if (f.hits) { line(ctx, ax.X(TC), box.t, ax.X(TC), box.b, C('time'), 2, [4, 8]); text(ctx, 'the carts meet', ax.X(TC) + 10, box.b - 14, C('time'), { size: 17 }); }
     plot(ctx, ax, f.x1, c1, { w: 4 }); plot(ctx, ax, f.x2, c2, { w: 4 }); plot(ctx, ax, f.cm, cx, { w: 5, dash: [14, 6] });
     legend(ctx, ax, [{ s: 'cart 1', color: c1, w: 4 }, { s: 'cart 2', color: c2, w: 4 }, { s: 'center of mass', color: cx, w: 5, dash: [14, 6] }], { corner: 'above', size: 17 });
-    dot(ctx, ax.X(tau), ax.Y(clamp(a, -8, 8)), c1, true, 8); dot(ctx, ax.X(tau), ax.Y(clamp(b, -8, 8)), c2, true, 8); dot(ctx, ax.X(tau), ax.Y(clamp(c, -8, 8)), cx, true, 8);
+    dot(ctx, ax.X(tau), ax.Y(clamp(a, -6, 6)), c1, true, 8); dot(ctx, ax.X(tau), ax.Y(clamp(b, -6, 6)), c2, true, 8); dot(ctx, ax.X(tau), ax.Y(clamp(c, -6, 6)), cx, true, 8);
     topline(ctx, !f.hits ? 'Cart 1 never catches cart 2, and their center of mass moves at ' + fmt(f.vcm, 2) + ' m/s all the same.'
       : !aft ? 'The carts close at ' + fmt(f.u1 - f.u2, 1) + ' m/s while their center of mass moves at ' + fmt(f.vcm, 2) + ' m/s.'
       : out.value === 'stick' ? 'Stuck together, the carts move at ' + fmt(f.vcm, 2) + ' m/s, the velocity their center of mass had all along.'

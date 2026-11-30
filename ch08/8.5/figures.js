@@ -56,7 +56,7 @@ function velocity(ctx, x, y, v, K, name, H) {
   const CASE = {
     blocks: { m1: 1, m2: 1, v1: 2, v2: -2, c: 0, cmax: 1, cx: 700, SC: 110, KV: 70, pr: [-3, 3], npx: 6, khi: 4, floor: 'frictionless surface' },
     goalie: { m1: 0.15, m2: 70, v1: 35, v2: 0, c: 0, cmax: 1, cx: 800, SC: 7.2, KV: 7.2, pr: [-6, 6], npx: 4, khi: 100, floor: 'frictionless ice' },
-    carts: { m1: 0.35, m2: 0.5, v1: 2, v2: -0.5, c: 3.08, cmax: 3.5, cx: 700, SC: 42, KV: 32, pr: [-2, 1], npx: 6, khi: 8, floor: 'air track' },
+    carts: { m1: 0.35, m2: 0.5, v1: 2, v2: -0.5, c: 3.08, cmax: 3.5, cx: 700, SC: 36, KV: 32, pr: [-2, 1], npx: 6, khi: 8, floor: 'air track' },
   };
   const which = choice(d.controls, {
     label: '\\text{collision}', value: 'blocks', aria: 'which of the book’s three collisions to run',
@@ -237,7 +237,7 @@ function velocity(ctx, x, y, v, K, name, H) {
     const Le = Math.log10(m1.v) + 2, xe = g.X(Le), ye = g.Y(0.5), equal = Math.abs(M2 - m1.v) < 1e-9;
     if (!equal) { dot(ctx, xe, ye, PAL.ink, false, 8); F.label(ctx, 'equal masses, one half', xe - 6, ye + 24, { side: 'left', gap: 8, leader: false, color: PAL.muted, size: 17, H }); }
     const L2 = Math.log10(M2) + 2, px = g.X(L2), py = g.Y(fr);
-    line(ctx, px, g0.b, px, py, cm, 2, [4, 8]); line(ctx, g0.l, py, px, py, alpha(PAL.ink, 0.5), 2, [4, 8]);
+    line(ctx, px, g0.b, px, py, cm, 2, [4, 8]);
     dot(ctx, px, py, PAL.ink, true, 9);
     /* the value sits where the falling curve is not: up and to the right of the point, under it where
        the curve runs flat along the top, and over the curve's own height at the right-hand edge */
