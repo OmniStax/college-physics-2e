@@ -43,24 +43,25 @@ const money = (x) => '＄' + x.toFixed(2);
     const tau = cy.now(), done = tau >= T.v - 1e-9, f = clamp(tau / T.v, 0, 1);
     const KE = 0.5 * m.v * vf.v * vf.v, PE = m.v * G * h.v, W = KE + PE, P = W / T.v;
     const ce = C('energy'), cp = C('power'), cw = F.ref('woman');
-    /* the stairs: risers of about 0.2 m, treads of 0.27 m */
-    const n = Math.round(h.v / 0.2), rise = h.v * SC, run = n * 0.27 * SC, top = y0 - rise;
+    /* the stairs: risers of about 0.2 m, treads of 0.25 m */
+    const n = Math.round(h.v / 0.2), rise = h.v * SC, run = n * 0.25 * SC, top = y0 - rise;
     line(ctx, 40, y0, LAND, y0, PAL.muted, 3);
     stairs(ctx, rise, run, n);
     /* where she starts, at rest, as the book draws her */
-    ctx.save(); ctx.globalAlpha = 0.3; F.silhouette(ctx, { x: 110, y: y0, s: PS, pose: 'stand', color: cw }); ctx.restore();
-    text(ctx, 'v₀ = 0', 110, y0 + 30, C('velocity'), { size: 20, weight: 600, align: 'center' });
+    const ghost = F.mixColor(cw, PAL.panel, 0.68);
+    F.silhouette(ctx, { x: 110, y: y0, s: PS, pose: 'stand', color: ghost });
+    text(ctx, 'v_0 = 0', 110, y0 + 30, C('velocity'), { size: 20, weight: 600, align: 'center' });
     /* she climbs: a foot on the tread above; at the top she runs on along the landing */
     const xl = x0 + run + 70;
     if (done) F.silhouette(ctx, { x: xl, y: top, s: PS, pose: 'run', phase: 0.2, color: cw });
-    else if (tau < 1e-9) F.silhouette(ctx, { x: x0 - 34, y: y0, s: PS, pose: 'stand', color: cw });
-    else {
+    else F.silhouette(ctx, { x: xl, y: top, s: PS, pose: 'run', phase: 0.2, color: ghost });
+    if (!done && tau >= 1e-9) {
       const tread = Math.min(n - 1, Math.floor(f * n)), sw = Math.sin(tau * 9), up = rise / n;
       F.silhouette(ctx, { x: x0 + f * run, y: y0 - ((tread + 1) * rise) / n, s: PS, pose: 'run', color: cw,
         feet: [{ x: 26 + 6 * sw, y: -up / PS }, { x: -24 - 6 * sw, y: 0 }], hands: [{ x: 30 + 14 * sw, y: -96 }, { x: -20 - 14 * sw, y: -92 }] });
     }
     /* the height of the stairs, inside the block as the book has it, and her speed at the top */
-    vbracket(ctx, x0 + run + 150, y0, top, C('position'), 'h = ' + fmt(h.v, 2) + ' m', 1);
+    vbracket(ctx, LAND - 30, y0, top, C('position'), 'h = ' + fmt(h.v, 2) + ' m', -1);
     if (vf.v > 0.05) {
       const ax = xl + 62, ay = top - 0.62 * 1.7 * SC;
       arrow(ctx, ax, ay, ax + vf.v * 30, ay, C('velocity'), 5);
@@ -70,7 +71,7 @@ const money = (x) => '＄' + x.toFixed(2);
        most work the sliders ask for is ½ × 100 kg × (3 m/s)² + 100 kg × 9.80 m/s² × 4 m = 4370 J,
        so 0 to 12 s by 0 to 5000 J holds every case and leaves the right of the frame for the rays. */
     const box = { l: 960, r: 1310, t: 150, b: 500 }, TR = 12, WR = 5000;
-    const { X, Y } = axes(ctx, box, [0, TR], [0, WR], { xl: 't (s)', xc: C('time'), yl: 'work done (J)', yc: ce, nx: 4, ny: 5, fx: (v) => fmt(v, 0), fy: (v) => fmt(v, 0) });
+    const { X, Y } = axes(ctx, box, [0, TR], [0, WR], { xl: 't (s)', xc: C('time'), yl: 'W (J)', yc: ce, nx: 4, ny: 5, fx: (v) => fmt(v, 0), fy: (v) => fmt(v, 0) });
     /* rays of constant power: every line through the origin with the same slope is the same power */
     [[0.5, '½ hp'], [1, '1 hp'], [2, '2 hp']].forEach(([k, s]) => {
       const p = k * HP, te = Math.min(TR, WR / p), we = p * te;
@@ -87,7 +88,7 @@ const money = (x) => '＄' + x.toFixed(2);
     dot(ctx, X(T.v), Y(W), ce, false, 10);
     if (!done) dot(ctx, X(tau), Y(W * f), ce, true, 9);
     else dot(ctx, X(T.v), Y(W), ce, true, 10);
-    text(ctx, 'slope ' + whole(P) + ' W', X(T.v) + 16, Y(W) + 24, cp, { size: 20, weight: 600 });
+    text(ctx, 'slope ' + whole(P) + ' W', X(T.v) + 16, Y(W) + 26, cp, { size: 20, weight: 600, bg: PAL.panel });
     topline(ctx, 'She does ' + whole(W) + ' J of work in ' + fmt(T.v, 2) + ' s, a power output of ' + whole(P) + ' W.');
     tex(d.readout, `\\kP = \\frac{\\kW}{\\kt} = \\frac{\\tfrac{1}{2}\\km{\\kvf}^2 + \\km\\kg\\kh}{\\kt} = \\frac{${whole(KE)}\\ \\text{J} + ${whole(PE)}\\ \\text{J}}{${fmt(T.v, 2)}\\ \\text{s}} = ${whole(P)}\\ \\text{W}`
       + ` \\\\ ${whole(P)}\\ \\text{W} \\times \\frac{1\\ \\text{hp}}{746\\ \\text{W}} = ${fmt(P / HP, 2)}\\ \\text{hp}`);
@@ -102,7 +103,7 @@ const money = (x) => '＄' + x.toFixed(2);
    state. Still: it answers its two choices.
 ===================================================================== */
 (function () {
-  const d = sim('sim-power-ladder', 650);
+  const d = sim('sim-power-ladder', 664);
   /* the rows of Table 7.3 in the book's order: mantissa, exponent, the name, and a short name for the readout */
   const ROWS = [
     [5, 37, 'a supernova at its peak', 'supernova'], [1, 37, 'the Milky Way galaxy', 'galaxy'], [1, 28, 'the Crab Nebula pulsar', 'pulsar'],
@@ -125,7 +126,7 @@ const money = (x) => '＄' + x.toFixed(2);
   const B = F.select(d.controls, { label: '\\text{with}', options: opts, value: '6', key: 'row-b', aria: 'the second row of Table 7.3' });
   /* the scale: 10⁻⁴ W to 10³⁸ W, 18.5 units to the power of ten */
   const LO = -4, HI = 38, BL = 470, BR = 1247, X = (u) => BL + ((BR - BL) * (u - LO)) / (HI - LO);
-  const TOP = 158, DY = 25, AX = 584;
+  const TOP = 158, DY = 26, AX = 600;
   function draw() {
     const { ctx } = begin(d.c);
     const a = ROWS[+A.value], b = ROWS[+B.value], cp = C('power');
@@ -150,7 +151,7 @@ const money = (x) => '＄' + x.toFixed(2);
       text(ctx, r.name, BL - 22, y, hot ? PAL.ink : PAL.muted, { size: 17, align: 'right', weight: hot ? 600 : 400 });
       line(ctx, BL, y, x, y, hot ? alpha(cp, 0.5) : PAL.rule, hot ? 3 : 1.5);
       dot(ctx, x, y, hot ? cp : alpha(cp, 0.55), true, hot ? 9 : 6);
-      text(ctx, plain(r) + ' W', x + 16, y, hot ? cp : PAL.muted, { size: 17, weight: hot ? 600 : 400, bg: PAL.panel });
+      text(ctx, plain(r) + ' W', x + 20, y, hot ? cp : PAL.muted, { size: 17, weight: hot ? 600 : 400, bg: PAL.panel });
     });
     topline(ctx, same ? 'Pick two different rows of Table 7.3.' : cap(hi.name) + ' puts out ' + fac(hi.v / lo.v) + ' times the power of ' + lo.name + '.');
     tex(d.readout, `\\frac{\\kP_{\\text{${a.tag}}}}{\\kP_{\\text{${b.tag}}}} = \\frac{${texP(a)}\\ \\text{W}}{${texP(b)}\\ \\text{W}} = ${facTex(a.v / b.v)}`);
@@ -182,7 +183,7 @@ const money = (x) => '＄' + x.toFixed(2);
     const { X, Y } = ax;
     /* curves of equal monthly cost at this price: P = cost / (price × 30 d × t) */
     const along = (c) => (t) => c / (PR.v * DAYS * t);
-    let lastY = box.b - 6, lastX = box.r + 60;
+    let lastY = box.b, lastX = box.r + 60;
     [5, 10, 25, 50, 100, 200, 400].forEach((c) => {
       const f = along(c), t0 = c / (PR.v * DAYS * PMAX);
       if (t0 >= 23.5) return;
@@ -198,8 +199,7 @@ const money = (x) => '＄' + x.toFixed(2);
     F.plot(ctx, ax, along(cost), ce, { w: 4, dash: [10, 10], x: [Math.max(cost / (PR.v * DAYS * PMAX), 0.05), 24] });
     /* the electric clock of Table 7.3: on all day, and almost no area */
     dot(ctx, X(24), Y(CLOCK), PAL.ink, false, 8);
-    text(ctx, 'an electric clock, 3 W all day: ' + money(CLOCK * 24 * DAYS * PR.v) + ' a month', X(24) - 14, Y(0) + 62, PAL.muted, { size: 17, align: 'right' });
-    line(ctx, X(24), Y(0) + 10, X(24), Y(0) + 48, alpha(PAL.ink, 0.4), 2);
+    text(ctx, 'an electric clock, 3 W: ' + money(CLOCK * 24 * DAYS * PR.v), box.r + 14, Y(0), PAL.ink, { size: 17 });
     corner.draw(ctx, ax, ce);
     /* what the rectangle holds, beside its corner */
     const right = X(HRS.v) < box.r - 330, lx = right ? X(HRS.v) + 18 : X(HRS.v) - 18, ly = Math.max(Y(P.v) - 26, box.t + 18);
