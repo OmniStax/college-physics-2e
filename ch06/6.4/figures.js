@@ -2,343 +2,384 @@
    Boots against the section's text article. */
 window.OMNISTAX_FIGURES = window.OMNISTAX_FIGURES || {};
 window.OMNISTAX_FIGURES['6.4'] = function (root, F) {
-const { el, fmt, tex, C, PAL, alpha, ctl, cycle, register, begin, line, arrow, dot, text, headline, topline, labeller } = F;
+const { el, fmt, tex, C, PAL, alpha, ctl, cycle, register, begin, line, arrow, dot, text, headline, labeller } = F;
 const sim = (id, H) => F.sim(root, id, H);
 const TAU = 2 * Math.PI, DEG = 180 / Math.PI;
 function readout(host, main, small) { tex(host, main); if (small) { const n = el('small', null, small); host.appendChild(n); F.renderMath(n); } }
 
 /* ---------- small helpers shared by the figures ---------- */
-const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
-const sup = (n) => String(n).split('').map((ch) => SUP[ch] ?? ch).join('');
-/* a number written plainly where it is of a readable size and in powers of ten where it is not */
-function sci(x, d) {
-  if (x === 0) return '0';
-  const e = Math.floor(Math.log10(Math.abs(x)));
-  if (e >= -2 && e <= 3) return fmt(x, Math.max(0, d - e));
-  return fmt(x / Math.pow(10, e), d) + ' × 10' + sup(e);
-}
-function sciTex(x, d) {
-  if (x === 0) return '0';
-  const e = Math.floor(Math.log10(Math.abs(x)));
-  if (e >= -2 && e <= 3) return fmt(x, Math.max(0, d - e));
-  return `${fmt(x / Math.pow(10, e), d)} \\times 10^{${e}}`;
-}
+const G = 9.80;
 /* a curved arrow round the top of a circle, counterclockwise, for ω */
 function curl(ctx, cx, cy, r, color) {
-  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI * 0.35, -Math.PI * 0.65, true); ctx.stroke(); ctx.restore();
-  const a = -Math.PI * 0.65, tx = cx + r * Math.cos(a), ty = cy + r * Math.sin(a);
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI * 0.36, -Math.PI * 0.64, true); ctx.stroke(); ctx.restore();
+  const a = -Math.PI * 0.64, tx = cx + r * Math.cos(a), ty = cy + r * Math.sin(a);
   arrow(ctx, tx + 14 * Math.sin(a), ty - 14 * Math.cos(a), tx - 2 * Math.sin(a), ty + 2 * Math.cos(a), color, 3);
 }
 /* the heading over one half of a two-panel figure, and the rule between the halves */
-const panelTitle = (ctx, s, x, y) => text(ctx, s, x, y, PAL.muted, { size: 20, weight: 600, align: 'center' });
+const panelTitle = (ctx, s, x, y) => text(ctx, s, x, y, PAL.ink, { size: 23, weight: 600, align: 'center' });
 const divider = (ctx, x, y1, y2) => line(ctx, x, y1, x, y2, PAL.rule, 2);
 /* a disc of boards with its eight spokes, turned through φ */
-function disc(ctx, cx, cy, R, phi, rim = PAL.muted) {
+function disc(ctx, cx, cy, R, phi, rim) {
   ctx.save(); ctx.fillStyle = PAL.soft; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill(); ctx.restore();
-  /* the spokes stop at the rim's inner edge, a half width back for the round
-     cap, and the rim is stroked over them, so no spoke crosses the rim */
-  const IN = R - 3;
+  const IN = R - 3;   /* a spoke stops at the rim's inner edge, and the rim is stroked over it */
   for (let k = 0; k < 8; k++) { const a = phi + (k * TAU) / 8; line(ctx, cx, cy, cx + IN * Math.cos(a), cy - IN * Math.sin(a), PAL.panel, 3); }
-  ctx.save(); ctx.strokeStyle = rim; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke(); ctx.restore();
-  dot(ctx, cx, cy, PAL.muted, true, 6);
+  ctx.save(); ctx.strokeStyle = rim; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke(); ctx.restore();
 }
-/* a car seen from above, its nose along (ux, uy), centred on (x, y) */
-function carTop(ctx, x, y, ux, uy, color, s = 1) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(uy, ux) + Math.PI / 2); ctx.scale(s, s); ctx.strokeStyle = color; ctx.fillStyle = PAL.panel; ctx.lineWidth = 4 / s;
-  ctx.beginPath(); ctx.moveTo(-52, -96); ctx.quadraticCurveTo(0, -122, 52, -96); ctx.lineTo(52, 96); ctx.quadraticCurveTo(0, 118, -52, 96); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = PAL.rule; ctx.lineWidth = 3 / s;
-  ctx.beginPath(); ctx.moveTo(-44, -52); ctx.lineTo(44, -52); ctx.moveTo(-44, 20); ctx.lineTo(44, 20); ctx.stroke();
+/* a car seen from above, 2.0 m by 4.4 m at u units to the meter, centred on (x, y) and turned through
+   `ang` clockwise from nose-up: the body, the windshield, the bench seat with its back, the rear seat
+   and the steering wheel on the left */
+function carTop(ctx, x, y, ang, color, u) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(u, u); ctx.lineJoin = 'round';
+  ctx.strokeStyle = color; ctx.fillStyle = PAL.panel; ctx.lineWidth = 4.5 / u;
+  ctx.beginPath(); ctx.moveTo(-0.84, -2.14); ctx.quadraticCurveTo(0, -2.42, 0.84, -2.14); ctx.quadraticCurveTo(1, -2.08, 1, -1.8); ctx.lineTo(1, 1.86);
+  ctx.quadraticCurveTo(1, 2.12, 0.8, 2.16); ctx.quadraticCurveTo(0, 2.3, -0.8, 2.16); ctx.quadraticCurveTo(-1, 2.12, -1, 1.86); ctx.lineTo(-1, -1.8); ctx.quadraticCurveTo(-1, -2.08, -0.84, -2.14); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = PAL.soft; ctx.strokeStyle = PAL.muted; ctx.lineWidth = 2.5 / u;
+  ctx.beginPath(); ctx.rect(-0.88, -0.34, 1.76, 0.86); ctx.fill(); ctx.stroke();            /* the bench seat */
+  ctx.beginPath(); ctx.rect(-0.88, 0.36, 1.76, 0.16); ctx.stroke();                         /* its back */
+  ctx.beginPath(); ctx.rect(-0.88, 1.0, 1.76, 0.62); ctx.fill(); ctx.stroke();              /* the rear seat */
+  ctx.beginPath(); ctx.moveTo(-0.9, -0.82); ctx.quadraticCurveTo(0, -1.12, 0.9, -0.82); ctx.stroke();   /* the windshield */
+  ctx.beginPath(); ctx.arc(-0.35, -0.5, 0.19, 0, TAU); ctx.stroke();                        /* the steering wheel */
+  for (const sx of [-0.66, 0.66]) { ctx.beginPath(); ctx.ellipse(sx, -1.98, 0.17, 0.09, sx < 0 ? -0.3 : 0.3, 0, TAU); ctx.stroke(); }   /* the headlights */
+  ctx.beginPath(); ctx.moveTo(-0.9, 1.72); ctx.quadraticCurveTo(0, 1.9, 0.9, 1.72); ctx.stroke();       /* the rear window */
   ctx.restore();
-}
-/* a person seen from above at (x, y): the shoulders as a rounded bar and the head over them, facing along (ux, uy) */
-function personTop(ctx, x, y, ux, uy, color, s = 1) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(uy, ux)); ctx.scale(s, s); ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-10, -30, 20, 60, 9) : ctx.rect(-10, -30, 20, 60); ctx.fill();
-  ctx.fillStyle = PAL.panel; ctx.beginPath(); ctx.arc(2, 0, 13, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(-1, 0, 8, 0, TAU); ctx.fill();
-  ctx.restore();
-}
-/* a test tube whose mouth is at (x, y) and whose rounded end is `len` along (ux, uy) */
-function tube(ctx, x, y, ux, uy, len, half, color) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(uy, ux)); ctx.fillStyle = PAL.panel; ctx.strokeStyle = color; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(0, -half); ctx.lineTo(len - half, -half); ctx.arc(len - half, 0, half, -Math.PI / 2, Math.PI / 2); ctx.lineTo(0, half); ctx.closePath();
-  ctx.fill(); ctx.stroke(); ctx.restore();
 }
 
 /* =====================================================================
-   FIGURE 6.12: the tight right turn, drawn twice on one clock. On the
-   right, from Earth: the car follows the bend under a real force toward
-   the center while the driver keeps the straight line she was already
-   traveling. On the left, from inside the car: the car stands still and
-   the driver slides to the door under a fictitious force. The car
-   travels while the clock runs, so the figure moves.
+   FIGURE 6.12: the tight right turn, the same instants in two frames.
+   In Earth's frame the car follows the bend and the driver, on a slick
+   seat, keeps the straight line she was on until the door reaches her;
+   from then on the door pushes her round with the car. In the car's
+   frame the car stands still and she slides to the door as if a force
+   pushed her. Both panels are to scale: 46 units to the meter in
+   Earth's frame, 100 in the car's.
 ===================================================================== */
 (function () {
-  const d = sim('sim-turn', 640);
-  const V = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 5, max: 30, step: 1, value: 15, unit: 'm/s', dec: 0, onInput: reset, aria: 'speed of the car' });
-  const R = ctl(d.controls, { label: '\\kr', cls: 'position', min: 10, max: 80, step: 1, value: 25, unit: 'm', dec: 0, onInput: reset, aria: 'radius of the bend' });
-  const SWEEP = Math.PI / 2;                                  /* one quarter turn to the right per loop */
-  const T = () => (SWEEP * R.v) / V.v;
+  const d = sim('sim-turn', 760);
+  const V = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 4, max: 10, step: 0.5, value: 8, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed of the car' });
+  const R = ctl(d.controls, { label: '\\kr', cls: 'position', min: 8, max: 40, step: 1, value: 10, unit: 'm', dec: 0, onInput: reset, aria: 'radius of the bend' });
+  const D0 = 0.35, DOOR = 0.35;                /* she sits 0.35 m left of the car's centerline and has 0.35 m to slide */
+  const SE = 60, X0 = 780, Y0 = 690, PL = 600, PR = 1384, PT = 146, PB = 756;   /* Earth's panel */
+  const SC = 100, CX = 290, CYC = 452;         /* the car's panel */
+  /* how far across the seat her straight line has carried her when the car has turned through a */
+  const across = (a) => R.v * (Math.cos(a) - 1 + a * Math.sin(a)) + D0 * (Math.cos(a) - 1);
+  /* the car turns until it has come a quarter of the way round or reached the edge of the picture */
+  const sweep = () => Math.min(Math.PI / 2, Math.asin(Math.min(1, (Y0 - PT - 150) / (R.v * SE))));
+  const T = () => (sweep() * R.v) / V.v;
   const cy = cycle(T, 1.2);
   function reset() { cy.reset(); }
-  const OY = 556, SEATX = 350, SEATY = 345, DOOR = 0.6;   /* she is against the door 0.6 m across the seat */
+  function contact() { let lo = 0, hi = Math.PI / 2; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (across(m) < DOOR) lo = m; else hi = m; } return hi; }
+  let hits = [];
+  F.hover(d.stage, () => hits);
   function draw() {
     const { ctx } = begin(d.c);
-    const t = cy.now(), a = (V.v / R.v) * t, Rp = 150 + 1.4 * R.v, k = Rp / R.v, OX = 1035 + Rp / 2;
-    const lateral = R.v * (Math.cos(a) - 1 + a * Math.sin(a));   /* how far she has moved across the seat, in meters */
-    panelTitle(ctx, 'In the car’s frame of reference', SEATX, 98);
-    panelTitle(ctx, 'In Earth’s frame of reference', 1035, 98);
-    divider(ctx, 700, 128, 596);
+    const t = cy.now(), a = (V.v * t) / R.v, ac = (V.v * V.v) / R.v, aC = contact(), held = a >= aC;
+    const s = Math.max(0, Math.min(DOOR, across(a))), L = 26 + 11 * ac;
+    const cc = F.ref('car'), cd = F.ref('driver'), cf = C('force');
+    panelTitle(ctx, 'In the car’s frame', CX, 124);
+    panelTitle(ctx, 'In Earth’s frame', (PL + PR) / 2, 124);
+    divider(ctx, 580, 146, 756);
+    const LB = labeller(ctx, 770); LB.block(0, 0, 1400, 142);
 
-    /* ---- left: the car stands still and the driver slides toward the door ---- */
-    carTop(ctx, SEATX, SEATY, 0, -1, F.ref('car'), 1.2);
-    const LB = labeller(ctx, 640); LB.block(0, 0, 1400, 90);
-    const slide = Math.min(1, lateral / DOOR), px = SEATX - slide * 40;
-    /* the seat she slides along, then the driver herself, facing forward */
-    line(ctx, SEATX - 48, SEATY - 24, SEATX + 48, SEATY - 24, alpha(PAL.muted, 0.5), 2, [6, 6]);
-    personTop(ctx, px, SEATY - 24, 0, -1, F.ref('driver'), 1);
-    LB.add('the driver', px, SEATY - 24, 1, 0, F.ref('driver'), 17, 26);
-    const L = 40 + 96 * Math.min(1, (V.v * V.v) / R.v / 15);
-    arrow(ctx, px - 18, SEATY - 24, px - 18 - L, SEATY - 24, C('force'), 5);
-    LB.add('fictitious force', px - 18 - L, SEATY - 24, -1, 0, C('force'), 18, 22);
-    text(ctx, slide >= 1 ? 'she is against the door' : 'she has slid ' + fmt(lateral * 100, 0) + ' cm across the seat',
-      SEATX, 512, PAL.muted, { size: 18, align: 'center' });
-    text(ctx, 'and nothing real is pushing her', SEATX, 542, PAL.muted, { size: 17, align: 'center' });
+    /* ---- left: the car stands still and the driver slides to the door ---- */
+    carTop(ctx, CX, CYC, 0, cc, SC);
+    const px = CX - (D0 + s) * SC, py = CYC + 6;
+    LB.block(CX - 104, CYC - 232, CX + 104, CYC + 226);
+    F.personTop(ctx, px, py, 1, -Math.PI / 2, cd);
+    LB.halo({ x1: px - 30, y1: py, x2: px - 30 - L, y2: py });
+    arrow(ctx, px - 30, py, px - 30 - L, py, cf, 5);
+    text(ctx, 'fictitious force', Math.min(CX - 112, px - 30 - L / 2 + 20), py - 34, cf, { size: 21, weight: 600, align: 'right' });
+    if (held) {
+      arrow(ctx, px + 30, py, px + 30 + L, py, cf, 5);
+      text(ctx, 'the door’s push', Math.max(CX + 112, px + 30 + L / 2 - 20), py - 34, cf, { size: 21, weight: 600 });
+    }
 
     /* ---- right: the bend, the car on it, and the straight line the driver keeps ---- */
-    ctx.save(); ctx.strokeStyle = PAL.soft; ctx.lineWidth = 60; ctx.beginPath(); ctx.arc(OX, OY, Rp, Math.PI, Math.PI + SWEEP); ctx.stroke(); ctx.restore();
-    for (const e of [-30, 30]) { ctx.save(); ctx.strokeStyle = PAL.rule; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(OX, OY, Rp + e, Math.PI, Math.PI + SWEEP); ctx.stroke(); ctx.restore(); }
-    dot(ctx, OX, OY, PAL.muted, true, 7);
-    text(ctx, 'center of the bend', OX + 18, OY + 4, PAL.muted, { size: 17 }); LB.block(OX + 8, OY - 14, OX + 190, OY + 18);
-    const th = Math.PI + a, cxp = OX + Rp * Math.cos(th), cyp = OY + Rp * Math.sin(th);
-    line(ctx, OX, OY, cxp, cyp, C('position'), 2, [10, 10]);
-    const ux = -Math.sin(th), uy = Math.cos(th);
-    LB.add('r = ' + fmt(R.v, 0) + ' m', OX + Rp * 0.3 * Math.cos(th), OY + Rp * 0.3 * Math.sin(th), -ux, -uy, C('position'), 18, 22);
-    carTop(ctx, cxp, cyp, ux, uy, F.ref('car'), 0.55);
-    personTop(ctx, cxp - 8 * ux + 6 * uy, cyp - 8 * uy - 6 * ux, ux, uy, F.ref('driver'), 0.5);
-    const fx = cxp + (OX - cxp) * 0.5, fy = cyp + (OY - cyp) * 0.5;
-    arrow(ctx, cxp, cyp, fx, fy, C('force'), 5);
-    LB.add('the road’s real force', fx, fy, (OX - cxp) / Rp, (OY - cyp) / Rp, C('force'), 18, 22);
-    const sx = OX - Rp, sy = OY, dy = sy - V.v * t * k;
-    line(ctx, sx, sy, sx, dy, C('velocity'), 3, [12, 10]);
-    dot(ctx, sx, sy, PAL.muted, false, 9);
-    personTop(ctx, sx, dy, 0, -1, alpha(F.ref('driver'), 0.6), 0.5);
-    LB.add('her straight line', sx, (sy + dy) / 2, -1, 0, C('velocity'), 18, 22);
+    const Rp = R.v * SE, OX = X0 + Rp, OY = Y0;
+    ctx.save(); ctx.beginPath(); ctx.rect(PL, PT, PR - PL, PB - PT); ctx.clip();
+    const road = (w, col) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(X0, PB + 20); ctx.lineTo(X0, OY); ctx.arc(OX, OY, Rp, Math.PI, Math.PI * 1.5); ctx.lineTo(PR + 20, OY - Rp); ctx.stroke(); };
+    road(222, PAL.rule); road(216, PAL.soft);
+    const sx = X0 - D0 * SE;
+    line(ctx, sx, Y0, sx, PT, alpha(PAL.ink, 0.55), 2.5, [10, 9]);
+    const car = [OX - Rp * Math.cos(a), OY - Rp * Math.sin(a)], out = [-Math.cos(a), -Math.sin(a)], fwd = [Math.sin(a), -Math.cos(a)];
+    if (OX < PR - 30) { dot(ctx, OX, OY, C('position'), true, 6); }
+    line(ctx, OX, OY, car[0], car[1], C('position'), 2.5, [5, 8]);
+    dot(ctx, sx, Y0, cd, false, 7);
+    carTop(ctx, car[0], car[1], a, cc, SE);
+    const dr = [car[0] + out[0] * (D0 + s) * SE + fwd[0] * -3, car[1] + out[1] * (D0 + s) * SE + fwd[1] * -3];
+    F.personTop(ctx, dr[0], dr[1], 0.6, a - Math.PI / 2, cd);
+    /* the road's push on the car, drawn from the hood so that it clears the door's push on the driver */
+    const hood = [car[0] + fwd[0] * 1.5 * SE, car[1] + fwd[1] * 1.5 * SE];
+    arrow(ctx, hood[0], hood[1], hood[0] - out[0] * L, hood[1] - out[1] * L, cf, 5);
+    if (held) arrow(ctx, dr[0] - out[0] * 19, dr[1] - out[1] * 19, dr[0] - out[0] * (19 + 0.62 * L), dr[1] - out[1] * (19 + 0.62 * L), cf, 5);
+    ctx.restore();
+    LB.block(car[0] - 138, car[1] - 138, car[0] + 138, car[1] + 138);
+    LB.add('the road’s push on the car', hood[0] - out[0] * L, hood[1] - out[1] * L, -out[0], -out[1], cf, 21, 20);
+    if (held) LB.add('the door’s push on her', dr[0] - out[0] * (19 + 0.62 * L), dr[1] - out[1] * (19 + 0.62 * L), -fwd[0], -fwd[1], cf, 21, 24);
+    LB.add('her straight line', sx, PT + 40, -1, 0, PAL.ink, 21, 16);
+    { const m = Math.min(0.5, (PR - 60 - car[0]) / Math.max(1, OX - car[0]) * 0.6), mx = car[0] + (OX - car[0]) * m, my = car[1] + (OY - car[1]) * m;
+      if (a < 1.2) LB.add('r = ' + fmt(R.v, 0) + ' m', mx, my, fwd[0] * -1, fwd[1] * -1, C('position'), 21, 20); }
+    if (OX < PR - 30) LB.add('center of the bend', OX, OY, 0, 1, PAL.ink, 20, 24);
     LB.flush();
+    hits = [{ x: px, y: py, r: 30, name: 'the driver, on a slick seat' }, { x: CX - 35, y: CYC - 50, r: 20, name: 'the steering wheel' }, { x: CX + 40, y: CYC + 10, r: 40, name: 'the bench seat' },
+      { x: dr[0], y: dr[1], r: 18, name: 'the driver' }, { x: car[0], y: car[1], r: 60, name: 'the car' }, { x: sx, y: Y0, r: 12, name: 'where she was when the bend began' }];
 
-    headline(ctx, 'The car has come ' + fmt(a * DEG, 0) + '° round the bend, and the driver ' + fmt(V.v * t, 1) + ' m in a straight line.');
-    readout(d.readout, `\\kdtheta = \\frac{\\kv\\kt}{\\kr} = \\frac{(${fmt(V.v, 0)}\\ \\text{m/s})(${fmt(t, 2)}\\ \\text{s})}{${fmt(R.v, 0)}\\ \\text{m}} = ${fmt(a, 2)}\\ \\text{rad} = ${fmt(a * DEG, 0)}^\\circ`);
+    headline(ctx, held
+      ? 'The door reached her ' + fmt(aC * DEG, 0) + '° into the turn. Now it pushes her round the bend with the car.'
+      : 'The car has turned ' + fmt(a * DEG, 0) + '° to the right. She has kept to her straight line, and the door has come ' + fmt(s * 100, 0) + ' cm toward her.');
+    readout(d.readout, `\\kac = \\frac{\\kv^2}{\\kr} = \\frac{(${fmt(V.v, 1)}\\ \\text{m/s})^2}{${fmt(R.v, 0)}\\ \\text{m}} = ${fmt(ac, 1)}\\ \\text{m/s}^2 = ${fmt(ac / G, 2)}\\,\\kg`,
+      'In the car she seems to be pushed toward the door with ' + fmt(ac / G, 2) + ' of her weight.');
   }
   register(d.fig, { update: (dt) => cy.step(dt, () => T() / 5), draw });
 })();
 
 /* =====================================================================
-   FIGURE 6.13 + 6.15: the merry-go-round, drawn twice on one clock. From
-   the ground, a real force holds the rider on his circle, an unshaded
-   rider leaves along the tangent, and the ball runs straight to the rim.
-   On the boards, the rider sits still under an outward fictitious force
-   and the ball's trail curves to the right. The ball crosses the boards
-   while the clock runs, so the figure moves.
+   FIGURE 6.13: the rider on the merry-go-round, the same instants in two
+   frames. One rider holds on; a second lets go as the clock starts. In
+   Earth's frame the first is pulled round his circle by his grip and the
+   second leaves along the tangent with no net force on him. On the
+   boards the first stands still, his grip against the centrifugal force,
+   and the second seems flung outward. 130 units to the meter in both.
 ===================================================================== */
 (function () {
-  const d = sim('sim-merry', 800);
-  const W = ctl(d.controls, { label: '\\kw', cls: 'angular-rate', min: 0.3, max: 2, step: 0.05, value: 1, unit: 'rad/s', dec: 2, onInput: reset, aria: 'angular velocity' });
-  const RR = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.6, max: 2.8, step: 0.1, value: 2.2, unit: 'm', dec: 1, onInput: reset, aria: 'radius of the rider’s circle' });
-  const V = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 1, max: 6, step: 0.1, value: 3, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed of the ball' });
-  const RD = 3;                                               /* the boards reach 3.00 m from the middle */
+  const d = sim('sim-merry', 830);
+  const W = ctl(d.controls, { label: '\\kw', cls: 'angular-rate', min: 0.5, max: 2.5, step: 0.1, value: 2, unit: 'rad/s', dec: 1, onInput: reset, aria: 'angular velocity of the merry-go-round' });
+  const RR = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.5, max: 1.5, step: 0.05, value: 1.2, unit: 'm', dec: 2, onInput: reset, aria: 'distance of the riders from the center' });
+  const RD = 1.5, U = 150, LX = 350, RX = 1050, CY = 488, OUT = 2.1;   /* the boards reach 1.50 m; the clock stops when the rider who let go is 2.1 m out */
+  const phiEnd = () => Math.sqrt((OUT / RR.v) ** 2 - 1);
+  const T = () => phiEnd() / W.v;
+  const cy = cycle(T, 1.2);
+  function reset() { cy.reset(); }
+  let hits = [];
+  F.hover(d.stage, () => hits);
+  /* a rider at (x, y) meters from the center of the disc at cx, facing the direction `face` (radians, counterclockwise) */
+  function rider(ctx, cx, x, y, face, color, post) {
+    const X = cx + U * x, Y = CY - U * y;
+    if (post) { const qx = cx + U * post[0], qy = CY - U * post[1], nx = -Math.sin(face), ny = -Math.cos(face);
+      line(ctx, qx + nx * 30, qy + ny * 30, qx - nx * 30, qy - ny * 30, PAL.muted, 6);
+      F.personTop(ctx, X, Y, 0.95, -face, color, [{ x: qx - nx * 21, y: qy - ny * 21 }, { x: qx + nx * 21, y: qy + ny * 21 }]);
+    } else F.personTop(ctx, X, Y, 0.95, -face, color);
+    return [X, Y];
+  }
+  function draw() {
+    const { ctx } = begin(d.c);
+    const t = cy.now(), phi = W.v * t, r = RR.v, ac = r * W.v * W.v, L = 20 + 14 * ac;
+    const cb = F.ref('boards'), c1 = F.ref('rider'), c2 = F.ref('free-rider'), cf = C('force');
+    panelTitle(ctx, 'On the merry-go-round', LX, 124);
+    panelTitle(ctx, 'In Earth’s frame', RX, 124);
+    divider(ctx, 700, 146, 812);
+    const LB = labeller(ctx, 830); LB.block(0, 0, 1400, 142);
+    const PO = 0.4;   /* the rail he holds is this far in from him */
+
+    /* ---- right: Earth's frame. The boards turn, the grip pulls one rider round, the other goes straight ---- */
+    disc(ctx, RX, CY, RD * U, phi, cb);
+    curl(ctx, RX, CY, RD * U + 26, C('angular-rate'));
+    text(ctx, 'ω', RX, CY - RD * U - 52, C('angular-rate'), { size: 24, weight: 600, align: 'center' });
+    const fx = r, fy = r * phi;                                  /* the rider who let go, over the ground */
+    line(ctx, RX + U * r, CY, RX + U * r, CY - U * r * phiEnd(), alpha(c2, 0.45), 2.5, [9, 9]);
+    line(ctx, RX + U * r, CY, RX + U * fx, CY - U * fy, c2, 3.5);
+    line(ctx, RX, CY, RX + U * r * Math.cos(phi), CY - U * r * Math.sin(phi), C('position'), 2.5, [5, 8]);
+    const pf = rider(ctx, RX, fx, fy, Math.PI, alpha(c2, 0.75));
+    const ph = rider(ctx, RX, r * Math.cos(phi), r * Math.sin(phi), phi + Math.PI, c1, [(r - PO) * Math.cos(phi), (r - PO) * Math.sin(phi)]);
+    { const ux = -Math.cos(phi), uy = Math.sin(phi);
+      const ox = uy * 34, oy = -ux * 34;                      /* the arrow runs beside his arms, not over them */
+      arrow(ctx, ph[0] + ox, ph[1] + oy, ph[0] + ox + ux * L, ph[1] + oy + uy * L, cf, 5);
+      LB.block(ph[0] - 36, ph[1] - 36, ph[0] + 36, ph[1] + 36); LB.block(pf[0] - 36, pf[1] - 36, pf[0] + 36, pf[1] + 36);
+      LB.add('the pull of his grip', ph[0] + ox + ux * L, ph[1] + oy + uy * L, ux, uy, cf, 21, 22);
+      LB.add('he let go: F_{net} = 0', pf[0], pf[1], 1, 0, c2, 21, 44);
+      LB.add('r = ' + fmt(r, 2) + ' m', RX + U * r * 0.45 * Math.cos(phi), CY - U * r * 0.45 * Math.sin(phi), -uy, ux, C('position'), 21, 20); }
+    dot(ctx, RX, CY, PAL.muted, true, 6);
+
+    /* ---- left: the boards' own frame. The same two riders at the same instant, turned back through φ ---- */
+    disc(ctx, LX, CY, RD * U, 0, cb);
+    ctx.save(); ctx.strokeStyle = c2; ctx.lineWidth = 3.5; ctx.beginPath();
+    const n = 80; let bx = r, by = 0;
+    for (let i = 0; i <= n; i++) { const p = (phi * i) / n; bx = r * (Math.cos(p) + p * Math.sin(p)); by = r * (p * Math.cos(p) - Math.sin(p)); if (i) ctx.lineTo(LX + U * bx, CY - U * by); else ctx.moveTo(LX + U * bx, CY - U * by); }
+    ctx.stroke(); ctx.restore();
+    line(ctx, LX, CY, LX + U * r, CY, C('position'), 2.5, [5, 8]);
+    const qf = rider(ctx, LX, bx, by, Math.PI - phi, alpha(c2, 0.75));
+    const qh = rider(ctx, LX, r, 0, Math.PI, c1, [r - PO, 0]);
+    arrow(ctx, qh[0] + 3, qh[1] - 40, qh[0] + 3 + L, qh[1] - 40, cf, 5);
+    arrow(ctx, qh[0] - 3, qh[1] - 40, qh[0] - 3 - L, qh[1] - 40, cf, 5);
+    LB.block(qh[0] - 36, qh[1] - 36, qh[0] + 36, qh[1] + 36); LB.block(qf[0] - 36, qf[1] - 36, qf[0] + 36, qf[1] + 36);
+    LB.add('centrifugal force', qh[0] + 3 + L * 0.7, qh[1] - 40, 0.35, -1, cf, 21, 24);
+    LB.add('the pull of his grip', qh[0] - 3 - L * 0.7, qh[1] - 40, -0.35, -1, cf, 21, 24);
+    if (phi > 0.25) LB.add('he let go', qf[0], qf[1], 0, 1, c2, 21, 44);
+    dot(ctx, LX, CY, PAL.muted, true, 6);
+    LB.flush();
+    hits = [{ x: ph[0], y: ph[1], r: 30, name: 'the rider holding on to a rail' }, { x: pf[0], y: pf[1], r: 30, name: 'the rider who let go' },
+      { x: qh[0], y: qh[1], r: 30, name: 'the rider holding on to a rail' }, { x: qf[0], y: qf[1], r: 30, name: 'the rider who let go' },
+      { x: LX, y: CY, r: 60, name: 'the merry-go-round, at rest in its own frame' }, { x: RX, y: CY, r: 60, name: 'the merry-go-round, turning counterclockwise' }];
+
+    headline(ctx, 'The boards have turned ' + fmt(phi * DEG, 0) + '°. The rider who let go has kept a straight line over the ground and is ' + fmt(r * (Math.hypot(1, phi) - 1), 2) + ' m farther from the center.');
+    readout(d.readout, `\\kac = \\kr\\kw^2 = (${fmt(r, 2)}\\ \\text{m})(${fmt(W.v, 1)}\\ \\text{rad/s})^2 = ${fmt(ac, 1)}\\ \\text{m/s}^2 = ${fmt(ac / G, 2)}\\,\\kg`,
+      'To stay on, he pulls toward the center with ' + fmt(ac / G, 2) + ' of his weight.');
+  }
+  register(d.fig, { update: (dt) => cy.step(dt, () => T() / 5), draw });
+})();
+
+/* =====================================================================
+   FIGURE 6.15: the ball slid from the center toward the mark B on the
+   rim, the same instants in two frames. In Earth's frame the ball runs
+   straight to where B was and the boards turn under it. On the boards
+   the trail curves to the right of the line to B, and whoever rides
+   there invents the Coriolis force to explain it. 170 units to the meter.
+===================================================================== */
+(function () {
+  const d = sim('sim-ball', 810);
+  const W = ctl(d.controls, { label: '\\kw', cls: 'angular-rate', min: 0.2, max: 2, step: 0.1, value: 1, unit: 'rad/s', dec: 1, onInput: reset, aria: 'angular velocity of the merry-go-round' });
+  const V = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 1, max: 6, step: 0.5, value: 3, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed of the ball' });
+  const RD = 1.5, U = 170, LX = 350, RX = 1050, CY = 478, RP = RD * U;
   const T = () => RD / V.v;
   const cy = cycle(T, 1.2);
   function reset() { cy.reset(); }
-  const LX = 370, RX = 1030, CY = 450, RP = 250, S = RP / RD, A0 = Math.PI / 4;   /* the rider starts a quarter turn round from the line to B */
+  let hits = [];
+  F.hover(d.stage, () => hits);
   function draw() {
     const { ctx } = begin(d.c);
-    const t = cy.now(), phi = W.v * t, br = Math.min(RD, V.v * t);
-    panelTitle(ctx, 'From the ground', LX, 98);
-    panelTitle(ctx, 'On the boards', RX, 98);
-    divider(ctx, 700, 128, 762);
+    const t = cy.now(), phi = W.v * t, s = V.v * t, end = W.v * T();
+    const cb = F.ref('boards'), cball = F.ref('ball'), cf = C('force');
+    panelTitle(ctx, 'On the merry-go-round', LX, 124);
+    panelTitle(ctx, 'In Earth’s frame', RX, 124);
+    divider(ctx, 700, 146, 790);
+    const LB = labeller(ctx, 810); LB.block(0, 0, 1400, 142);
 
-    /* ---- left: Earth's frame ---- */
-    disc(ctx, LX, CY, RP, phi, F.ref('boards'));
-    curl(ctx, LX, CY, RP + 30, C('angular-rate'));
-    text(ctx, 'ω', LX, CY - RP - 54, C('angular-rate'), { weight: 600, align: 'center' });
-    /* the unshaded rider: no net force on him, so he keeps the tangent he was on */
-    const rr = RR.v * S, c0 = Math.cos(A0), s0 = Math.sin(A0);
-    const gx0 = LX + rr * c0, gy0 = CY - rr * s0;
-    const cap = Math.max(0, Math.min(1.2 * RP, (gy0 - 168) / c0, (gx0 - 70) / s0));
-    const glen = Math.min(cap, rr * W.v * t), gx = gx0 - glen * s0, gy = gy0 - glen * c0;
-    const LB = labeller(ctx, 800); LB.block(0, 0, 1400, 90);
-    /* the two centers and their A marks keep the labels off them */
-    for (const X of [LX, RX]) { LB.block(X - 40, CY - 12, X + 12, CY + 44); }
-    line(ctx, gx0, gy0, gx, gy, PAL.muted, 2, [8, 8]);
-    ctx.save(); ctx.globalAlpha = 0.45; personTop(ctx, gx, gy, -s0, -c0, F.ref('free-rider'), 0.7); ctx.restore();
-    LB.add('F_net = 0', gx, gy, -c0, s0, F.ref('free-rider'), 17, 26);
-    /* the rider, held on his circle by a real force toward the middle */
-    const rx = LX + rr * Math.cos(phi + A0), ry = CY - rr * Math.sin(phi + A0);
-    line(ctx, LX, CY, rx, ry, C('position'), 2, [8, 8]);
-    personTop(ctx, rx, ry, -Math.sin(phi + A0), -Math.cos(phi + A0), F.ref('rider'), 0.7);
-    { const hx = rx + (LX - rx) * 0.46, hy = ry + (CY - ry) * 0.46; arrow(ctx, rx, ry, hx, hy, C('force'), 5); LB.add('he must hang on', hx, hy, (LX - rx) / rr, (CY - ry) / rr, C('force'), 17, 22); }
-    /* the ball, dead straight over the ground */
-    line(ctx, LX, CY, LX + br * S, CY, C('velocity'), 5);
-    dot(ctx, LX + br * S, CY, F.ref('ball'), true, 10);
-    dot(ctx, LX, CY, PAL.muted, false, 8);
-    text(ctx, 'A', LX - 10, CY + 28, PAL.ink, { size: 20, weight: 600, align: 'right' });
-    dot(ctx, LX + RP, CY, PAL.muted, false, 9);
-    text(ctx, 'B', LX + RP + 8, CY + 26, PAL.muted, { size: 20, weight: 600 });
-    const bx = LX + RP * Math.cos(phi), by = CY - RP * Math.sin(phi);
-    dot(ctx, bx, by, PAL.ink, false, 10);
-    LB.add('B′', bx, by, Math.cos(phi), -Math.sin(phi), PAL.ink, 20, 22);
+    /* ---- right: Earth's frame. The ball runs straight; the boards carry B on round ---- */
+    disc(ctx, RX, CY, RP, phi, cb);
+    ctx.save(); ctx.fillStyle = alpha(PAL.ink, 0.13); ctx.beginPath(); ctx.moveTo(RX, CY); ctx.arc(RX, CY, RP - 2, 0, -phi, true); ctx.closePath(); ctx.fill(); ctx.restore();
+    curl(ctx, RX, CY, RP + 26, C('angular-rate'));
+    text(ctx, 'ω', RX, CY - RP - 52, C('angular-rate'), { size: 24, weight: 600, align: 'center' });
+    line(ctx, RX, CY, RX + RP, CY, alpha(PAL.ink, 0.5), 2.5, [9, 9]);
+    line(ctx, RX, CY, RX + s * U, CY, cball, 5);
+    dot(ctx, RX + RP, CY, PAL.panel, true, 9); dot(ctx, RX + RP, CY, PAL.ink, false, 9);
+    const bx = RX + RP * Math.cos(phi), by = CY - RP * Math.sin(phi);
+    dot(ctx, bx, by, PAL.ink, true, 9);
+    dot(ctx, RX + s * U, CY, cball, true, 12);
+    dot(ctx, RX, CY, PAL.ink, true, 6);
+    text(ctx, 'A', RX - 14, CY + 26, PAL.ink, { size: 24, weight: 600, align: 'right' });
+    LB.block(RX - 44, CY - 4, RX + 6, CY + 44);
+    LB.add('B', bx, by, Math.cos(phi), -Math.sin(phi), PAL.ink, 24, 24);
+    if (phi * DEG > 9) LB.add('where B was', RX + RP, CY, 0.4, 1, PAL.ink, 21, 30);
+    if (phi * DEG > 12) text(ctx, fmt(phi * DEG, 0) + '°', RX + RP * 0.62 * Math.cos(phi / 2), CY - RP * 0.62 * Math.sin(phi / 2), PAL.ink, { size: 21, weight: 600, align: 'center' });
+    text(ctx, 'The ball runs straight, and nothing pushes it sideways.', RX, CY + RP + 44, PAL.ink, { size: 21, align: 'center' });
 
-    /* ---- right: the boards' own frame ---- */
-    disc(ctx, RX, CY, RP, 0, F.ref('boards'));
-    const qx = RX + rr * Math.cos(A0), qy = CY - rr * Math.sin(A0);
-    line(ctx, RX, CY, RX + RP, CY, PAL.muted, 2, [8, 8]);
-    personTop(ctx, qx, qy, -Math.sin(A0), -Math.cos(A0), F.ref('rider'), 0.7);
-    const ax2 = qx + 78 * Math.cos(A0), ay2 = qy - 78 * Math.sin(A0);
-    arrow(ctx, qx, qy, ax2, ay2, C('force'), 5);
-    LB.add('centrifugal force', ax2, ay2, Math.cos(A0), -Math.sin(A0), C('force'), 17, 22);
-    /* the ball's trail in the dust: straight over the ground, curved to the right here */
-    ctx.save(); ctx.strokeStyle = C('velocity'); ctx.lineWidth = 5; ctx.beginPath();
-    const n = 120;
-    for (let i = 0; i <= n; i++) { const s = (br * i) / n, ang = -W.v * (s / V.v), ex = RX + s * S * Math.cos(ang), ey = CY - s * S * Math.sin(ang); if (i) ctx.lineTo(ex, ey); else ctx.moveTo(ex, ey); }
+    /* ---- left: the boards' frame. B stays put and the trail bends to the right ---- */
+    disc(ctx, LX, CY, RP, 0, cb);
+    line(ctx, LX, CY, LX + RP, CY, alpha(PAL.ink, 0.5), 2.5, [9, 9]);
+    ctx.save(); ctx.strokeStyle = cball; ctx.lineWidth = 5; ctx.beginPath();
+    const n = 100;
+    for (let i = 0; i <= n; i++) { const q = (s * i) / n, an = -(W.v * q) / V.v, ex = LX + q * U * Math.cos(an), ey = CY - q * U * Math.sin(an); if (i) ctx.lineTo(ex, ey); else ctx.moveTo(ex, ey); }
     ctx.stroke(); ctx.restore();
-    const ea = -W.v * t, hx = RX + br * S * Math.cos(ea), hy = CY - br * S * Math.sin(ea);
-    dot(ctx, hx, hy, F.ref('ball'), true, 10);
-    dot(ctx, RX, CY, PAL.muted, false, 8);
-    text(ctx, 'A', RX - 10, CY + 28, PAL.ink, { size: 20, weight: 600, align: 'right' });
-    dot(ctx, RX + RP, CY, PAL.ink, false, 10);
-    text(ctx, 'B', RX + RP + 24, CY + 22, PAL.ink, { size: 20, weight: 600 });
-    text(ctx, 'the trail in the dust curves to the right', RX, CY + RP + 48, PAL.muted, { size: 18, align: 'center' });
+    const hx = LX + s * U * Math.cos(-phi), hy = CY - s * U * Math.sin(-phi);
+    /* the ball's velocity on the boards, v outward and ωs backward, and the Coriolis force to its right */
+    const vr = V.v, vt = -W.v * s, er = [Math.cos(-phi), Math.sin(-phi)], et = [-er[1], er[0]];
+    const vx = vr * er[0] + vt * et[0], vy = vr * er[1] + vt * et[1], sp = Math.hypot(vx, vy), LC = 22 + 5 * 2 * W.v * sp;
+    const cxh = hx + (vy / sp) * (14 + LC), cyh = hy + (vx / sp) * (14 + LC);       /* right of (vx, vy), on a canvas whose y runs down */
+    if (t < T() - 1e-6 && t > 0) { arrow(ctx, hx + (vy / sp) * 14, hy + (vx / sp) * 14, cxh, cyh, cf, 5); LB.add('Coriolis force', cxh, cyh, vy / sp, vx / sp, cf, 21, 22); }
+    dot(ctx, LX + RP, CY, PAL.ink, true, 9);
+    dot(ctx, hx, hy, cball, true, 12);
+    dot(ctx, LX, CY, PAL.ink, true, 6);
+    text(ctx, 'A', LX - 14, CY - 24, PAL.ink, { size: 24, weight: 600, align: 'right' });
+    LB.block(LX - 44, CY - 44, LX + 6, CY + 4);
+    LB.add('B', LX + RP, CY, 1, 0, PAL.ink, 24, 24);
+    text(ctx, 'Its trail on the boards bends to the right of the line to B.', LX, CY + RP + 44, PAL.ink, { size: 21, align: 'center' });
     LB.flush();
+    hits = [{ x: hx, y: hy, r: 22, name: 'the ball' }, { x: RX + s * U, y: CY, r: 22, name: 'the ball' }, { x: RX + RP, y: CY, r: 16, name: 'where the mark B was when the ball set off' },
+      { x: bx, y: by, r: 16, name: 'B, a mark on the rim' }, { x: LX + RP, y: CY, r: 16, name: 'B, a mark on the rim' }, { x: LX, y: CY, r: 16, name: 'A, the center, where the ball starts' }, { x: RX, y: CY, r: 16, name: 'A, the center, where the ball starts' }];
 
-    headline(ctx, 'In the ' + fmt(T(), 2) + ' s the ball takes to cross, the boards turn ' + fmt(W.v * T() * DEG, 0) + '° and its trail bends that far.');
-    readout(d.readout, `\\kt = \\frac{${fmt(RD, 2)}\\ \\text{m}}{\\kv} = \\frac{${fmt(RD, 2)}\\ \\text{m}}{${fmt(V.v, 2)}\\ \\text{m/s}} = ${fmt(T(), 2)}\\ \\text{s},\\qquad \\kw\\kt = ${fmt(W.v * T(), 2)}\\ \\text{rad} = ${fmt(W.v * T() * DEG, 0)}°`);
+    headline(ctx, 'The ball takes ' + fmt(T(), 2) + ' s to cross. The boards turn ' + fmt(end * DEG, 0) + '° under it, and its trail meets the rim that far to the right of B.');
+    readout(d.readout, `\\kt = \\frac{\\kr}{\\kv} = \\frac{${fmt(RD, 2)}\\ \\text{m}}{${fmt(V.v, 1)}\\ \\text{m/s}} = ${fmt(T(), 2)}\\ \\text{s} \\\\ \\kdtheta = \\kw\\kt = (${fmt(W.v, 1)}\\ \\text{rad/s})(${fmt(T(), 2)}\\ \\text{s}) = ${fmt(end, 2)}\\ \\text{rad} = ${fmt(end * DEG, 0)}^\\circ`);
   }
   register(d.fig, { update: (dt) => cy.step(dt, () => T() / 5), draw });
 })();
 
 /* =====================================================================
-   FIGURE 6.14: the centrifuge. From the ground, the tangent along which
-   a particle's inertia would carry it and the real force from the wall
-   of the tube; in the tube's own frame, the particles pressed to the
-   outer end. A rotor at 200 rad/s turns thirty-two times a second, so
-   there is no honest way to animate it and none is drawn: the figure
-   answers its sliders, registers no cycle and takes no transport.
+   SIM: the winds round a low or a high, at a latitude the reader sets.
+   The pressure difference pushes the air straight in (or out), friction
+   holds it back, and the Coriolis force turns it to the right of its
+   motion north of the equator and to the left south of it. With the
+   three in balance the air crosses each circle about the center at one
+   angle, tan α = f/k, so its track is an equiangular spiral:
+   f = 2ω sin(latitude), ω = 7.27 × 10⁻⁵ rad/s, and k = 5 × 10⁻⁵ per
+   second for the friction, a value that gives the 20° to 30° between
+   surface winds and isobars seen at middle latitudes.
 ===================================================================== */
 (function () {
-  const d = sim('sim-centrifuge', 600);
-  const W = ctl(d.controls, { label: '\\kw', cls: 'angular-rate', min: 20, max: 400, step: 5, value: 200, unit: 'rad/s', dec: 0, aria: 'angular velocity' });
-  const R = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.05, max: 0.3, step: 0.005, value: 0.15, unit: 'm', dec: 3, aria: 'radius of the tube' });
-  const G = 9.8, AX = 270, AY = 350;
-  function draw() {
-    const { ctx } = begin(d.c);
-    const ac = R.v * W.v * W.v, ratio = ac / G;
-    panelTitle(ctx, 'From the ground', 380, 96);
-    panelTitle(ctx, 'In the tube’s frame of reference', 1035, 96);
-    divider(ctx, 700, 126, 512);
-
-    /* ---- left: the rotor seen from above ---- */
-    const Rp = 85 + 340 * (R.v - 0.05);                       /* 0.05 m to 0.30 m across 85 to 170 logical units */
-    ctx.save(); ctx.strokeStyle = PAL.rule; ctx.lineWidth = 2; ctx.setLineDash([12, 12]); ctx.beginPath(); ctx.arc(AX, AY, Rp, 0, TAU); ctx.stroke(); ctx.restore();
-    curl(ctx, AX, AY, Rp + 34, C('angular-rate'));
-    text(ctx, 'ω', AX, AY - Rp - 52, C('angular-rate'), { weight: 600, align: 'center' });
-    line(ctx, AX, AY, AX + Rp, AY, PAL.muted, 5);
-    dot(ctx, AX, AY, PAL.muted, true, 8);
-    text(ctx, 'the axis', AX - 18, AY, PAL.muted, { size: 17, align: 'right' });
-    text(ctx, 'r = ' + fmt(R.v, 3) + ' m', AX + Rp * 0.5, AY - 46, C('position'), { size: 18, weight: 600, align: 'center', bg: PAL.bg });
-    tube(ctx, AX + Rp - 30, AY, 1, 0, 126, 30, F.ref('tube'));
-    const qx = AX + Rp + 40, qy = AY;
-    line(ctx, qx, qy + 66, qx, qy - 130, PAL.muted, 2, [10, 10]);
-    text(ctx, 'inertia carries it along the tangent', qx, qy + 94, PAL.muted, { size: 17, align: 'center', bg: PAL.bg });
-    dot(ctx, qx, qy, F.ref('particles'), true, 9);
-    arrow(ctx, qx, qy, qx - 74, qy, C('force'), 5);
-    text(ctx, 'the wall’s real force', qx - 37, qy + 54, C('force'), { size: 17, weight: 600, align: 'center', bg: PAL.bg });
-
-    /* ---- right: the tube as the sample meets it ---- */
-    const TX = 1035, TY = 150, TL = 320;
-    tube(ctx, TX, TY, 0, 1, TL, 52, F.ref('tube'));
-    ctx.save(); ctx.fillStyle = PAL.soft; ctx.beginPath(); ctx.rect(TX - 48, TY + 6, 96, TL - 12); ctx.fill(); ctx.restore();
-    const pellet = Math.min(0.46, 0.1 + 0.14 * Math.log10(Math.max(2, ratio)));
-    ctx.save(); ctx.fillStyle = alpha(PAL.ink, 0.3); ctx.beginPath(); ctx.rect(TX - 48, TY + TL - 24 - pellet * TL, 96, pellet * TL); ctx.fill(); ctx.restore();
-    for (let i = 0; i < 12; i++) { const fr = ((i * 7) % 12) / 12, yy = TY + TL - 40 - fr * fr * (TL - 90); dot(ctx, TX - 32 + ((i * 23) % 66), yy, F.ref('particles'), true, 6); }
-    arrow(ctx, TX + 90, TY + 56, TX + 90, TY + TL - 34, C('force'), 5);
-    text(ctx, 'centrifugal force', TX + 104, TY + TL / 2 - 12, C('force'), { size: 18, weight: 600 });
-    text(ctx, 'with no physical origin', TX + 104, TY + TL / 2 + 16, PAL.muted, { size: 17 });
-    text(ctx, 'the axis is this way', TX, TY - 26, PAL.muted, { size: 17, align: 'center' });
-
-    /* the ladder of accelerations, in multiples of g */
-    const LL = 200, LR = 1200, LY = 540, X = (u) => LL + ((LR - LL) * Math.log10(u)) / 4;
-    line(ctx, LL, LY, LR, LY, PAL.muted, 3);
-    for (let e = 0; e <= 4; e++) { const xx = X(Math.pow(10, e)); line(ctx, xx, LY - 9, xx, LY + 9, PAL.muted, 2); text(ctx, e === 0 ? '1 g' : '10' + sup(e) + ' g', xx, LY + 30, PAL.muted, { size: 17, align: 'center' }); }
-    const mark = X(Math.min(10000, Math.max(1, ratio)));
-    dot(ctx, mark, LY, C('acceleration'), true, 10);
-    text(ctx, fmt(ratio, 0) + ' g', mark, LY - 28, C('acceleration'), { size: 18, weight: 600, align: 'center', bg: PAL.bg });
-
-    headline(ctx, 'At ' + fmt(W.v, 0) + ' rad/s, ' + fmt(R.v, 3) + ' m from the axis, the tube’s contents are accelerated at ' + fmt(ratio, 0) + ' g.');
-    readout(d.readout, `\\kac = \\kr\\kw^2 = (${fmt(R.v, 3)}\\ \\text{m})(${fmt(W.v, 0)}\\ \\text{rad/s})^2 = ${sciTex(ac, 2)}\\ \\text{m/s}^2 = ${fmt(ratio, 0)}\\,\\kg`);
-  }
-  register(d.fig, { update: () => {}, draw });
-})();
-
-/* =====================================================================
-   SIM: the winds round a low, once in each hemisphere. Air flows in from
-   every side and is turned to the right of its motion in the north and
-   to the left in the south, so the inward winds become a circulation.
-   The parcels travel while the clock runs, so the figure moves.
-===================================================================== */
-(function () {
-  const d = sim('sim-cyclone', 780);
-  const R = ctl(d.controls, { label: '\\kr', cls: 'position', min: 50, max: 2000, step: 50, value: 1000, unit: 'km', dec: 0, onInput: reset, aria: 'radius of the weather system' });
-  const V = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 5, max: 40, step: 1, value: 20, unit: 'm/s', dec: 0, onInput: reset, aria: 'wind speed' });
-  const FC = 1.0e-4;                                          /* Earth turns a moving parcel about this many radians each second */
-  const cy = cycle(() => 1, 1.2);
+  const d = sim('sim-cyclone', 800);
+  const LAT = ctl(d.controls, { label: '\\text{latitude}', cls: '', key: 'latitude', min: -70, max: 70, step: 5, value: 30, unit: '°', dec: 0, onInput: reset, aria: 'latitude, north positive',
+    fmt: (v) => (v === 0 ? 'equator' : Math.abs(v) + '° ' + (v > 0 ? 'N' : 'S')), detents: [-30, 0, 30] });
+  const K = F.choice(d.controls, { label: '\\text{pressure at the center}', options: [{ value: 'low', label: 'low' }, { value: 'high', label: 'high' }], value: 'low', aria: 'pressure at the center', onInput: reset });
+  const OM = 7.27e-5, KF = 5e-5, EYE = 0.1;
+  const cy = cycle(() => 1, 1.4);
   function reset() { cy.reset(); }
-  const LX = 370, RX = 1030, CY = 460, RP = 240, EYE = 0.08;
-  const secs = () => (R.v * 1000) / V.v;
-  /* the angle Earth turns a parcel through on its way in, which is the angle the drawn track sweeps
-     about the low. The track is a logarithmic spiral whose whole sweep is that angle, so 2000 km and
-     1000 km draw different spirals; four complete turns is as tight a spiral as the drawing can
-     hold, and past that the headline says the drawing has stopped following. */
-  const turnOf = () => FC * secs();
-  const TURN_MAX = 8 * Math.PI;
-  const sweepOf = () => Math.min(TURN_MAX, turnOf());
-  function at(cx, sweep, a0, sgn, tau) {
-    const rho = 1 - (1 - EYE) * tau, ph = a0 + sgn * sweep * (Math.log(1 / rho) / Math.log(1 / EYE));
-    return [cx + RP * rho * Math.cos(ph), CY - RP * rho * Math.sin(ph)];
-  }
-  function panel(ctx, cx, sgn, title) {
-    const ang = sweepOf(), tau = cy.now();
-    panelTitle(ctx, title, cx, 130);
-    ctx.save(); ctx.strokeStyle = PAL.rule; ctx.lineWidth = 2; ctx.setLineDash([12, 12]); ctx.beginPath(); ctx.arc(cx, CY, RP, 0, TAU); ctx.stroke(); ctx.restore();
-    ctx.save(); ctx.fillStyle = alpha(PAL.ink, 0.1); ctx.beginPath(); ctx.arc(cx, CY, 40, 0, TAU); ctx.fill(); ctx.restore();
-    for (let q = 0; q < 4; q++) {
-      const a0 = (q * TAU) / 4;
-      line(ctx, cx + RP * Math.cos(a0), CY - RP * Math.sin(a0), cx + RP * EYE * Math.cos(a0), CY - RP * EYE * Math.sin(a0), PAL.rule, 2, [10, 10]);
-      ctx.save(); ctx.strokeStyle = C('velocity'); ctx.lineWidth = 5; ctx.beginPath();
-      const n = 220;
-      for (let i = 0; i <= n; i++) { const [x, y] = at(cx, ang, a0, sgn, (tau * i) / n); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
-      ctx.stroke(); ctx.restore();
-      const [hx, hy] = at(cx, ang, a0, sgn, tau), [bx, by] = at(cx, ang, a0, sgn, Math.max(0, tau - 0.01));
-      if (tau > 0.012) arrow(ctx, bx, by, hx, hy, C('velocity'), 5);
-      dot(ctx, cx + RP * Math.cos(a0), CY - RP * Math.sin(a0), PAL.muted, false, 8);
-    }
-    text(ctx, 'LOW', cx, CY, PAL.ink, { size: 18, weight: 600, align: 'center', bg: PAL.bg });
-    /* two lines under each panel, so the two panels' sentences never meet in the middle */
-    text(ctx, sgn > 0 ? 'Each parcel is turned to the right,' : 'Each parcel is turned to the left,', cx, CY + RP + 48, PAL.muted, { size: 18, align: 'center' });
-    text(ctx, sgn > 0 ? 'so the inflow becomes a counterclockwise circulation.' : 'so the inflow becomes a clockwise circulation.', cx, CY + RP + 72, PAL.muted, { size: 18, align: 'center' });
-  }
+  const GX = 225, GY = 440, GR = 165;             /* the globe */
+  const SX = 915, SY = 452, RP = 300;             /* the weather system, north up */
+  let hits = [];
+  F.hover(d.stage, () => hits);
   function draw() {
     const { ctx } = begin(d.c);
-    const t = secs(), turn = FC * t, hours = t / 3600;
-    panel(ctx, LX, 1, 'Northern hemisphere');
-    panel(ctx, RX, -1, 'Southern hemisphere');
-    divider(ctx, 700, 150, 742);
-    const clause = turn < 0.3 ? 'so it blows almost straight in.'
-      : turn < 1.5 ? 'so it spirals in rather than blowing straight in.'
-        : 'so it goes ' + fmt(turn / TAU, 1) + ' times round the low on the way in.';
-    topline(ctx, 'The air takes ' + fmt(hours, 1) + ' h to reach the center, and Earth turns it through ' + fmt(turn, 1) + ' rad on the way, ' + clause
-      + (turn > TURN_MAX ? ' The drawing holds four complete turns and no more.' : ''));
-    readout(d.readout, `\\kt = \\frac{\\kr}{\\kv} = \\frac{${sciTex(R.v * 1000, 2)}\\ \\text{m}}{${fmt(V.v, 0)}\\ \\text{m/s}} = ${sciTex(t, 1)}\\ \\text{s} = ${fmt(hours, 1)}\\ \\text{h},\\quad (10^{-4}\\ \\text{rad/s})\\,\\kt = ${fmt(turn, 1)}\\ \\text{rad}`,
-      'Earth’s rotation turns a moving parcel at about $10^{-4}$ rad each second, which over a street is nothing.');
+    const lat = LAT.v, low = K.value === 'low', f = 2 * OM * Math.sin(lat / DEG), q = f / KF, tau = cy.now();
+    const cw = C('velocity'), cf = C('force'), ca = C('angular-rate');
+    const LB = labeller(ctx, 800); LB.block(0, 0, 1400, 100);
+
+    /* ---- the globe, seen from the side, with the latitude marked ---- */
+    ctx.save(); ctx.fillStyle = PAL.soft; ctx.strokeStyle = PAL.muted; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(GX, GY, GR, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+    line(ctx, GX, GY - GR - 46, GX, GY + GR + 30, PAL.muted, 2, [6, 7]);
+    const lane = (deg, col, w, dash) => { const y = GY - GR * Math.sin(deg / DEG), hw = GR * Math.cos(deg / DEG); ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.ellipse(GX, y, hw, hw * 0.16, 0, 0, Math.PI); ctx.stroke(); ctx.restore(); return y + hw * 0.16; };
+    lane(0, PAL.muted, 2, [8, 7]);
+    const ly = lane(lat, PAL.ink, 3);
+    dot(ctx, GX, ly, PAL.ink, true, 8);
+    text(ctx, 'N', GX + 14, GY - GR - 30, PAL.ink, { size: 21, weight: 600 }); text(ctx, 'S', GX + 14, GY + GR + 24, PAL.ink, { size: 21, weight: 600 });
+    text(ctx, 'equator', GX + GR + 12, GY + 4, PAL.muted, { size: 20 });
+    /* Earth turns toward the east: an arrow across the near side, under the pole */
+    { const y = GY - GR * 0.86, hw = GR * 0.5; ctx.save(); ctx.strokeStyle = ca; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(GX, y, hw, hw * 0.3, 0, Math.PI * 0.85, Math.PI * 0.25, true); ctx.stroke(); ctx.restore();
+      const an = Math.PI * 0.25, ex = GX + hw * Math.cos(an), ey = y + hw * 0.3 * Math.sin(an); arrow(ctx, ex - 16, ey + 7, ex + 1, ey - 2, ca, 3);
+      text(ctx, 'ω', GX - hw - 22, y, ca, { size: 24, weight: 600, align: 'center' }); }
+    text(ctx, lat === 0 ? 'on the equator' : 'at ' + Math.abs(lat) + '° ' + (lat > 0 ? 'north' : 'south'), GX, GY + GR + 74, PAL.ink, { size: 22, weight: 600, align: 'center' });
+    line(ctx, GX + 10, ly, SX - RP - 40, SY, alpha(PAL.ink, 0.3), 2, [4, 8]);
+
+    /* ---- the weather system from above, north at the top ---- */
+    ctx.save(); ctx.strokeStyle = PAL.rule; ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.arc(SX, SY, RP, 0, TAU); ctx.stroke(); ctx.restore();
+    /* a parcel's place when it has covered the fraction u of its way: in from the rim to the eye, or out from the eye to the rim */
+    const at = (a0, u) => { const rho = low ? 1 - (1 - EYE) * u : EYE + (1 - EYE) * u, th = a0 + q * Math.log(low ? 1 / rho : rho / EYE) * (low ? 1 : -1); return [SX + RP * rho * Math.cos(th), SY - RP * rho * Math.sin(th), rho, th]; };
+    const N = 8, heads = [];
+    for (let i = 0; i < N; i++) {
+      const a0 = (i * TAU) / N + TAU / 16;
+      line(ctx, SX + RP * Math.cos(a0), SY - RP * Math.sin(a0), SX + RP * EYE * Math.cos(a0), SY - RP * EYE * Math.sin(a0), alpha(PAL.ink, 0.28), 2, [5, 9]);
+      ctx.save(); ctx.strokeStyle = cw; ctx.lineWidth = 4.5; ctx.lineJoin = 'round'; ctx.beginPath();
+      const n = 140;
+      for (let j = 0; j <= n; j++) { const [x, y] = at(a0, (tau * j) / n); if (j) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+      ctx.stroke(); ctx.restore();
+      const [hx, hy, rho, th] = at(a0, tau);
+      /* the way the parcel is heading: along the spiral, in (or out) and round */
+      const rad = low ? -1 : 1, er = [Math.cos(th), -Math.sin(th)], et = [-Math.sin(th), -Math.cos(th)];
+      let ux = rad * (er[0] - q * et[0]), uy = rad * (er[1] - q * et[1]); const un = Math.hypot(ux, uy); ux /= un; uy /= un;
+      if (tau > 0.02) arrow(ctx, hx - ux * 22, hy - uy * 22, hx, hy, cw, 4.5);
+      heads.push([hx, hy, ux, uy, rho]);
+    }
+    /* the Coriolis force on each parcel: square to its motion, to the right in the north and to the left in the south */
+    const LC = 64 * Math.abs(q) / Math.hypot(1, q);
+    if (LC > 6 && tau > 0.04 && tau < 0.999) heads.forEach(([hx, hy, ux, uy]) => {
+      const sg = Math.sign(q), rx = -uy * sg, ry = ux * sg;
+      arrow(ctx, hx + rx * 4, hy + ry * 4, hx + rx * (4 + LC), hy + ry * (4 + LC), cf, 4);
+    });
+    ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = PAL.muted; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(SX, SY, RP * EYE + 10, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+    text(ctx, low ? 'Low' : 'High', SX, SY, PAL.ink, { size: 21, weight: 600, align: 'center' });
+    text(ctx, 'N', SX + RP + 44, SY - RP + 8, PAL.muted, { size: 21, weight: 600, align: 'center' });
+    arrow(ctx, SX + RP + 44, SY - RP + 76, SX + RP + 44, SY - RP + 28, PAL.muted, 3);
+    F.legend(ctx, { l: SX - RP - 60, r: SX + RP + 60, t: SY + RP + 14, b: 792 }, [{ s: 'the wind', color: cw, w: 4.5 }, { s: 'Coriolis force', color: cf, w: 4 }, { s: 'the path if Earth did not turn', color: alpha(PAL.ink, 0.4), w: 2, dash: [5, 9] }], { corner: 'bottom', row: true, panel: false, size: 20 });
+    LB.flush();
+    hits = [{ x: GX, y: ly, r: 16, name: 'where the weather system is' }, { x: SX, y: SY, r: 40, name: low ? 'the center of low pressure' : 'the center of high pressure' },
+      ...heads.map(([hx, hy]) => ({ x: hx, y: hy, r: 18, name: 'a parcel of air' }))];
+
+    const where = lat === 0 ? 'At the equator' : 'At ' + Math.abs(lat) + '° ' + (lat > 0 ? 'N' : 'S');
+    const side = lat > 0 ? 'right' : 'left', sense = (lat > 0) === low ? 'counterclockwise' : 'clockwise';
+    headline(ctx, lat === 0
+      ? 'At the equator nothing turns the air aside, and it flows straight ' + (low ? 'into the low.' : 'out of the high.')
+      : where + ' the air ' + (low ? 'heading for the low' : 'leaving the high') + ' is turned to the ' + side + ', so it winds ' + (low ? 'in ' : 'out ') + sense + '.');
+    const wv = OM * Math.sin(Math.abs(lat) / DEG);
+    readout(d.readout, lat === 0 ? `\\kw\\sin 0^\\circ = 0` : `\\kw\\sin ${Math.abs(lat)}^\\circ = (7.27 \\times 10^{-5}\\ \\text{rad/s})(${fmt(Math.sin(Math.abs(lat) / DEG), 3)}) = ${fmt(Math.round(wv * 1e7 + 1e-6) / 100, 2)} \\times 10^{-5}\\ \\text{rad/s}`,
+      lat === 0 ? 'On the equator the ground does not turn about the vertical.'
+        : 'This is how fast the ground there turns about the vertical: once in ' + fmt(TAU / wv / 3600, 0) + ' h, ' + (lat > 0 ? 'counterclockwise' : 'clockwise') + ' seen from above.');
   }
   register(d.fig, { update: (dt) => cy.step(dt, () => 0.2), draw });
 })();

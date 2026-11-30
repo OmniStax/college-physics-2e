@@ -1,145 +1,140 @@
 /* Figures for section 7.4 Conservative Forces and Potential Energy. Boots against the section's text article. */
 window.OMNISTAX_FIGURES = window.OMNISTAX_FIGURES || {};
 window.OMNISTAX_FIGURES['7.4'] = function (root, F) {
-const { el, fmt, tex, C, PAL, alpha, REDUCED, ctl, cycle, register, begin, line, arrow, dot, text, headline, topline, hbracket, vbracket, strip, axes, nice, pinned, spring, fixed, car } = F;
+const { el, fmt, tex, C, PAL, alpha, REDUCED, ctl, cycle, register, begin, line, arrow, dot, text, measure, topline, hbracket, vbracket, axes, pinned, spring, fixed, car } = F;
 const sim = (id, H) => F.sim(root, id, H);
 function readout(host, main, small) { tex(host, main); if (small) host.appendChild(el('small', null, small)); }
 
 const G = 9.80, TAU = 2 * Math.PI;
 const SMOOTH = (u) => u * u * (3 - 2 * u);
-/* a stacked bar of energies: one filled band per term, drawn against the constant total */
-function stack(ctx, x0, y0, w, h, total, parts) {
-  let x = x0;
-  parts.forEach((p, i) => {
-    const pw = total > 0 ? (w * p.value) / total : 0;
-    if (pw > 0.5) {
-      ctx.save(); ctx.fillStyle = alpha(C('energy'), 0.78 - 0.24 * i); ctx.fillRect(x, y0, pw, h); ctx.restore();
-      /* the label reads the same on every band, however pale its fill: ink on a
-         panel the colour of the page, never page-coloured letters on a faint one */
-      if (pw > 120) { text(ctx, p.label + ' = ' + fmt(p.value, 3) + ' J', x + pw / 2, y0 + h / 2, PAL.ink, { size: 18, weight: 600, align: 'center', bg: PAL.panel }); }
-    }
-    x += pw;
-  });
-  ctx.save(); ctx.strokeStyle = C('energy'); ctx.lineWidth = 2; ctx.strokeRect(x0, y0, w, h); ctx.restore();
-}
+const tri = (ctx, pts, fill, stroke) => {
+  ctx.save(); ctx.beginPath(); pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.stroke(); }
+  ctx.restore();
+};
 
 /* =====================================================================
-   FIGURE 7.10: the spring stretched, and the triangle under the force
-   line whose area is the stored energy. Still: the energy depends only
-   on the stretch the spring is left at, so the figure answers its
-   sliders and nothing else.
+   FIGURE 7.10: the spring stretched or squeezed, standing over the graph
+   of the force against x on the same x scale, and the triangle under the
+   force line whose area is the stored energy. Still: the energy depends
+   only on where the spring is left.
 ===================================================================== */
 (function () {
-  const d = sim('sim-spring-energy', 700);
-  const k = ctl(d.controls, { label: '\\kk', cls: 'stiffness', min: 50, max: 500, step: 10, value: 250, unit: 'N/m', dec: 0, aria: 'force constant of the spring' });
-  const x = ctl(d.controls, { label: '\\kx', cls: 'position', min: 0, max: 0.2, step: 0.005, value: 0.04, unit: 'm', dec: 3, aria: 'stretch of the spring' });
-  const XMAX = 0.2;
+  const d = sim('sim-spring-energy', 830);
+  const x = ctl(d.controls, { label: '\\kx', cls: 'position', min: -0.08, max: 0.08, step: 0.005, value: 0.04, unit: 'm', dec: 3, detents: [0], aria: 'stretch of the spring, negative for a squeeze' });
+  const k = ctl(d.controls, { label: '\\kk', cls: 'stiffness', min: 100, max: 300, step: 10, value: 250, unit: 'N/m', dec: 0, aria: 'force constant of the spring' });
+  /* fixed axes: x is the slider's own −0.08 to 0.08 m, and the force runs −25 to 25 N, which holds
+     the 24 N the stiffest spring needs at either end */
+  const XM = 0.08, FR = 25, box = { l: 180, r: 1220, t: 380, b: 740 };
   function draw() {
     const { ctx } = begin(d.c);
-    const xv = x.v, kv = k.v, Fv = kv * xv, pe = 0.5 * kv * xv * xv, SC = 1800;
-    /* the scene: a spring fixed at one end, stretched to the right */
-    const y = 200, wall = 150, nat = 380, rest = wall + 44 + nat, plate = rest + xv * SC;
-    strip(ctx, 110, 1310, y + 120, 30);
-    fixed(ctx, wall, y - 78, 44, 156);
-    spring(ctx, wall + 44, y, plate - 16, y, 13, 26, F.ref('spring'), 4);
-    line(ctx, plate - 16, y - 42, plate - 16, y + 42, F.ref('spring'), 8);
-    /* the reference stops above the bracket, whose label is centred on it when the stretch is small */
-    line(ctx, rest, y - 70, rest, y + 38, PAL.muted, 2, [8, 8]);
-    text(ctx, 'undeformed length', rest - 10, y - 60, PAL.muted, { size: 18, align: 'right' });
-    if (xv > 0.0005) {
-      hbracket(ctx, rest, plate - 16, y + 86, C('position'), 'x = ' + fmt(xv, 3) + ' m');
-      arrow(ctx, plate + 10, y, Math.min(plate + 70 + 320 * (Fv / (500 * XMAX)), 1370), y, C('force'), 5);
-      text(ctx, 'F = kx = ' + fmt(Fv, 1) + ' N', plate + 16, y - 36, C('force'), { weight: 600 });
-    } else {
-      text(ctx, 'No force is needed to hold the spring here.', plate + 26, y - 36, PAL.muted, { size: 19 });
+    const xv = Math.abs(x.v) < 1e-9 ? 0 : x.v, kv = k.v, Fv = kv * xv, pe = 0.5 * kv * xv * xv, sg = xv < 0 ? -1 : 1, on = xv !== 0, eJ = fmt(pe, pe < 0.1 ? 4 : 3);
+    const cf = C('force'), ce = C('energy'), cp = C('position');
+    const ax = axes(ctx, box, [-XM, XM], [-FR, FR], { xl: 'squeezed  ←  x (m)  →  stretched', xc: cp, yl: 'force applied, F (N)', yc: cf, nx: 8, ny: 10, fx: (v) => fmt(v, 2), fy: (v) => fmt(v, 0) });
+    const { X, Y } = ax, x0 = X(0), plate = X(xv), y = 215;
+    /* the scene, on the graph's own x scale: the free end stands over its point on the line */
+    fixed(ctx, 40, y - 70, 40, 140);
+    line(ctx, x0, y - 66, x0, y + 56, PAL.muted, 2, [8, 8]);
+    text(ctx, 'undeformed length', x0, y - 100, PAL.muted, { size: 18, align: 'center' });
+    spring(ctx, 80, y, plate - 6, y, 14, 28, F.ref('spring'), 4);
+    line(ctx, plate, y - 40, plate, y + 40, F.ref('spring'), 8);
+    if (on) {
+      line(ctx, plate, y + 44, plate, y + 82, cp, 2, [4, 8]);
+      line(ctx, plate, box.t, plate, Y(Math.max(-FR, Math.min(FR, Fv))), cp, 2, [4, 8]);
+      hbracket(ctx, x0, plate, y + 82, cp, 'x = ' + fmt(xv, 3) + ' m', { side: 'below' });
+      const len = Math.min(24 + 5 * Math.abs(Fv), 1380 - plate - 14), a0 = plate + 14;
+      if (sg > 0) arrow(ctx, a0, y, a0 + len, y, cf, 5); else arrow(ctx, a0 + len, y, a0, y, cf, 5);
+      const s = 'F = kx = ' + fmt(Fv, 1) + ' N';
+      text(ctx, s, Math.min(plate + 16, 1384 - measure(ctx, s, { weight: 600 })), y - 62, cf, { weight: 600 });
     }
-    /* the graph: the force against the stretch, and the work as the triangle under the line */
-    /* fixed axes. The sliders reach k = 500 N/m at x = 0.2 m, where the force is 100 N, but the
-       default spring needs only 10 N and its triangle would then be a sliver a tenth of the box
-       high, so the force axis is fixed from that default state at 0 to 25 N, ticked every 5 N,
-       and the stretch axis is the slider's own 0 to 0.2 m. A stiffer spring runs off the top:
-       everything inside the frame is clipped to it and the force is read off the pinned marker.
-       Neither range moves. */
-    const FR = 25, box = { l: 210, r: 1250, t: 380, b: 620 };
-    const { X, Y } = axes(ctx, box, [0, XMAX], [0, FR], { xl: 'stretch x (m)', xc: C('position'), yl: 'force needed (N)', yc: C('force'), nx: 4, ny: 5, fx: (v) => fmt(v, 2), fy: (v) => fmt(v, 0) });
-    ctx.save(); ctx.beginPath(); ctx.rect(box.l, box.t, box.r - box.l, box.b - box.t); ctx.clip();
-    if (xv > 0.0005) {
-      ctx.save(); ctx.fillStyle = alpha(C('energy'), 0.3); ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(xv), Y(0)); ctx.lineTo(X(xv), Y(Fv)); ctx.closePath(); ctx.fill(); ctx.restore();
-      line(ctx, X(xv), Y(0), X(xv), Y(Math.min(Fv, FR)), C('position'), 2, [4, 8]);
-      if (Fv <= FR) dot(ctx, X(xv), Y(Fv), C('force'), true, 9);
-      const wide = xv > 0.11;
-      text(ctx, 'area = ½kx² = ' + fmt(pe, 3) + ' J', wide ? X(xv * 0.5) : X(xv) + 20, Math.min(Y(Math.min(Fv, FR) * (wide ? 0.3 : 0.5)), box.b - 30), C('energy'), { size: 19, weight: 600, align: wide ? 'center' : 'left', bg: PAL.panel });
+    /* the graph */
+    F.plot(ctx, ax, (v) => kv * v, cf, { w: 5 });
+    if (on) {
+      const lo = Math.min(0, xv), hi = Math.max(0, xv);
+      F.shade(ctx, ax, (v) => kv * v, 0, lo, hi, ce, { alpha: 0.32 });
+      F.shade(ctx, ax, (v) => kv * v, 0, -hi, -lo, ce, { alpha: 0.1 });
+      ctx.save(); ctx.beginPath(); ctx.rect(box.l, box.t, box.r - box.l, box.b - box.t); ctx.clip();
+      line(ctx, X(-xv), Y(0), X(-xv), Y(-Fv), ce, 2, [6, 6]);
+      line(ctx, x0, Y(Fv), plate, Y(Fv), cf, 2, [4, 8]);
+      line(ctx, x0, Y(Fv / 2), plate, Y(Fv / 2), cf, 3, [10, 10]);
+      ctx.restore();
+      const p = pinned(ctx, box, X, Y, xv, Fv, cf, fmt(Fv, 1) + ' N');
+      /* the two forces are named on the F axis, in the empty quadrant beside the triangle */
+      const al = sg > 0 ? 'right' : 'left', lx = x0 - sg * 14, gap = Math.abs(Y(Fv) - Y(0));
+      if (!p.out) text(ctx, 'kx = ' + fmt(Fv, 1) + ' N', lx, Y(0) - sg * Math.max(gap, 18), cf, { size: 19, weight: 600, align: al });
+      if (gap >= 64 && Math.abs(Fv / 2) <= FR) text(ctx, 'average ½kx = ' + fmt(Fv / 2, 1) + ' N', lx, Y(Fv / 2), cf, { size: 19, weight: 600, align: al });
+      F.legend(ctx, ax, [
+        { s: 'work done = ½kx² = ' + eJ + ' J, stored as PE_s', color: alpha(ce, 0.45), kind: 'swatch' },
+        { s: (sg > 0 ? 'squeezed' : 'stretched') + ' ' + fmt(Math.abs(xv), 3) + ' m instead: ' + eJ + ' J again', color: alpha(ce, 0.16), kind: 'swatch' },
+      ], { corner: sg > 0 ? 'br' : 'tl', size: 18 });
     }
-    line(ctx, X(0), Y(0), X(XMAX), Y(kv * XMAX), C('force'), 5);
-    ctx.restore();
-    if (xv > 0.0005 && Fv > FR) pinned(ctx, box, X, Y, xv, Fv, C('force'), fmt(Fv, 1) + ' N');
-    text(ctx, 'slope = k = ' + fmt(kv, 0) + ' N/m', box.l, box.b + 56, C('stiffness'), { size: 18, weight: 600 });
-    topline(ctx, xv < 0.0005 ? 'The spring is at its undeformed length, so nothing is stored in it.'
-      : 'Stretched by ' + fmt(xv, 3) + ' m, the spring pulls back with ' + fmt(Fv, 1) + ' N, and the shaded triangle is the ' + fmt(pe, 3) + ' J stored in it.');
-    readout(d.readout, `\\kPEs = \\tfrac{1}{2}\\kk\\kx^2 = \\tfrac{1}{2}(${fmt(kv, 0)}\\ \\text{N/m})(${fmt(xv, 3)}\\ \\text{m})^2 = ${fmt(pe, 3)}\\ \\text{J}`,
-      'The force grows from 0 to ' + fmt(Fv, 1) + ' N, so its average is ½kx = ' + fmt(0.5 * Fv, 1) + ' N, and that average force acting through ' + fmt(xv, 3) + ' m does ' + fmt(pe, 3) + ' J of work, which is the same answer the area gives.');
+    const st = 'slope k = ' + fmt(kv, 0) + ' N/m';
+    if (sg > 0) text(ctx, st, box.l + 18, box.t + 26, C('stiffness'), { size: 19, weight: 600 });
+    else text(ctx, st, box.r - 18, box.b - 26, C('stiffness'), { size: 19, weight: 600, align: 'right' });
+    topline(ctx, !on ? 'At its undeformed length the spring stores nothing.'
+      : (sg > 0 ? 'Stretched' : 'Squeezed') + ' by ' + fmt(Math.abs(xv), 3) + ' m, the spring stores ' + eJ + ' J, and ' + (sg > 0 ? 'squeezed' : 'stretched') + ' as far it stores the same.');
+    const xs = `(${fmt(xv, 3)}\\ \\text{m})`;
+    readout(d.readout, `\\kWs = \\tfrac{1}{2}\\kk\\kx \\cdot \\kx = (${fmt(Fv / 2, 2)}\\ \\text{N})${xs} = ${eJ}\\ \\text{J} \\\\ \\kPEs = \\tfrac{1}{2}\\kk\\kx^2 = \\tfrac{1}{2}(${fmt(kv, 0)}\\ \\text{N/m})${xs}^2 = ${eJ}\\ \\text{J}`);
   }
   register(d.fig, { update: () => {}, draw });
 })();
 
 /* =====================================================================
-   SIM: two compressions, x and 2x, and the larger triangle ruled into
-   four copies of the smaller. Still: it compares two configurations and
-   has no time in it.
+   SIM: two squeezes of the same spring, x and 2x or 3x. The graph is
+   ruled in steps of x and kx, so the larger triangle is seen to hold
+   four or nine copies of the smaller. Still: two configurations compared.
 ===================================================================== */
 (function () {
-  const d = sim('sim-double', 660);
-  const k = ctl(d.controls, { label: '\\kk', cls: 'stiffness', min: 50, max: 500, step: 10, value: 250, unit: 'N/m', dec: 0, aria: 'force constant of the spring' });
-  const x = ctl(d.controls, { label: '\\kx', cls: 'position', min: 0.01, max: 0.06, step: 0.005, value: 0.02, unit: 'm', dec: 3, aria: 'smaller compression' });
+  const d = sim('sim-double', 700);
+  const n = F.choice(d.controls, { label: '\\text{second squeeze}', options: [{ value: '2', label: '$2\\kx$' }, { value: '3', label: '$3\\kx$' }], value: '2', aria: 'how far the second spring is squeezed' });
+  const x = ctl(d.controls, { label: '\\kx', cls: 'position', min: 0.01, max: 0.03, step: 0.01, value: 0.02, unit: 'm', dec: 3, aria: 'squeeze of the first spring' });
+  const K = 250, SC = 3000, box = { l: 300, r: 1200, t: 380, b: 620 };
   function draw() {
     const { ctx } = begin(d.c);
-    const xv = x.v, kv = k.v, SC = 1500;
-    const pe1 = 0.5 * kv * xv * xv, pe2 = 4 * pe1;
-    /* the two springs, one squeezed twice as far as the other */
-    [[0, xv, 'squeezed x'], [1, 2 * xv, 'squeezed 2x']].forEach(([i, xc, lab]) => {
-      const y = 120 + i * 120, wall = 180, nat = 380, rest = wall + 44 + nat, plate = rest - xc * SC;
-      fixed(ctx, wall, y - 44, 44, 88);
-      const sc = F.ref(i ? 'spring-2' : 'spring-1');
-      spring(ctx, wall + 44, y, plate - 10, y, 11, 20, sc, 4);
-      line(ctx, plate - 10, y - 30, plate - 10, y + 30, sc, 7);
-      line(ctx, rest, y - 38, rest, y + 38, PAL.muted, 2, [8, 8]);
-      hbracket(ctx, plate - 10, rest, y + 66, C('position'), fmt(xc, 3) + ' m');
-      text(ctx, lab, wall - 20, y, sc, { size: 19, align: 'right' });
-      text(ctx, '½kx² = ' + fmt(0.5 * kv * xc * xc, 3) + ' J', rest + 60, y, C('energy'), { size: 21, weight: 600 });
+    const xv = x.v, N = +n.value, pe1 = 0.5 * K * xv * xv, ce = C('energy'), cp = C('position');
+    const refs = [F.ref('spring-1'), F.ref('spring-2')];
+    /* the two springs */
+    [[0, 1], [1, N]].forEach(([i, m]) => {
+      const y = 150 + i * 115, wall = 300, rest = wall + 40 + 420, plate = rest - m * xv * SC, sc = refs[i];
+      fixed(ctx, wall, y - 40, 40, 80);
+      spring(ctx, wall + 40, y, plate - 5, y, 10, 20, sc, 4);
+      line(ctx, plate, y - 30, plate, y + 30, sc, 7);
+      line(ctx, rest, y - 44, rest, y + 40, PAL.muted, 2, [8, 8]);
+      if (!i) text(ctx, 'undeformed length', rest, y - 60, PAL.muted, { size: 18, align: 'center' });
+      hbracket(ctx, plate, rest, y + 54, cp);
+      text(ctx, fmt(m * xv, 3) + ' m', rest + 16, y + 54, cp, { size: 20, weight: 600 });
+      text(ctx, i ? 'squeezed ' + N + 'x' : 'squeezed x', wall - 18, y, sc, { size: 20, weight: 600, align: 'right' });
+      F.rich(ctx, i ? ['½k(' + N + 'x)² = ', [fmt(pe1 * N * N, 4) + ' J', ce], ' = ' + N * N + ' × ', [fmt(pe1, 4) + ' J', ce]] : ['½kx² = ', [fmt(pe1, 4) + ' J', ce]], rest + 44, y, { size: 21 });
     });
-    /* the graph: the big triangle cut into four copies of the small one */
-    /* fixed axes. The sliders reach 2x = 0.12 m and k(2x) = 60 N, but the default setting needs
-       only 10 N and the four triangles would then be a sliver a sixth of the box high, so the
-       force axis is fixed from that default state at 0 to 25 N, ticked every 5 N, and the
-       compression axis is the pair's own 0 to 0.12 m. A stiffer spring runs off the top: the
-       frame clips what it holds and the force is read off the pinned marker. Neither moves. */
-    const box = { l: 240, r: 1180, t: 350, b: 580 }, XR = 0.12, FR = 25;
-    const { X, Y } = axes(ctx, box, [0, XR], [0, FR], { xl: 'compression x (m)', xc: C('position'), yl: 'force needed (N)', yc: C('force'), nx: 4, ny: 5, fx: (v) => fmt(v, 2), fy: (v) => fmt(v, 0) });
-    const F1 = kv * xv, F2 = 2 * F1;
-    ctx.save(); ctx.beginPath(); ctx.rect(box.l, box.t, box.r - box.l, box.b - box.t); ctx.clip();
-    ctx.save(); ctx.fillStyle = alpha(C('energy'), 0.3); ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(xv), Y(0)); ctx.lineTo(X(xv), Y(F1)); ctx.closePath(); ctx.fill(); ctx.restore();
-    ctx.save(); ctx.fillStyle = alpha(C('energy'), 0.12); ctx.beginPath(); ctx.moveTo(X(xv), Y(0)); ctx.lineTo(X(2 * xv), Y(0)); ctx.lineTo(X(2 * xv), Y(F2)); ctx.lineTo(X(xv), Y(F1)); ctx.closePath(); ctx.fill(); ctx.restore();
-    line(ctx, X(xv), Y(0), X(xv), Y(F1), C('energy'), 2, [6, 6]);
-    line(ctx, X(xv), Y(F1), X(2 * xv), Y(F1), C('energy'), 2, [6, 6]);
-    line(ctx, X(xv), Y(0), X(2 * xv), Y(F1), C('energy'), 2, [6, 6]);
-    line(ctx, X(2 * xv), Y(0), X(2 * xv), Y(F2), C('position'), 2, [4, 8]);
-    line(ctx, X(0), Y(0), X(XR), Y(kv * XR), C('force'), 5);
-    ctx.restore();
-    pinned(ctx, box, X, Y, 2 * xv, F2, C('force'), fmt(F2, 1) + ' N');
-    /* the four copies are labelled inside when the small triangle is wide enough to hold a label, and once above it otherwise */
-    if (X(xv) - X(0) > 230) [[0.667, 0.167], [1.667, 0.167], [1.333, 0.333], [1.667, 0.667]].forEach(([fx, fy]) => text(ctx, fmt(pe1, 3) + ' J', X(xv * fx), Y(F2 * fy), C('energy'), { size: 17, align: 'center' }));
-    else text(ctx, 'four triangles of ' + fmt(pe1, 3) + ' J', X(2 * xv) + 24, Y(F2 * 0.5), C('energy'), { size: 17, weight: 600 });
-    if (2 * xv < XR - 0.006) text(ctx, '2x', X(2 * xv), box.b + 26, C('position'), { size: 18, weight: 600, align: 'center' });   /* at the far edge the 0.12 tick already reads it */
-    topline(ctx, 'Compressing this spring by ' + fmt(2 * xv, 3) + ' m stores ' + fmt(pe2, 3) + ' J, four times the ' + fmt(pe1, 3) + ' J that ' + fmt(xv, 3) + ' m stores.');
-    readout(d.readout, `\\frac{\\tfrac{1}{2}\\kk(2\\kx)^2}{\\tfrac{1}{2}\\kk\\kx^2} = \\frac{${fmt(pe2, 3)}\\ \\text{J}}{${fmt(pe1, 3)}\\ \\text{J}} = 4`);
+    /* the graph: a fixed frame of three steps of x by three steps of kx; only the tick values follow the slider */
+    const ax = axes(ctx, box, [0, 3], [0, 3], { yl: 'force needed', yc: C('force'), nx: 3, ny: 3, fx: (v) => (v ? fmt(v * xv, 3) + ' m' : '0'), fy: (v) => (v ? fmt(v * K * xv, 1) + ' N' : '0') });
+    const { X, Y } = ax, P = (u, v) => [X(u), Y(v)], shade = [0.4, 0.24, 0.13];
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j <= i; j++) {
+        tri(ctx, [P(i, j), P(i + 1, j), P(i + 1, j + 1)], alpha(ce, shade[i]), ce);
+        text(ctx, fmt(pe1, 4) + ' J', X(i + 0.68), Y(j + 0.3), ce, { size: 17, weight: 600, align: 'center' });
+        if (j < i) {
+          tri(ctx, [P(i, j), P(i + 1, j + 1), P(i, j + 1)], alpha(ce, shade[i]), ce);
+          text(ctx, fmt(pe1, 4) + ' J', X(i + 0.32), Y(j + 0.7), ce, { size: 17, weight: 600, align: 'center' });
+        }
+      }
+      text(ctx, i ? 2 * i + 1 + ' more' : '1 triangle', X(i + 0.5), box.b + 60, ce, { size: 19, weight: 600, align: 'center' });
+    }
+    text(ctx, 'each further x costs', box.l - 16, box.b + 60, PAL.muted, { size: 18, align: 'right' });
+    F.plot(ctx, ax, (v) => v, C('force'), { w: 5 });
+    dot(ctx, X(1), Y(1), refs[0], true, 10); dot(ctx, X(N), Y(N), refs[1], true, 10);
+    topline(ctx, N === 2 ? 'The second ' + fmt(xv, 3) + ' m costs three times the first, because the force is already ' + fmt(K * xv, 1) + ' N when it starts.'
+      : 'Each further ' + fmt(xv, 3) + ' m costs more than the last: 1, then 3, then 5 triangles of ' + fmt(pe1, 4) + ' J.');
+    readout(d.readout, `\\frac{\\tfrac{1}{2}\\kk(${N}\\kx)^2}{\\tfrac{1}{2}\\kk\\kx^2} = \\frac{${fmt(pe1 * N * N, 4)}\\ \\text{J}}{${fmt(pe1, 4)}\\ \\text{J}} = ${N * N}`);
   }
   register(d.fig, { update: () => {}, draw });
 })();
 
 /* =====================================================================
    FIGURE 7.11: the plucked guitar string. It swings through its rest
-   line endlessly, trading the energy of its shape for the energy of its
-   motion, so it moves; an endless oscillation has no period to scrub.
+   line without end, trading the energy of its shape for the energy of
+   its motion, so it moves; an endless swing has no period to scrub.
 ===================================================================== */
 (function () {
   const d = sim('sim-guitar', 520);
@@ -147,179 +142,180 @@ function stack(ctx, x0, y0, w, h, total, parts) {
   const k = ctl(d.controls, { label: '\\kk', cls: 'stiffness', min: 200, max: 2000, step: 50, value: 800, unit: 'N/m', dec: 0, onInput: reset, aria: 'force constant of the string' });
   const cy = cycle(() => Infinity, 0);
   function reset() { cy.reset(); }
-  /* The swing of a real string is far too fast to watch, so the figure slows it to five seconds
-     a swing at the default 800 N/m and keeps the rate a string's own rate goes by, the square
-     root of the force constant: a stiffer string comes back sooner, which is what the slider
-     shows as well as the energy it stores. */
-  const KREF = 800, SWING = 5;
+  /* A real string swings far too fast to watch, so a swing takes five seconds at the default
+     800 N/m and goes as the square root of the force constant: a stiffer string comes back sooner. */
+  const KREF = 800, SWING = 5, SC = 6000, GX = 40, GY = 285, GS = 1.02;
   const period = () => SWING * Math.sqrt(KREF / k.v);
   function draw() {
-    const { ctx } = begin(d.c);
-    const tau = REDUCED ? period() * 0.22 : cy.now();
-    const xv = x0.v * Math.cos((TAU / period()) * tau), SC = 7000;
-    const E = 0.5 * k.v * x0.v * x0.v, PE = 0.5 * k.v * xv * xv, KE = E - PE;
-    /* the scene: a guitar lying on its side, the string running from the nut on the headstock,
-       along the neck and over the sound hole to the bridge on the body, plucked at its middle */
-    const y = 270, nut = 150, bridge = 900, mid = (nut + bridge) / 2, dy = -xv * SC;
-    ctx.save(); ctx.fillStyle = PAL.soft; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 3; ctx.lineJoin = 'round';
-    /* the body, a figure of eight lying on its side: a rounded upper bout where the neck joins, a
-       waist, and a larger lower bout that carries the bridge, in the proportions of a classical guitar */
-    const bl = 560, br = 1040;
-    ctx.beginPath(); ctx.moveTo(bl + 26, y - 70);
-    ctx.bezierCurveTo(bl - 10, y - 70, bl - 10, y + 70, bl + 26, y + 70);
-    ctx.bezierCurveTo(bl + 90, y + 100, bl + 150, y + 100, bl + 200, y + 66);
-    ctx.bezierCurveTo(bl + 250, y + 40, bl + 300, y + 40, bl + 340, y + 80);
-    ctx.bezierCurveTo(bl + 400, y + 135, br + 30, y + 110, br, y);
-    ctx.bezierCurveTo(br + 30, y - 110, bl + 400, y - 135, bl + 340, y - 80);
-    ctx.bezierCurveTo(bl + 300, y - 40, bl + 250, y - 40, bl + 200, y - 66);
-    ctx.bezierCurveTo(bl + 150, y - 100, bl + 90, y - 100, bl + 26, y - 70);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    /* the headstock, its three tuning pegs and the nut */
-    ctx.beginPath(); ctx.moveTo(150, y - 22); ctx.lineTo(78, y - 32); ctx.lineTo(66, y - 18); ctx.lineTo(66, y + 18); ctx.lineTo(78, y + 32); ctx.lineTo(150, y + 22); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.lineWidth = 2; [86, 108, 130].forEach((px) => { ctx.beginPath(); ctx.moveTo(px, y - 26); ctx.lineTo(px, y - 46); ctx.moveTo(px - 6, y - 46); ctx.lineTo(px + 6, y - 46); ctx.stroke(); });
-    /* the neck with its frets and position dots, running onto the body to the sound hole */
-    ctx.lineWidth = 3; ctx.fillStyle = alpha(PAL.ink, 0.12); ctx.beginPath(); ctx.rect(150, y - 19, 500, 38); ctx.fill(); ctx.stroke();
-    ctx.lineWidth = 2; for (let i = 1; i <= 14; i++) { const fx = 150 + 520 * (1 - Math.pow(2, -i / 12)); ctx.beginPath(); ctx.moveTo(fx, y - 19); ctx.lineTo(fx, y + 19); ctx.stroke(); }
-    ctx.fillStyle = PAL.muted; [3, 5, 7, 9, 12].forEach((i) => { const fx = 150 + 520 * (1 - Math.pow(2, -(i - 0.5) / 12)); ctx.beginPath(); ctx.arc(fx, y + 9, 3, 0, TAU); ctx.fill(); });
-    /* the sound hole with its rosette, and the nut and the bridge that hold the string */
-    ctx.fillStyle = alpha(PAL.ink, 0.55); ctx.strokeStyle = PAL.muted; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(722, y, 42, 0, TAU); ctx.stroke();
-    ctx.beginPath(); ctx.arc(722, y, 36, 0, TAU); ctx.fill();
-    ctx.fillStyle = PAL.ink; ctx.fillRect(nut - 5, y - 24, 10, 48); ctx.fillRect(bridge - 10, y - 50, 20, 100);
-    ctx.fillStyle = PAL.panel; [-36, -18, 0, 18, 36].forEach((o) => { ctx.beginPath(); ctx.arc(bridge, y + o, 3, 0, TAU); ctx.fill(); });
-    ctx.restore();
-    line(ctx, nut, y, bridge, y, PAL.muted, 2, [10, 10]);
-    ctx.save(); ctx.strokeStyle = F.ref('string'); ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(78, y - 8); ctx.lineTo(nut, y); ctx.lineTo(mid, y + dy); ctx.lineTo(bridge, y); ctx.stroke(); ctx.restore();
-    dot(ctx, mid, y + dy, F.ref('string'), true, 8);
-    if (Math.abs(dy) > 30) {
-      vbracket(ctx, mid, y, y + dy, C('position'));
-      text(ctx, 'x = ' + fmt(Math.abs(xv), 4) + ' m', mid + 18, y + dy / 2, C('position'), { weight: 600, bg: PAL.panel });
+    const { ctx } = begin(d.c), mJ = (e) => fmt(e * 1000, 1) + ' mJ';
+    const tau = REDUCED ? period() * 0.15 : cy.now();
+    const xv = x0.v * Math.cos((TAU / period()) * tau);
+    const E = 0.5 * k.v * x0.v * x0.v, PE = 0.5 * k.v * xv * xv, KE = Math.max(0, E - PE), ce = C('energy'), cs = F.ref('string');
+    /* the guitar, and its string pulled aside over the sound hole, where the book pulls it */
+    F.guitar(ctx, GX, GY, GS);
+    const { nut, bridge } = F.guitar.string(GX, GS), px = GX + 656 * GS, dy = xv * SC;
+    line(ctx, nut, GY, bridge, GY, PAL.muted, 2, [10, 10]);
+    ctx.save(); ctx.strokeStyle = cs; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(GX + 20 * GS, GY - 8); ctx.lineTo(nut, GY); ctx.lineTo(px, GY + dy); ctx.lineTo(bridge, GY); ctx.stroke(); ctx.restore();
+    dot(ctx, px, GY + dy, cs, true, 8);
+    if (Math.abs(dy) > 26) {
+      vbracket(ctx, px, GY, GY + dy, C('position'));
+      text(ctx, 'x = ' + fmt(Math.abs(xv), 4) + ' m', px + 18, GY + dy / 2, C('position'), { weight: 600, bg: PAL.panel });
     }
-    text(ctx, 'rest line', nut + 16, y + 34, PAL.muted, { size: 18 });
-    /* the two energies, side by side against the total the pluck put in */
-    const b0 = 440, bh = 250, bw = 78, bx = [1110, 1230];
-    line(ctx, bx[0] - 34, b0 - bh, bx[1] + bw + 34, b0 - bh, C('energy'), 2, [8, 6]);
-    text(ctx, 'total ½kx₀² = ' + fmt(E, 3) + ' J', (bx[0] + bx[1] + bw) / 2, b0 - bh - 24, C('energy'), { size: 18, weight: 600, align: 'center' });
-    [[0, PE, 'PE_s'], [1, KE, 'KE']].forEach(([i, val, lab]) => {
-      const h = E > 0 ? (bh * Math.max(0, val)) / E : 0;
-      ctx.save(); ctx.fillStyle = alpha(C('energy'), i ? 0.4 : 0.78); ctx.fillRect(bx[i], b0 - h, bw, h); ctx.restore();
-      ctx.save(); ctx.strokeStyle = C('energy'); ctx.lineWidth = 2; ctx.strokeRect(bx[i], b0 - bh, bw, bh); ctx.restore();
-      text(ctx, lab, bx[i] + bw / 2, b0 + 24, C('energy'), { size: 18, weight: 600, align: 'center' });
-      text(ctx, fmt(Math.max(0, val), 3) + ' J', bx[i] + bw / 2, b0 + 48, C('energy'), { size: 17, align: 'center' });
+    text(ctx, 'rest line', nut + 150, GY - 36, PAL.muted, { size: 18 });
+    /* one bar, as tall as the energy the pluck put in, shared between shape and motion */
+    const bx = 1130, bw = 100, bt = 140, bh = 290, hp = E > 0 ? (bh * PE) / E : 0;
+    ctx.save(); ctx.fillStyle = alpha(ce, 0.8); ctx.fillRect(bx, bt + bh - hp, bw, hp); ctx.fillStyle = alpha(ce, 0.28); ctx.fillRect(bx, bt, bw, bh - hp);
+    ctx.strokeStyle = ce; ctx.lineWidth = 2; ctx.strokeRect(bx, bt, bw, bh); ctx.restore();
+    text(ctx, 'total ' + mJ(E), bx + bw / 2, bt - 26, ce, { size: 19, weight: 600, align: 'center' });
+    [['KE', KE, bt + (bh - hp) / 2], ['PE_s', PE, bt + bh - hp / 2]].forEach(([s, v, ly]) => {
+      text(ctx, s, bx + bw + 16, ly - 12, ce, { size: 20, weight: 600 });
+      text(ctx, mJ(v), bx + bw + 16, ly + 12, ce, { size: 18 });
     });
-    topline(ctx, KE < 0.02 * E ? 'At the full pluck the string is momentarily at rest, and the whole ' + fmt(E, 3) + ' J is stored in its shape.'
-      : PE < 0.02 * E ? 'Crossing the rest line the string is not deformed, so the whole ' + fmt(E, 3) + ' J is the energy of its motion.'
-      : 'The string is ' + fmt(Math.abs(xv), 4) + ' m from its rest line, so its shape holds ' + fmt(PE, 3) + ' J and its motion carries ' + fmt(KE, 3) + ' J.');
-    readout(d.readout, `\\kPEs + \\kKE = ${fmt(PE, 3)}\\ \\text{J} + ${fmt(Math.max(0, KE), 3)}\\ \\text{J} = ${fmt(E, 3)}\\ \\text{J}`,
-      'A swing here takes ' + fmt(period(), 1) + ' s at ' + fmt(k.v, 0) + ' N/m, since the rate a string comes back at goes by the square root of its force constant; a real string does this hundreds of times a second.');
+    topline(ctx, KE < 0.02 * E ? 'At the full pluck the string is still, and all ' + mJ(E) + ' is in its shape.'
+      : PE < 0.02 * E ? 'On the rest line the string is straight, and all ' + mJ(E) + ' is in its motion.'
+      : 'Between the two, shape and motion share the same ' + mJ(E) + '.');
+    const m = (e) => `${fmt(e * 1000, 1)}\\ \\text{mJ}`;
+    readout(d.readout, `\\tfrac{1}{2}\\kk\\kx^2 = \\tfrac{1}{2}(${fmt(k.v, 0)}\\ \\text{N/m})(${fmt(x0.v, 3)}\\ \\text{m})^2 = ${m(E)} \\\\ \\kPEs + \\kKE = ${m(PE)} + ${m(KE)} = ${m(E)}`,
+      'Slowed down: a real string swings hundreds of times a second.');
   }
   register(d.fig, { update: (dt) => cy.step(dt, () => 1), draw });
 })();
 
 /* =====================================================================
    FIGURE 7.12: the toy car of Example 7.8, launched by a compressed
-   spring and coasting to a shelf by either of two paths. It is a
-   journey with a time in it, so it runs a finite loop with the
-   scrubber, and the stacked bar keeps the account of the car that takes
-   the gradual rise.
+   spring and coasting to a shelf by either of two paths. A journey with
+   a time in it, so it runs a finite loop with the scrubber; a bar per
+   car keeps its account on one fixed joule scale.
 ===================================================================== */
 (function () {
-  const d = sim('sim-toy-car', 640);
-  const xi = ctl(d.controls, { label: '\\kxi', cls: 'position', min: 0.01, max: 0.08, step: 0.005, value: 0.04, unit: 'm', dec: 3, onInput: reset, aria: 'compression of the spring' });
-  const k = ctl(d.controls, { label: '\\kk', cls: 'stiffness', min: 100, max: 500, step: 10, value: 250, unit: 'N/m', dec: 0, onInput: reset, aria: 'force constant of the spring' });
-  const hf = ctl(d.controls, { label: '\\khf', cls: 'position', min: 0, max: 0.25, step: 0.01, value: 0.18, unit: 'm', dec: 2, onInput: reset, aria: 'height of the shelf' });
-  const M = 0.100, SC = 600, GY = 300, X0 = 250, X1 = 1060, LSC = 1200;
+  const d = sim('sim-toy-car', 620);
+  const xi = ctl(d.controls, { label: '\\kxi', cls: 'position', min: 0.03, max: 0.05, step: 0.0025, value: 0.04, unit: 'm', dec: 4, onInput: reset, aria: 'compression of the spring' });
+  const hf = ctl(d.controls, { label: '\\khf', cls: 'position', min: 0, max: 0.24, step: 0.01, value: 0.18, unit: 'm', dec: 2, onInput: reset, aria: 'height of the shelf' });
+  /* the example's car and spring; 600 units to the metre on the track, the compression drawn 1,500 */
+  const M = 0.100, K = 250, SC = 600, GY = 265, X0 = 260, X1 = 1180, LSC = 1500, R = 54, DIPY = GY + 2 * R, LX = 600, CS = 0.7;
   function reset() { cy.reset(); }
-  const energy = () => 0.5 * k.v * xi.v * xi.v;
+  const energy = () => 0.5 * K * xi.v * xi.v;
   const speedAt = (E, h) => Math.sqrt(Math.max(0, (2 * (E - M * G * h)) / M));
   function buildA(h) {
-    const pts = [], a = 50 / (X1 - X0), b = 470 / (X1 - X0);
-    for (let i = 0; i <= 70; i++) { const s = i / 70, hh = s <= a ? 0 : s >= b ? h : h * SMOOTH((s - a) / (b - a)); pts.push([X0 + s * (X1 - X0), GY - hh * SC]); }
+    const pts = [];
+    for (let px = X0; px <= X1; px += 10) pts.push([px, GY - SC * (px <= 320 ? 0 : px >= 800 ? h : h * SMOOTH((px - 320) / 480))]);
     return pts;
   }
+  /* the alternate path: down from the release point, a dip, a loop whose top touches the starting level, and up to the same shelf */
   function buildB(h) {
-    const pts = [], DIP = -0.22, R = 55, LX = 520, dipY = GY - DIP * SC, cyc = dipY - R;
-    for (let i = 0; i <= 22; i++) { const u = i / 22; pts.push([X0 + u * 170, GY + SMOOTH(u) * (dipY - GY)]); }
-    for (let i = 1; i <= 10; i++) pts.push([420 + (i / 10) * 100, dipY]);
-    for (let i = 1; i <= 48; i++) { const th = (i / 48) * TAU; pts.push([LX + R * Math.sin(th), cyc + R * Math.cos(th)]); }
-    for (let i = 1; i <= 14; i++) pts.push([LX + (i / 14) * 240, dipY]);
-    for (let i = 1; i <= 34; i++) { const u = i / 34; pts.push([760 + u * (X1 - 760), dipY + SMOOTH(u) * (GY - h * SC - dipY)]); }
+    const pts = [[X0, GY], [280, GY]];
+    for (let i = 1; i <= 24; i++) { const u = i / 24; pts.push([280 + u * 190, GY + SMOOTH(u) * (DIPY - GY)]); }
+    for (let i = 1; i <= 13; i++) pts.push([470 + i * 10, DIPY]);
+    for (let i = 1; i <= 48; i++) { const th = (i / 48) * TAU; pts.push([LX + R * Math.sin(th), DIPY - R + R * Math.cos(th)]); }
+    for (let i = 1; i <= 18; i++) pts.push([LX + i * 10, DIPY]);
+    for (let i = 1; i <= 36; i++) { const u = i / 36; pts.push([780 + u * 320, DIPY + SMOOTH(u) * (GY - h * SC - DIPY)]); }
+    for (let px = 1110; px <= X1; px += 10) pts.push([px, GY - h * SC]);
     return pts;
   }
-  function timeline(pts, E) {
-    const ts = [0]; let stall = -1;
-    for (let i = 1; i < pts.length; i++) {
-      const hm = (GY - (pts[i][1] + pts[i - 1][1]) / 2) / SC, vm = speedAt(E, hm);
-      if (vm < 0.05) { stall = i - 1; break; }
-      ts.push(ts[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) / SC / vm);
+  /* when each point of a path is reached; a car without the energy for the climb stops where its speed runs out */
+  function timeline(all, E) {
+    const ts = [0], hmax = E / (M * G), hOf = (p) => (GY - p[1]) / SC; let pts = all, stall = -1;
+    for (let i = 1; i < all.length; i++) {
+      const a = all[i - 1], b = all[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]) / SC;
+      if (hOf(b) >= hmax) {
+        const u = Math.max(0, Math.min(1, (hmax - hOf(a)) / (hOf(b) - hOf(a) || 1)));
+        pts = all.slice(0, i).concat([[a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])]]);
+        ts.push(ts[i - 1] + (u * len) / Math.max(0.05, speedAt(E, hOf(a)) / 2)); stall = i; break;
+      }
+      ts.push(ts[i - 1] + len / speedAt(E, (hOf(a) + hOf(b)) / 2));
     }
     return { pts, ts, stall, T: ts[ts.length - 1] };
   }
   let memo = null;
   function tracks() {
-    const key = k.v + '|' + xi.v + '|' + hf.v;
+    const key = xi.v + '|' + hf.v;
     if (memo && memo.key === key) return memo;
     const E = energy();
-    memo = { key, E, A: timeline(buildA(hf.v), E), B: timeline(buildB(hf.v), E), rel: (Math.PI / 2) * Math.sqrt(M / k.v) };
+    memo = { key, E, A: timeline(buildA(hf.v), E), B: timeline(buildB(hf.v), E), rel: (Math.PI / 2) * Math.sqrt(M / K) };
     memo.T = memo.rel + Math.max(memo.A.T, memo.B.T);
     return memo;
   }
   const cy = cycle(() => tracks().T, 1.4);
   function at(tr, t) {
     const ts = tr.ts, last = ts.length - 1;
-    if (t >= ts[last]) return { p: tr.pts[last], done: true };
+    if (t >= ts[last]) { const a = tr.pts[Math.max(0, last - 1)], b = tr.pts[last]; return { p: b, ang: tr.stall >= 0 ? Math.atan2(b[1] - a[1], b[0] - a[0]) : 0, done: true }; }
     let i = 1; while (i < last && ts[i] < t) i++;
-    const u = (t - ts[i - 1]) / (ts[i] - ts[i - 1] || 1);
-    return { p: [tr.pts[i - 1][0] + u * (tr.pts[i][0] - tr.pts[i - 1][0]), tr.pts[i - 1][1] + u * (tr.pts[i][1] - tr.pts[i - 1][1])], done: false };
+    const u = (t - ts[i - 1]) / (ts[i] - ts[i - 1] || 1), a = tr.pts[i - 1], b = tr.pts[i];
+    return { p: [a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])], ang: Math.atan2(b[1] - a[1], b[0] - a[0]), done: false };
   }
-  function trace(ctx, pts, color, w, dash) {
-    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; if (dash) ctx.setLineDash(dash); ctx.beginPath();
+  function trace(ctx, pts, color, w) {
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.beginPath();
     pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.stroke(); ctx.restore();
+  }
+  /* a car with its wheels on the track at p, turned to the track's slope, and its velocity arrow */
+  function drawCar(ctx, p, ang, color, v) {
+    ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(ang); car(ctx, 0, -16 * CS, color, CS);
+    if (v > 0.02) arrow(ctx, 38, -44, 38 + 45 * v, -44, C('velocity'), 5);
+    ctx.restore();
+  }
+  /* the joule scale of the two bars: fixed, from the dip's −0.176 J to the 0.3125 J the largest compression stores */
+  const J0 = 372, JS = 1050, XJ = (e) => J0 + e * JS;
+  function row(ctx, y, color, E, peS, ke, peG, v) {
+    const ce = C('energy'), bh = 34, band = (a, b, al) => { if (b - a > 1e-5) { ctx.save(); ctx.fillStyle = alpha(ce, al); ctx.fillRect(XJ(a), y, (b - a) * JS, bh); ctx.restore(); } };
+    car(ctx, 96, y + bh / 2 - 2, color, 0.55);
+    /* PE_g runs from zero, KE from where PE_g ends, PE_s after it, so the last band ends on the total */
+    if (peG > 0) band(0, peG, 0.3);
+    band(peG, peG + ke, 0.85);
+    band(peG + ke, peG + ke + peS, 0.5);
+    if (peG < -1e-4) {
+      ctx.save(); ctx.fillStyle = alpha(ce, 0.3); ctx.fillRect(XJ(peG), y + bh + 5, -peG * JS, 10); ctx.restore();
+    }
+    text(ctx, fmt(v, 2) + ' m/s', 740, y + bh / 2, C('velocity'), { size: 19, weight: 600 });
+    const J = (e) => [fmt(e, 3) + ' J', ce];
+    F.rich(ctx, peS > 0.0005 ? ['PE_s ', J(peS), ' + KE ', J(ke), ' = ', J(E)] : ['KE ', J(ke), ' + PE_g ', J(peG), ' = ', J(E)], 872, y + bh / 2, { size: 19 });
   }
   function draw() {
     const { ctx } = begin(d.c);
-    const T = tracks(), E = T.E, tau = cy.now();
+    const T = tracks(), E = T.E, tau = cy.now(), ce = C('energy');
     const launching = tau < T.rel;
-    const xc = launching ? xi.v * Math.cos(Math.sqrt(k.v / M) * tau) : 0, tr = Math.max(0, tau - T.rel);
-    const A = at(T.A, tr), B = at(T.B, tr);
-    const hA = (GY - A.p[1]) / SC, hB = (GY - B.p[1]) / SC;
-    const vA = launching ? 0 : speedAt(E, hA), vB = launching ? 0 : speedAt(E, hB);
-    const peS = 0.5 * k.v * xc * xc, peA = M * G * hA, keA = Math.max(0, E - peS - peA);
-    /* the launcher */
-    const carA = launching ? [X0 - xc * LSC, GY] : A.p;
-    fixed(ctx, 60, GY - 86, 40, 86);
-    spring(ctx, 100, GY - 26, (launching ? carA[0] : X0) - 26, GY - 26, 10, 18, F.ref('launcher'), 4);
-    /* the two paths and the shelf they share */
-    trace(ctx, T.B.pts, PAL.muted, 3, [10, 10]);
+    const xc = launching ? xi.v * Math.cos(Math.sqrt(K / M) * tau) : 0, tr = Math.max(0, tau - T.rel);
+    const A = launching ? { p: [X0 - xc * LSC, GY], ang: 0, done: false } : at(T.A, tr), B = launching ? A : at(T.B, tr);
+    const hA = (GY - A.p[1]) / SC, hB = (GY - B.p[1]) / SC, peS = 0.5 * K * xc * xc;
+    const keA = Math.max(0, E - peS - M * G * hA), keB = Math.max(0, E - peS - M * G * hB);
+    const vA = Math.sqrt((2 * keA) / M), vB = Math.sqrt((2 * keB) / M);
+    /* the launcher, the two paths, the starting level and the shelf's height */
+    fixed(ctx, 40, GY - 80, 36, 80);
+    line(ctx, 40, GY, X0, GY, PAL.ink, 4);
+    line(ctx, X0, GY, X1 + 70, GY, PAL.muted, 2, [10, 10]);
+    trace(ctx, T.B.pts, PAL.muted, 3);
     trace(ctx, T.A.pts, PAL.ink, 4);
-    line(ctx, 60, GY, X0, GY, PAL.ink, 4);
-    line(ctx, X0, GY + 16, X0, GY - 150, PAL.rule, 1.5);
-    line(ctx, 110, GY - hf.v * SC, X1 + 40, GY - hf.v * SC, PAL.rule, 1.5);
-    if (hf.v > 0.005) vbracket(ctx, X1 + 26, GY, GY - hf.v * SC, C('position'), 'h_f = ' + fmt(hf.v, 2) + ' m', 1);
-    line(ctx, 120, 96, 180, 96, PAL.ink, 4);
-    text(ctx, 'the gradual rise', 194, 96, F.ref('toy-car'), { size: 18 });
-    line(ctx, 120, 126, 180, 126, PAL.muted, 3, [10, 10]);
-    text(ctx, 'the dip and the loop', 194, 126, F.ref('loop-car'), { size: 18 });
-    /* the two cars */
-    car(ctx, B.p[0], B.p[1] - 14, F.ref('loop-car'), 0.46);
-    car(ctx, carA[0], carA[1] - 14, F.ref('toy-car'), 0.46);
-    /* the label of the car on the dip goes below and behind it, since the two cars run
-       side by side at the start and a label above this one lands on the other car */
-    if (!launching && !B.done) text(ctx, fmt(vB, 2) + ' m/s', B.p[0] - 28, B.p[1] + 40, C('velocity'), { size: 18, weight: 600, align: 'right', bg: alpha(PAL.panel, 0.9) });
-    if (!launching && vA > 0.02) { arrow(ctx, carA[0] + 24, carA[1] - 36, carA[0] + 24 + Math.min(40 + 70 * vA, 210), carA[1] - 36, C('velocity'), 5); text(ctx, 'v = ' + fmt(vA, 2) + ' m/s', carA[0] + 24, carA[1] - 62, C('velocity'), { size: 19, weight: 600, bg: alpha(PAL.panel, 0.9) }); }
-    if (launching) { hbracket(ctx, carA[0] - 26, X0, GY + 46, C('position'), 'x = ' + fmt(xc, 3) + ' m'); }
-    /* the account: the whole energy of the car on the gradual rise, however it is shared */
-    const bx = 260, bw = 800, by = 540, bh = 46;
-    stack(ctx, bx, by, bw, bh, E, [{ label: 'PE_s', value: peS }, { label: 'KE', value: keA }, { label: 'PE_g', value: peA }]);
-    text(ctx, 'the total mechanical energy of the car stays ' + fmt(E, 3) + ' J', bx + bw / 2, by - 26, C('energy'), { size: 19, weight: 600, align: 'center' });
-    text(ctx, 'in the spring ' + fmt(peS, 3) + ' J, of the motion ' + fmt(keA, 3) + ' J, of the height ' + fmt(peA, 3) + ' J', bx + bw / 2, by + bh + 26, C('energy'), { size: 17, align: 'center' });
+    if (hf.v > 0.005) vbracket(ctx, X1 + 44, GY, GY - hf.v * SC, C('position'), 'h_f = ' + fmt(hf.v, 2) + ' m', 1);
+    text(ctx, 'path of the car', 300, GY - 84, F.ref('toy-car'), { size: 19, weight: 600 });
+    text(ctx, 'alternate path', 385, GY + 86, F.ref('loop-car'), { size: 19, weight: 600, align: 'right' });
+    const rear = (launching ? A.p[0] : X0) - 30;
+    spring(ctx, 76, GY - 20, rear, GY - 20, 8, 15, F.ref('launcher'), 4);
+    if (launching && xc > 0.001) hbracket(ctx, rear, X0 - 30, GY + 34, C('position'), 'x = ' + fmt(xc, 3) + ' m', { side: 'below' });
+    drawCar(ctx, B.p, B.ang, F.ref('loop-car'), launching ? 0 : vB);
+    drawCar(ctx, A.p, A.ang, F.ref('toy-car'), vA);
+    /* the account: each car's energies on one scale, every bar ending on the total */
+    const yA = 442, yB = 508, bh = 34;
+    row(ctx, yA, F.ref('toy-car'), E, peS, keA, M * G * hA, vA);
+    row(ctx, yB, F.ref('loop-car'), E, peS, keB, M * G * hB, vB);
+    line(ctx, XJ(0), yA - 12, XJ(0), yB + bh + 18, PAL.ink, 2);
+    line(ctx, XJ(E), yA - 12, XJ(E), yB + bh + 18, ce, 2, [8, 6]);
+    text(ctx, '0', XJ(0), yA - 26, PAL.muted, { size: 18, align: 'center' });
+    text(ctx, 'total ' + fmt(E, 3) + ' J', XJ(E), yA - 26, ce, { size: 18, weight: 600, align: 'center' });
+    F.legend(ctx, { l: 150, r: 1250, t: 566, b: 606 }, [
+      { s: 'PE_g, of height (below zero in the dip)', color: alpha(ce, 0.3), kind: 'swatch' },
+      { s: 'KE, of motion', color: alpha(ce, 0.85), kind: 'swatch' },
+      { s: 'PE_s, in the spring', color: alpha(ce, 0.5), kind: 'swatch' },
+    ], { corner: 'tl', row: true, panel: false, size: 18 });
     const short = T.A.stall >= 0 || T.B.stall >= 0;
-    topline(ctx, launching ? 'The spring is still pushing, so ' + fmt(peS, 3) + ' J is left in it and ' + fmt(keA, 3) + ' J has become the energy of the car’s motion.'
-      : short ? 'The spring stores ' + fmt(E, 3) + ' J, less than the ' + fmt(M * G * hf.v, 3) + ' J the climb costs, so the car stops short of the shelf.'
-      : A.done && B.done ? 'Both cars are on the shelf ' + fmt(hf.v, 2) + ' m up, each moving at ' + fmt(speedAt(E, hf.v), 3) + ' m/s, whichever path it took.'
-      : 'At ' + fmt(tr, 2) + ' s the car on the rise is ' + fmt(hA, 3) + ' m up and moving at ' + fmt(vA, 2) + ' m/s, and the car round the loop is moving at ' + fmt(vB, 2) + ' m/s.');
-    readout(d.readout, `\\tfrac{1}{2}\\kk\\kxi^2 = \\tfrac{1}{2}\\km\\kvf^2 + \\km\\kg\\khf \\;\\Rightarrow\\; ${fmt(E, 3)}\\ \\text{J} = ${fmt(Math.max(0, E - M * G * hf.v), 3)}\\ \\text{J} + ${fmt(M * G * hf.v, 3)}\\ \\text{J}`,
-      'Before the slope the whole ' + fmt(E, 3) + ' J is kinetic, so the car leaves the spring at ' + fmt(speedAt(E, 0), 2) + ' m/s, and at the top of the ' + fmt(hf.v, 2) + ' m shelf it has ' + fmt(speedAt(E, hf.v), 3) + ' m/s left.');
+    topline(ctx, launching ? 'The spring hands its ' + fmt(E, 3) + ' J to the car.'
+      : short ? fmt(E, 3) + ' J cannot lift the car ' + fmt(hf.v, 2) + ' m, which would take ' + fmt(M * G * hf.v, 3) + ' J, so neither car reaches the shelf.'
+      : A.done && B.done ? 'Both cars reach the ' + fmt(hf.v, 2) + ' m shelf at ' + fmt(speedAt(E, hf.v), 3) + ' m/s, whichever path they took.'
+      : 'Each car carries the same ' + fmt(E, 3) + ' J the whole way, shared differently between motion and height.');
+    const ke = E - M * G * hf.v;
+    readout(d.readout, short
+      ? `\\tfrac{1}{2}\\kk\\kxi^2 = ${fmt(E, 4)}\\ \\text{J} < \\km\\kg\\khf = ${fmt(M * G * hf.v, 4)}\\ \\text{J}`
+      : `\\tfrac{1}{2}\\km\\kvf^2 = \\tfrac{1}{2}\\kk\\kxi^2 - \\km\\kg\\khf = ${fmt(E, 4)}\\ \\text{J} - ${fmt(M * G * hf.v, 4)}\\ \\text{J} = ${fmt(ke, 4)}\\ \\text{J} \\\\ \\kvf = \\sqrt{\\frac{2(${fmt(ke, 4)}\\ \\text{J})}{0.100\\ \\text{kg}}} = ${fmt(speedAt(E, hf.v), 3)}\\ \\text{m/s}`);
   }
-  register(d.fig, { update: (dt) => cy.step(dt, () => tracks().T / 5), draw });
+  /* the launch lasts 0.03 s of the trip's 0.7 s or so, so it is shown slower than the run */
+  register(d.fig, { update: (dt) => cy.step(dt, () => (cy.now() < tracks().rel ? tracks().rel / 0.9 : tracks().T / 5)), draw });
 })();
 };

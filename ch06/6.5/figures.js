@@ -2,9 +2,8 @@
    the section's text article. */
 window.OMNISTAX_FIGURES = window.OMNISTAX_FIGURES || {};
 window.OMNISTAX_FIGURES['6.5'] = function (root, F) {
-const { el, fmt, tex, C, PAL, alpha, ctl, cycle, register, begin, line, arrow, dot, text, headline, hbracket, axes, nice, curve, pinned, labeller, topline } = F;
+const { fmt, tex, C, PAL, alpha, ctl, cycle, register, begin, line, arrow, dot, text, headline, hbracket, axes, pinned, labeller, topline } = F;
 const sim = (id, H) => F.sim(root, id, H);
-function readout(host, main, small) { tex(host, main); if (small) { const n = el('small', null, small); host.appendChild(n); F.renderMath(n); } }
 
 /* ---------- numbers the section works with ---------- */
 /* The measured value the text quotes, and the three-figure value the text
@@ -34,12 +33,6 @@ function sphere(ctx, x, y, r, color) {
   ctx.save(); ctx.fillStyle = alpha(color, 0.22); ctx.strokeStyle = color; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.arc(x - r * 0.32, y - r * 0.32, r * 0.28, 0, TAU); ctx.fillStyle = alpha(color, 0.35); ctx.fill(); ctx.restore();
-}
-/* a small house standing on (x, y), its base on the ground, rotated so that up is away from (cx, cy) */
-function house(ctx, x, y, a, color) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.fillStyle = alpha(color, 0.18);
-  ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(-16, -20); ctx.lineTo(0, -32); ctx.lineTo(16, -20); ctx.lineTo(16, 0); ctx.closePath();
-  ctx.fill(); ctx.stroke(); ctx.restore();
 }
 /* a world: a sphere with two masses of land on it, so that it reads as a planet and not a ball */
 function world(ctx, x, y, r, color) {
@@ -77,377 +70,318 @@ function sun(ctx, x, y, r, color) {
 
 /* =====================================================================
    FIGURE 6.18: the two bodies, the line joining their centers of mass and
-   the equal and opposite forces. The force answers the two masses and the
-   separation and nothing else, so nothing here runs on a clock: a still
-   picture with no transport.
+   the equal and opposite forces. The bodies stand on the graph's own r
+   axis, m at zero and M at r, so the point on the curve sits under M. The
+   two arrows are drawn to one scale, 13 units for each 10⁻¹¹ N, and the
+   sliders stop where the longest arrow (m = 1.5 kg, M = 2.5 kg, 1 m apart,
+   25.0 × 10⁻¹¹ N, 325 units) still ends short of the other body. Nothing
+   runs on a clock: a still picture with no transport.
 ===================================================================== */
 (function () {
-  const d = sim('sim-two-masses', 640);
-  const m = ctl(d.controls, { label: '\\km', cls: 'mass', min: 0.5, max: 100, step: 0.5, value: 1, unit: 'kg', dec: 3, aria: 'the smaller mass' });
-  const M = ctl(d.controls, { label: '\\kM', cls: 'mass', min: 0.5, max: 100, step: 0.5, value: 1, unit: 'kg', dec: 3, aria: 'the larger mass' });
-  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.5, max: 5, step: 0.05, value: 1, unit: 'm', dec: 3, aria: 'the distance between the centers of mass' });
+  const d = sim('sim-two-masses', 660);
+  const m = ctl(d.controls, { label: '\\km', cls: 'mass', min: 0.25, max: 1.5, step: 0.25, value: 1, unit: 'kg', dec: 3, aria: 'the mass of the first body' });
+  const M = ctl(d.controls, { label: '\\kM', cls: 'mass', min: 1, max: 2.5, step: 0.25, value: 1, unit: 'kg', dec: 3, aria: 'the mass of the second body' });
+  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 1, max: 3, step: 0.05, value: 1, unit: 'm', dec: 3, aria: 'the distance between the centers of mass' });
+  const U = 1e-11;                                   /* the graph's unit of force, 10⁻¹¹ N */
   const force = (sep) => (G_MEASURED * m.v * M.v) / (sep * sep);
+  let hits = [];
+  F.hover(d.stage, () => hits);
   function draw() {
     const { ctx } = begin(d.c);
     const Fnow = force(r.v);
-    /* the scene: two bodies on a line, drawn larger for a larger mass */
-    const cy = 220, sepPx = 270 + ((r.v - 0.5) / 4.5) * 490;
-    const x1 = 700 - sepPx / 2, x2 = 700 + sepPx / 2;
-    const rad = (kg) => 26 + 34 * Math.pow(kg / 100, 1 / 3);
-    const r1 = rad(m.v), r2 = rad(M.v), low = cy + Math.max(r1, r2);
-    line(ctx, x1, cy, x2, cy, PAL.rule, 2, [10, 10]);
+    /* fixed axes: r from 0 to 3 m, the slider's reach, and F from 0 to 30 × 10⁻¹¹ N, which holds the largest force the sliders give, 25.0 */
+    const box = { l: 200, r: 1300, t: 350, b: 580 };
+    const ax = axes(ctx, box, [0, 3], [0, 30], { xl: 'r (m)', xc: C('position'), yl: 'F (10⁻¹¹ N)', yc: C('force'), nx: 6, ny: 3 });
+    F.plot(ctx, ax, (s) => force(s) / U, C('force'), { x: [0.05, 3] });
+    /* the scene, on the same r axis */
+    const cy = 190, x1 = ax.X(0), x2 = ax.X(r.v);
+    const rad = (kg) => 30 * Math.cbrt(kg), r1 = rad(m.v), r2 = rad(M.v);
+    line(ctx, x1, cy, x2, cy, alpha(PAL.ink, 0.35), 2, [10, 10]);
+    line(ctx, x2, cy + r2 + 4, x2, ax.Y(Fnow / U), alpha(PAL.ink, 0.35), 2, [4, 8]);
     sphere(ctx, x1, cy, r1, F.ref('small-body')); sphere(ctx, x2, cy, r2, F.ref('large-body'));
-    dot(ctx, x1, cy, F.ref('small-body'), true, 5); dot(ctx, x2, cy, F.ref('large-body'), true, 5);
-    text(ctx, 'm = ' + fmt(m.v, 3) + ' kg', x1, cy - r1 - 34, C('mass'), { weight: 600, align: 'center' });
-    text(ctx, 'M = ' + fmt(M.v, 3) + ' kg', x2, cy - r2 - 34, C('mass'), { weight: 600, align: 'center' });
-    text(ctx, 'center of mass', x1, low + 30, PAL.muted, { size: 17, align: 'center' });
-    text(ctx, 'center of mass', x2, low + 30, PAL.muted, { size: 17, align: 'center' });
-    /* the two forces, the same length whatever the masses are */
-    const len = Math.max(30, Math.min(100, (sepPx - r1 - r2) / 2 - 18));
-    arrow(ctx, x1 + r1 + 8, cy, x1 + r1 + 8 + len, cy, C('force'), 5);
-    arrow(ctx, x2 - r2 - 8, cy, x2 - r2 - 8 - len, cy, C('force'), 5);
-    text(ctx, 'F', x1 + r1 + 8 + len / 2, cy - 28, C('force'), { size: 24, weight: 600, align: 'center' });
-    text(ctx, 'F', x2 - r2 - 8 - len / 2, cy - 28, C('force'), { size: 24, weight: 600, align: 'center' });
-    hbracket(ctx, x1, x2, low + 78, C('position'), 'r = ' + fmt(r.v, 3) + ' m');
-    /* the graph: how the force falls away as the bodies are drawn apart */
-    const box = { l: 190, r: 1300, t: 400, b: 570 };
-    /* fixed axes. The masses run from 0.5 kg to 100 kg each, so the force itself covers more than
-       four decades and no one scale in newtons could hold both ends. What the graph is about is the
-       shape, so the force is drawn as a fraction of its value at the closest separation the slider
-       allows, r = 0.5 m: the range is always 0 to 5 m by 0 to 1, ticked every 0.25, and it never
-       moves. The value that fraction is taken of is written on the graph, and the headline and the
-       readout carry the force in newtons. */
-    const Fhi = force(0.5);
-    const ax = axes(ctx, box, [0, 5], [0, 1], { xl: 'r (m)', xc: C('position'), yl: 'F, as a fraction of its value at r = 0.5 m', yc: C('force'), nx: 5, ny: 4, fx: (v) => fmt(v, 0), fy: (v) => fmt(v, 2) });
-    curve(ctx, (s) => force(s) / Fhi, 0.5, 5, ax.X, ax.Y, C('force'), 5, 120);
-    line(ctx, ax.X(r.v), ax.Y(0), ax.X(r.v), ax.Y(Fnow / Fhi), PAL.muted, 2, [4, 8]);
-    dot(ctx, ax.X(r.v), ax.Y(Fnow / Fhi), C('force'), true, 10);
-    text(ctx, 'at r = 0.5 m the force is ' + sci(Fhi, 3) + ' N', box.r - 8, box.t + 26, PAL.muted, { size: 17, align: 'right' });
-    headline(ctx, 'Masses of ' + fmt(m.v, 3) + ' kg and ' + fmt(M.v, 3) + ' kg, ' + fmt(r.v, 3) + ' m apart, attract each other with ' + sci(Fnow, 3) + ' N.');
-    readout(d.readout, `\\kF = G\\frac{\\km\\kM}{\\kr^2} = \\frac{(${texSci(G_MEASURED, 3)})(${fmt(m.v, 3)}\\ \\text{kg})(${fmt(M.v, 3)}\\ \\text{kg})}{(${fmt(r.v, 3)}\\ \\text{m})^2} = ${texSci(Fnow, 3)}\\ \\text{N}`,
-      'The arrow on each body is the same length, as Newton\u2019s third law requires.');
+    /* the two forces, tail on each center of mass, one scale for both; where they would run into each other they step apart */
+    const L = 13 * (Fnow / U), gap = x2 - x1, off = 9 * Math.max(0, Math.min(1, (2 * L - gap + 60) / 60));
+    arrow(ctx, x1, cy - off, x1 + L, cy - off, C('force'), 5);
+    arrow(ctx, x2, cy + off, x2 - L, cy + off, C('force'), 5);
+    dot(ctx, x1, cy, PAL.ink, true, 5); dot(ctx, x2, cy, PAL.ink, true, 5);
+    text(ctx, 'F', x1 + Math.max(L / 2, r1 + 18), cy - off - 24, C('force'), { size: 24, weight: 600, align: 'center' });
+    text(ctx, 'F', x2 - Math.max(L / 2, r2 + 18), cy + off + 26, C('force'), { size: 24, weight: 600, align: 'center' });
+    text(ctx, 'm = ' + fmt(m.v, 3) + ' kg', Math.max(x1, 120), cy - r1 - 62, C('mass'), { weight: 600, align: 'center' });
+    text(ctx, 'M = ' + fmt(M.v, 3) + ' kg', Math.min(x2, 1290), cy - r2 - 62, C('mass'), { weight: 600, align: 'center' });
+    hbracket(ctx, x1, x2, cy + 84, C('position'), 'r = ' + fmt(r.v, 3) + ' m', { side: 'below' });
+    /* the point under M, and the same masses twice as far apart (or, past 1.5 m, half as far) */
+    const far = 2 * r.v <= 3, rq = far ? 2 * r.v : r.v / 2, Fq = force(rq);
+    if (Fq / U <= 30) {
+      const qx = ax.X(rq), qy = ax.Y(Fq / U);
+      line(ctx, qx, ax.Y(0), qx, qy, alpha(PAL.ink, 0.35), 2, [4, 8]);
+      dot(ctx, qx, qy, C('force'), false, 9);
+      text(ctx, far ? 'twice as far: F/4' : 'half as far: 4F', qx + (qx > 1150 ? -16 : 16), qy - 30, C('force'), { size: 18, weight: 600, align: qx > 1150 ? 'right' : 'left', bg: PAL.panel });
+    }
+    dot(ctx, x2, ax.Y(Fnow / U), C('force'), true, 10);
+    headline(ctx, 'The pull on m and the pull on M are both ' + sci(Fnow, 3) + ' N.');
+    hits = [
+      { x: x1, y: cy, r: r1, name: 'the body of mass m; the dot is its center of mass' },
+      { x: x2, y: cy, r: r2, name: 'the body of mass M; the dot is its center of mass' },
+      { x: x2, y: ax.Y(Fnow / U), r: 16, name: 'the force at this separation' },
+    ];
+    tex(d.readout, `\\kF = G\\frac{\\km\\kM}{\\kr^2} = \\frac{(${texSci(G_MEASURED, 3)}\\ \\text{N}{\\cdot}\\text{m}^2/\\text{kg}^2)(${fmt(m.v, 3)}\\ \\text{kg})(${fmt(M.v, 3)}\\ \\text{kg})}{(${fmt(r.v, 3)}\\ \\text{m})^2} = ${texSci(Fnow, 3)}\\ \\text{N}`);
   }
   register(d.fig, { update: () => {}, draw });
 })();
 
 /* =====================================================================
-   FIGURE 6.19: the house on the surface of a body, and the radius that is
-   very nearly the distance between the two centers of mass. The figure
-   answers its two sliders and nothing accumulates as a clock runs, so it
-   is a still picture with no transport.
+   FIGURE 6.19: the building on the surface of a body, the radius between
+   the two centers of mass, and g = GM/r² there. The body is drawn to one
+   scale at every radius (22 units to 10⁶ m), with Earth's outline behind
+   it; the graph beside it is g against the distance from the center for
+   the mass set, and the surface is one point on that curve. The figure
+   answers its sliders and nothing runs on a clock: no transport.
 ===================================================================== */
 (function () {
-  const d = sim('sim-surface-gravity', 560);
-  /* The bodies the section and its exercises ask about run from the Moon at a hundredth of Earth's
-     mass to Jupiter at three hundred times it, four and a half decades in all, and on a linear
-     slider everything below ten Earth masses would crowd into the first tenth of the track. Both
-     sliders therefore carry the power of ten, with soft detents on the bodies the page names; the
-     headline and the readout write the mass and the radius themselves. */
-  const mass = ctl(d.controls, { label: '\\log_{10}(M/M_\\oplus)', cls: 'mass', min: -2, max: 2.6, step: 0.01, value: 0, unit: '', dec: 2, aria: 'the mass of the body in Earth masses, on a logarithmic scale', snap: true, detents: [{ v: -1.91, label: 'Moon' }, { v: 0, label: 'Earth' }, { v: 0.3 }, { v: 2.5, label: 'Jupiter' }] });
-  const rad = ctl(d.controls, { label: '\\log_{10}(r/r_\\oplus)', cls: 'position', min: -1, max: 1.1, step: 0.01, value: 0, unit: '', dec: 2, aria: 'the radius of the body in Earth radii, on a logarithmic scale', snap: true, detents: [{ v: -0.56, label: 'Moon' }, { v: 0, label: 'Earth' }, { v: 0.3 }, { v: 1.05, label: 'Jupiter' }] });
-  const ratios = () => ({ Mr: Math.pow(10, mass.v), Rr: Math.pow(10, rad.v) });
-  /* a ratio written the way the page reads it, three figures below a thousand */
-  const rat = (x) => (x >= 100 ? fmt(x, 0) : x >= 1 ? fmt(x, 2) : fmt(x, 3));
+  const d = sim('sim-surface-gravity', 640);
+  /* the bodies the section and its problems name, with the values the book gives for each */
+  const BODIES = [{ name: 'Moon', M: M_MOON, R: 1.74e6 }, { name: 'Mars', M: 6.418e23, R: 3.38e6 }, { name: 'Earth', M: M_EARTH, R: R_EARTH }];
+  /* the mass runs over two and a half decades, so its slider carries the power of ten and shows the mass itself */
+  const lg = ctl(d.controls, { label: '\\kM', cls: 'mass', min: 22.7, max: 25.3, step: 0.001, value: Math.log10(M_EARTH), unit: '', fmt: (v) => sci(massOf(v), 2) + ' kg', aria: 'the mass of the body', snap: true, detents: BODIES.map((b) => ({ v: Math.log10(b.M), label: b.name })) });
+  const rad = ctl(d.controls, { label: '\\kr', cls: 'position', min: 1.5, max: 9.9, step: 0.01, value: 6.38, unit: '\u00D7 10\u2076 m', dec: 2, aria: 'the radius of the body', snap: true, detents: BODIES.map((b) => ({ v: b.R / 1e6, label: b.name })) });
+  /* a named body's mass is the book's number exactly, not the nearest step of the slider */
+  function massOf(v) { const b = BODIES.find((q) => Math.abs(Math.log10(q.M) - v) < 0.0015); return b ? b.M : Math.pow(10, v); }
+  const gf = (x) => (x >= 100 ? fmt(x, 0) : x >= 10 ? fmt(x, 1) : fmt(x, 2));
+  const K = 22, G_PX = 8, G_TOP = 20;              /* units per 10⁶ m; units per m/s² of the g arrow; the top of the g axis */
+  let hits = [];
+  F.hover(d.stage, () => hits);
   function draw() {
     const { ctx } = begin(d.c);
-    const { Mr, Rr } = ratios();
-    const M = Mr * M_EARTH, R = Rr * R_EARTH;
-    const gs = (G_THREE * M) / (R * R);
-    /* the scene: the body, its center of mass, the radius out to a house on the surface */
-    /* the body, drawn as the book draws Earth: a world with land on it, a quarter cut away to
-       show the layers down to the center of mass, and the radius drawn from that center out to
-       the building on the surface */
-    const cx = 330, cy = 330, Rpx = 60 + 118 * Math.sqrt(Math.min(1, Rr / 12));
+    const M = massOf(lg.v), R = rad.v * 1e6, gs = (G_THREE * M) / (R * R), gE = (G_THREE * M_EARTH) / (R_EARTH * R_EARTH);
+    const g = (x) => (G_THREE * M) / (x * 1e6 * x * 1e6);    /* x in 10⁶ m */
+    /* the graph: fixed axes, 0 to 10 × 10⁶ m (the radius slider stops at 9.9) by 0 to 20 m/s², twice Earth's value; a stronger surface gravity is pinned at the top */
+    const box = { l: 800, r: 1330, t: 190, b: 540 };
+    const ax = axes(ctx, box, [0, 10], [0, G_TOP], { xl: 'distance from the center (10\u2076 m)', xc: C('position'), yl: 'g (m/s\u00B2)', yc: C('acceleration'), nx: 5, ny: 4 });
+    F.plot(ctx, ax, g, alpha(C('acceleration'), 0.55), { x: [0.3, rad.v], w: 3, dash: [10, 10] });
+    F.plot(ctx, ax, g, C('acceleration'), { x: [rad.v, 10] });
+    BODIES.forEach((b) => {
+      const x = ax.X(b.R / 1e6), y = ax.Y((G_THREE * b.M) / (b.R * b.R));
+      dot(ctx, x, y, PAL.muted, false, 7); text(ctx, b.name, x + 14, y - 16, PAL.muted, { size: 17 });
+    });
+    line(ctx, ax.X(rad.v), ax.Y(0), ax.X(rad.v), ax.Y(Math.min(gs, G_TOP)), alpha(PAL.ink, 0.35), 2, [4, 8]);
+    const pt = pinned(ctx, box, ax.X, ax.Y, rad.v, gs, C('acceleration'));
+    F.legend(ctx, { l: 800, r: 1330, t: 84, b: 124 }, [{ s: 'above the surface', color: C('acceleration'), w: 5 }, { s: 'same mass, smaller radius', color: alpha(C('acceleration'), 0.55), w: 3, dash: [10, 10] }], { corner: 'top', row: true });
+    /* the scene: the body about a fixed center of mass, Earth's outline round the same center, the building on top */
+    const cx = 360, cy = 390, Rpx = K * rad.v, top = cy - Rpx, RE = K * 6.38, small = Rpx < 80;
+    if (Math.abs(rad.v - 6.38) > 0.2) {
+      ctx.save(); ctx.strokeStyle = alpha(PAL.ink, 0.4); ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.arc(cx, cy, RE, 0, TAU); ctx.stroke(); ctx.restore();
+    }
     world(ctx, cx, cy, Rpx, F.ref('earth'));
-    const a = -50 * RAD;
-    ctx.save(); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, Rpx + 1, -Math.PI / 2, 0); ctx.closePath(); ctx.clip();
-    ctx.fillStyle = PAL.panel; ctx.fillRect(cx - 2, cy - Rpx - 4, Rpx + 8, Rpx + 8);
-    [[1, 0.1], [0.62, 0.22], [0.3, 0.4]].forEach(([k, al]) => { ctx.fillStyle = alpha(PAL.ink, al); ctx.beginPath(); ctx.arc(cx, cy, Rpx * k, 0, TAU); ctx.fill(); });
+    /* a quarter cut away down to the center of mass, as the book cuts Earth */
+    ctx.save(); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, Rpx - 1.5, -Math.PI / 2, 0); ctx.closePath(); ctx.clip();
+    ctx.fillStyle = PAL.panel; ctx.fillRect(cx, cy - Rpx, Rpx, Rpx);
+    [[1, 0.1], [0.55, 0.14], [0.2, 0.3]].forEach(([k, al]) => { ctx.fillStyle = alpha(F.ref('earth'), al); ctx.beginPath(); ctx.arc(cx, cy, Rpx * k, 0, TAU); ctx.fill(); });
     ctx.restore();
-    line(ctx, cx, cy, cx, cy - Rpx, PAL.ink, 2); line(ctx, cx, cy, cx + Rpx, cy, PAL.ink, 2);
-    dot(ctx, cx, cy, PAL.ink, true, 7);
-    text(ctx, 'center of mass', cx - 12, cy + 24, PAL.ink, { size: 17, align: 'right', bg: alpha(PAL.panel, 0.85) });
-    const hx = cx + Rpx * Math.cos(a), hy = cy + Rpx * Math.sin(a);
-    /* the radius, from the center of mass to the building's own center of mass, an arrowhead at each end */
-    const BH = 34, bcx = hx + (BH / 2) * Math.cos(a), bcy = hy + (BH / 2) * Math.sin(a);
-    arrow(ctx, cx + 12 * Math.cos(a), cy + 12 * Math.sin(a), bcx, bcy, C('position'), 4);
-    arrow(ctx, bcx, bcy, cx + 12 * Math.cos(a), cy + 12 * Math.sin(a), C('position'), 4);
-    { const mx = cx + Rpx * 0.5 * Math.cos(a), my = cy + Rpx * 0.5 * Math.sin(a); text(ctx, 'r', mx + 22 * Math.sin(a) * -1 + 0, my + 22 * Math.cos(a), C('position'), { weight: 600, size: 22, align: 'center', bg: alpha(PAL.panel, 0.85) }); }
-    text(ctx, 'r = ' + sci(R, 2) + ' m', cx, cy + Rpx + 30, C('position'), { weight: 600, align: 'center' });
-    building(ctx, hx, hy, BH, a + Math.PI / 2, F.ref('house'));
-    dot(ctx, bcx, bcy, C('position'), true, 4);
-    /* the magnified view the book puts beside its Earth: the building on a curved surface, and the
-       radius reaching up to it, through a break, from the center of mass far below */
-    const ix = 690, iy = 236, ir = 92;
-    line(ctx, hx, hy, ix - ir * 0.7, iy - ir * 0.7, PAL.rule, 1.5); line(ctx, hx, hy, ix - ir * 0.7, iy + ir * 0.7, PAL.rule, 1.5);
-    ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(ix, iy, ir, 0, TAU); ctx.fill(); ctx.stroke(); ctx.clip();
-    ctx.fillStyle = PAL.soft; ctx.strokeStyle = PAL.muted; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(ix, iy + 10 + 520, 520, 0, TAU); ctx.fill(); ctx.stroke();
-    building(ctx, ix, iy + 10, 90, 0, F.ref('house'));
-    ctx.restore();
-    arrow(ctx, ix, iy + ir, ix, iy + 10 - 45 + 4, C('position'), 3);
-    dot(ctx, ix, iy + 10 - 45, C('position'), true, 5);
-    line(ctx, ix - 12, iy + 62, ix + 12, iy + 54, PAL.panel, 8); line(ctx, ix - 12, iy + 62, ix + 12, iy + 54, C('position'), 2);
-    line(ctx, ix - 12, iy + 70, ix + 12, iy + 62, C('position'), 2);
-    text(ctx, 'r', ix + 14, iy + 40, C('position'), { weight: 600, size: 20 });
-    text(ctx, 'the building, magnified:', ix, iy + ir + 24, PAL.muted, { size: 15, align: 'center' });
-    text(ctx, 'r reaches its center of mass', ix, iy + ir + 44, PAL.muted, { size: 15, align: 'center' });
-    /* the acceleration at the surface, drawn beside the building, straight down toward the center */
-    const tx = -Math.sin(a), ty = Math.cos(a), ox = hx + 46 * tx, oy = hy + 46 * ty;
-    arrow(ctx, ox + 40 * Math.cos(a), oy + 40 * Math.sin(a), ox - 40 * Math.cos(a), oy - 40 * Math.sin(a), C('acceleration'), 5);
-    /* named by its symbol alone: the headline carries its value, and a longer name would reach the magnified view */
-    text(ctx, 'g', ox + 52 * Math.cos(a) + 40 * tx, oy + 52 * Math.sin(a) + 40 * ty, C('acceleration'), { weight: 600, bg: alpha(PAL.panel, 0.85) });
-    /* the graph beside the scene: how g falls away above the surface */
-    const box = { l: 860, r: 1330, t: 150, b: 440 };
-    /* fixed axes. The sliders reach 320 Earth masses at a tenth of an Earth radius, where g would be
-       32,000 times its value here; an axis that tall would leave Earth's own 9.80 m/s² on the base
-       line, so the range is fixed at 0 to 10 m/s², ticked every 2, which holds the default state
-       comfortably. A stronger surface gravity is clipped at the top edge and read off the pinned
-       marker. The distance axis is the whole of the drawn range, 1 to 4 radii. */
-    const GR = 10;
-    const ax = axes(ctx, box, [1, 4], [0, GR], { xl: 'distance from the center (radii)', xc: PAL.ink, yl: 'g (m/s\u00B2)', yc: C('acceleration'), nx: 3, ny: 5, fx: (v) => fmt(v, 0), fy: (v) => fmt(v, 0) });
-    curve(ctx, (u) => Math.min(gs / (u * u), GR), 1, 4, ax.X, ax.Y, C('acceleration'), 5, 120);
-    const gC = Math.min(gs, GR);
-    line(ctx, ax.X(1), ax.Y(0), ax.X(1), ax.Y(gC), PAL.muted, 2, [4, 8]);
-    pinned(ctx, box, ax.X, ax.Y, 1, gs, C('acceleration'));
-    /* named below the curve's start, above it near the base line; a value past the top of the axis is said in words */
-    text(ctx, gs > GR ? 'the surface, ' + fmt(gs, 2) + ' m/s\u00B2, off the top' : 'the surface', ax.X(1) + 16, ax.Y(gC) + (gC < 2 ? -24 : 26), PAL.muted, { size: 17 });
-    headline(ctx, Math.abs(mass.v) < 1e-9 && Math.abs(rad.v) < 1e-9
-      ? 'With the mass and the radius of Earth, the surface acceleration is $\\kg = ' + fmt(gs, 2) + '$ m/s\u00B2.'
-      : 'At ' + rat(Mr) + ' Earth masses and ' + rat(Rr) + ' Earth radii, $\\kg = ' + fmt(gs, 2) + '$ m/s\u00B2 at the surface.');
-    readout(d.readout, `\\kg = G\\frac{M}{\\kr^2} = \\frac{(${texSci(G_THREE, 2)})(${texSci(M, 2)}\\ \\text{kg})}{(${texSci(R, 2)}\\ \\text{m})^2} = ${fmt(gs, 2)}\\ \\text{m/s}^2`,
-      'Turned round, $M = \\kg\\kr^2/G$ = ' + sci((gs * R * R) / G_THREE, 2) + ' kg, which is how Earth\u2019s mass was first found.');
+    line(ctx, cx, cy, cx + Rpx - 2, cy, F.ref('earth'), 2);
+    if (Math.abs(rad.v - 6.38) > 0.2) text(ctx, 'Earth’s size', cx, cy + RE + 20, PAL.muted, { size: 17, align: 'center', bg: alpha(PAL.panel, 0.9) });
+    const BH = 44, by = top - BH / 2;                 /* the building, and its own center of mass */
+    building(ctx, cx, top, BH, 0, F.ref('house'));
+    /* the radius, from one center of mass to the other, a head at each end as the book draws it */
+    arrow(ctx, cx, cy - 8, cx, by + 2, C('position'), 4); arrow(ctx, cx, by + 10, cx, cy - 2, C('position'), 4);
+    dot(ctx, cx, cy, PAL.ink, true, 6); dot(ctx, cx, by, PAL.ink, true, 4);
+    text(ctx, 'r = ' + sci(R, 2) + ' m', cx - (small ? Rpx + 14 : 16), cy - Math.max(Rpx / 2, 14), C('position'), { weight: 600, align: 'right', bg: alpha(PAL.panel, 0.9) });
+    text(ctx, 'center of mass', small ? cx + 24 : cx - 14, small ? cy + Rpx + 20 : cy + 22, PAL.ink, { size: 17, align: 'right', bg: alpha(PAL.panel, 0.9) });
+    /* g at the building, toward the center, G_PX units to each m/s²; past the top of the graph's axis it is cut short and says so */
+    const gx = cx + 64, gl = G_PX * Math.min(gs, G_TOP), cut = gs > G_TOP;
+    ctx.save(); ctx.strokeStyle = PAL.panel; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(gx, by); ctx.lineTo(gx, by + gl); ctx.stroke(); ctx.restore();
+    arrow(ctx, gx, by, gx, by + gl, C('acceleration'), 5);
+    if (cut) [0, 9].forEach((o) => { line(ctx, gx - 12, by + gl * 0.5 + o + 4, gx + 12, by + gl * 0.5 + o - 4, PAL.panel, 7); line(ctx, gx - 12, by + gl * 0.5 + o + 4, gx + 12, by + gl * 0.5 + o - 4, C('acceleration'), 2); });
+    text(ctx, 'g = ' + gf(gs) + ' m/s\u00B2' + (cut ? ', cut short' : ''), gx + 18, by + Math.min(gl / 2, 30), C('acceleration'), { weight: 600, bg: alpha(PAL.panel, 0.9) });
+    const earth = Math.abs(M - M_EARTH) < 1e20 && Math.abs(rad.v - 6.38) < 0.005;
+    headline(ctx, earth ? 'With the mass and the radius of Earth, $\\kg$ = ' + gf(gs) + ' m/s\u00B2 at the surface.'
+      : 'At this surface $\\kg$ = ' + gf(gs) + ' m/s\u00B2, ' + (gs / gE >= 10 ? fmt(gs / gE, 0) : fmt(gs / gE, 2)) + ' times the ' + fmt(gE, 2) + ' m/s\u00B2 of Earth.');
+    hits = [
+      { x: cx, y: top - BH / 2, r: 26, name: 'the building on the surface; the dot is its center of mass' },
+      { x: cx, y: cy, r: 14, name: 'the center of mass of the body' },
+      { x: pt.x, y: pt.y, r: 16, name: 'g at the surface' },
+      { x: cx, y: cy, r: Rpx, name: 'the body, cut open down to its center' },
+    ];
+    tex(d.readout, `\\kg = G\\frac{\\kM}{\\kr^2} = \\frac{(${texSci(G_THREE, 2)}\\ \\text{N}{\\cdot}\\text{m}^2/\\text{kg}^2)(${texSci(M, 2)}\\ \\text{kg})}{(${texSci(R, 2)}\\ \\text{m})^2} = ${gf(gs)}\\ \\text{m/s}^2`);
   }
   register(d.fig, { update: () => {}, draw });
 })();
 
 /* =====================================================================
    FIGURE 6.20: Earth and the Moon turning about their common center of
-   mass, and the wiggle the center of mass leaves in Earth's path. The pair
-   comes round once a month, so the idea has a time in it: the figure runs
-   a cycle of one orbit and gets the transport.
+   mass (a), and the wiggle that leaves in Earth's path while the center
+   of mass travels on (b). Earth, the Moon's size and the offset of the
+   center of mass share one scale, 54 units to Earth's radius; only the
+   Moon's distance is drawn short, as the book draws it. Both panels share
+   the height of the center of mass, so Earth's sideways shift in (a) is
+   the height of its path in (b) at the same instant. The pair comes round
+   once a month, so the figure runs two months and gets the transport.
 ===================================================================== */
 (function () {
-  const d = sim('sim-earth-moon', 660);
-  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 2, max: 6, step: 0.01, value: 3.84, unit: '\u00D7 10\u2078 m', dec: 2, onInput: reset, aria: 'the radius of the orbit' });
-  const T = ctl(d.controls, { label: '\\kT', cls: 'time', min: 10, max: 60, step: 0.1, value: T_MOON, unit: 'd', dec: 1, onInput: reset, aria: 'the period of the orbit' });
-  /* Newton's test passes where the period the orbit needs is the one Earth's gravity gives at that radius */
-  T.mark([{ at: () => TAU * Math.sqrt((r.v * 1e8) ** 3 / (G_THREE * M_EARTH)) / 86400, label: 'g = a_c' }]);
-  r.mark([{ at: () => Math.cbrt(G_THREE * M_EARTH * (T.v * 86400 / TAU) ** 2) / 1e8, label: 'g = a_c' }]);
-  const cy = cycle(() => T.v, 1.0);
-  function reset() { cy.reset(); }
+  const d = sim('sim-earth-moon', 620);
+  const mm = ctl(d.controls, { label: '\\km', cls: 'mass', min: 2, max: 20, step: 0.05, value: 7.35, unit: '× 10²² kg', dec: 2, aria: 'the mass of the Moon', snap: true, detents: [{ v: 7.35, label: 'the Moon' }] });
+  const TURNS = 2;
+  const cy = cycle(() => TURNS, 1.2);
+  const RE = 54, RM = 215, R_MOON = 1.74e6;
+  let hits = [];
+  F.hover(d.stage, () => hits);
+  /* a distance in km as the book prints 4700 km: two figures */
+  const km2 = (x) => { const k = x / 1000, p = Math.pow(10, Math.floor(Math.log10(k)) - 1), v = Math.round(k / p) * p; return v >= 10000 ? v.toLocaleString('en-US') : String(v); };
   function draw() {
     const { ctx } = begin(d.c);
-    const R = r.v * 1e8, period = T.v * 86400, om = TAU / period;
-    const ac = R * om * om, gm = (G_THREE * M_EARTH) / (R * R);
-    const tau = cy.now(), th = (TAU * tau) / T.v;
-    /* the pair, turning about the common center of mass. The two bodies and the
-       offset of the center of mass are drawn larger than they are, so that both
-       can be seen beside an orbit that is sixty Earths wide. */
-    const cx = 700, cyy = 280, Rpx = 180 + ((r.v - 2) / 4) * 120, ry = 0.5 * Rpx, off = 44, offY = off * 0.5;
-    ctx.save(); ctx.strokeStyle = PAL.rule; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(cx, cyy, Rpx, ry, 0, 0, TAU); ctx.stroke(); ctx.restore();
-    const ex = cx - off * Math.cos(th), ey = cyy - offY * Math.sin(th);
-    const mx = cx + Rpx * Math.cos(th), my = cyy + ry * Math.sin(th);
-    line(ctx, ex, ey, mx, my, PAL.rule, 2, [10, 10]);
-    world(ctx, ex, ey, 54, F.ref('earth')); moon(ctx, mx, my, 22, F.ref('moon'));
-    /* the centripetal acceleration, drawn from the Moon toward Earth */
-    const dx = ex - mx, dy = ey - my, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
-    arrow(ctx, mx, my, mx + 82 * ux, my + 82 * uy, C('acceleration'), 5);
-    dot(ctx, cx, cyy, PAL.ink, false, 9);
-    text(ctx, 'center of mass', cx, cyy - 26, PAL.muted, { size: 17, align: 'center', bg: alpha(PAL.panel, 0.85) });
-    /* the three names go through a labeller with both bodies, the arrow and the center kept clear, since the Moon
-       passes in front of Earth once an orbit */
-    const LB = labeller(ctx, 660, { headline: true });
-    LB.block(ex - 58, ey - 58, ex + 58, ey + 58); LB.block(mx - 26, my - 26, mx + 26, my + 26); LB.block(cx - 70, cyy - 40, cx + 70, cyy + 12);
-    for (let k = 0; k <= 82; k += 14) LB.block(mx + k * ux - 6, my + k * uy - 6, mx + k * ux + 6, my + k * uy + 6);
-    LB.add('Earth', ex, ey + 58, 0, 1, F.ref('earth'), 22, 22);
-    LB.add('the Moon', mx - 24 * ux, my - 24 * uy, -ux, -uy, F.ref('moon'), 20, 24);
-    LB.add('a_c = ' + sci(ac, 2) + ' m/s\u00B2', mx + 41 * ux, my + 41 * uy, -uy, ux, C('acceleration'), 20, 30);
-    LB.flush();
-    /* the strip below: the center of mass travels on while Earth wiggles about it */
-    const sy = 540, x0 = 200, x1 = 1240, X = (u) => x0 + u * (x1 - x0);
-    line(ctx, x0, sy, x1, sy, PAL.rule, 2, [10, 10]);
-    const u = T.v === 0 ? 0 : tau / T.v;
-    const wob = (s) => ({ x: X(s) + 46 * Math.cos(TAU * s), y: sy + 32 * Math.sin(TAU * s) });
-    const trace = (from, to, color, w) => {
-      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath();
-      for (let i = 0; i <= 120; i++) { const s = from + ((to - from) * i) / 120, p = wob(s); if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); }
-      ctx.stroke(); ctx.restore();
-    };
-    trace(0, 1, PAL.rule, 2); trace(0, u, PAL.muted, 3);
-    const p = wob(u);
-    dot(ctx, X(u), sy, PAL.ink, false, 9); world(ctx, p.x, p.y, 15, F.ref('earth'));
-    text(ctx, 'the center of mass travels on smoothly', x0, sy + 66, PAL.muted, { size: 17 });
-    text(ctx, 'Earth wiggles about it', x1, sy + 66, F.ref('earth'), { size: 17, align: 'right' });
-    headline(ctx, 'At $\\kr$ = ' + sci(R, 2) + ' meters, gravity gives ' + sci(gm, 2) + ' m/s\u00B2 and the orbit needs ' + sci(ac, 2) + ' m/s\u00B2.');
-    readout(d.readout, `\\kac = \\kr\\kw^2 = (${texSci(R, 2)}\\ \\text{m})(${texSci(om, 2)}\\ \\text{rad/s})^2 = ${texSci(ac, 2)}\\ \\text{m/s}^2`,
-      'Earth\u2019s gravity there, $\\kg = GM/\\kr^2$, differs from what the orbit needs by ' + fmt(Math.abs(100 * (ac - gm)) / gm, 1) + ' percent, which is Newton\u2019s own test of the law.');
+    const m = mm.v * 1e22, off = (R_MOON_ORBIT * m) / (M_EARTH + m), a = (RE * off) / R_EARTH;
+    const Fg = (G_THREE * m * M_EARTH) / (R_MOON_ORBIT * R_MOON_ORBIT);
+    const t = cy.now(), th = TAU * t;
+    const cx = 350, cyy = 340;
+    const ex = cx - a * Math.cos(th), ey = cyy + a * Math.sin(th);       /* Earth's center, on the far side of the center of mass from the Moon */
+    const mx = cx + RM * Math.cos(th), my = cyy - RM * Math.sin(th);
+    const ux = Math.cos(th), uy = -Math.sin(th);                         /* from Earth toward the Moon */
+    /* (b) first, under everything: the center of mass travels on, Earth weaves about its path */
+    const bx0 = 760, bx1 = 1330, X = (s) => bx0 + (s / TURNS) * (bx1 - bx0), yOf = (s) => cyy + a * Math.sin(TAU * s);
+    line(ctx, ex, ey, X(t), ey, alpha(PAL.ink, 0.3), 2, [4, 8]);
+    line(ctx, bx0, cyy, bx1, cyy, PAL.ink, 2, [10, 10]);
+    arrow(ctx, bx1, cyy, bx1 + 34, cyy, PAL.ink, 2);
+    const path = (from, to, color, w) => { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.beginPath(); for (let i = 0; i <= 160; i++) { const s = from + ((to - from) * i) / 160; if (i) ctx.lineTo(X(s), yOf(s)); else ctx.moveTo(X(s), yOf(s)); } ctx.stroke(); ctx.restore(); };
+    path(0, TURNS, alpha(F.ref('earth'), 0.3), 3); if (t > 0.005) path(0, t, F.ref('earth'), 5);
+    for (let k = 0; k <= TURNS; k++) { line(ctx, X(k), 548, X(k), 562, PAL.muted, 2); text(ctx, k === 0 ? '0' : k === 1 ? '1 month' : k + ' months', X(k), 584, PAL.muted, { size: 17, align: 'center' }); }
+    F.legend(ctx, { l: bx0, r: bx1 + 34, t: 108, b: 540 }, [{ s: 'Earth’s path', color: F.ref('earth'), w: 5 }, { s: 'path of the center of mass', color: PAL.ink, w: 2, dash: [10, 10] }], { corner: 'top', row: true });
+    dot(ctx, X(t), cyy, PAL.ink, false, 8);
+    world(ctx, X(t), ey, 13, F.ref('earth'));
+    /* (a): the two circles about the center of mass, the line through it, the bodies */
+    ctx.save(); ctx.strokeStyle = alpha(PAL.ink, 0.3); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cyy, RM, 0, TAU); ctx.stroke();
+    ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.arc(cx, cyy, a, 0, TAU); ctx.stroke(); ctx.restore();
+    world(ctx, ex, ey, RE, F.ref('earth'));
+    ctx.save(); ctx.strokeStyle = alpha(PAL.ink, 0.55); ctx.lineWidth = 2; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.arc(cx, cyy, a, 0, TAU); ctx.stroke(); ctx.restore();
+    line(ctx, ex, ey, mx, my, alpha(PAL.ink, 0.4), 2, [10, 10]);
+    moon(ctx, mx, my, (RE * R_MOON) / R_EARTH, F.ref('moon'));
+    /* the two forces, equal and opposite, 12 units to each 10²² kg of Moon, stepping apart where they would overlap */
+    const L = 12 * mm.v, gap = a + RM, o = 8 * Math.max(0, Math.min(1, (2 * L - gap + 60) / 60)), nx = -uy, ny = ux;
+    arrow(ctx, ex + o * nx, ey + o * ny, ex + o * nx + L * ux, ey + o * ny + L * uy, C('force'), 5);
+    arrow(ctx, mx - o * nx, my - o * ny, mx - o * nx - L * ux, my - o * ny - L * uy, C('force'), 5);
+    dot(ctx, ex, ey, F.ref('earth'), true, 5);
+    dot(ctx, cx, cyy, PAL.panel, true, 9); dot(ctx, cx, cyy, PAL.ink, false, 8);
+    /* names: the center of mass below everything Earth reaches, the bodies on their outer sides */
+    F.label(ctx, 'center of mass', cx, cyy, { side: 'below', gap: a + RE + 24, size: 18, weight: 400 });
+    const side = (c) => (c > 0.35 ? 'left' : c < -0.35 ? 'right' : 'center');
+    text(ctx, 'Earth', ex - (RE + 16) * ux, ey - (RE + 16) * uy, F.ref('earth'), { weight: 600, align: side(-ux) });
+    text(ctx, 'the Moon', mx + 34 * ux, my + 34 * uy, F.ref('moon'), { weight: 600, align: side(ux) });
+    text(ctx, 'F', ex + o * nx + 0.6 * L * ux + 20 * nx, ey + o * ny + 0.6 * L * uy + 20 * ny, C('force'), { size: 24, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.8) });
+    text(ctx, 'F', mx - o * nx - 0.6 * L * ux - 20 * nx, my - o * ny - 0.6 * L * uy - 20 * ny, C('force'), { size: 24, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.8) });
+    text(ctx, 'the Moon’s distance is not to scale', cx, 590, PAL.muted, { size: 17, align: 'center' });
+    headline(ctx, 'The center of mass is ' + km2(off) + ' km from Earth’s center, ' + (off < R_EARTH ? 'inside Earth.' : 'outside Earth.'));
+    hits = [
+      { x: mx, y: my, r: 22, name: 'the Moon' },
+      { x: cx, y: cyy, r: 12, name: 'the center of mass of Earth and the Moon' },
+      { x: ex, y: ey, r: 9, name: 'Earth’s center, circling the center of mass' },
+      { x: X(t), y: ey, r: 16, name: 'Earth, a month for each wiggle' },
+      { x: ex, y: ey, r: RE, name: 'Earth' },
+    ];
+    tex(d.readout, `\\kF = G\\frac{\\km\\kM}{\\kr^2} = \\frac{(${texSci(G_THREE, 2)}\\ \\text{N}{\\cdot}\\text{m}^2/\\text{kg}^2)(${texSci(m, 2)}\\ \\text{kg})(${texSci(M_EARTH, 2)}\\ \\text{kg})}{(${texSci(R_MOON_ORBIT, 2)}\\ \\text{m})^2} = ${texSci(Fg, 2)}\\ \\text{N}`);
   }
-  register(d.fig, { update: (dt) => cy.step(dt, () => T.v / 5), draw });
+  register(d.fig, { update: (dt) => cy.step(dt, () => TURNS / 6), draw });
 })();
 
 /* =====================================================================
-   FIGURE 6.21 + 6.22: the tides as a day's motion. Earth turns under two
-   bulges once a day while the Moon creeps along its orbit, so a marked
-   coast passes high, low, high, low. The scene carries only the bodies and
-   the two tidal forces; the Moon's three pulls, and the subtraction that
-   leaves those two forces, are the panel below it on the same scale. The
-   Moon's bulge grows as 1/r cubed and the Sun's adds along or across it,
-   which is the spring and the neap tide. Runs a day, so it gets the
-   transport.
+   FIGURE 6.21 + 6.22: the tides over a day. Earth turns under the two
+   bulges while the Moon moves a little way along its orbit, so the marked
+   coast meets high, low, high, low and the highs come 12 h 25 min apart.
+   The Sun stays at the right, as the book draws it, and the slider carries
+   the Moon round from the Sun's side (a spring tide) through a right angle
+   (a neap tide) to the far side (a spring tide again). The Sun's tide is
+   0.46 of the Moon's, the "about half" of the text, and the two add as
+   bulges do. The panel at the right is the Moon's pull on a kilogram at
+   the near water, at Earth's center and at the far water, to scale from
+   zero. Runs a day, so it gets the transport.
 ===================================================================== */
 (function () {
-  const H = 760;
+  const H = 700;
   const d = sim('sim-tides', H);
-  const rM = ctl(d.controls, { label: '\\kr', cls: 'position', min: 3, max: 5, step: 0.01, value: 3.84, unit: '× 10⁸ m', dec: 2, aria: 'the distance from Earth to the Moon' });
-  const phi = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 90, step: 1, value: 0, unit: '°', dec: 0, aria: 'the angle of the Sun from the Earth-Moon line, zero for a spring tide and ninety for a neap tide', specials: [{ at: 0, label: 'spring' }, { at: 90, label: 'neap' }] });
-  const cy = cycle(() => 24, 1.2);
-  const pull = (dist) => (G_MEASURED * M_MOON) / (dist * dist);
-  /* the readout writes the force the Moon exerts on a named parcel of water, the quantity the bars draw */
-  const M_WATER = 1.00;
-  const force = (dist) => M_WATER * pull(dist);
-  /* Earth, and the Moon's drawn distance at 3.84. At 3.00 the Moon stands 359 out, which leaves room
-     for the longest near tidal force (151) between the highest water (145) and the Moon. */
-  const cx = 720, cyy = 290, R = 100, D0 = 460;
-  const at = (q, th) => ({ x: cx + q * Math.cos(th), y: cyy - q * Math.sin(th) });
-  /* the Moon's tide at r relative to its tide at 3.84, and the Sun's, which is 0.46 of that */
-  const B = 0.46, moonTide = () => Math.pow(3.84 / rM.v, 3);
-  /* the trace's frame: one day by the largest joint tide the sliders reach, 2.10 + 0.46 at 3.00 */
-  const box = { l: 985, t: 570, r: 1340, b: 705 }, YMAX = 2.6;
-  const SB = { l: 60, r: 1340, t: 110, b: 545 };                 /* the scene's edge, where the Sun stands */
-  const drawn = (q) => 50 * (D0 / q) * (D0 / q);                 /* a pull's length at drawn distance q: 50 at Earth's center at 3.84 */
+  const th = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 180, step: 1, value: 0, unit: '°', dec: 0, onInput: reset, aria: 'the angle between the Moon and the Sun, seen from Earth', specials: [{ at: 0, label: 'spring' }, { at: 90, label: 'neap' }, { at: 180, label: 'spring' }] });
+  const DAY = 24, cy = cycle(() => DAY, 1.2);
+  function reset() { cy.reset(); }
+  const A = 1, B = 0.46, SYNODIC = 29.5;
+  /* the Moon's angle from the Sun at time t, and the joint bulge it makes with the Sun's: its size and where it points */
+  const moonAt = (t) => (th.v + (360 / SYNODIC) * (t / 24)) * RAD;
+  function joint(t) { const p = moonAt(t), re = A * Math.cos(2 * p) + B, im = A * Math.sin(2 * p); return { p, amp: Math.hypot(re, im), beta: 0.5 * Math.atan2(im, re) }; }
+  /* the coast starts the day under the bulge and turns once in 24 h */
+  const coastAt = (t) => joint(0).beta + (TAU * t) / 24;
+  const height = (t) => { const j = joint(t); return j.amp * Math.cos(2 * (coastAt(t) - j.beta)); };
+  const pull = (dist) => (G_MEASURED * 1.00 * M_MOON) / (dist * dist);
+  const cx = 430, cyy = 300, R = 88, ORB = 205, LM = 46, SUN = { x: 1300, y: 300 };
+  const at = (q, a) => ({ x: cx + q * Math.cos(a), y: cyy - q * Math.sin(a) });
   let hits = [];
   F.hover(d.stage, () => hits);
-  /* the rows a body spans, as boxes, so the labels step round an oval rather than its bounding square */
-  function blockPts(L, pts, n = 6) {
-    const ys = pts.map((p) => p.y), t = Math.min(...ys), h = (Math.max(...ys) - t) / n;
-    for (let k = 0; k < n; k++) {
-      const y0 = t + k * h, xs = pts.filter((p) => p.y >= y0 - 2 && p.y <= y0 + h + 2).map((p) => p.x);
-      if (xs.length) L.block(Math.min(...xs), y0, Math.max(...xs), y0 + h);
-    }
-  }
-  const segBox = (L, s, pad = 4) => L.block(Math.min(s.x1, s.x2) - pad, Math.min(s.y1, s.y2) - pad, Math.max(s.x1, s.x2) + pad, Math.max(s.y1, s.y2) + pad);
   function draw() {
     const { ctx } = begin(d.c);
-    const tau = cy.now();
-    const a = (TAU * tau) / 24;                        /* Earth has turned this far */
-    const lineA = (TAU * tau) / (24 * T_MOON);         /* and the Moon has moved this far along its orbit */
-    const D = D0 * (rM.v / 3.84);
-    /* The two bulges add as tides do: the water stands highest when the Sun is in line with the Moon
-       and lowest when it stands at ninety degrees. psi is where the joint bulge points, measured from
-       the Moon's line; where the Sun's tide is the larger, at a neap with the Moon far, it is the Sun's. */
-    const p = phi.v * RAD, A = moonTide();
-    const amp = Math.sqrt(A * A + B * B + 2 * A * B * Math.cos(2 * p));
-    const psi = 0.5 * Math.atan2(B * Math.sin(2 * p), A + B * Math.cos(2 * p));
-    const bulgeA = lineA + psi;
-    const sa = R * (1.12 + 0.13 * amp), sb = R * (1.08 - 0.06 * amp / YMAX);
-    const rho = (th) => { const q = th - bulgeA; return (sa * sb) / Math.hypot(sb * Math.cos(q), sa * Math.sin(q)); };
-    const height = (t) => amp * Math.cos(2 * ((TAU * t) / 24 - (TAU * t) / (24 * T_MOON) - psi));
-    const h = height(tau), rel = amp > 1e-6 ? h / amp : 0, ahead = amp > 1e-6 ? height(tau + 0.3) / amp : 0;
-    const stateOf = amp < 0.12 ? 'the two bulges all but cancel, so the marked coast barely rises or falls'
-      : 'the marked coast ' + (rel > 0.92 ? 'stands at high tide' : rel < -0.92 ? 'stands at low tide' : ahead > rel ? 'is running toward high tide' : 'is running toward low tide');
-    const lines = topline(ctx, 'After ' + fmt(tau, 1) + ' h Earth has turned ' + fmt((tau / 24) * 360, 0) + '° under the bulges, and ' + stateOf + '.');
-    const L = labeller(ctx, H, { headline: lines });
-    L.block(0, box.t - 40, 1400, H);                   /* the bar panel and the trace */
-
-    /* the Moon's orbit, kept below the headline, and an arrow on it behind the Moon saying which way it goes */
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 100, 1400, H); ctx.clip();
-    ctx.strokeStyle = PAL.rule; ctx.lineWidth = 2; ctx.setLineDash([4, 8]); ctx.beginPath(); ctx.arc(cx, cyy, D, -lineA - 0.5, -lineA + 0.34); ctx.stroke(); ctx.restore();
-    const oa = at(D, lineA - 0.21), ob = at(D, lineA - 0.125);
-    arrow(ctx, oa.x, oa.y, ob.x, ob.y, PAL.ink, 3);
-    segBox(L, { x1: oa.x, y1: oa.y, x2: ob.x, y2: ob.y }, 10);
-
-    /* the two tidal forces: each pull less the pull on Earth's center, on the panel's scale */
-    const Ln = drawn(D - R), Lm = drawn(D), Lf = drawn(D + R);
-    const kt = 2, tn = kt * (Ln - Lm), tf = kt * (Lm - Lf);
-    const ux = Math.cos(lineA), uy = -Math.sin(lineA);
-    const w0 = rho(lineA) + 8;
-    const segN = { x1: cx + w0 * ux, y1: cyy + w0 * uy, x2: cx + (w0 + tn) * ux, y2: cyy + (w0 + tn) * uy };
-    const segF = { x1: cx - w0 * ux, y1: cyy - w0 * uy, x2: cx - (w0 + tf) * ux, y2: cyy - (w0 + tf) * uy };
-
-    /* The Sun, swung round from the far end of the Earth-Moon line by theta. It is 390 times as far
-       away as the Moon and cannot stand on the Moon's scale, so it stands at the scene's edge along its
-       true direction, on a line with a break cut out of it; the readout's note says so. */
-    const sunA = lineA + Math.PI + p;
-    const cS = Math.cos(sunA), sS = -Math.sin(sunA);
-    let kEdge = Infinity;
-    if (cS > 1e-6) kEdge = Math.min(kEdge, (SB.r - cx) / cS); else if (cS < -1e-6) kEdge = Math.min(kEdge, (SB.l - cx) / cS);
-    if (sS > 1e-6) kEdge = Math.min(kEdge, (SB.b - cyy) / sS); else if (sS < -1e-6) kEdge = Math.min(kEdge, (SB.t - cyy) / sS);
-    const kSun = kEdge - 44, s = { x: cx + kSun * cS, y: cyy + kSun * sS };
-    const k0 = rho(sunA) + 10 + tf * Math.max(0, Math.cos(p)) + 6, k1 = kSun - 46, kb = k0 + (k1 - k0) * 0.55;
-    const P = (k) => ({ x: cx + k * cS, y: cyy + k * sS });
-    const b0 = P(kb - 10), b1 = P(kb + 10), s0 = P(k0), s1 = P(k1);
-    line(ctx, s0.x, s0.y, b0.x, b0.y, alpha(PAL.ink, 0.35), 2, [10, 10]);
-    line(ctx, b1.x, b1.y, s1.x, s1.y, alpha(PAL.ink, 0.35), 2, [10, 10]);
-    [b0, b1].forEach((q) => line(ctx, q.x - 9 * sS + 5 * cS, q.y + 9 * cS + 5 * sS, q.x + 9 * sS - 5 * cS, q.y - 9 * cS - 5 * sS, PAL.muted, 2));
-    sun(ctx, s.x, s.y, 26, F.ref('sun'));
-    L.block(s.x - 44, s.y - 44, s.x + 44, s.y + 44);
-
-    /* the water, a body of ocean all round Earth stretched along the joint bulge, then Earth turning under it */
-    ctx.save(); ctx.translate(cx, cyy); ctx.rotate(-bulgeA);
-    ctx.fillStyle = alpha(F.ref('water'), 0.18); ctx.strokeStyle = F.ref('water'); ctx.lineWidth = 3;
+    const t = cy.now(), j = joint(t), phi = coastAt(t);
+    const sa = R * (1.10 + 0.11 * j.amp), sb = R * (1.10 - 0.035 * j.amp);
+    const rho = (a) => (sa * sb) / Math.hypot(sb * Math.cos(a - j.beta), sa * Math.sin(a - j.beta));
+    /* the Sun, far off to the right on a line with a break in it */
+    line(ctx, 800, SUN.y, 1176, SUN.y, alpha(PAL.ink, 0.35), 2, [10, 10]); line(ctx, 1204, SUN.y, 1250, SUN.y, alpha(PAL.ink, 0.35), 2, [10, 10]);
+    [1180, 1198].forEach((x) => line(ctx, x - 6, SUN.y + 11, x + 6, SUN.y - 11, PAL.muted, 2));
+    sun(ctx, SUN.x, SUN.y, 26, F.ref('sun'));
+    text(ctx, 'the Sun', SUN.x, SUN.y + 64, F.ref('sun'), { weight: 600, align: 'center' });
+    /* the Moon on its orbit, with the way it is going */
+    ctx.save(); ctx.strokeStyle = alpha(PAL.ink, 0.25); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cyy, ORB, 0, TAU); ctx.stroke(); ctx.restore();
+    const m = at(ORB, j.p), tx = -Math.sin(j.p), ty = -Math.cos(j.p);    /* the way the Moon goes, counterclockwise */
+    arrow(ctx, m.x + 30 * tx, m.y + 30 * ty, m.x + 84 * tx, m.y + 84 * ty, C('velocity'), 4);
+    moon(ctx, m.x, m.y, 24, F.ref('moon'));
+    text(ctx, 'the Moon', m.x - 44 * tx, m.y - 44 * ty, F.ref('moon'), { weight: 600, align: -tx > 0.35 ? 'left' : -tx < -0.35 ? 'right' : 'center' });
+    /* the water stretched along the joint bulge, and Earth turning under it with its coast */
+    ctx.save(); ctx.translate(cx, cyy); ctx.rotate(-j.beta);
+    ctx.fillStyle = alpha(F.ref('water'), 0.22); ctx.strokeStyle = F.ref('water'); ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(0, 0, sa, sb, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
-    const oval = []; for (let i = 0; i < 96; i++) { const th = (i * TAU) / 96; oval.push(at(rho(th), th)); }
-    blockPts(L, oval, 12);
-    world(ctx, cx, cyy, R, F.ref('earth'));
-    ctx.save(); ctx.strokeStyle = PAL.muted; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cyy, R * 0.55, 0.2 * Math.PI, 0.6 * Math.PI); ctx.stroke(); ctx.restore();
-    const ta = at(R * 0.55, -0.2 * Math.PI), tb = at(R * 0.55, -0.12 * Math.PI);
-    arrow(ctx, ta.x, ta.y, tb.x, tb.y, PAL.muted, 3);
-    const k = at(R, a);
-    dot(ctx, k.x, k.y, F.ref('coast'), true, 10);
-
-    /* the Moon */
-    const m = at(D, lineA);
-    moon(ctx, m.x, m.y, 34, F.ref('moon'));
-    L.block(m.x - 36, m.y - 36, m.x + 36, m.y + 36);
-
-    [segN, segF].forEach((sg) => { arrow(ctx, sg.x1, sg.y1, sg.x2, sg.y2, C('force'), 5); segBox(L, sg); });
-
-    /* the labels. Earth's sits up and to the left, the one quarter neither the Moon nor the Sun reaches;
-       each tidal force's sits up and outward from its head, clear of the water; the coast's last, since it moves */
-    const eA = 2 * Math.PI / 3;
-    L.add('Earth', cx + R * Math.cos(eA), cyy - R * Math.sin(eA), Math.cos(eA), -Math.sin(eA), F.ref('earth'), 20, rho(eA) - R + 20);
-    [segN, segF].forEach((sg) => L.add('tidal force', sg.x2, sg.y2, 0.6 * Math.sign(sg.x2 - sg.x1), -0.8, C('force'), 17, 40));
-    L.add('the Moon', m.x - 20, m.y + 30, -0.6, 0.8, F.ref('moon'), 20, 24);
-    const pu = cS <= 0 ? [-sS, cS] : [sS, -cS];      /* the side of the Sun's line that faces up */
-    L.add('the Sun', s.x + pu[0] * 44, s.y + pu[1] * 44, pu[0], pu[1], F.ref('sun'), 20, 14);
-    L.add('a coast', k.x, k.y, Math.cos(a), -Math.sin(a), F.ref('coast'), 17, rho(a) - R + 18);
-
-    /* the panel: the Moon's three pulls, and what is left of each once the pull on Earth's center is taken away */
-    const lx = 70, ly = 572;
-    text(ctx, "the Moon's pull", lx + 120, ly, PAL.muted, { size: 16 });
-    text(ctx, "less the pull on Earth's center", lx + 330, ly, PAL.muted, { size: 16 });
-    [['near water', Ln, tn], ['Earth', Lm, 0], ['far water', Lf, -tf]].forEach(([lab, len, tid], i) => {
-      const y = ly + 42 + i * 44;
-      text(ctx, lab, lx, y, PAL.muted, { size: 17 });
-      arrow(ctx, lx + 120, y, lx + 120 + len, y, C('force'), 4);
-      if (tid === 0) { dot(ctx, lx + 330, y, C('force'), false, 6); text(ctx, 'nothing', lx + 346, y, PAL.muted, { size: 15 }); }
-      else arrow(ctx, lx + 330, y, lx + 330 + tid, y, C('force'), 5);
+    ctx.save(); ctx.translate(cx, cyy); ctx.rotate(-phi); world(ctx, 0, 0, R, F.ref('earth')); ctx.restore();
+    text(ctx, 'Earth', cx, cyy, F.ref('earth'), { weight: 600, align: 'center', bg: alpha(PAL.panel, 0.85) });
+    const k = at(R, phi);
+    dot(ctx, k.x, k.y, PAL.panel, true, 13); dot(ctx, k.x, k.y, F.ref('coast'), true, 10);
+    /* the tidal forces: the Moon's pair along the Moon's line, the Sun's pair, 0.46 as long, along the Sun's and set a little below it */
+    [0, Math.PI].forEach((s) => {
+      const a = j.p + s, w = rho(a) + 8, p0 = at(w, a), p1 = at(w + LM, a);
+      arrow(ctx, p0.x, p0.y, p1.x, p1.y, C('force'), 5);
+      const ws = rho(s) + 8, q0 = at(ws, s), q1 = at(ws + B * LM, s);
+      arrow(ctx, q0.x, q0.y + 16, q1.x, q1.y + 16, C('force'), 3);
     });
-
-    /* the tide at the coast: axes fixed once from the largest tide the sliders reach */
-    text(ctx, 'the tide at the coast', box.l, box.t - 24, PAL.muted, { size: 17 });
-    const { X, Y } = axes(ctx, box, [0, 24], [-YMAX, YMAX], { nx: 4, ny: 2, fx: (v) => fmt(v, 0) + ' h', fy: (v) => (v > 0 ? 'high' : v < 0 ? 'low' : '') });
-    if (tau > 0.05) curve(ctx, height, 0, tau, X, Y, F.ref('coast'), 3);
-    pinned(ctx, box, X, Y, tau, h, F.ref('coast'));
-    L.flush();
-
-    const near = rho(lineA);
+    F.legend(ctx, { l: 760, r: 1250, t: 336, b: 430 }, [{ s: 'the Moon’s tidal force', color: C('force'), w: 5 }, { s: 'the Sun’s, about half as large', color: C('force'), w: 3 }], { corner: 'tl' });
+    text(ctx, 'sizes and distances not to scale', 760, 470, PAL.muted, { size: 17 });
+    /* the Moon's pull on 1.00 kg at three places, bars to scale from zero: 75 units to each 10⁻⁵ N */
+    const bx = 1000, by = 150, KB = 75, rows = [['water nearest the Moon', pull(R_MOON_ORBIT - R_EARTH)], ['Earth’s center', pull(R_MOON_ORBIT)], ['water farthest from it', pull(R_MOON_ORBIT + R_EARTH)]];
+    text(ctx, 'The Moon’s pull on 1.00 kg', 760, 112, PAL.ink, { size: 19, weight: 600 });
+    const mid = bx + KB * rows[1][1] * 1e5;
+    rows.forEach(([name, f], i) => {
+      const y = by + i * 38, e = bx + KB * f * 1e5;
+      text(ctx, name, 760, y, PAL.muted, { size: 17 });
+      line(ctx, bx, y, Math.min(e, mid), y, alpha(C('force'), 0.35), 14);
+      if (i !== 1) line(ctx, mid, y, e, y, C('force'), 14);
+      text(ctx, sci(f, 2) + ' N', Math.max(e, mid) + 12, y, C('force'), { size: 17, weight: 600 });
+    });
+    line(ctx, mid, by - 20, mid, by + 96, PAL.ink, 2, [4, 6]);
+    /* the water level at the coast over the day; fixed axes, a day by the largest joint tide, 1.46 */
+    const box = { l: 130, r: 1330, t: 548, b: 656 }, YM = 1.6;
+    F.rich(ctx, ['water level at ', ['the marked coast', F.ref('coast')]], box.l, box.t - 24, { size: 19, weight: 600 });
+    const ax = axes(ctx, box, [0, 24], [-YM, YM], { nx: 8, ny: 2, fx: (v) => fmt(v, 0) + ' h', fy: (v) => (v > 0 ? 'high' : v < 0 ? 'low' : '') });
+    [1, -1].forEach((s) => line(ctx, box.l, ax.Y(s), box.r, ax.Y(s), alpha(PAL.ink, 0.4), 2, [10, 10]));
+    text(ctx, 'the Moon alone would reach the dashed lines', box.r, box.t - 24, PAL.muted, { size: 17, align: 'right' });
+    F.plot(ctx, ax, height, alpha(F.ref('coast'), 0.3), { w: 3 });
+    if (t > 0.05) F.plot(ctx, ax, height, F.ref('coast'), { x: [0, t] });
+    const ht = height(t);
+    dot(ctx, ax.X(t), ax.Y(ht), F.ref('coast'), true, 10);
+    const dv = Math.min(th.v, 180 - th.v);
+    headline(ctx, dv <= 2 ? 'Spring tide: the Sun and the Moon stretch the water along one line.'
+      : Math.abs(th.v - 90) <= 2 ? 'Neap tide: the Sun stretches the water across the Moon’s line.'
+        : 'The Moon is ' + fmt(th.v, 0) + '° from the Sun, between a spring tide and a neap tide.');
     hits = [
-      { x: m.x, y: m.y, r: 40, name: 'the Moon, r = ' + fmt(rM.v, 2) + ' × 10⁸ m from Earth’s center' },
-      { x: (oa.x + ob.x) / 2, y: (oa.y + ob.y) / 2, r: 22, name: 'the Moon has moved ' + fmt(lineA / RAD, 1) + '° along its orbit' },
-      { x: s.x, y: s.y, r: 44, name: 'the Sun' },
+      { x: m.x, y: m.y, r: 30, name: 'the Moon, ' + fmt(j.p / RAD, 0) + '° round from the Sun' },
+      { x: m.x + 57 * tx, y: m.y + 57 * ty, r: 28, name: 'the Moon’s velocity; it moves about 12° a day' },
+      { x: SUN.x, y: SUN.y, r: 44, name: 'the Sun, 390 times as far away as the Moon' },
       { x: k.x, y: k.y, r: 16, name: 'the marked coast' },
-      { x: cx, y: cyy, r: R * 0.65, name: 'Earth, turning once a day' },
-      { x: cx, y: cyy, r: R, name: 'Earth' },
-      { x: cx, y: cyy, r: Math.max(sa, near), name: 'the ocean water, standing in two bulges' },
+      { x: cx, y: cyy, r: R, name: 'Earth, turning once a day' },
+      { x: cx, y: cyy, r: sa, name: 'the ocean water, standing in two bulges' },
     ];
-    readout(d.readout, `\\kF = G\\frac{\\km\\kM}{\\kr^2}:\\quad ${texSci(force(rM.v * 1e8 - R_EARTH), 3)}\\;>\\;${texSci(force(rM.v * 1e8), 3)}\\;>\\;${texSci(force(rM.v * 1e8 + R_EARTH), 3)}\\ \\text{N}`,
-      'Neither the Sun’s distance, 390 times the Moon’s, nor Earth’s size beside the Moon’s distance is drawn to scale, so the drawn pulls differ by more than these numbers do.');
+    const line1 = (name, dist) => `\\text{${name}: }\\kF = G\\frac{\\km\\kM}{\\kr^2} = \\frac{(${texSci(G_MEASURED, 3)}\\ \\text{N}{\\cdot}\\text{m}^2/\\text{kg}^2)(1.00\\ \\text{kg})(${texSci(M_MOON, 2)}\\ \\text{kg})}{(${texSci(dist, 3)}\\ \\text{m})^2} = ${texSci(pull(dist), 2)}\\ \\text{N}`;
+    tex(d.readout, line1('near side', R_MOON_ORBIT - R_EARTH) + ' \\\\ ' + line1('far side', R_MOON_ORBIT + R_EARTH));
   }
-  register(d.fig, { update: (dt) => cy.step(dt, () => 24 / 8), draw });
+  register(d.fig, { update: (dt) => cy.step(dt, () => DAY / 8), draw });
 })();
 
 /* =====================================================================
@@ -471,7 +405,7 @@ function sun(ctx, x, y, r, color) {
   const d = sim('sim-cavendish', 620);
   const M = ctl(d.controls, { label: '\\kM', cls: 'mass', min: 5, max: 160, step: 1, value: 30, unit: 'kg', dec: 0, aria: 'the mass of each sphere on the stand', onInput: reset });
   const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.2, max: 0.6, step: 0.01, value: 0.2, unit: 'm', dec: 2, aria: 'the distance between the centers of a small sphere and the large one beside it', onInput: reset });
-  const X = ctl(d.controls, { label: '\\times', cls: '', min: 1, max: 300, step: 1, value: 150, unit: '', dec: 0, aria: 'how many times larger than life the twist is drawn' });
+  const X = ctl(d.controls, { label: '\\text{twist drawn}', cls: '', key: 'enlarge', min: 1, max: 300, step: 1, value: 150, unit: '', fmt: (v) => fmt(v, 0) + ' times life size', aria: 'how many times larger than life the twist is drawn' });
 
   /* ---------- the balance as numbers ---------- */
   /* Lead spheres of 0.73 kg hang from the rod, as Cavendish's did, and every
@@ -530,19 +464,13 @@ function sun(ctx, x, y, r, color) {
      turned 17.7 degrees at 300 times life, so the scale reaches 20 degrees and the slider stops at 300. */
   const SCALE = { a0: -1.5 * RAD, a1: 20 * RAD, half: 0.05 };
   /* The view, and the bound on it. Yaw zero is the side the book draws the balance from, which the
-     scene is pre-turned by 36 degrees to give; the three buttons snap to that side, to a look from
-     above and to a look along the scale, and the wheel and the two zoom buttons come in and out.
+     scene is pre-turned by 36 degrees to give; the reader drags from there and the wheel zooms.
      The pitch is held between 8 and 70 degrees above the floor, so the bench is never seen from
      beneath, and the yaw stays within 92 degrees of the book's side, which keeps the reader in
      front of the apparatus where the lamp, the mirror and the scale all show at once. A balance
      standing in a room with a lamp and a scale has a front, so an idle spin would say nothing about
      it and there is no auto-rotate button. */
   const AZ0 = 36 * RAD, TARGET = [0.3, 0.56, 0.3];
-  const VIEWS = [
-    { label: 'side', yaw: 0, pitch: 20 * RAD },
-    { label: 'above', yaw: 0, pitch: 66 * RAD },
-    { label: 'along the scale', yaw: 88 * RAD, pitch: 26 * RAD },
-  ];
   let V3D = null;                                  /* the app's viewer, once it is mounted */
   let S = null;                                    /* everything the scene holds, built once */
   let last = null, frame3 = null;                  /* the state, and what the 2D layer redraws from */
@@ -676,7 +604,7 @@ function sun(ctx, x, y, r, color) {
 
   function build() {
     V3D = F.view3d(d.stage, {
-      h: 620, dist: 4.35, tilt: 20 * RAD, spin: 'off', views: VIEWS,
+      h: 620, dist: 4.35, tilt: 20 * RAD, spin: 'off',
       pitch: [8 * RAD, 70 * RAD], yaw: [-92 * RAD, 92 * RAD], zoomMin: 0.7, zoomMax: 2.4,
       onRender: () => { if (last && frame3) paint(last); },
     });
@@ -816,17 +744,17 @@ function sun(ctx, x, y, r, color) {
        under it and stays readable over the woodwork */
     if (S) { ctx.save(); ctx.fillStyle = alpha(PAL.panel, 0.82); ctx.fillRect(0, 0, 1400, 94); ctx.restore(); }
     if (S) over3d(ctx, st); else drawFlat(ctx, st);
-    topline(ctx, st.u === 0 ? 'The large spheres stand away from the small ones, and the light spot rests by the zero mark of the scale.'
-      : st.u < 1 ? 'After ' + clock(st.tau) + ' the large spheres are swinging in, and the rod is turning toward them as the attraction grows.'
-        : st.ringing ? 'After ' + clock(st.tau) + ' the balance is still swinging about its new rest, one swing taking the seven minutes it takes in life.'
-          : 'Each pair attracts with ' + sci(st.rest.F, 2) + ' N, the fiber holds a twist of ' + deg(st.rest.theta) + ', and the spot rests ' + mm(travel(st.rest.theta)) + ' from the zero mark.');
+    topline(ctx, st.u === 0 ? 'The large spheres stand clear, and the spot rests at the zero mark.'
+      : st.u < 1 ? 'After ' + clock(st.tau) + ' the large spheres are swinging in, and the rod turns toward them.'
+        : st.ringing ? 'After ' + clock(st.tau) + ' the rod is still swinging about its new rest.'
+          : 'The fiber holds a twist of ' + deg(st.rest.theta) + ', and the spot rests ' + mm(travel(st.rest.theta)) + ' from the zero mark.');
   }
 
   function over3d(ctx, st) {
     const { bigs, smalls, spot, fibLen } = S, { ref, marks, fine } = frame3;
     /* the labels: each beside its thing on a page-color panel, and the two typed quantities in their colors */
     const lab = labeller(ctx, 620);
-    lab.block(0, 0, 1400, 96); lab.block(280, 582, 1120, 620);
+    lab.block(0, 0, 1400, 96);
     /* the spheres keep the labels off them: each is reserved as the square round its projected disc */
     [...bigs.map((b) => [b.ball, st.rL]), ...smalls.map((b) => [b, R_S])].forEach(([ball, rad]) => {
       const c = projected(world(ball)), t = projected(world(ball, rad)), q = Math.hypot(t[0] - c[0], t[1] - c[1]);
@@ -886,8 +814,7 @@ function sun(ctx, x, y, r, color) {
     last = st;
     if (S) apply3d(st);
     paint(st);
-    readout(d.readout, `\\kF = G\\frac{\\km\\kM}{\\kr^2} = \\frac{(${texSci(G_MEASURED, 3)})(${fmt(m_S, 2)}\\ \\text{kg})(${fmt(M.v, 0)}\\ \\text{kg})}{(${fmt(r.v, 2)}\\ \\text{m})^2} = ${texSci(st.rest.F, 2)}\\ \\text{N}`,
-      'A twist of ' + deg(st.rest.theta) + ' carries the spot ' + mm(travel(st.rest.theta)) + ', drawn ' + fmt(X.v, 0) + ' times larger than life' + (st.pinned ? ' or as large as it can before the spheres touch' : '') + '; the balance swings once in seven minutes, run here ' + fmt(TIME_X, 0) + ' times faster.');
+    tex(d.readout, `\\kF = G\\frac{\\km\\kM}{\\kr^2} = \\frac{(${texSci(G_MEASURED, 3)}\\ \\text{N}{\\cdot}\\text{m}^2/\\text{kg}^2)(${fmt(m_S, 2)}\\ \\text{kg})(${fmt(M.v, 0)}\\ \\text{kg})}{(${fmt(r.v, 2)}\\ \\text{m})^2} = ${texSci(st.rest.F, 2)}\\ \\text{N}`);
   }
 
   if (hasGL) { try { build(); } catch (e) { console.error('sim-cavendish: falling back to the flat drawing', e); S = null; } }

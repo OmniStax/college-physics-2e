@@ -38,6 +38,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -58,45 +61,7 @@
    "draws": [
     "position",
     "velocity",
-    "angle"
-   ],
-   "ai": [
-    {
-     "model": "claude-opus-5",
-     "effort": "high",
-     "part": "built"
-    },
-    {
-     "model": "claude-fable-5-1",
-     "effort": "low",
-     "part": "built"
-    },
-    {
-     "model": "claude-opus-5-5",
-     "effort": "low",
-     "part": "built"
-    },
-    {
-     "model": "claude-opus-5-5",
-     "effort": "high",
-     "part": "labels clear of radii and arrows, headline typeset, note cut"
-    }
-   ]
-  },
-  {
-   "id": "sim-curve",
-   "kind": "sim",
-   "number": "6.8",
-   "originals": [
-    "/media/ch06/Figure_07_02_02a.jpg"
-   ],
-   "original_caption": "(a) The car following a circular path at constant speed is accelerated perpendicular to its velocity, as shown. The magnitude of this centripetal acceleration is found in Example 6.2. (b) A particle of mass in a centrifuge is rotating at constant angular velocity . It must be accelerated perpendicular to its velocity or it would continue in a straight line. The magnitude of the necessary acceleration is found in Example 6.3.",
-   "widths": [
-    198
-   ],
-   "draws": [
-    "position",
-    "velocity",
+    "angle",
     "acceleration"
    ],
    "ai": [
@@ -118,7 +83,55 @@
     {
      "model": "claude-opus-5-5",
      "effort": "high",
+     "part": "labels clear of radii and arrows, headline typeset, note cut"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: book's ABC and PQR, object runs B to C, Δv/Δt beside v²/r"
+    }
+   ]
+  },
+  {
+   "id": "sim-curve",
+   "kind": "sim",
+   "number": "6.8",
+   "originals": [
+    "/media/ch06/Figure_07_02_02a.jpg"
+   ],
+   "original_caption": "(a) The car following a circular path at constant speed is accelerated perpendicular to its velocity, as shown. The magnitude of this centripetal acceleration is found in Example 6.2. (b) A particle of mass in a centrifuge is rotating at constant angular velocity . It must be accelerated perpendicular to its velocity or it would continue in a straight line. The magnitude of the necessary acceleration is found in Example 6.3.",
+   "widths": [
+    198
+   ],
+   "draws": [
+    "position",
+    "velocity",
+    "acceleration",
+    "time"
+   ],
+   "ai": [
+    {
+     "model": "claude-opus-5",
+     "effort": "high",
+     "part": "built"
+    },
+    {
+     "model": "claude-fable-5-1",
+     "effort": "low",
+     "part": "built"
+    },
+    {
+     "model": "claude-opus-5-5",
+     "effort": "low",
+     "part": "built"
+    },
+    {
+     "model": "claude-opus-5-5",
+     "effort": "high",
      "part": "labels off the car and arrows, graph note wrapped, headline typeset"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: book's quarter curve from above, arrows to scale, g on the graph"
     }
    ]
   },
@@ -152,6 +165,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "note cut to the conversion"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: book's four-arm rotor, arrows to scale, a_c/g against r"
     }
    ]
   }

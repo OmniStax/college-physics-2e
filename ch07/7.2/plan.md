@@ -188,6 +188,69 @@ Extra simulations (rule 15). Thought about first, then judged:
 
 - 2026-09-15, figure pass (Claude Fable 5.1): `sim-package` gets a package that reads as one, a cardboard box seen a little from above with taped flaps and a shipping label, no word on it; the applied-force label sits clear of the box faces and the friction arrow has a floor length so 5 N still shows. The start marker sits on the belt rather than in the air. `sim-ke` speed labels dropped clear of the bar baseline. `sim-area` unchanged.
 
+## Figure re-examination, 2026-11-30 (Claude Fable 5.2)
+
+The three plan lines above describe the first build. These replace them.
+
+1. `sim-area` · Figure 7.3 · work-as-area, net-work · value add: variation.
+   The first build let the force only hold or ramp and always cut eight
+   strips, so the strips never showed anything a trapezoid does not. Now a
+   choice of how the force varies (steady, rising, builds and fades), its
+   greatest value (20 to 200 N, default 115), the distance (0.20 to 1.00 m,
+   default 0.80) and the number of strips (1 to 16, default 6, the count in
+   the book's part (b)). Each strip is as tall as the force at its middle;
+   one is named with its own product, as the book names one. The headline
+   and the second readout line set the strips' sum beside the area under
+   the curve · arrows: none · still · graph alone, axes fixed at 0 to 1.0 m
+   by 0 to 200 N · 2D.
+   works: read off the image · (a) a horizontal line at "F cos θ" over a
+   width d, the rectangle under it shaded, "Area = F cos θ × d = Fd cos θ =
+   work = W"; (b) a straight rising line, six strips under it whose flat
+   tops cross the line at mid-strip, one strip shaded and named
+   "W_i = (F cos θ)_i(ave) d_i" with its width d_i, and "W = ΣW_i = total
+   area under curve". No numbers on either. must hold: opens on 115 N by
+   0.80 m = 92.0 J (the net force and distance of Example 7.3); every strip
+   top crosses the force at its middle; for the steady and the rising force
+   the sum equals the area at every strip count; for the curved force the
+   sum is above the area and closes on it as strips are added (one strip
+   92.0 J against 61.3 J, sixteen 61.4 J).
+2. `sim-package` · Figure 7.4 · net-work, work-energy-theorem,
+   kinetic-energy, speed-from-work-energy · value add: flow and variation.
+   The first build drew a small box in a wide blank band, the weight and
+   normal arrows shorter than the push, and a kinetic energy line whose
+   slope the reader had to take on trust. Now the four forces are drawn to
+   one scale (0.6 units to the newton), the push at the left face and the
+   friction at the right as the book has them, the weight and the normal
+   force under the belt. Under the belt, on the belt's own distance scale,
+   the two forces along it are plotted against distance and the area each
+   has swept is its work (Example 7.3, the net work found from the separate
+   works); four bars add the starting kinetic energy, the work of the push
+   and the work of friction to the kinetic energy now (Examples 7.2 and
+   7.4). The note gives the coasting distance of Example 7.5 · arrows:
+   kinematic (the package moves along the belt) · moving, one push per loop
+   · sliders F_app 40 to 160 N (120), f 0 to 30 N (5.00), d 0.20 to 1.00 m
+   (0.800), v₀ 0 to 1.5 m/s (0.500) · graph below, aligned with the belt ·
+   2D.
+   works: parts · a package "m = 30.0 kg" on a row of rollers; F_app = 120 N
+   arriving at its left face; f = 5.00 N arriving at its right face; w down
+   and N up under the belt; a displacement arrow d = 0.800 m to the right.
+   flow: the package moves right along the belt, speeding up. must hold:
+   w and N the same length and 294/120 of the push arrow; at the end of the
+   default push W_app = 96.00 J, W_fr = −4.00 J, W_net = 92.00 J, KE =
+   95.75 J from 3.75 J, v = 2.53 m/s, coasting 19.2 m; the swept edge of
+   both areas stands under the package's centre at every instant; the last
+   bar is as tall as the first three leave it. read off the image: the
+   labels above; the alt text agrees.
+3. `sim-ke` · Sim · kinetic-energy · kept and fixed. The body is now the
+   car of the book's sentence (100 km/h against 50 km/h; 900 kg is the car
+   of the section's bumper problem), the mass and speed sliders stay inside
+   the fixed axes (600 to 1200 kg, 0 to 36 m/s, 0 to 800 kJ), the speed
+   slider catches at 50 and 100 km/h, and the two bars stand on the graph's
+   own scale with the tall one cut into four blocks the size of the short
+   one. must hold: 348 kJ and 86.9 kJ at the defaults; the three cuts in
+   the tall bar are at one, two and three times the short bar at every
+   setting.
+
 ## Exercises
 
 - Nothing of the book's own is inline, since the chapter prints no Check

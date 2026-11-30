@@ -28,15 +28,13 @@ judgement on which frame to use. Page structure, one block per idea:
    $\kw$ is not named in this span.
 2. `centrifugal` **The centrifugal force on a rotating frame** (book: the
    mental ride on the merry-go-round, which names the centrifugal force;
-   Figure 6.13 + 6.15; the centrifuge paragraph; Figure 6.14). Introduces
+   Figure 6.13; the centrifuge paragraph; Figure 6.14). Introduces
    `centrifugal-force`; uses `fictitious-force`, `centripetal-force`,
    `inertia` and `centripetal-acceleration`. $\kw$ anchors here.
 3. `coriolis` **The Coriolis force** (book: the ball slid directly away
    from the centre of the merry-go-round, its straight path over the
-   ground and its curved trail on the boards). Introduces
-   `coriolis-force`; uses `fictitious-force` and `inertia`. The
-   references to Figure 6.15 in this span and the next link to the
-   folded figure in `centrifugal`.
+   ground and its curved trail on the boards; Figure 6.15). Introduces
+   `coriolis-force`; uses `fictitious-force` and `inertia`.
 4. `weather` **Earth's rotation and the weather** (book: Earth seen from
    above the North Pole, the deflection to the right in the northern
    hemisphere and to the left in the southern; hurricanes and tropical
@@ -79,139 +77,163 @@ simplest and truest. The other concepts the coverage marks as used are
 
 ## Figures
 
-id · replaces · concepts · what moves, or still and why · sliders ·
+id · replaces · concepts · value add · arrows · moving or still · sliders ·
 headline · graph · 3D
 
-1. `sim-turn` · replaces Figure 6.12 (a) and (b), the driver forced to
-   the left and the real force to the right · fictitious-force,
-   non-inertial-frame · **moves**: the idea has a time in it, since the
-   car travels round the bend while the driver keeps going straight, so
-   the figure runs one turn per loop and carries the transport. Two
-   panels on one clock: on the right, seen from Earth, the car follows a
-   bend of radius $\kr$ and a real force points from the car toward the
-   centre of the bend while the driver's own straight line is drawn
-   dashed from where she started; on the left, seen from inside the car,
-   the car stands still and the driver slides toward the left-hand door
-   under a fictitious force of the same size · the car's speed $\kv$
-   (5 to 30 m/s, default 15, velocity) and the radius of the bend $\kr$
-   (10 to 80 m, default 25, position) · "the car has turned 48° to the
-   right, and the driver has gone 21 m in a straight line" · none: the
-   two views are the picture · no. Readout: the turn so far in the
-   book's terms, with a second line saying that nothing real pushes the
-   driver to the left. Draws position, velocity, force.
-2. `sim-merry` · replaces Figure 6.13 and folds Figure 6.15, which draw
-   the same merry-go-round twice, once with the rider and once with the
-   ball (rule 14; the chapter config asks for the fold) ·
-   centrifugal-force, coriolis-force, fictitious-force ·
-   **moves**: the boards turn and the ball crosses them, so the figure
-   runs one crossing per loop and carries the transport with its
-   scrubber. Two panels on one clock, the book's (a) and (b) made live:
-   on the left, from the ground, the boards turn under a rider who is
-   held on his circle by a real force toward the centre, an unshaded
-   rider leaves along the tangent with no net force on him, and the ball
-   slid from the middle runs dead straight to the rim; on the right, on
-   the boards, the rider stands still under an outward fictitious force
-   and the ball's trail in the dust curves to the right of the line to
-   B · the angular velocity $\kw$ (0.3 to 2.0 rad/s, default 1.0,
-   angular rate), the rider's radius $\kr$ (0.6 to 2.8 m, default 2.2,
-   position) and the ball's speed $\kv$ (1.0 to 6.0 m/s, default 3.0,
-   velocity) · "in the 1.00 s the ball takes to cross, the boards turn
-   57°, so its trail on them bends that far to the right" · none: the
-   two discs are the picture · no. Readout: the crossing time and the
-   angle the boards turn in it, with a second line saying that nothing
-   pushes the ball sideways. Draws angular rate, position, velocity,
-   force, time.
-3. `sim-centrifuge` · replaces Figure 6.14, the test tube in a
-   centrifuge · centrifugal-force, centripetal-acceleration ·
-   **still**: what the idea says is that the tube is forced round a
-   circle while the particle's inertia carries it along the tangent, and
-   what changes as the reader drags is the size of that effect, not a
-   position that evolves. A rotor at 200 rad/s turns thirty-two times a
-   second, which no animation can show honestly, and a rotor slowed for
-   the picture would be a promise the figure cannot keep, so it registers
-   no cycle and takes no transport. Two panels: from the ground, the
-   rotor from above with the tube at radius $\kr$, the tangent the
-   particle's inertia would carry it along drawn dashed, and the real
-   force from the tube wall pointing at the axis; in the tube's own
-   frame, the tube upright with its particles pressed to the outer end
-   under a fictitious centrifugal force. The inside of the tube is a body, so
-   it is filled in the page's soft grey and never in the force hue; the hue
-   stays on the two arrows and on the words that name them · the angular velocity $\kw$ (20
-   to 400 rad/s, default 200, angular rate) and the radius $\kr$ (0.05 to
-   0.30 m, default 0.15, position) · "At 200 rad/s, 0.150 m from the axis, the
-   tube's contents are accelerated at 612 g." · none · 2D, the rotor seen from
-   above and the tube seen from the side · labels on, there being six of them
-   and none of them moving. Readout:
-   $\kac = \kr\kw^2$ with the numbers and the same acceleration in
-   multiples of $\kg$, which is the size of the effect the text says
-   grows with the angular velocity. Draws angular rate, position,
-   acceleration, force.
-4. `fig-cyclones` · keeps Figure 6.16 · coriolis-force · a photograph
-   row: the image is one file holding two NASA satellite photographs of
-   cyclones turning opposite ways and the three diagrams of the winds
-   round a low and a high. The text points at it, and the photographs
-   show the thing the passage is about, so it is kept whole with the
-   book's caption and its two credit clauses (chapter config). Width 475.
-5. `sim-cyclone` · replaces nothing; a Sim (rule 15, built) ·
-   coriolis-force · **moves**: parcels of air travel toward the low while
-   the clock runs, so the figure runs one approach per loop and carries
-   the transport. Two panels side by side, the northern hemisphere and
-   the southern: a low-pressure centre in each, four parcels released
-   from the rim of a weather system of radius $\kr$ at speed $\kv$, each
-   turned to the right of its motion in the north and to the left in the
-   south, with the straight path they would take without the deflection
-   drawn faint beside them · the radius of the system $\kr$ (50 to 2,000
-   km, default 1,000, position) and the wind speed $\kv$ (5 to 40 m/s,
-   default 20, velocity) · "The air takes 13.9 h to reach the center, and
-   Earth turns it through 5.0 rad on the way, so it goes 0.8 times round the
-   low on the way in." · none: the two panels are the picture · 2D, the ground
-   seen from above being the canvas · labels on, there being four of them, one
-   to a panel and one under each. Each track is a logarithmic spiral whose
-   whole sweep about the low is the angle $\kt$ of crossing gives at the
-   Coriolis rate, so a 2,000 km system draws twice as many turns as a
-   1,000 km one; four complete turns is as tight a spiral as the drawing can
-   hold, and past that the headline says the drawing has stopped following.
-   Readout: the
-   crossing time $\kt = \kr/\kv$ and the turning it gives at the rate of
-   about 10⁻⁴ radian a second at which Earth's rotation turns a moving
-   parcel, with a second line saying why the effect is nothing over a
-   street and everything over a thousand kilometers. Draws position,
-   velocity, time.
+Second pass, 2026-11-30 (claude-fable-5-2), every figure judged against the
+book's image. What the three sketches of the section share is one event told
+in two frames, so each rebuilt figure sets the two frames side by side on one
+clock, the accelerating frame on the left and Earth's on the right, and each
+keeps to the one thing its own book figure adds.
 
-Every sketch the book prints is replaced. The one photographic figure is
-kept. No figure of this section serves an exercise: the section prints no
-problem set, and its conceptual questions name no figure.
+1. `sim-turn` · Figure 6.12 · fictitious-force, non-inertial-frame · value
+   add: the motion the two stills leave to the reader. In Earth's frame the
+   driver keeps the straight line she was on while the car turns under her and
+   the door comes across to meet her; in the car's frame the same instants
+   read as a slide toward the door · arrows: symbolic (forces) · moving, one
+   run round the bend, scrubber · sliders $\kv$ (4 to 10 m/s, default 8.0,
+   velocity) and $\kr$ (8 to 40 m, default 10, position); the book gives the
+   "tight curve" no numbers · headline "The car has turned 9° to the right.
+   She has kept to her straight line, and the door has come 12 cm toward
+   her.", then "The door reached her 15° into the turn. Now it pushes her
+   round the bend with the car." · no graph · 2D. Readout:
+   $\kac = \kv^2/\kr$ with the numbers and the result in $\kg$; the note says
+   the same number as the share of her weight she seems pushed with.
+   works: parts: a car seen from above (body, windshield, bench seat with its
+   back, rear seat, steering wheel on the left); the driver on the bench,
+   0.35 m left of the centerline, with 0.35 m of slick seat between her
+   shoulder and the door; in Earth's frame a road that runs straight, bends a
+   quarter turn to the right about a marked center and runs straight again ·
+   flow: the car follows the bend at $\kv$; the driver keeps her straight
+   line until the door reaches her and then goes round with the car · must
+   hold: (1) both panels to scale, 100 units to the meter in the car's frame
+   and 46 in Earth's, the same car in both; (2) before contact the driver in
+   Earth's panel stays on the dashed line; (3) her place across the seat is
+   the same in both panels at every instant; (4) contact comes at the same
+   angle whatever the speed (15° at 10 m, 8° at 40 m); (5) before contact no
+   arrow on her in Earth's frame and one, the fictitious force, in the car's;
+   after it the door's push toward the center in both, balanced by the
+   fictitious force in the car's; (6) the road's push on the car points at
+   the center of the bend; (7) arrows grow with $\kv^2/\kr$; (8) the readout
+   is 6.4 m/s², 0.65 g on load · read off the image: (a) the car from above,
+   the driver at the left of the front seat, F_fict on her pointing left;
+   (b) the same car, F_actual on her pointing right. The alt text agrees.
+2. `sim-merry` · Figure 6.13 · centrifugal-force, fictitious-force,
+   centripetal-force · value add: the book's shaded and unshaded riders set
+   moving. One holds on and one lets go as the clock starts; over the ground
+   the second runs dead straight along the tangent, and on the boards the
+   same rider is seen sliding outward and falling behind · arrows: symbolic
+   (forces), kinematic (the rider who let go) · moving, scrubber · sliders
+   $\kw$ (0.5 to 2.5 rad/s, default 2.0, angular rate) and $\kr$ (0.50 to
+   1.50 m, default 1.20, position) · headline "The boards have turned 57°.
+   The rider who let go has kept a straight line over the ground and is
+   0.23 m farther from the center." · no graph · 2D; the book's perspective
+   adds nothing a view from above lacks. Readout: $\kac = \kr\kw^2$ with the
+   numbers and in $\kg$; the note says it as the share of his weight he must
+   pull with. Until this pass the figure folded Figure 6.15 and drew the
+   riders and the ball on one pair of discs; the fold is undone, since the
+   two figures teach two different forces and the Coriolis section was left
+   with no figure of its own.
+   works: parts: boards 1.50 m in radius with eight spokes; a post 0.42 m in
+   from the rider, which he holds with both hands; a second rider beside him
+   who has let go · flow: boards counterclockwise at $\kw$; the free rider
+   along the tangent at $\kr\kw$ · must hold: (1) in Earth's frame the free
+   rider's track is a straight line tangent to the circle; (2) the track on
+   the boards is that line turned back through $\kw\kt$: it leaves radially
+   and bends clockwise, to the right; (3) the held rider's arrow in Earth's
+   frame points at the center, and on the boards the grip and the
+   centrifugal force are equal and opposite; (4) no force arrow on the free
+   rider in Earth's frame; (5) 4.8 m/s², 0.49 g on load; (6) the clock stops
+   when the free rider is 2.4 m from the center, inside both panels at every
+   setting · read off the image: (a) rotating frame, ω counterclockwise,
+   F_fict = F_centrifugal outward on the rider; (b) inertial frame,
+   F_net = F_centripetal toward the center on the shaded rider, F_net = 0 on
+   the unshaded rider, who heads off in a straight line.
+3. `sim-centrifuge` · Figure 6.14 · **reverted to the book's image**. The
+   interactive figure was a still pair of panels whose two sliders moved a
+   mark along a scale of $\kg$: 6.2's centrifuge already reads
+   $\kac = \kr\kw^2$ in $\kg$ with Example 6.3's numbers, and the tangent
+   argument is what Figures 6.12 and 6.13 now show moving. A third figure of
+   the same event in two frames would repeat them, so the book's drawing
+   stands, as a kept image with the book's caption. Its referents `tube` and
+   `particles` went with it.
+4. `sim-ball` · Figure 6.15 · coriolis-force, fictitious-force · value add:
+   the two paths of the book's (a) and (b) traced on one clock, so the
+   reader sees the straight run over the ground and the bent trail on the
+   boards grow together, and how far the boards turn in the crossing · arrows:
+   kinematic (the ball), symbolic (the Coriolis force) · moving, one
+   crossing, scrubber · sliders $\kw$ (0.2 to 2.0 rad/s, default 1.0) and the
+   ball's speed $\kv$ (1.0 to 6.0 m/s, default 3.0) · headline "The ball
+   takes 0.50 s to cross. The boards turn 29° under it, and its trail meets
+   the rim that far to the right of B." · no graph · 2D. Readout: $\kt = \kr/\kv$ and
+   $\kdtheta = \kw\kt$, a line each. Set after the Coriolis paragraph, which
+   cites it.
+   works: parts: boards 1.50 m in radius; A at the center; B a mark on the
+   rim, where the ball is aimed · flow: boards counterclockwise; the ball
+   from A outward at $\kv$ · must hold: (1) in Earth's frame the ball runs
+   straight from A to where B was, and B has moved on counterclockwise by
+   $\kw\kt$, the shaded wedge; (2) on the boards B stays put and the trail
+   bends to the right of the line AB, clockwise, ending $\kw\kt$ behind B;
+   (3) the ball is the same distance from A in both panels; (4) the
+   Coriolis arrow is square to the ball's velocity on the boards and to its
+   right, and no force is drawn in Earth's frame; (5) 0.50 s, 0.50 rad and 29°
+   on load · read off the image: (a) path relative to Earth,
+   straight from A toward B, a darker wedge for the turn, ω counterclockwise;
+   (b) path relative to the merry-go-round, curved to the right, with A′ and
+   B′ the places the marks have turned to. The figure keeps one mark B and
+   says where it was, which needs no primes.
+5. `fig-cyclones` · keeps Figure 6.16 · coriolis-force · a photograph row:
+   two NASA satellite photographs and three diagrams in one file, kept whole
+   with the book's caption and credits. Width 475.
+6. `sim-cyclone` · Sim, replaces nothing · coriolis-force · value add: the
+   kept Figure 6.16 shows the finished circulations; here the air is seen
+   being turned on its way in, a high can be set in place of the low (the
+   book's panel d), and the latitude can be taken across the equator, where
+   the spiral unwinds to the straight inflow of panel (b) and winds up the
+   other way · arrows: kinematic (the wind), symbolic (the Coriolis force) ·
+   moving, one run in or out, scrubber · slider latitude (70° S to 70° N,
+   default 30° N, detents at 30° S, the equator and 30° N) and a choice,
+   pressure at the center (low, high) · headline "At 30° N the air heading
+   for the low is turned to the right, so it winds in counterclockwise." ·
+   no graph · 2D: a globe from the side marks the latitude, and the weather
+   system is seen from above with north at the top. Readout: the rate at
+   which the ground at that latitude turns about the vertical,
+   $\kw\sin(\text{latitude})$ with Earth's $\kw = 7.27\times10^{-5}$ rad/s,
+   and in the note the hours one such turn takes, which is the
+   merry-go-round the text's analogy asks the reader to picture.
+   The first build drew logarithmic spirals whose sweep was set by a made-up
+   rule and read out "0.8 times round the low"; this one takes the track
+   from a balance of three forces on the air: the pressure push straight in
+   or out, a friction $k\mathbf v$ with $k = 5\times10^{-5}$ s⁻¹, and the
+   Coriolis force $f = 2\kw\sin(\text{latitude})$ per unit speed, square to
+   the motion. In balance the wind crosses every circle about the center at
+   the angle whose tangent is $f/k$, an equiangular spiral, about 55° from
+   straight-in at 30° and none at the equator. The friction constant is an
+   assumption, chosen so that mid-latitude winds cross the isobars at the
+   20° to 30° observed; the figure states no number that depends on it.
+   must hold: (1) north of the equator the low winds in counterclockwise and
+   the high winds out clockwise, and both reverse south of it; (2) at the
+   equator the wind lies on the dashed straight paths; (3) every Coriolis
+   arrow is square to the wind, to its right in the north and to its left in
+   the south, and vanishes at the equator; (4) the readout is
+   3.64 × 10⁻⁵ rad/s and 48 h at 30°.
+
+The photographic Figure 6.16 is kept, and Figure 6.14 is the book's own
+drawing again. No figure of this section serves an exercise.
 
 Extra simulations (rule 15), considered:
 
-- **The two hemispheres round a low** (`sim-cyclone`): **built**. The
-  kept Figure 6.16 draws the deflection as four green tick marks on four
-  straight arrows and then, in a separate panel, the finished
-  counterclockwise circle; what it cannot show is the one becoming the
-  other, or why the same rotation gives the opposite sense below the
-  equator. Dragging the size of the system from 50 km to 2,000 km walks
-  the reader from the book's sentence that the effect is usually
-  negligible to its sentence that it is substantial for large-scale
-  motions, which no still picture of a finished hurricane says.
-- A ball thrown between two children on the merry-go-round, so that the
-  Coriolis curve is seen for a motion that is not radial. Left: it
-  repeats what the ball slid outward already shows, and the book says
-  nothing about the general case.
-- Foucault's pendulum turning under the sky. Left: the book does not
-  mention it, and the figure would teach a result the section does not
-  carry.
-- The jet on the runway with the passenger pressed into the seat, the
-  section's first example. Left: it is the same idea as the car turning,
-  in one dimension instead of two, and `sim-turn` already draws the
-  fictitious force beside the real one.
-
-Figure pass, 2026-09-14 (Claude Fable 5.1). A `personTop` sprite (head and
-shoulders seen from above) of this file replaces the dots that stood for
-the driver in `sim-turn` and the riders in `sim-merry`, the driver drawn
-on her seat in both frames and at the head of her straight line; labels of
-both figures go through `labeller()` so the radius, the road's force and
-the straight line never meet. `sim-cyclone` keeps its two-line headline
-and its panel titles apart.
+- **The winds round a low or a high** (`sim-cyclone`): **built**, above.
+- A ball thrown between two children on the merry-go-round. Left: it
+  repeats what the ball slid outward already shows.
+- Foucault's pendulum. Left: the book does not mention it.
+- The jet on the runway. Left: the same idea as the car turning, in one
+  dimension.
+- The size of a weather system against the time Earth takes to turn, the
+  first build's slider. Left out of the rebuilt Sim: an honest version needs
+  the air's inertia, and a trial of that model gave looping tracks at middle
+  sizes that would need more explaining than the book's one sentence on
+  scale.
 
 ## Exercises
 

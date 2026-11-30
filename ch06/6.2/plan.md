@@ -71,64 +71,91 @@ text uses them.
 
 id · replaces · concepts · what moves · sliders · headline · graph · 3D
 
-1. `sim-triangles` · replaces Figure 6.7 (the two velocities and their
-   difference) · centripetal-acceleration, centripetal-acceleration-magnitude
-   · **moves**: the object runs once round the circle each loop, and the
-   velocity arrow turns with it, which is the one thing the section opens by
-   saying happens constantly; a hollow marker trails it by the angle
-   $\Delta\theta$, and the two radii, the arc $\kds$ and the chord are drawn
-   between them, with the velocity triangle $\kvone$, $\kvtwo$, $\kdv$ beside
-   the circle and the difference $\kdv$ drawn again on the circle at the point
-   the object has reached, beside the radius drawn there. It runs along the
-   inward radius of the middle of the arc, so it stands at half of
-   $\Delta\theta$ from that radius and swings onto it as $\Delta\theta$ is taken
-   toward zero, which is the section's own argument that the acceleration is
-   centripetal; drawn at the midpoint instead, where it is radial at every
-   separation, it would hide that argument · radius $\kr$ (0.5 to 4.0 m, default 2.0, position),
-   speed $\kv$ (1.0 to 10.0 m/s, default 5.0, velocity), separation
-   $\Delta\theta$ (5º to 90º, default 40º, ink, since an angle is untyped) ·
-   "Over Δθ = 40° the velocity changes by Δv = 3.42 m/s, standing 20° from the
-   radius." · none: the velocity
-   triangle beside the circle is the second half of the drawing, and the
-   circle is a square scene that leaves the width free · 2D, the plane of the
-   motion being the canvas · labels on, there being six of them. Readout:
-   $\kdv/\kv = \kds/\kr$ with the numbers; small line on
-   $\kac = \kdv/\kdt$ and on the angle the change of velocity makes with the
-   radius. Draws position and velocity: the figure states the acceleration in
-   its readout but draws no acceleration arrow, which is Figure 6.8's subject.
-2. `sim-curve` · replaces Figure 6.8 (the car on the circular path and the
-   centrifuge) · centripetal-acceleration-magnitude,
-   acceleration-in-multiples-of-g, centripetal-acceleration · **moves**: the
-   car drives once round the curve each loop with its velocity drawn along
-   the tangent and its centripetal acceleration drawn toward the centre, the
-   two arrows staying perpendicular whatever the sliders say · speed $\kv$ (5
-   to 40 m/s, default 25.0, velocity), radius $\kr$ (50 to 800 m, default
-   500, position) · "v = 25.0 m/s round a curve of radius 500 m · a_c = 1.25
-   m/s², which is 0.128 g" · graph beside the circular scene: $\kac$ against
-   $\kv$ for the radius set, with the current point filled and a hollow point
-   at half the speed, which sits at one quarter of the acceleration · no.
-   Readout: $\kac = \kv^2/\kr$ with the numbers; small line on the ratio
-   $\kac/\kg$. Draws position, velocity, acceleration.
+1. `sim-triangles` · replaces Figure 6.7 · centripetal-acceleration,
+   centripetal-acceleration-magnitude · value add: variation (the limit the
+   book only asserts, $\kdv/\kdt \to \kv^2/\kr$ as $\Delta\theta$ shrinks) and
+   motion (the velocity turning with the radius) · arrows: the velocities are
+   symbolic vectors, the object's run from B to C is kinematic · **moves**:
+   the object runs the arc from B to C once a loop in the time $\Delta t$, and
+   a faint copy of its velocity turns from $\kvone$ to $\kvtwo$ on the circle
+   and in the triangle; everything named is fixed by the sliders and stands
+   still · separation $\Delta\theta$ (5° to 90°, default 45°, the book's
+   picture, angle), radius $\kr$ (1.0 to 2.5 m, default 2.0, position), speed
+   $\kv$ (2.0 to 5.0 m/s, default 4.0, velocity) · "Δv points at the center,
+   and Δv/Δt is 97.4% of v²/r." · none; the triangle PQR beside the circle is
+   the second half of the drawing, with the two ratios Δr/r and Δv/v written
+   under it · 2D. Readout: $\kdv/\kdt$ with its numbers on one line and
+   $\kac = \kv^2/\kr$ with its numbers on the next. Draws position, velocity,
+   angle; acceleration in the readout.
+   works: parts: circle with center A; points B and C on it, radii AB and AC,
+   chord BC (Δr) and the arc between (Δs), the angle Δθ at A; $\kvone$ tangent
+   at B and $\kvtwo$ tangent at C, counterclockwise; triangle PQR with
+   $\kvone$ from P to Q, $\kvtwo$ from P to R and Δv from Q to R · flow: the
+   object goes from B to C along the arc · must hold: $\kvone$ ⟂ AB and
+   $\kvtwo$ ⟂ AC; PQ ∥ $\kvone$, PR ∥ $\kvtwo$, same lengths as on the
+   circle (one scale, 50 units to the m/s); the angle at P equals the angle
+   at A; Δv runs from the head of $\kvone$ to the head of $\kvtwo$; its copy
+   at the middle of the arc lies along the radius toward A at every Δθ;
+   Δr/r = Δv/v to every digit shown; Δv/Δt below v²/r and meeting it as Δθ
+   shrinks · read off the image: letters A, B, C, P, Q, R (the text reasons
+   with "triangles ABC and PQR", which the earlier drawing left out); labels
+   r, r, Δθ, Δr, Δs, v₁, v₂, Δv; B at about 20° and C at about 65° from the
+   horizontal, so Δθ opens at 45°; the book gives no numbers, so r, v are ours.
+2. `sim-curve` · replaces Figure 6.8 · centripetal-acceleration-magnitude,
+   acceleration-in-multiples-of-g, centripetal-acceleration · value add:
+   motion (the velocity turning while the acceleration stays square to it)
+   and variation ($\kac$ against $\kv$ and $\kr$, set against $\kg$) ·
+   arrows: kinematic, the car drives · **moves**: the car drives the arc
+   shown, 75° of the curve, clockwise as the book draws it, at six times
+   real speed, so a faster car is seen to go faster; a clock gives the time ·
+   speed $\kv$ (10 to 35 m/s, default 25.0, velocity), radius $\kr$ (300 to
+   700 m, default 500, position): Example 6.2 on load · no headline, the
+   readout says it · graph beside the scene: $\kac$ against $\kv$ for the
+   radius set, $\kg$ as a dashed level, the current point filled and a hollow
+   point at half the speed and a quarter of the acceleration · 2D. Readout:
+   $\kac = \kv^2/\kr$ with its numbers, then $\kac/\kg$ with its numbers, as
+   Example 6.2 works them. Draws position, velocity, acceleration, time.
    Figure 6.8 prints its two panels inside one image under one number, so the
-   row carries that one original and does not fold (the chapter's exploration
-   settled this). The interactive figure draws panel (a), the highway curve,
-   with the numbers of Example 6.2; panel (b), the ultracentrifuge, wants a
-   radius ten thousand times smaller and an angular velocity rather than a
-   speed, so it cannot share these sliders and is drawn by the sim below
-   instead.
-3. `sim-centrifuge` · Sim, replacing nothing in the book · centrifuge,
-   acceleration-in-multiples-of-g, centripetal-acceleration-magnitude ·
-   **still**: a rotor at 7.5 × 10⁴ rev/min turns more than a thousand times a
-   second, and no drawing can show that turning honestly, so the figure
-   answers its two sliders and nothing else; it registers no cycle and gets no
-   transport (rule 14) · radius $\kr$ (1.0 to 15.0 cm, default 7.50, position),
-   angular velocity $\kw$ (0.5 to 9.0 × 10⁴ rev/min, default 7.50, angular
-   rate) · "a point 7.50 cm from the axis at 7.50 × 10⁴ rev/min is
-   accelerated at 4.63 × 10⁶ m/s², which is 472,000 g" · graph beside the
-   rotor: $\kac/\kg$ against the angular velocity for the radius set, the
-   parabola through the current point · no. Readout: $\kac = \kr\kw^2$ with
-   the numbers; small line on the conversion from rev/min to rad/s. Draws
-   position, angular rate, acceleration.
+   row carries that one original and does not fold. This figure is panel (a);
+   panel (b) is `sim-centrifuge`.
+   works: parts: a road curving round a center of rotation at the lower
+   right, seen from above; the car on it; the radius r from the center to the
+   car; v from the car along the road; a_c from the car toward the center ·
+   flow: the car follows the road clockwise · must hold: v tangent to the
+   road and a_c along the radius toward the center at every instant, the two
+   at right angles; both arrows to fixed scales (6 units to the m/s, 40 to
+   the m/s²), so a_c at the default is short, as a 0.128 g turn is; the car
+   seen from above, not from the side; the graph's point on the curve and
+   under the g line; 25.0 m/s and 500 m give 1.25 m/s² and 0.128 · read off
+   the image: labels v, a_c, r, "Center of rotation"; the car at the upper
+   left of the center heading up and to the right; Example 6.2's 25.0 m/s,
+   500 m, 1.25 m/s², 9.80 m/s², 0.128.
+3. `sim-centrifuge` · Sim (it draws panel (b) of Figure 6.8, whose image
+   stays behind `sim-curve`) · centrifuge, acceleration-in-multiples-of-g,
+   centripetal-acceleration-magnitude · value add: variation; the second
+   form $\kac = \kr\kw^2$, where a point farther from the axis has the larger
+   acceleration, the opposite of what $\kv^2/\kr$ suggests at first sight ·
+   arrows: symbolic · **still**: the car beside it already shows the turning,
+   and here every point shares one $\kw$, so the lesson is along the arm, not
+   in time · distance $\kr$ of the point from the axis (2.5 to 15.0 cm,
+   default 7.50, position), angular velocity $\kw$ (2.0 to 9.0 × 10⁴ rev/min,
+   default 7.50, angular rate): Example 6.3 on load · no headline · graph
+   beside the rotor: $\kac/\kg$ against $\kr$ for the $\kw$ set, a straight
+   line through the origin, the current point filled and a hollow point at
+   half the distance and half the acceleration · 2D. Readout:
+   $\kac = \kr\kw^2$ with its numbers, then $\kac/\kg$ with its numbers.
+   Draws position, velocity, angular rate, acceleration, mass.
+   works: parts: a four-arm rotor seen from above, a tube at the end of each
+   arm, the center of rotation at the hub; a point of mass m on the upper arm
+   a distance r from the center; v from the point at right angles to the arm;
+   a_c from the point toward the center; curved arrows for ω · flow: none
+   drawn · must hold: the turning is clockwise, as the book's arrows show, so
+   v at the top point is to the right; a_c along the arm toward the axis;
+   both arrows to fixed scales, so they grow with r and a_c grows as ω²;
+   7.50 cm and 7.50 × 10⁴ rev/min give 7854 rad/s, 4.63 × 10⁶ m/s² and
+   4.72 × 10⁵ · read off the image: labels a_c, v, m, r, ω, "Center of
+   rotation"; four arms; clockwise. The earlier drawing was a single bar in
+   a ring turning counterclockwise, with a graph against ω.
 
 Both of the section's book figures are sketches and both are replaced; the
 section prints no photograph, so nothing is kept or dropped. No problem of
@@ -161,6 +188,18 @@ scale, and every label (r, Δs, Δθ, v₁, v₂, Δv, both places) is placed by
 car, a_c and v beyond their heads through the labeller. `sim-centrifuge`
 draws a_c beside the rotor bar rather than along it, and names m, r, a_c
 and v through the labeller. Every angle sign in the figures is ° now.
+
+Figure re-examination, 2026-11-30 (Claude Fable 5.2). All three rebuilt from
+the book's images. `sim-triangles`: the letters A, B, C, P, Q, R the text
+reasons with were missing, the drawing was small, Δv on the circle stood off
+the radius, and the readout compared Δs/r with Δv/v, which are unequal at a
+finite angle; now the book's picture at one fixed scale, the object running
+B to C, Δr/r = Δv/v exactly, and Δv/Δt set beside v²/r. `sim-curve`: a
+side-view car sprite on a small ring, the lap always five seconds whatever
+the speed, the acceleration arrow not to scale; now the book's view of the
+curve, arrows to scale, a real clock, g on the graph. `sim-centrifuge`: a bar
+in a ring turning the wrong way; now the book's rotor, clockwise, and the
+graph against r, which the car's figure does not already show.
 
 ## Exercises
 

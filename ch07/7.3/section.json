@@ -39,6 +39,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -83,6 +86,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "bar moved off the labels, slope label below the graph, note dropped"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt from the image: ring pulled through d, three energy bars"
     }
    ]
   },
@@ -115,6 +122,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "round ticks, zero line breaks round labels, bracket kept inside, note"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: sliding zero line over fixed energy bars, two climbs compared"
     }
    ]
   },
@@ -155,6 +166,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "note that repeated the caption dropped"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt from the image: three flights, PE against distance travelled"
     }
    ]
   },
@@ -188,6 +203,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "note keeps only the bent-knee comparison"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: scene to scale, d bracket, both worked landings labelled"
     }
    ]
   },
@@ -206,11 +225,9 @@
    ],
    "original_caption": "The speed of a roller coaster increases as gravity pulls it downhill and is greatest at its lowest point. Viewed in terms of energy, the roller-coaster-Earth system’s gravitational potential energy is converted to kinetic energy. If work done by friction is negligible, all ΔPE_g is converted to KE.",
    "draws": [
-    "energy",
     "position",
     "velocity",
-    "acceleration",
-    "mass"
+    "acceleration"
    ],
    "ai": [
     {
@@ -232,6 +249,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "library car, clipped labels hidden and stated, note trimmed"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt on the book track with its 25 m dip; speed graph under track"
     }
    ]
   },
@@ -244,11 +265,11 @@
    ],
    "original_caption": "A marble rolls down a ruler, and its speed on the level surface is measured.",
    "draws": [
-    "energy",
     "position",
     "velocity",
     "acceleration",
-    "angle"
+    "angle",
+    "time"
    ],
    "ai": [
     {
@@ -270,6 +291,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "library book, h label clear of the marble, notes trimmed"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt as the timed run: rolling marble, stopwatch, v² plot"
     }
    ]
   }

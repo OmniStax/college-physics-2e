@@ -40,6 +40,9 @@
       {
         "model": "claude-opus-5-5",
         "effort": "low"
+      },
+      {
+        "model": "claude-fable-5-2"
       }
     ]
   },
@@ -91,6 +94,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "note cut to the third-law fact"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: bodies on the graph's r axis, arrows to scale, quarter mark"
         }
       ]
     },
@@ -130,6 +137,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "labels clear of the axis and magnifier; clipped value in words; headline"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: body to scale, real M and r, surface as a point on the g curve"
         }
       ]
     },
@@ -145,10 +156,8 @@
         334
       ],
       "draws": [
-        "position",
-        "time",
-        "acceleration",
-        "angular-rate"
+        "force",
+        "mass"
       ],
       "ai": [
         {
@@ -170,6 +179,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "names placed by a labeller clear of the bodies; headline typeset; note cut"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: Moon's mass moves the center of mass; wiggle linked to the orbit"
         }
       ]
     },
@@ -191,8 +204,8 @@
       ],
       "draws": [
         "force",
-        "position",
-        "angle"
+        "angle",
+        "velocity"
       ],
       "ai": [
         {
@@ -219,6 +232,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "rewritten: scene of bodies and two tidal forces, pulls in the bar panel"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: Sun fixed, Moon's angle on the slider, day-long tide graph"
         }
       ]
     },
@@ -284,6 +301,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "spot travel measured from the true zero; note cut"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "view buttons and note removed; headline, slider and caption cut"
         }
       ]
     }

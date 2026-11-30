@@ -84,75 +84,90 @@ id · replaces · concepts · what moves · sliders · headline · graph · 3D
    drawn across it is the thing the passage is about, so it is kept with the
    book's caption. The caption is set in plain LaTeX rather than the `\k`
    macros, since a photograph colours nothing it draws; `draws` is empty.
-2. `sim-rotation-angle` · replaces Figure 6.3 **and folds Figure 6.4** (the
-   book draws the same disc twice, once with one radius swept through
-   $\Delta\theta$ and once with two points at different radii, and one live
-   disc says both) · arc-length, rotation-angle, radian,
-   uniform-circular-motion · **moves**: the disc turns steadily through one
-   complete revolution per loop, and the two pits paint their arcs as it goes,
-   so the idea has a time in it and the figure takes the transport and the
-   scrubber · the radius of curvature $\kr$ of the outer pit (2.0 to 6.0 cm,
-   default 6.0, position) and the inner pit as a fraction $r_1/r$ of it (0.10
-   to 0.90, default 0.50, ink, a ratio being untyped), so that the pit the
-   slider names is always the pit the drawing paints and no setting has to be
-   clamped · "Turning through Δθ = 1.85 rad carries the outer pit 11.1 cm and
-   the inner pit 5.6 cm."
-   · no graph: the two arcs are unrolled into straight bars beside the disc,
-   which is what shows that the same angle gives different arc lengths · 2D,
-   the plane of the disc being the canvas · labels on: the figure names the
-   center, the two pits and the angle and nothing else, which is well under
-   six.
-   Readout: $\Delta\theta = \kds/\kr$ with the numbers; small line on the
-   radian, that an arc as long as the radius subtends one radian and that a
-   whole circumference subtends $2\pi$. Draws position.
-3. `sim-omega` · **Sim**, replaces nothing in the book · angular-velocity,
-   rotation-angle · **moves**: a wheel turns at the set angular velocity while
-   a clock runs, and the swept angle grows with it, so the figure loops
-   through the set number of revolutions and takes the transport and the
-   scrubber · the angular velocity $\kw$ (2.0 to 12.0 rad/s, default 4.0,
-   angular rate) and the number of revolutions to run $N$ (a row of buttons,
-   1, 2 or 3, default 2, since a count is a discrete state and not a quantity)
-   · "In 1.85 s the wheel turns through 7.40 rad, and Δθ/Δt is 4.00 rad/s
-   throughout."
-   · graph beside the wheel: $\Delta\theta$ against $\kdt$ on fixed axes of 0
-   to 10 s by 0 to 20 rad, which hold every run the two controls allow, a
-   straight line through the origin whose slope is the angular velocity, with
-   the moving point and its two drop lines · 2D, the plane of the wheel being
-   the canvas · labels on, there being four of them. Readout: $\kw =
-   \Delta\theta/\kdt$ with the numbers; small line on the time for one
-   revolution. Draws angular rate, time. The section introduces the angular
-   velocity where the book prints no figure at all, and rule 14's first
-   trigger asks for one; the line of constant slope is what says that the
-   ratio is the same over any interval, which no other figure of the page
-   shows.
-4. `sim-tire` · replaces Figure 6.5 (the car wheel with $\kv$ and $\kw$) ·
-   linear-angular-velocity, angular-velocity, arc-length · **moves**: the car
-   drives and its tire turns through exactly one revolution per loop, the
-   tread laying down an arc length equal to the distance the car covers, so
-   the transport and the scrubber follow · the speed of the car $\kv$ (2.0 to
-   30.0 m/s, default 15.0, velocity) and the tire radius $\kr$ (0.20 to 1.40
-   m, default 0.300, position), which are Example 6.1's numbers on load ·
-   "t = 0.063 s · the tire has turned through 3.14 rad and the car has gone
-   0.94 m, so ω = v/r = 50.0 rad/s" · graph below the road: $\kw$ against
-   $\kr$ at the set speed, the curve $\kw = \kv/\kr$, with the tire marked on
-   it and the earth mover's 1.20 m tire marked as well, which is the
-   comparison the Discussion of Example 6.1 makes · no. Readout: $\kw =
-   \kv/\kr$ with the numbers; small line on the earth mover. Draws position,
-   velocity, angular rate.
-5. `sim-record` · replaces Figure 6.6 (the fly on the vinyl record) ·
-   angular-velocity, linear-angular-velocity, uniform-circular-motion ·
-   **moves**: the record turns clockwise, as the book's figure has it, and the
-   two flies ride round with their velocity arrows always along the tangent,
-   so the figure loops once per turn of the record and takes the transport and
-   the scrubber · the radius of the record $\kr$ (0.05 to 0.16 m, default
-   0.152, position) and the angular velocity $\kw$ (1.0 to 8.0 rad/s, default
-   3.5, angular rate, which is very nearly the 33⅓ rev/min of the record) ·
-   "ω = 3.50 rad/s clockwise · each fly moves at v = rω = 0.53 m/s, always
-   along the tangent" · no graph: the tangent arrows turning with the record
-   are the whole point, and a graph beside them would take width from the
-   circle · no. Readout: $\kv = \kr\kw$ with the numbers; small line saying
-   that the two flies share one angular velocity while their velocities point
-   opposite ways. Draws position, velocity, angular rate.
+2. `sim-rotation-angle` · replaces Figure 6.3 **and folds Figure 6.4** ·
+   arc-length, rotation-angle, radian · value add: variation by slider (the
+   book draws one angle; here any angle, with 1 rad, π and 2π marked) ·
+   arrows: none · **still**: the angle is the reader's to set, so there is no
+   clock and no transport · $\kdtheta$ (0.10 to 6.28 rad, default 2.00,
+   angle, detents at 1 rad, π and 2π) and $r_1$ of pit 1 (1.5 to 5.5 cm,
+   default 3.0, position); pit 2 stays on the rim of a 12 cm CD, r = 6.0 cm ·
+   "Both pits turn through Δθ = 2.00 rad, but pit 2 travels 12.00 cm and pit 1
+   only 6.00 cm." · no graph: the two arcs laid out straight on one centimeter
+   scale, each banded in lengths of its own radius · 2D.
+   works: parts: the disc with hub and hole; the start radius dashed along
+   +x as Figure 6.4 draws it, with pits 1 and 2 on it; the turned radius; an
+   arc for each pit from start to now; Δθ at the center · flow: nothing
+   moves by itself · must hold: both arcs end on the one turned radius; each
+   arc and each bar holds exactly Δθ bands, a band being one radius long;
+   bar lengths in the ratio r₁ : r₂ on a shared scale; at 1 rad each bar is
+   one whole band; at 2π each bar fills its faint full circumference; the
+   readout's two quotients both equal Δθ · read off the image: Figure 6.3
+   labels O, A, B, r, Δs, Δθ and prints Δθ = Δs/r; Figure 6.4 labels points
+   1 and 2, r₁, r₂, Δs₁, Δs₂, Δθ, point 2 on the circle and point 1 about
+   halfway in, the angle counterclockwise from a horizontal radius.
+3. `sim-omega` · **Sim**, replaces nothing · angular-velocity ·
+   value add: motion and variation (the definition has a time in it, and the
+   book prints no figure for it) · arrows: kinematic, the wheel turns ·
+   **moves** in real time for 4 s · $\kw$ (1.0 to 5.0 rad/s, default 3.0) ·
+   "In 2.13 s the wheel has turned 6.40 rad: 3.0 rad in every second." ·
+   graph beside: Δθ against Δt on fixed axes 0 to 4 s by 0 to 20 rad, with
+   a dashed step for each whole second (1 s across, ω up) and levels at 1, 2
+   and 3 turns · 2D. Readout: $\kw = \kdtheta/\kdt$ with the numbers, and
+   the same rate in rev/min, which problem 7 asks for.
+   must hold: the mark's angle on the wheel equals the graph's Δθ at every
+   instant; the wheel turns at the true rate; every step is the same height
+   ω; the line reaches ω × 4 s at the end and never leaves the axes (5 × 4 =
+   20 rad); the positions recorded on the wheel at 1 s, 2 s, 3 s are equally
+   spaced in angle.
+4. `sim-tire` · replaces Figure 6.5 · linear-angular-velocity · value add:
+   the comparison of Example 6.1's Discussion, in motion: the 0.300 m car
+   tire and the 1.20 m earth-mover tire rolled side by side at one speed ·
+   arrows: kinematic (v of each axle, the sense of ω) · **moves**, ten times
+   slower than life, for one turn of the large tire (7.54 m) · $\kv$ (10 to
+   30 m/s, default 15.0) and the car tire's $\kr$ (0.20 to 0.60 m, default
+   0.300, detent Example 6.1) · "After 3.25 m at 15.0 m/s the car tire has
+   made 1.72 turns and the earth mover's tire 0.43." · no graph · 2D.
+   The car body is not drawn: the figure is about the two tires, and the
+   book's car is one click away.
+   works: parts: two roads, a tire on each drawn to one scale (95 units per
+   meter), a paint spot on each tread that starts at the road, a mark left
+   on the road each time the spot comes down, v at each axle, ω above each
+   tire · flow: both axles advance together at v; each tire turns clockwise
+   through s/r · must hold: rolling without slipping (marks 2πr apart, the
+   spot on the road at each mark); the two axles stay level with each other;
+   equal v arrows; at the book's numbers ω = 50.0 and 12.5 rad/s and the car
+   tire makes 4.00 turns to the earth mover's 1.00; tires rest on the road ·
+   read off the image and Example 6.1: v to the right from the axle, ω
+   clockwise, r from axle to tread, v = rω; 15.0 m/s, 0.300 m, 50.0 rad/s,
+   1.20 m, 12.5 rad/s.
+5. `sim-record` · replaces Figure 6.6 · angular-velocity,
+   linear-angular-velocity, uniform-circular-motion · value add: motion (the
+   tangent turning with the fly), variation (v ∝ r, which the text states
+   and no book figure shows) and the two senses of ω · arrows: kinematic ·
+   **moves** in real time, whole turns lasting about 5 s · $\kr$ of the
+   second fly (0.040 to 0.152 m, default the edge, detents halfway and
+   edge), $\kw$ (1.00 to 6.00 rad/s, default 3.49, which is 33⅓ rev/min)
+   and a choice clockwise or counterclockwise · "Turning clockwise at 3.49
+   rad/s, both flies move at 0.53 m/s along the tangent." · no graph · 2D.
+   The 0.152 m radius is that of a 12-inch record; the book gives no number.
+   works: parts: the record with its label and spindle; fly 1 on the edge at
+   the top and fly 2 a quarter turn on at the right, as the book places
+   them; a radius to each; a velocity arrow from each fly; ω on the label ·
+   flow: both flies ride round with the record · must hold: each arrow
+   perpendicular to its radius and pointing the way the record turns (top
+   fly's arrow to the right, right fly's down, when clockwise); arrow length
+   ∝ rω on one scale (190 units per m/s); the opening state is the book's
+   picture; reversing the turning reverses both arrows · read off the image:
+   two flies on the edge 90° apart, v to the right at the top and down at the
+   right, r from center to each, ω clockwise on the label.
+
+Second figure pass, 2026-11-30 (Claude Fable 5.2). All four were rebuilt. The
+old disc looped through one turn with the inner pit set as a ratio; the old
+wheel's line used a third of its axes and its revolution buttons changed
+nothing of the idea; the old tire was a toy car front whose wheel was not to
+scale, over a graph; the old record let the record's own radius change and
+gave each turn five seconds whatever ω was. The `car` referent went with the
+car body.
 
 Every sketch of the section is replaced and the one photograph is kept. No
 problem or conceptual question of the section refers to a figure, so nothing

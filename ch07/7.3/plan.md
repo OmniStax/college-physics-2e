@@ -77,66 +77,12 @@ each of them as used where the text uses it.
 id · replaces · concepts · what moves or still · sliders · headline · graph
 · 3D
 
-1. `sim-cuckoo` · replaces Figure 7.5 (a) and (b), the cuckoo-clock weight
-   raised and then lowered · potential-energy,
-   gravitational-potential-energy · **moves**: the weight is wound up
-   through the height $\kh$ against its weight $m\kg$ and then runs back
-   down as the clock keeps time, which is a change that takes time, so the
-   figure loops once up and once down and gets the transport; the lifting
-   force $\kF$ is drawn on the way up and the energy bar beside the clock
-   fills as the weight rises and empties as it falls · mass $m$ (0.1 to
-   2.0 kg, default 0.500, ink), height $\kh$ (0.2 to 2.0 m, default 1.00,
-   position) · "The clock is being wound, and the weight is 0.62 m up, so
-   3.04 J of the 4.90 J is stored." · the scene is vertical, so the graph
-   stands beside it: $\kPEg$ against the height of the weight on fixed axes
-   of 0 to 2.0 m by 0 to 6 J, a straight line of slope $m\kg$ with the
-   weight's present height marked and a heavier weight pinned at the top
-   edge · 2D. The bar beside the clock is read against a fixed cap of 39.2 J,
-   the most the two sliders can store, with a dashed rule across it for what
-   this winding will reach, so raising the mass lengthens the bar instead of
-   raising the scale it is drawn against. Labels are on: five of them, and
-   the mass label is held clear of the floor as the weight comes down.
-   Readout: $\kdPEg = m\kg\kh$ with the section's numbers. Draws energy,
-   position, force, acceleration.
-2. `sim-ladder` · replaces nothing, so a **Sim** · pe-reference-level ·
-   **still**: nothing travels; the figure answers its sliders and redraws,
-   so it registers no cycle and carries no transport. A ladder stands
-   against a wall with its rungs evenly spaced; two rungs are chosen and
-   the difference in gravitational potential energy between them is
-   bracketed, and a third slider moves the level at which the potential
-   energy is called zero. Every rung's $\kPEg$ is relabelled as the zero
-   level moves, while the bracketed difference between the chosen rungs
-   never changes, which is the book's own point about the first two rungs
-   and the last two · the lower rung and the upper rung (1 to 8, ink,
-   counts), the height of the zero level (−0.4 to 2.4 m, default 0.0,
-   position; it stops at −0.4 m because a zero a meter below the ground
-   would be drawn off the foot of the canvas) · "The climb from rung 1 to
-   rung 2 stores 11.8 J, wherever the zero is put." · graph beside the
-   vertical ladder: $\kPEg$ against height on fixed axes of −1.0 to 2.5 m by
-   −700 to 700 J, the same line shifted up or down by the zero level, with
-   the two rungs marked and the difference bracketed on the axis · 2D.
-   Labels are on: the rungs carry their own energies and nothing moves.
-   Readout: $\kdPEg = m\kg\kh$ for
-   the chosen pair. Draws energy, position, acceleration (the readout writes
-   $\kg$).
-3. `sim-paths` · replaces Figure 7.6, the television carried up the stairs
-   and hoisted straight up on a pulley · path-independence-of-gravity ·
-   **moves**: both televisions travel at once, one up a flight of stairs
-   and one straight up on the rope, and both arrive at the same landing;
-   the journeys take time, so the figure loops through one trip and gets
-   the transport, and the two energy bars grow at different rates and end
-   at the same height · mass $m$ (5 to 40 kg, default 20, ink), the height
-   of the landing $\kh$ (2.0 to 12.0 m, default 6.0, position), the run of
-   the staircase (2.0 to 14.0 m, default 6.0, ink, a length of the scene) ·
-   "The carried set has walked 7.4 m to be 4.1 m up, and the hoisted set
-   has taken 4.6 m of rope to be 4.6 m up." · none: the two paths and their
-   two bars are the picture · 2D. The two bars are read against the same
-   $m\kg\kh$, which is the point of the pair, and that total is drawn as a
-   dashed rule with its value beside it. Labels are on: six of them, and
-   they keep their places as the two sets travel. Readout: $\kdPEg = m\kg\kh$ once, with the
-   small line saying that the two path lengths differ while the two
-   changes in potential energy do not. Draws energy, position,
-   acceleration.
+1. `sim-cuckoo` · replaces Figure 7.5 (a) and (b) · potential-energy, gravitational-potential-energy · value add: the book's two stills become one account, work in, energy stored, energy given to the clock, and the ring's $\kd$ is seen to equal the weight's $\kh$ · arrows: kinematic (the hand's pull on the ring and the weight's own weight, 10 units to the newton, equal while winding) · **moves**: 1.6 s of winding, then 3.4 s of running, the minute hand turning as the clock takes the energy · $\km$ 0.10 to 0.80 kg (default 0.500, mass), $\kh$ 0.20 to 1.25 m (default 1.00, position) · headline: how far the ring has come down and how much is stored, then how much the clock has had · three bars beside the scene on one fixed axis, 0 to 10 J (the sliders reach 9.8 J), values under their names · 2D. Rebuilt 2026-11-30: the earlier drawing had no ring chain, an arrow floating beside the weight and a graph of $\kPEg$ against height that `sim-ladder` already gives.
+   works: parts: gabled case with dial; two chains from the case, the weight on the left one and the pull ring on the right one, as in the image; ghost weights at the bottom and the wound position; bracket $\kh$ between the ghosts, bracket $\kd$ beside the ring's travel · flow: winding, ring down and weight up by the same distance; running, the reverse, slowly · must hold: ring travel equals weight travel at every instant; $F$ and $mg$ arrows the same length while winding, $F$ absent while running; work done bar equals stored bar while winding; stored plus given to the clock equals work done while running; the default reads 4.90 N, 1.00 m, 4.90 J · read off the image: (a) $\mathbf{F}$ down on the ring chain, $\mathbf{d}$ on both chains, $h$ between the two weight positions, $m$ on the weight, $E_\text{in} = W$, $W = mgh$; (b) $E_\text{out} = mgh$. The text's numbers: 0.500 kg, 1.00 m, 4.90 J.
+2. `sim-ladder` · replaces nothing, so a **Sim** · pe-reference-level · value add: the book's sentence about the first two rungs and the last two, with the zero level movable · arrows: none · **still** · the second climb from a dropdown (rung 2 to 3 up to rung 7 to 8, default 7 to 8; the first climb, rung 1 to 2, is always shown), the zero level 0 to 2.40 m in steps of one rung (position) · headline: where zero is and that each climb still adds 58.8 J · beside the ladder, a bar for each rung on the ladder's own rows: the bar tips never move and the dashed zero line slides under them with its tick labels · 2D. Rebuilt 2026-11-30: the ladder was a small drawing in a blank band and the graph showed one line with two dots.
+   works: parts: ladder of eight rungs 0.30 m apart, the 20-kg crate on the upper rung of the second climb, each rung's $\kPEg$ beside it, the zero level dashed across the scene; one bar per rung, brackets between the bar tips of each climb · must hold: every bar tip stays put when the zero moves; every label changes by the same amount; both brackets read 58.8 J at every setting; a rung below the zero reads negative and its bar runs left of the zero line · read off the image: none (no book figure); the text gives only "the first two rungs" and "the last two rungs".
+3. `sim-paths` · replaces Figure 7.6 · path-independence-of-gravity · value add: the two journeys run at one speed and a graph of energy gained against distance travelled shows the two lines ending level, far apart; the flat stretches of floor add distance and no energy · arrows: none (nothing is a vector here) · **moves**: one trip, 6.5 s · $\km$ 10 to 30 kg (default 20, mass), $\kh$ 6.0 to 10.0 m (default 9.0, position); the book gives neither a number · headline: distance, height and energy of each set so far, then both totals · graph beside the vertical scene, fixed 0 to 40 m by 0 to 3,000 J · 2D. Rebuilt 2026-11-30: the earlier figure was one flight of stairs beside a pulley with two unlabelled bars; the image is a three-storey building.
+   works: parts: building in section with three floors, a flight of eight steps to each (5.0 m along, $h/3$ up), the carrier walking back 5.0 m along each floor to the next flight; pulley on a bracket outside the left wall, rope over it to the person hauling at street level; A at the street, B at the top floor; bracket $\kh$ on the right · flow: carried set up three flights and along three floors to B; hoisted set straight up outside the wall to B · must hold: both sets move at the same speed; the hoisted line is straight with slope $mg$; the carried line is flat wherever the carrier walks a floor; both end on the dashed level $mgh$; the default reads 1,764 J, 9.0 m and 32.5 m · read off the image: A, B, $h$, three flights rising left to right, pulley top left, the person hauling at the foot. No numbers.
 4. `fig-kangaroo` · Figure 7.7, the hopping kangaroo · **kept**: the
    discussion of Example 7.6 points the reader straight at it ("A
    kangaroo's hopping shows this method in action. (See Figure 7.7.)") and
@@ -144,73 +90,12 @@ id · replaces · concepts · what moves or still · sliders · headline · grap
    bending legs. Photograph, with the book's caption and its credit clause.
    The CNXML gives the image a height and no width, so `widths` is empty
    and the app shows it at its natural size.
-5. `sim-landing` · replaces nothing, so a **Sim** · stopping-force-from-energy
-   · **moves**: the person falls the height $\kh$, lands, and the knees
-   bend through the distance $\kd$ while the floor's force $\kF$ brings the
-   kinetic energy to zero; the fall and the stop are a motion in time, so
-   the figure loops through one landing and gets the transport, with the
-   stop drawn slowly enough to be seen · height of the fall $\kh$ (0.5 to
-   5.0 m, default 3.00, position), the distance the knees bend $\kd$ (0.005
-   to 0.75 m, default 0.005, position), mass $m$ (20 to 120 kg, default
-   60.0, ink; the knee-bend slider carries soft detents at the two landings
-   the section works out, 0.005 m and 0.500 m, since the graph beside the
-   scene is a ratio scale and all the interesting ground lies at its
-   left-hand end) · "The knees bend 0.500 cm, so the floor takes 1,760 J
-   away over that distance and pushes with 3.53 × 10⁵ N, which is 600 times
-   the weight." · graph below the scene: the stopping force against the
-   distance the knees bend, the hyperbola $\kF = m\kg\kh/\kd$ on fixed
-   ratio scales of 1 mm to 1 m by 100 N to 10 MN, with the weight $m\kg$
-   drawn as a dashed level, and the stiff landing and the 0.5 m bend both
-   marked · 2D. The scene keeps one fixed scale, 42 units to the meter, so
-   that the person at the top of the longest fall the slider allows still
-   stops short of the headline band. Labels are on: five of them, and the
-   mass label is clamped below that band. Readout: $\kF = -m\kg\kh/\kd$
-   with the section's numbers, and a small line on the hundredfold drop a bending
-   motion of 0.5 m gives. Draws energy, position, force, acceleration.
-6. `sim-coaster` · replaces Figure 7.8, the roller coaster running down the
-   hill · pe-to-ke, gravitational-potential-energy · **moves**: the car
-   runs from the top of the hill to the level track at the bottom, which is
-   a motion in time, so the figure loops through one descent and gets the
-   transport; the car's speed grows as the hill falls away, and the energy
-   bar beside the track empties its gravitational potential energy into
-   kinetic energy · the height of the hill $\kh$ (5.0 to 40.0 m, default
-   20.0, position), the initial speed $\kvo$ (0 to 10.0 m/s, default 0,
-   velocity), mass $m$ (100 to 2,000 kg, default 500, ink, which changes
-   both energies and leaves the speed alone) · "The car has fallen 20.0 m
-   and is doing 19.8 m/s, so 98.0 kJ of the 98.0 kJ is now motion." · graph
-   below the horizontal scene: energy against the height fallen on fixed
-   axes of 0 to 40 m by 0 to 150 kJ, the gravitational potential energy
-   falling to zero, the kinetic energy rising to meet it and their sum flat
-   across the top · 2D. The speed arrow is drawn ahead of the car while
-   there is room and behind it once the car is past x = 1100, so neither the
-   arrow nor its label leaves the canvas on the last second of the run.
-   Labels are on: four of them. Readout: $\kv = \sqrt{2\kg|\kh| + \kvo^2}$ with the numbers,
-   and a small line saying that the mass cancels, so the 5.00 m/s start
-   adds only 0.6 m/s at the bottom. Draws energy, position, velocity,
-   acceleration.
-7. `sim-marble` · replaces Figure 7.9, the marble rolling down a ruler
-   propped on a book · pe-to-ke · **moves**: the marble is released on the
-   ruler, rolls down and crosses one metre of the level surface while a
-   stopwatch runs, which is the investigation's own measurement and has a
-   time in it, so the figure loops through one run and gets the transport ·
-   the release position along the ruler $\kd$ (5 to 30 cm, default 10,
-   position), the angle of the incline (5º to 25º, default 15º, ink) ·
-   "Released at 10 cm, the marble has 2.6 cm of ruler left and is doing
-   0.71 m/s." · graph below the scene: the square of the speed on the level
-   against the release position on fixed axes of 0 to 0.3 m by 0 to
-   2.5 m²/s², the straight line through the origin the investigation asks
-   the reader to plot, with the three release positions the section names
-   (10, 20 and 30 cm) marked and the present run's point filled · 2D.
-   Labels are on: four of them, none of which moves. Readout:
-   $\kv = \sqrt{2\kg|\kh|}$ with the numbers, and a small line saying that
-   a straight line on the plot is what shows the kinetic energy at the
-   bottom to be proportional to the potential energy at the release point,
-   and that a marble rolls rather than slides, so some of its energy goes
-   into spinning it and a real marble arrives about 15 percent slower than
-   $\sqrt{2\kg\kh}$ gives. The equation on the page is the section's own,
-   since a rolling body's share of energy belongs to a later chapter.
-   Draws energy, position, velocity, acceleration.
-
+5. `sim-landing` · replaces nothing, so a **Sim** · stopping-force-from-energy · value add: the two landings Example 7.6 compares, a hundredfold apart, on one curve · arrows: none; the force runs from 327 N to 6.9 × 10⁵ N, so no arrow could be drawn to one scale and the graph carries it · **moves**: the fall, then the stop slowed down · $\kh$ 0.50 to 3.50 m (default 3.00, position), $\kd$ 0.005 to 0.600 m (default 0.005, position, the two worked landings as special values), $\km$ 40 to 100 kg (default 60.0, mass) · headline: the kinetic energy at the floor, then the force · graph beside: $\kF$ against $\kd$ on ratio scales, 1 mm to 1 m by 100 N to 1 MN, the weight a dashed level, both worked landings labelled with their forces · 2D, one scale of 110 units to the metre, the person 1.75 m tall. Rebuilt 2026-11-30: the person was a few millimetres high in a blank band. The headline no longer says how many times the weight the force is: the book prints "500 times" where its own numbers give 600.
+   works: must hold: the default readout is the book's line, 3.53 × 10⁵ N; at 0.500 m it reads 3.53 × 10³ N; hips, shoulders and head sink by $\kd$ to scale and the feet stay on the floor; the bracket $\kd$ is as long as the sink · read off the image: none (no book figure).
+6. `sim-coaster` · replaces Figure 7.8 · pe-to-ke, gravitational-potential-energy · value add: the book's track, with its 25 m dip before the level finish 20 m down, and the speed at every point of it; the car is fastest in the dip and the finish speed is the same as if the dip were not there · arrows: kinematic (the car's velocity along the track, 5 units to the m/s) · **moves**: one run from the crest to the finish · $\kvo$ 0 to 10.0 m/s (default 0, velocity, special values 0 and 5.00 for parts (a) and (b)), how far the finish lies below the start, 5.0 to 25.0 m (default 20.0, position) · headline: the car's drop below the start and its speed · graph below on the track's own horizontal scale: speed against position, fixed 0 to 100 m by 0 to 30 m/s, the dip and the finish marked with their speeds, and the run from rest dashed beside it when $\kvo$ is not zero · 2D, one scale both ways, 11 units to the metre. Rebuilt 2026-11-30: the earlier figure drew a single smooth hill, not the book's track, and an energy graph in kilojoules for a mass the example never gives; the mass slider is gone with it.
+   works: parts: track over a crest, down into a dip, up to a level run; trestle posts to the ground; dashed start level; a scale of the drop $|h|$ at the left with the car's level read across to it · flow: the car from the crest through the dip to the finish · must hold: drop and speed agree with $v = \sqrt{2g|h| + v_0^2}$ at every point, the readout's substitution included; 22.1 m/s in the dip and 19.8 m/s at the finish from rest; 20.4 m/s at the finish from 5.00 m/s; the graph point is under the car · read off the image: Start, $v_0 = 0$, $h = 25$ m at the dip, $h = 20$ m at the level finish, Finish, $v = ?$.
+7. `sim-marble` · replaces Figure 7.9 · pe-to-ke · value add: the investigation done as it is described, a release, a stopwatch over one meter and a point on the plot of $v^2$ against release position · arrows: kinematic (the marble's velocity, 150 units to the m/s) · **moves**: one run in real time, so the stopwatch reads what a stopwatch would · release position $\kd$ 5 to 30 cm (default 10, position, the three positions the text names as special values), the ruler's angle 4° to 10° (default 8°, angle; the book gives none) · headline: where the marble is, then the time over the meter and the speed it gives · graph below, fixed 0 to 30 cm by 0 to 1.2 m²/s², the marble's line solid and $2g|h|$ dashed above it · 2D, 820 units to the metre. Rebuilt 2026-11-30: the earlier figure slid the marble at $\sqrt{2g|h|}$ and said in a note that a real one is 15 percent slower. The marble now rolls without slipping (a solid ball, $a = \tfrac{5}{7}g\sin\theta$), so its $v^2$ is 5/7 of $2g|h|$: still a straight line, which is all the book's last sentence claims.
+   works: parts: book at the right, ruler sloping down to the left onto the level surface, as in the image; marks every 5 cm with 10, 20, 30 cm named; one meter of level surface bracketed · flow: the marble down the ruler and leftward across the meter · must hold: the stopwatch starts when the marble reaches the level and stops at one meter; $v$ in the readout is 1.00 m over the time shown; the three hollow points and the filled one lie on the solid line; the solid line is 5/7 of the dashed one · read off the image: the book on the right, the ruler resting on it, the marble shown at the top, part way down, at the foot and out on the level, an arrow down the ruler. No numbers.
 Every sketch the section prints is replaced. The one photograph, the
 kangaroo, is kept and none is dropped: the section has no splash image.
 Two of the section's figures sit inside exercises and are unnumbered, as
@@ -228,9 +113,8 @@ Extra simulations (rule 15), thought through and judged:
   the televisions of `sim-paths` already make the path-independence point
   with the book's own scene. Left.
 - A drop tower that plots $\kv$ against $\kh$ for several masses at once to
-  show the curves lying on top of each other: the mass slider of
-  `sim-coaster` already shows the mass cancelling, and a second figure that
-  says the same thing is animation rather than insight. Left.
+  show the curves lying on top of each other: the readout of
+  `sim-coaster` has no mass in it, which is the same point. Left.
 - The chapter-wide energy-accounting sim that runs any of the chapter's
   scenes against one bar chart, which `exploration.md` proposes: it belongs
   to no one section, so it is not built here.
@@ -241,6 +125,8 @@ of an idea the section introduces and neither replaces anything the book
 draws.
 
 - 2026-09-15, figure pass (Claude Fable 5.1): `sim-paths` redrawn with `F.silhouette`, both people to the scene's own scale, the climber's front foot on the step above so no body runs through the stairs, the hoister leaning back on the rope, and a television sprite with a bezel, a screen and a stand. `sim-ladder` uses the library crate, no text across it. `sim-landing` blends the standing and crouching silhouettes as the knees give. `sim-cuckoo`, `sim-coaster`, `sim-marble` unchanged.
+
+- 2026-11-30, figure re-examination (Claude Fable 5.2): all six drawn figures rebuilt with the book's images open; the plan lines above are the new ones, each with its `works:` block. Captions cut to what to change and what to watch.
 
 ## Exercises
 
@@ -299,14 +185,12 @@ draws.
 
 ## Colour
 
-The page binds energy, position, force, velocity and acceleration. Every
-sim draws an energy, in a bar, a graph or a readout; five bracket a height,
-a drop or a distance in the position hue; the cuckoo clock and the landing
-draw the lifting force and the floor's force; the coaster and the marble
-carry a speed; and $\kg$ is stated in every readout that multiplies by it.
-Mass, the angle of the marble's incline, the run of the staircase and the
-count of the ladder's rungs stay untyped and in ink, as the built chapters
-keep them.
+The page binds energy, position, force, velocity, acceleration and time. The
+ladder, the clock, the televisions and the landing draw an energy; every sim
+brackets a height, a drop or a distance in the position hue; the clock draws the
+hand's pull and the weight, and the landing plots the floor's force; the coaster
+and the marble carry a speed, and the marble's stopwatch a time. Mass and the
+ladder's rung numbers stay in ink, and the ruler's angle wears the angle hue.
 
 ## Wanted at chapter level
 

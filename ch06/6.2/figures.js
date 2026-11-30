@@ -1,24 +1,15 @@
 /* Figures for section 6.2 Centripetal Acceleration. Boots against the section's text article.
-   Two of the three figures move, because an object going round a circle has a time in it and the
-   turning of its velocity is the whole subject; the ultracentrifuge is a still picture, since a
-   rotor at 7.5 × 10⁴ rev/min turns more than a thousand times a second and no drawing can follow it. */
+   Figure 6.7 plays the object from B to C so the velocity is seen to turn with the radius, Figure 6.8
+   drives the car for a minute at ten times the true rate, and the ultracentrifuge is a still picture:
+   its lesson is how the acceleration grows along the arm, which no turning would show. */
 window.OMNISTAX_FIGURES = window.OMNISTAX_FIGURES || {};
 window.OMNISTAX_FIGURES['6.2'] = function (root, F) {
-const { el, fmt, tex, C, PAL, alpha, ctl, cycle, register, begin, line, arrow, dot, text, headline, axes, nice, curve, car, pinned, labeller } = F;
+const { fmt, tex, C, PAL, alpha, ctl, cycle, register, begin, line, arrow, dot, text, headline, axes, curve, labeller } = F;
 const sim = (id, H) => F.sim(root, id, H);
-function readout(host, main, small) { tex(host, main); if (small) host.appendChild(el('small', null, small)); }
 
 /* ---------- small helpers shared by the figures ---------- */
 const TAU = 2 * Math.PI, RAD = Math.PI / 180, G = 9.80;
 const commas = (s) => String(s).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '-': '⁻' };
-const sup = (n) => String(n).split('').map((c) => SUP[c] ?? c).join('');
-/* a large number as the book writes it, 4.63 × 10⁶ */
-function sci(x, d = 2) {
-  if (!isFinite(x) || Math.abs(x) < 1e-12) return '0';
-  const e = Math.floor(Math.log10(Math.abs(x)));
-  return fmt(x / Math.pow(10, e), d) + ' × 10' + sup(e);
-}
 /* the same number written for KaTeX */
 function scitex(x, d = 2) {
   if (!isFinite(x) || Math.abs(x) < 1e-12) return '0';
@@ -27,8 +18,6 @@ function scitex(x, d = 2) {
 }
 /* a large count written out to three figures, 472,000 */
 const count3 = (x) => commas(Number(Number(x).toPrecision(3)).toFixed(0));
-/* the decimals a tick label needs for the step nice() chose */
-const decs = (r) => ((r.hi - r.lo) / r.n < 1 ? 1 : 0);
 /* the point of a circle at the maths angle a, y counted down the page */
 const cxa = (cx, R, a) => cx + R * Math.cos(a), cya = (cy, R, a) => cy - R * Math.sin(a);
 /* the direction of travel at the maths angle a, counterclockwise, in screen coordinates */
@@ -38,232 +27,261 @@ function arcpath(ctx, cx, cy, R, a1, a2, color, w = 3, dash) {
   ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; if (dash) ctx.setLineDash(dash);
   ctx.beginPath(); ctx.arc(cx, cy, R, -a1, -a2, true); ctx.stroke(); ctx.restore();
 }
-/* a curved arrow round the top of a circle, the sign that the whole thing is turning */
-function curl(ctx, cx, cy, R, color) {
-  arcpath(ctx, cx, cy, R, 0.32 * Math.PI, 0.68 * Math.PI, color, 3);
-  const a = 0.68 * Math.PI, tx = cxa(cx, R, a), ty = cya(cy, R, a);
-  arrow(ctx, tx + 16 * Math.sin(a), ty + 16 * Math.cos(a), tx, ty, color, 3);
-}
 /* a line or an arrow kept clear of labels, all but the last `trim` units by its head, where its own label sits */
 function blockSeg(L, x1, y1, x2, y2, trim = 26) {
   const len = Math.hypot(x2 - x1, y2 - y1), n = Math.floor(Math.max(0, len - trim) / 16);
   for (let i = 0; i <= n; i++) { const k = len ? (i * 16) / len : 0, x = x1 + (x2 - x1) * k, y = y1 + (y2 - y1) * k; L.block(x - 6, y - 6, x + 6, y + 6); }
 }
-/* a label beside a radial arrow, pushed off the radius so the two never sit on each other */
-function beside(ctx, s, cx, cy, R, a, off, color, size = 20) {
-  const t = tang(a);
-  text(ctx, s, cxa(cx, R, a) + off * t[0], cya(cy, R, a) + off * t[1], color, { size, weight: 600, align: 'center', bg: PAL.panel });
+/* the value of a point on a rising graph, set above and to its left where the curve is not; where that
+   would cross the vertical axis it goes below and to the right instead. Returns the box it took. */
+function tag(ctx, s, x, y, color, box, o = {}) {
+  const w = F.measure(ctx, s, { size: o.size ?? 20, weight: o.weight ?? 600 });
+  const left = x - 14 - w > box.l + 6, tx = left ? x - 14 : x + 14, ty = left ? y - 24 : Math.min(y + 24, box.b - 16);
+  F.text(ctx, s, tx, ty, color, { size: o.size ?? 20, weight: o.weight ?? 600, align: left ? 'right' : 'left', bg: F.PAL.panel });
+  return { l: left ? tx - w : tx, r: left ? tx : tx + w, t: ty - 13, b: ty + 13 };
 }
+/* a unit vector turned by the angle a, counterclockwise on the page */
+const rot = (u, a) => [u[0] * Math.cos(a) + u[1] * Math.sin(a), -u[0] * Math.sin(a) + u[1] * Math.cos(a)];
+const unit = (x, y) => { const n = Math.hypot(x, y) || 1; return [x / n, y / n]; };
 
 /* =====================================================================
-   FIGURE 6.7: the two velocities and their difference. The object runs
-   once round the circle each loop; a hollow marker trails it by the angle
-   Δθ, the two radii and the arc between them are drawn, and the velocity
-   triangle stands beside the circle so that Δv can be read off. Finite
-   motion, one revolution per loop, so it gets the scrubber.
+   FIGURE 6.7: the two velocities and their difference. The book's picture
+   with its letters: triangle ABC of the two radii and the chord, triangle
+   PQR of the two velocities and Δv. The object runs from B to C each loop
+   and its velocity turns through the same Δθ, which is why the triangles
+   are similar. Δv is drawn again at the middle of the arc, where it lies
+   along the radius at every Δθ. The readout sets Δv/Δt beside v²/r, and
+   they meet as Δθ is made small.
 ===================================================================== */
 (function () {
-  const d = sim('sim-triangles', 740);
-  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.5, max: 4, step: 0.1, value: 2, unit: 'm', dec: 1, onInput: reset, aria: 'radius of the circular path' });
-  const v = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 1, max: 10, step: 0.5, value: 5, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed round the circle' });
-  const dth = ctl(d.controls, { label: '\\kdtheta', cls: 'angle', min: 5, max: 90, step: 1, value: 40, unit: '°', dec: 0, aria: 'angle between the two points' });
-  const per = () => (TAU * r.v) / v.v;                 /* the time for one revolution, in seconds */
-  const cy = cycle(per, 1.2);
+  const H = 820;
+  const d = sim('sim-triangles', H);
+  const dth = ctl(d.controls, { label: '\\kdtheta', cls: 'angle', min: 5, max: 90, step: 1, value: 45, unit: '°', dec: 0, onInput: reset, aria: 'angle between the two points' });
+  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 1, max: 2.5, step: 0.1, value: 2, unit: 'm', dec: 1, onInput: reset, aria: 'radius of the circular path' });
+  const v = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 2, max: 5, step: 0.1, value: 4, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed round the circle' });
+  const span = () => (r.v * dth.v * RAD) / v.v;        /* Δt, the time from B to C, in seconds */
+  const cy = cycle(span, 1.2);
   function reset() { cy.reset(); }
-  const A0 = 1.15;                                     /* where the object stands at the start of a loop */
+  /* fixed scales: 120 units to the metre (r up to 2.5 m is 300) and 50 to the m/s (v up to 5 m/s is 250),
+     so the arrows on the circle and in the triangle PQR are the same arrows */
+  const AX = 420, AY = 500, PM = 120, PV = 50, aB = 20 * RAD, PX = 1220, PY = 520;
+  let hits = [];
+  F.hover(d.stage, () => hits);
   function draw() {
     const { ctx } = begin(d.c);
-    const T = per(), tau = cy.now();
-    const th = A0 + (tau / T) * TAU, dt = dth.v * RAD, a1 = th - dt, am = th - dt / 2;
-    const dv = 2 * v.v * Math.sin(dt / 2), ds = r.v * dt, chord = 2 * r.v * Math.sin(dt / 2);
-    const pos = C('position'), vel = C('velocity');
-    /* the circle is drawn 180 to 260 units in radius across the slider, and the velocity arrows
-       100 to 180, so the triangle of velocities at the right stands as large as the circle */
-    const cx = 400, cyc = 420, R = 170 + 22 * r.v, Lv = 90 + 9 * v.v;
-    const L = labeller(ctx, 740); L.block(0, 0, 1400, 90);
-    /* the circle, the two points on it, and the arc and chord between them */
-    arcpath(ctx, cx, cyc, R, 0, TAU, PAL.muted, 3);
-    dot(ctx, cx, cyc, PAL.muted, true, 6);
-    const x1 = cxa(cx, R, a1), y1 = cya(cyc, R, a1), x2 = cxa(cx, R, th), y2 = cya(cyc, R, th);
-    /* every radius and arrow of the circle is kept clear of the labels before any label is placed */
-    { const La0 = Math.min(0.40 * R, Lv * 0.9), u1 = tang(a1), u2 = tang(th);
-      blockSeg(L, cx, cyc, x1, y1, 0); blockSeg(L, cx, cyc, x2, y2, 0);
-      blockSeg(L, x2, y2, x2 - Math.cos(am) * La0, y2 + Math.sin(am) * La0);
-      blockSeg(L, x1, y1, x1 + u1[0] * Lv, y1 + u1[1] * Lv); blockSeg(L, x2, y2, x2 + u2[0] * Lv, y2 + u2[1] * Lv);
-      L.block(x1 - 12, y1 - 12, x1 + 12, y1 + 12); L.block(x2 - 13, y2 - 13, x2 + 13, y2 + 13); }
-    line(ctx, cx, cyc, x1, y1, pos, 3); line(ctx, cx, cyc, x2, y2, pos, 3);
-    { const t = tang(a1); L.add('r = ' + fmt(r.v, 1) + ' m', cxa(cx, R * 0.6, a1), cya(cyc, R * 0.6, a1), -t[0], -t[1], pos, 20, 22); }
-    line(ctx, x1, y1, x2, y2, PAL.muted, 2, [8, 8]);
-    arcpath(ctx, cx, cyc, R, a1, th, pos, 7);
-    L.add('Δs = ' + fmt(ds, 2) + ' m', cxa(cx, R, am), cya(cyc, R, am), Math.cos(am), -Math.sin(am), pos, 20, 30);
-    /* the angle at the center */
-    const ra = Math.min(0.26 * R, 60);
-    arcpath(ctx, cx, cyc, ra, a1, th, C('angle'), 2.5);
-    /* a narrow angle leaves no room between its radii, so its name stands just behind the center instead */
-    if (dth.v < 30) L.add('Δθ = ' + fmt(dth.v, 0) + '°', cx, cyc, -Math.cos(am), Math.sin(am), C('angle'), 20, 30);
-    else L.add('Δθ = ' + fmt(dth.v, 0) + '°', cxa(cx, ra, am), cya(cyc, ra, am), Math.cos(am), -Math.sin(am), C('angle'), 20, 24);
-    /* the change of velocity, laid on the circle at the point the object has reached. It runs along
-       the inward radius of the middle of the arc, so it stands at half of Δθ from the radius drawn to
-       the object and swings onto that radius as Δθ is taken down toward zero, which is the book's
-       argument that the acceleration is centripetal. */
-    const La = Math.min(0.40 * R, Lv * 0.9), dvx = -Math.cos(am), dvy = Math.sin(am);
-    arrow(ctx, x2, y2, x2 + dvx * La, y2 + dvy * La, vel, 5);
-    /* Δv is named beside its arrow, on the side away from the point the object left, since beyond its head lies the radius */
-    { let nx = dvy, ny = -dvx; if (nx * (x2 - x1) + ny * (y2 - y1) < 0) { nx = -nx; ny = -ny; }
-      L.add('Δv', x2 + dvx * La * 0.6, y2 + dvy * La * 0.6, nx, ny, vel, 22, 24); }
-    /* the two velocities, along the tangents */
-    const t1 = tang(a1), t2 = tang(th);
-    arrow(ctx, x1, y1, x1 + t1[0] * Lv, y1 + t1[1] * Lv, alpha(vel, 0.55), 4);
-    L.add('v₁', x1 + t1[0] * Lv, y1 + t1[1] * Lv, t1[0], t1[1], vel, 22, 24);
-    arrow(ctx, x2, y2, x2 + t2[0] * Lv, y2 + t2[1] * Lv, vel, 5);
-    L.add('v₂', x2 + t2[0] * Lv, y2 + t2[1] * Lv, t2[0], t2[1], vel, 22, 24);
-    dot(ctx, x1, y1, F.ref('object'), false, 10); dot(ctx, x2, y2, F.ref('object'), true, 11);
-    /* the velocity triangle, the same two arrows laid tail to tail at the right, drawn at the same scale */
-    const tx = 1060, ty = 430;
-    text(ctx, 'the same two velocities, laid tail to tail', tx, 150, PAL.muted, { size: 19, align: 'center' });
-    const e1 = [tx + t1[0] * Lv, ty + t1[1] * Lv], e2 = [tx + t2[0] * Lv, ty + t2[1] * Lv];
-    blockSeg(L, tx, ty, e1[0], e1[1]); blockSeg(L, tx, ty, e2[0], e2[1]); blockSeg(L, e1[0], e1[1], e2[0], e2[1], 0);
-    ctx.save(); ctx.fillStyle = alpha(vel, 0.12); ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(e1[0], e1[1]); ctx.lineTo(e2[0], e2[1]); ctx.closePath(); ctx.fill(); ctx.restore();
-    arrow(ctx, tx, ty, e1[0], e1[1], alpha(vel, 0.55), 4);
-    L.add('v₁', e1[0], e1[1], t1[0], t1[1], vel, 22, 24);
-    arrow(ctx, tx, ty, e2[0], e2[1], vel, 5);
-    L.add('v₂', e2[0], e2[1], t2[0], t2[1], vel, 22, 24);
-    arrow(ctx, e1[0], e1[1], e2[0], e2[1], vel, 5);
-    const mx = (e1[0] + e2[0]) / 2, my = (e1[1] + e2[1]) / 2, mn = Math.hypot(mx - tx, my - ty) || 1;
-    /* named outward from the tail, and always toward the free right-hand side, away from the circle's labels */
-    L.add('Δv = ' + fmt(dv, 2) + ' m/s', mx, my, Math.abs(mx - tx) / mn, (my - ty) / mn, vel, 20, 26);
-    dot(ctx, tx, ty, PAL.muted, true, 6);
+    const dt = dth.v * RAD, aC = aB + dt, aM = aB + dt / 2, R = PM * r.v, Lv = PV * v.v;
+    const T = span(), k = T > 0 ? cy.now() / T : 1, aN = aB + k * dt;
+    const dv = 2 * v.v * Math.sin(dt / 2), ds = r.v * dt, chord = 2 * r.v * Math.sin(dt / 2), ac = (v.v * v.v) / r.v;
+    const pos = C('position'), vel = C('velocity'), ang = C('angle'), obj = F.ref('object');
+    const P = (a) => [cxa(AX, R, a), cya(AY, R, a)];
+    const B = P(aB), Cc = P(aC), M = P(aM), N = P(aN);
+    const u1 = tang(aB), u2 = tang(aC), uN = tang(aN), uM = tang(aM);
+    const out = (a) => [Math.cos(a), -Math.sin(a)];    /* the outward radial direction at the angle a */
+    const L = labeller(ctx, H); L.block(0, 0, 1400, 84);
+
+    /* ---- the circle and triangle ABC ---- */
+    arcpath(ctx, AX, AY, R, 0, TAU, PAL.muted, 3);
+    ctx.save(); ctx.fillStyle = alpha(pos, 0.1); ctx.beginPath(); ctx.moveTo(AX, AY); ctx.lineTo(B[0], B[1]); ctx.lineTo(Cc[0], Cc[1]); ctx.closePath(); ctx.fill(); ctx.restore();
+    line(ctx, AX, AY, M[0], M[1], alpha(PAL.ink, 0.35), 2, [4, 8]);
+    arcpath(ctx, AX, AY, R, aB, aC, alpha(pos, 0.45), 9);
+    line(ctx, AX, AY, B[0], B[1], pos, 4); line(ctx, AX, AY, Cc[0], Cc[1], pos, 4); line(ctx, B[0], B[1], Cc[0], Cc[1], pos, 4);
+    const ra = Math.min(70, 0.45 * R);
+    arcpath(ctx, AX, AY, ra, aB, aC, ang, 3);
+    /* Δv again, from the middle of the arc: it lies along the radius there */
+    const Dl = dv * PV, om = out(aM), De = [M[0] - om[0] * Dl, M[1] - om[1] * Dl];
+    arrow(ctx, M[0], M[1], De[0], De[1], vel, 7);
+    const e1 = [B[0] + u1[0] * Lv, B[1] + u1[1] * Lv], e2 = [Cc[0] + u2[0] * Lv, Cc[1] + u2[1] * Lv];
+    arrow(ctx, B[0], B[1], e1[0], e1[1], vel, 4); arrow(ctx, Cc[0], Cc[1], e2[0], e2[1], vel, 4);
+    const moving = k < 0.999;
+    if (moving) arrow(ctx, N[0], N[1], N[0] + uN[0] * Lv, N[1] + uN[1] * Lv, alpha(vel, 0.5), 3);
+    dot(ctx, B[0], B[1], obj, false, 10); dot(ctx, Cc[0], Cc[1], obj, false, 10); dot(ctx, N[0], N[1], obj, true, 11);
+    dot(ctx, AX, AY, PAL.ink, true, 6);
+
+    /* ---- triangle PQR: the same two velocities tail to tail ---- */
+    const Q = [PX + u1[0] * Lv, PY + u1[1] * Lv], Rv = [PX + u2[0] * Lv, PY + u2[1] * Lv], Nv = [PX + uN[0] * Lv, PY + uN[1] * Lv];
+    ctx.save(); ctx.fillStyle = alpha(vel, 0.1); ctx.beginPath(); ctx.moveTo(PX, PY); ctx.lineTo(Q[0], Q[1]); ctx.lineTo(Rv[0], Rv[1]); ctx.closePath(); ctx.fill(); ctx.restore();
+    const rp = Math.min(70, 0.45 * Lv);
+    arcpath(ctx, PX, PY, rp, aB + Math.PI / 2, aC + Math.PI / 2, ang, 3);
+    arrow(ctx, PX, PY, Q[0], Q[1], vel, 4); arrow(ctx, PX, PY, Rv[0], Rv[1], vel, 4);
+    if (moving) arrow(ctx, PX, PY, Nv[0], Nv[1], alpha(vel, 0.5), 3);
+    arrow(ctx, Q[0], Q[1], Rv[0], Rv[1], vel, 7);
+    dot(ctx, PX, PY, PAL.ink, true, 6);
+
+    /* ---- labels: every line and arrow is blocked first, then each name is set beside its thing ---- */
+    blockSeg(L, AX, AY, B[0], B[1], 0); blockSeg(L, AX, AY, Cc[0], Cc[1], 0); blockSeg(L, B[0], B[1], Cc[0], Cc[1], 0);
+    blockSeg(L, M[0], M[1], De[0], De[1], 0); blockSeg(L, B[0], B[1], e1[0], e1[1]); blockSeg(L, Cc[0], Cc[1], e2[0], e2[1]);
+    blockSeg(L, PX, PY, Q[0], Q[1], 0); blockSeg(L, PX, PY, Rv[0], Rv[1], 0); blockSeg(L, Q[0], Q[1], Rv[0], Rv[1], 0);
+    const narrow = dth.v < 28, back = [-om[0], -om[1]];
+    { const a = rot(back, 0.9); L.add('A', AX, AY, a[0], a[1], PAL.ink, 24, 24); }
+    { const a = rot(back, -0.9); L.add('Δθ', AX, AY, a[0], a[1], ang, 24, 26); }
+    { const a = unit(out(aB)[0] - u1[0], out(aB)[1] - u1[1]); L.add('B', B[0], B[1], a[0], a[1], PAL.ink, 24, 26); }
+    { const a = out(aC); L.add('C', Cc[0], Cc[1], a[0], a[1], PAL.ink, 24, 26); }
+    /* the chord's name stands inside the triangle near B while there is room, and outside it on a leader when the triangle is a sliver */
+    if (narrow) { const a = rot(om, -1.1); L.add('Δr', (B[0] + Cc[0]) / 2, (B[1] + Cc[1]) / 2, a[0], a[1], pos, 24, 64); }
+    else { const q = [B[0] + (Cc[0] - B[0]) * 0.3 - om[0] * 24, B[1] + (Cc[1] - B[1]) * 0.3 - om[1] * 24]; text(ctx, 'Δr', q[0], q[1], pos, { size: 24, weight: 600, align: 'center' }); L.block(q[0] - 24, q[1] - 16, q[0] + 24, q[1] + 16); }
+    L.add('r = ' + fmt(r.v, 1) + ' m', AX + (B[0] - AX) * 0.55, AY + (B[1] - AY) * 0.55, -u1[0], -u1[1], pos, 22, 24);
+    { const q = [AX + (Cc[0] - AX) * 0.55 + u2[0] * 22, AY + (Cc[1] - AY) * 0.55 + u2[1] * 22]; text(ctx, 'r', q[0], q[1], pos, { size: 24, weight: 600, align: 'center' }); L.block(q[0] - 14, q[1] - 16, q[0] + 14, q[1] + 16); }
+    L.add('Δs = ' + fmt(ds, 2) + ' m', M[0], M[1], om[0], om[1], pos, 22, 28);
+    /* Δv on the circle is named inside the triangle, between its arrow and the radius AC, while there is room */
+    if (dth.v >= 36 && Dl > 70 && R > 150) { const f = Math.min(0.4 * Dl, R - 150), q = [M[0] - om[0] * f + uM[0] * 28, M[1] - om[1] * f + uM[1] * 28]; text(ctx, 'Δv', q[0], q[1], vel, { size: 24, weight: 600, align: 'center' }); L.block(q[0] - 24, q[1] - 16, q[0] + 24, q[1] + 16); }
+    else { const a = unit(back[0] + 0.8 * uM[0], back[1] + 0.8 * uM[1]); L.add('Δv', De[0], De[1], a[0], a[1], vel, 24, 44); }
+    { const a = unit(u1[0] + 1.6 * out(aB)[0], u1[1] + 1.6 * out(aB)[1]); L.add('v₁', e1[0], e1[1], a[0], a[1], vel, 24, 22); }
+    { const a = unit(u2[0] + out(aC)[0], u2[1] + out(aC)[1]); L.add('v₂', e2[0], e2[1], a[0], a[1], vel, 24, 22); }
+    /* PQR: the vertices outward, the sides named on their outer faces */
+    { const a = rot([-uM[0], -uM[1]], 0.9); L.add('P', PX, PY, a[0], a[1], PAL.ink, 24, 24); }
+    if (narrow) { const a = rot([-uM[0], -uM[1]], -0.9); L.add('Δθ', PX, PY, a[0], a[1], ang, 24, 26); }
+    else L.add('Δθ', PX + uM[0] * rp, PY + uM[1] * rp, uM[0], uM[1], ang, 24, 20);
+    const n1 = out(aB), n2 = [-out(aC)[0], -out(aC)[1]];   /* the outer normals of PQ and PR */
+    { const a = unit(u1[0] + n1[0], u1[1] + n1[1]); L.add('Q', Q[0], Q[1], a[0], a[1], PAL.ink, 24, 24); }
+    { const a = unit(u2[0] + n2[0], u2[1] + n2[1]); L.add('R', Rv[0], Rv[1], a[0], a[1], PAL.ink, 24, 24); }
+    L.add('v₁', PX + u1[0] * Lv * 0.5, PY + u1[1] * Lv * 0.5, n1[0], n1[1], vel, 24, 22);
+    L.add('v₂', PX + u2[0] * Lv * 0.5, PY + u2[1] * Lv * 0.5, n2[0], n2[1], vel, 24, 22);
+    L.add('Δv = ' + fmt(dv, 2) + ' m/s', (Q[0] + Rv[0]) / 2, (Q[1] + Rv[1]) / 2, uM[0], uM[1], vel, 22, 26);
     L.flush();
-    headline(ctx, 'Over $\\kdtheta = ' + fmt(dth.v, 0) + '$° the velocity changes by $\\kdv = ' + fmt(dv, 2) + '$ m/s, standing ' + fmt(dth.v / 2, 0) + '° from the radius.');
-    readout(d.readout, `\\frac{\\kdv}{\\kv} = \\frac{\\kds}{\\kr}\\quad\\Longrightarrow\\quad \\frac{${fmt(dv, 2)}}{${fmt(v.v, 1)}} = ${fmt(dv / v.v, 3)} \\quad\\text{and}\\quad \\frac{${fmt(ds, 2)}}{${fmt(r.v, 1)}} = ${fmt(ds / r.v, 3)}`,
-      'The two triangles are similar, so Δv/v is exactly the chord, ' + fmt(chord, 2) + ' m, over r; the arc Δs is ' + fmt(100 * (ds / chord - 1), 1) + '% longer than the chord, and the two agree as Δθ goes to zero.');
+
+    /* the two ratios the similar triangles make equal */
+    F.rich(ctx, ['Δr / r = ', [fmt(chord, 2) + ' m', pos], ' / ', [fmt(r.v, 1) + ' m', pos], ' = ', [fmt(chord / r.v, 3), PAL.ink, 700]], 1100, 722, { size: 24, align: 'center' });
+    F.rich(ctx, ['Δv / v = ', [fmt(dv, 2) + ' m/s', vel], ' / ', [fmt(v.v, 1) + ' m/s', vel], ' = ', [fmt(dv / v.v, 3), PAL.ink, 700]], 1100, 768, { size: 24, align: 'center' });
+
+    hits = [{ x: N[0], y: N[1], r: 18, name: 'the object' }, { x: AX, y: AY, r: 14, name: 'center of the circle' }];
+    if (moving) hits.push({ x: N[0] + uN[0] * Lv * 0.6, y: N[1] + uN[1] * Lv * 0.6, r: 22, name: 'the velocity now' }, { x: PX + uN[0] * Lv * 0.6, y: PY + uN[1] * Lv * 0.6, r: 22, name: 'the velocity now' });
+    headline(ctx, '$\\kdv$ points at the center, and $\\kdv/\\kdt$ is ' + fmt((100 * (dv / T)) / ac, 1) + '% of $\\kv^2/\\kr$.');
+    tex(d.readout, `\\frac{\\kdv}{\\kdt} = \\frac{${fmt(dv, 3)}\\ \\text{m/s}}{${fmt(T, 4)}\\ \\text{s}} = ${fmt(dv / T, 2)}\\ \\text{m/s}^2 \\\\ \\kac = \\frac{\\kv^2}{\\kr} = \\frac{(${fmt(v.v, 1)}\\ \\text{m/s})^2}{${fmt(r.v, 1)}\\ \\text{m}} = ${fmt(ac, 2)}\\ \\text{m/s}^2`);
   }
-  register(d.fig, { update: (dt) => cy.step(dt, () => per() / 5), draw });
+  register(d.fig, { update: (dt) => cy.step(dt, () => span() / 4.5), draw });
 })();
 
 /* =====================================================================
-   FIGURE 6.8: the car on the highway curve. It drives once round the
-   curve each loop with its velocity along the tangent and its centripetal
-   acceleration toward the center, and the graph beside the scene follows
-   a_c against the speed for the radius set. Finite motion, so it gets the
-   scrubber.
+   FIGURE 6.8: the car on the highway curve, seen from above as the book
+   draws it: a quarter of the curve, the center of rotation at the lower
+   right, the car turning clockwise. One loop is the drive along the arc
+   shown, played six times faster, so a faster car is seen to go faster.
+   Velocity and acceleration are drawn to fixed scales. The graph is a_c
+   against the speed for the radius set, with g as a level line.
 ===================================================================== */
 (function () {
-  const d = sim('sim-curve', 650);
-  const v = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 5, max: 40, step: 0.5, value: 25, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed round the curve' });
-  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 50, max: 800, step: 10, value: 500, unit: 'm', dec: 0, onInput: reset, aria: 'radius of the curve' });
-  const per = () => (TAU * r.v) / v.v;
-  const cy = cycle(per, 1.2);
+  const H = 720;
+  const d = sim('sim-curve', H);
+  const v = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 10, max: 35, step: 0.5, value: 25, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed round the curve' });
+  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 300, max: 700, step: 10, value: 500, unit: 'm', dec: 0, onInput: reset, aria: 'radius of the curve' });
+  /* fixed scales: 0.85 units to the metre (r up to 700 m is 595), 6 to the m/s, 40 to the m/s² (the most
+     the sliders reach, 35²/300 = 4.08 m/s², is 163 units, short of the center at every setting) */
+  const CX = 700, CY = 670, PMt = 0.85, PV = 6, PA = 40, A0 = 175 * RAD, A1 = 100 * RAD, VMAX = 40, AMAX = 10, FAST = 6;
+  const span = () => ((A0 - A1) * r.v) / v.v;          /* the time along the arc shown, in seconds */
+  const cy = cycle(span, 1.2);
   function reset() { cy.reset(); }
-  const VMAX = 40;
+  /* a car seen from above, nose toward +x */
+  function carTop(ctx, color) {
+    ctx.save(); ctx.fillStyle = color; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-34, -17, 68, 34, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = alpha(PAL.panel, 0.85);
+    ctx.beginPath(); ctx.moveTo(6, -13); ctx.lineTo(18, -11); ctx.lineTo(18, 11); ctx.lineTo(6, 13); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-22, -11); ctx.lineTo(-14, -12); ctx.lineTo(-14, 12); ctx.lineTo(-22, 11); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
   function draw() {
     const { ctx } = begin(d.c);
-    const T = per(), tau = cy.now(), th = 1.3 + (tau / T) * TAU;
-    const ac = (v.v * v.v) / r.v, ratio = ac / G, turned = (tau / T) * 360;
+    const tau = cy.now(), th = A0 - (v.v * tau) / r.v;  /* clockwise, as the book's car turns */
+    const ac = (v.v * v.v) / r.v, ratio = ac / G;
     const pos = C('position'), vel = C('velocity'), acc = C('acceleration');
-    /* the circular road, seen from above */
-    const cx = 380, cyc = 350, R = 100 + 0.14 * r.v;
-    ctx.save(); ctx.strokeStyle = PAL.soft; ctx.lineWidth = 46; ctx.beginPath(); ctx.arc(cx, cyc, R, 0, TAU); ctx.stroke(); ctx.restore();
-    arcpath(ctx, cx, cyc, R, 0, TAU, PAL.panel, 3, [24, 20]);
-    dot(ctx, cx, cyc, PAL.muted, true, 6);
-    const bx = cxa(cx, R, th), by = cya(cyc, R, th);
-    const L = labeller(ctx, 650); L.block(0, 0, 1400, 90);
-    line(ctx, cx, cyc, bx, by, pos, 3, [6, 8]);
-    /* the radius is named beside its own line, behind the car, where the acceleration arrow is not */
-    { const t = tang(th); L.add('r = ' + fmt(r.v, 0) + ' m', cxa(cx, R * 0.45, th), cya(cyc, R * 0.45, th), -t[0], -t[1], pos, 20, 22); }
-    /* the car, nose along the tangent, with its velocity and its acceleration */
-    const tv = tang(th);
-    ctx.save(); ctx.translate(bx, by); ctx.rotate(Math.atan2(tv[1], tv[0])); car(ctx, 0, 0, F.ref('car'), 1); ctx.restore();
-    const Lv = 60 + 2.4 * v.v, La = Math.min(0.55 * R, 50 + 100 * Math.min(1, ac / 8));
-    /* the car and its two arrows are kept clear of the labels */
-    L.block(bx - 52, by - 52, bx + 52, by + 52);
-    blockSeg(L, bx, by, bx + tv[0] * Lv, by + tv[1] * Lv); blockSeg(L, bx, by, cxa(cx, R - La, th), cya(cyc, R - La, th));
-    arrow(ctx, bx, by, bx + tv[0] * Lv, by + tv[1] * Lv, vel, 5);
-    L.add('v = ' + fmt(v.v, 1) + ' m/s', bx + tv[0] * Lv, by + tv[1] * Lv, tv[0], tv[1], vel, 20, 24);
-    arrow(ctx, bx, by, cxa(cx, R - La, th), cya(cyc, R - La, th), acc, 5);
-    L.add('a_c = ' + fmt(ac, 2) + ' m/s²', cxa(cx, R - La, th), cya(cyc, R - La, th), tv[0], tv[1], acc, 20, 26);
-    L.flush();
-    /* the graph: a_c against the speed, for the radius set */
-    /* fixed axes. The speed axis is the slider's own range, 0 to 40 m/s. The acceleration the
-       sliders can reach is 40²/50 = 32 m/s², but on the default 500 m curve the whole curve would
-       then sit in the bottom tenth of the box, so the vertical range is fixed at 0 to 4 m/s²,
-       ticked every 1, which holds the default curve comfortably; a tighter curve runs off the top,
-       where the line is clipped and the car's point is pinned at the edge with its value. */
-    const gbox = { l: 890, r: 1330, t: 180, b: 460 }, AR = 4;
-    const g = axes(ctx, gbox, [0, VMAX], [0, AR], { xl: 'v (m/s)', xc: vel, yl: 'a_c (m/s²)', yc: acc, nx: 4, ny: 4, fy: (y) => fmt(y, 0) });
-    const vEnd = Math.min(VMAX, Math.sqrt(AR * r.v)), acC = Math.min(ac, AR), vC = Math.min(v.v, vEnd);
-    curve(ctx, (s) => (s * s) / r.v, 0, vEnd, g.X, g.Y, acc, 5);
-    line(ctx, g.X(vC), g.Y(0), g.X(vC), g.Y(acC), vel, 2, [4, 8]);
-    line(ctx, g.X(0), g.Y(acC), g.X(vC), g.Y(acC), acc, 2, [4, 8]);
-    if (ac / 4 <= AR) dot(ctx, g.X(v.v / 2), g.Y(ac / 4), acc, false, 9);
-    pinned(ctx, gbox, g.X, g.Y, v.v, ac, PAL.ink);
-    const left = v.v < 26;
-    text(ctx, fmt(ac, 2) + ' m/s² = ' + fmt(ratio, 3) + ' g', g.X(vC) + (left ? 18 : -18), g.Y(acC) - 28, acc, { size: 19, weight: 600, align: left ? 'left' : 'right', bg: PAL.panel });
-    text(ctx, 'the hollow point is half the speed', 1110, 548, PAL.muted, { size: 17, align: 'center' });
-    text(ctx, 'and a quarter of the acceleration', 1110, 572, PAL.muted, { size: 17, align: 'center' });
-    headline(ctx, 'The car is ' + fmt(turned, 0) + '° round the curve, and $\\kac = ' + fmt(ac, 2) + '$ m/s² still points at the center.');
-    readout(d.readout, `\\kac = \\frac{\\kv^2}{\\kr} = \\frac{(${fmt(v.v, 1)}\\ \\text{m/s})^2}{${fmt(r.v, 0)}\\ \\text{m}} = ${fmt(ac, 2)}\\ \\text{m/s}^2`,
-      'That is ' + fmt(ac, 2) + '/9.80 = ' + fmt(ratio, 3) + ' of the acceleration due to gravity, and one lap at this speed takes ' + fmt(T, 0) + ' s.');
+    const R = PMt * r.v, bx = cxa(CX, R, th), by = cya(CY, R, th);
+    const tv = [Math.sin(th), Math.cos(th)], inw = [-Math.cos(th), Math.sin(th)];
+    /* the road and its center line */
+    ctx.save(); ctx.strokeStyle = PAL.soft; ctx.lineWidth = 52; ctx.beginPath(); ctx.arc(CX, CY, R, -190 * RAD, -70 * RAD); ctx.stroke(); ctx.restore();
+    arcpath(ctx, CX, CY, R, 70 * RAD, 190 * RAD, PAL.panel, 3, [22, 18]);
+    line(ctx, CX, CY, bx, by, pos, 3, [6, 8]);
+    dot(ctx, CX, CY, PAL.ink, true, 7);
+    F.label(ctx, 'center of rotation', CX, CY, { side: 'right', size: 20, weight: 400, gap: 18 });
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(Math.atan2(tv[1], tv[0])); carTop(ctx, F.ref('car')); ctx.restore();
+    arrow(ctx, bx, by, bx + tv[0] * PV * v.v, by + tv[1] * PV * v.v, vel, 5);
+    arrow(ctx, bx, by, bx + inw[0] * PA * ac, by + inw[1] * PA * ac, acc, 6);
+    F.rich(ctx, ['t = ', [fmt(tau, 1) + ' s', C('time')]], 36, 44, { size: 22 });
+
+    /* the graph: a_c against the speed for the radius set. Fixed axes: 0 to 40 m/s, past the slider's 35,
+       and 0 to 10 m/s², which holds g; the curve itself stays under 4.08 m/s². */
+    const gbox = { l: 960, r: 1340, t: 90, b: 420 };
+    const g = axes(ctx, gbox, [0, VMAX], [0, AMAX], { xl: 'v (m/s)', xc: vel, yl: 'a_c (m/s²)', yc: acc, nx: 4, ny: 5, fy: (y) => fmt(y, 0) });
+    line(ctx, g.X(0), g.Y(G), g.X(VMAX), g.Y(G), alpha(acc, 0.7), 2, [10, 10]);
+    text(ctx, 'g = 9.80 m/s²', g.X(VMAX) - 8, g.Y(G) + 20, acc, { size: 18, align: 'right' });
+    curve(ctx, (s) => (s * s) / r.v, 0, VMAX, g.X, g.Y, acc, 5);
+    const px = g.X(v.v), py = g.Y(ac), hx = g.X(v.v / 2), hy = g.Y(ac / 4);
+    line(ctx, px, g.Y(0), px, py, vel, 2, [4, 8]);
+    dot(ctx, hx, hy, acc, false, 9); dot(ctx, px, py, PAL.ink, true, 9);
+    tag(ctx, 'a_c = ' + fmt(ratio, 3) + ' g', px, py, acc, gbox);
+    if (hy - py > 28) tag(ctx, '½v, ¼a_c', hx, hy, PAL.muted, gbox, { size: 18, weight: 400 });
+    F.legend(ctx, { l: 948, r: 1340, t: 500, b: H - 10 }, [{ s: 'velocity v', color: vel, w: 5 }, { s: 'centripetal acceleration a_c', color: acc, w: 6 },
+      { s: 'radius r', color: pos, w: 3, dash: [6, 8] }], { corner: 'tl', panel: false, size: 20 });
+    tex(d.readout, `\\kac = \\frac{\\kv^2}{\\kr} = \\frac{(${fmt(v.v, 1)}\\ \\text{m/s})^2}{${fmt(r.v, 0)}\\ \\text{m}} = ${fmt(ac, 2)}\\ \\text{m/s}^2 \\\\ \\frac{\\kac}{\\kg} = \\frac{${fmt(ac, 2)}\\ \\text{m/s}^2}{9.80\\ \\text{m/s}^2} = ${fmt(ratio, 3)}`);
   }
-  register(d.fig, { update: (dt) => cy.step(dt, () => per() / 5), draw });
+  register(d.fig, { update: (dt) => cy.step(dt, () => FAST), draw });
 })();
 
 /* =====================================================================
-   SIM: the ultracentrifuge of Example 6.3. The second form of the result,
-   a_c = rω², at a scale where the ratio to g runs into the hundreds of
-   thousands. Still: the rotor turns more than a thousand times a second,
-   so there is nothing an animation could honestly show; the figure answers
-   its two sliders and registers no cycle.
+   SIM: the ultracentrifuge of Example 6.3 and Figure 6.8(b), drawn as the
+   book draws it: four arms seen from above, turning clockwise, a point of
+   mass m a distance r from the axis. Still: every point of the rotor has
+   the same ω, so the lesson is how a_c = rω² grows along the arm, and the
+   graph is a_c/g against r.
 ===================================================================== */
 (function () {
-  const d = sim('sim-centrifuge', 660);
-  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 1, max: 15, step: 0.25, value: 7.5, unit: 'cm', dec: 2, aria: 'distance of the sample from the axis' });
-  const rpm = ctl(d.controls, { label: '\\kw', cls: 'angular-rate', min: 0.5, max: 9, step: 0.25, value: 7.5, unit: '×10⁴ rev/min', dec: 2, aria: 'angular velocity in revolutions per minute' });
-  const WMAX = 9;
+  const H = 690;
+  const d = sim('sim-centrifuge', H);
+  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 2.5, max: 15, step: 0.25, value: 7.5, unit: 'cm', dec: 2, aria: 'distance of the point from the axis' });
+  const rpm = ctl(d.controls, { label: '\\kw', cls: 'angular-rate', min: 2, max: 9, step: 0.25, value: 7.5, unit: '×10⁴ rev/min', dec: 2, aria: 'angular velocity in revolutions per minute' });
   const omega = (x) => (x * 1e4 * TAU) / 60;           /* revolutions per minute in units of 10⁴, as radians per second */
+  /* fixed scales: 18 units to the centimetre; the greatest a_c (15 cm at 9 × 10⁴ rev/min) is 250 units
+     and the greatest v is 250 */
+  const CX = 400, CY = 350, PC = 18, ARM = 16.5 * PC, ACMAX = 0.15 * omega(9) ** 2, VMAX = 0.15 * omega(9), RMAX = 1.5e6;
   function draw() {
     const { ctx } = begin(d.c);
-    const rm = r.v / 100, w = omega(rpm.v), ac = rm * w * w, ratio = ac / G;
-    const pos = C('position'), vel = C('velocity'), acc = C('acceleration'), ang = C('angular-rate');
-    /* the rotor: its housing, the bar through the axis, and a tube at each end of it */
-    const cx = 380, cyc = 370, HOUSE = 235, a0 = 30 * RAD, Rr = 42 + 10.5 * r.v;
-    arcpath(ctx, cx, cyc, HOUSE, 0, TAU, F.ref('ultracentrifuge'), 4);
-    arcpath(ctx, cx, cyc, HOUSE - 14, 0, TAU, PAL.soft, 18);
-    const sx = cxa(cx, Rr, a0), sy = cya(cyc, Rr, a0), ox = cxa(cx, Rr, a0 + Math.PI), oy = cya(cyc, Rr, a0 + Math.PI);
-    arcpath(ctx, cx, cyc, Rr, 0, TAU, PAL.muted, 2, [10, 10]);
-    line(ctx, ox, oy, sx, sy, alpha(F.ref('ultracentrifuge'), 0.5), 16);
-    line(ctx, cx, cyc, sx, sy, pos, 5);
-    dot(ctx, ox, oy, PAL.muted, true, 13);
-    dot(ctx, cx, cyc, PAL.panel, true, 9);
-    dot(ctx, sx, sy, F.ref('sample'), true, 15);
-    const L = labeller(ctx, 660); L.block(0, 0, 1400, 90);
-    L.add('m', sx, sy, Math.cos(a0), -Math.sin(a0), C('mass'), 22, 26);
-    { const t = tang(a0); L.add('r = ' + fmt(r.v, 2) + ' cm', cxa(cx, Rr * 0.5, a0), cya(cyc, Rr * 0.5, a0), -t[0], -t[1], pos, 20, 26); }
-    curl(ctx, cx, cyc, HOUSE + 24, ang);
-    text(ctx, 'ω = ' + Math.round(w) + ' rad/s', cx, cyc - HOUSE - 40, ang, { size: 22, weight: 600, align: 'center' });
-    /* the acceleration toward the axis, and the velocity the sample would keep without it */
-    const La = Math.min(0.55 * Rr, 100);
-    /* the acceleration is drawn beside the bar rather than on it, from the sample's near edge */
-    const tv = tang(a0), side = 12;
-    arrow(ctx, sx + tv[0] * side, sy + tv[1] * side, cxa(cx, Rr - La, a0) + tv[0] * side, cya(cyc, Rr - La, a0) + tv[1] * side, acc, 5);
-    L.add('a_c', cxa(cx, Rr - La, a0) + tv[0] * side, cya(cyc, Rr - La, a0) + tv[1] * side, tv[0], tv[1], acc, 22, 24);
-    arrow(ctx, sx, sy, sx + tv[0] * 120, sy + tv[1] * 120, vel, 4);
-    L.add('v = ' + count3(rm * w) + ' m/s', sx + tv[0] * 120, sy + tv[1] * 120, tv[0], tv[1], vel, 20, 24);
+    const rm = r.v / 100, w = omega(rpm.v), ac = rm * w * w, ratio = ac / G, sp = rm * w;
+    const pos = C('position'), vel = C('velocity'), acc = C('acceleration'), ang = C('angular-rate'), body = F.ref('ultracentrifuge');
+    const rp = r.v * PC, sx = CX, sy = CY - rp;
+    /* the rotor: four arms, a tube at the end of each, the hub */
+    for (let i = 0; i < 4; i++) {
+      ctx.save(); ctx.translate(CX, CY); ctx.rotate((-i * Math.PI) / 2);
+      ctx.fillStyle = alpha(body, 0.16); ctx.strokeStyle = alpha(body, 0.7); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.rect(0, -13, 9.5 * PC, 26); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = alpha(body, 0.3); ctx.strokeStyle = body; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(8.5 * PC, -20, ARM - 8.5 * PC, 40, [4, 20, 20, 4]); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    arcpath(ctx, CX, CY, rp, 0, TAU, alpha(PAL.ink, 0.4), 2, [10, 10]);
+    ctx.save(); ctx.fillStyle = PAL.panel; ctx.beginPath(); ctx.arc(CX, CY, 30, 0, TAU); ctx.fill(); ctx.fillStyle = alpha(body, 0.45); ctx.strokeStyle = body; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(CX, CY, 30, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+    dot(ctx, CX, CY, PAL.ink, true, 5);
+    /* the turning, clockwise as the book draws it */
+    arcpath(ctx, CX, CY, ARM + 22, -70 * RAD, -20 * RAD, ang, 4);
+    { const a = -70 * RAD, x = cxa(CX, ARM + 22, a), y = cya(CY, ARM + 22, a); arrow(ctx, x - 14 * Math.sin(a), y - 14 * Math.cos(a), x + 6 * Math.sin(a), y + 6 * Math.cos(a), ang, 4); }
+    /* r, measured beside the arm */
+    const bxr = CX - 38;
+    line(ctx, bxr, CY, bxr, sy, pos, 3); line(ctx, bxr - 9, CY, bxr + 9, CY, pos, 3); line(ctx, bxr - 9, sy, bxr + 9, sy, pos, 3);
+    /* the point, its velocity and its acceleration, both to scale */
+    const La = (250 * ac) / ACMAX, Lv = (250 * sp) / VMAX;
+    arrow(ctx, sx, sy, sx, sy + La, acc, 6);
+    arrow(ctx, sx, sy, sx + Lv, sy, vel, 5);
+    dot(ctx, sx, sy, F.ref('sample'), true, 10);
+    const L = labeller(ctx, H);
+    blockSeg(L, sx, sy, sx + Lv, sy); blockSeg(L, sx, sy, sx, sy + La, 0); blockSeg(L, bxr, CY, bxr, sy, 0); L.block(sx - 21, CY - ARM, sx + 21, CY);
+    L.add('v = ' + count3(sp) + ' m/s', sx + Lv, sy, 1, 0, vel, 22, 22);
+    L.add('a_c', sx + 21, sy + Math.max(La * 0.5, 16), 1, 0, acc, 24, 14);
+    L.add('r = ' + fmt(r.v, 2) + ' cm', bxr, (CY + sy) / 2, -1, 0, pos, 22, 18);
+    L.add('m', sx - 10, sy - 8, -0.8, -0.6, C('mass'), 24, 34);
+    L.add('axis', CX - 14, CY + 14, -0.7, 0.7, PAL.ink, 20, 46);
+    { const a = -45 * RAD; L.add('ω = ' + fmt(rpm.v, 2) + ' × 10⁴ rev/min = ' + Math.round(w) + ' rad/s', cxa(CX, ARM + 22, a), cya(CY, ARM + 22, a), 0.7, 0.7, ang, 22, 26); }
     L.flush();
-    /* the graph: the acceleration in multiples of g, against the angular velocity, for the radius set */
-    /* fixed axes: the sliders reach r = 0.15 m and ω = 9 × 10⁴ rev/min = 9425 rad/s, so a_c/g is at
-       most 0.15 × 9425² / 9.80 = 1.36 × 10⁶. The graph is always 0 to 9 × 10⁴ rev/min by 0 to
-       1,400,000 g, ticked every 350,000, and neither range moves with the sliders. */
-    const gbox = { l: 960, r: 1330, t: 190, b: 470 }, RMAX = 1.4e6;
-    const g = axes(ctx, gbox, [0, WMAX], [0, RMAX], { xl: 'ω (10⁴ rev/min)', xc: ang, yl: 'a_c / g', yc: acc, nx: 3, ny: 4, fy: (y) => commas(Math.round(y)) });
-    curve(ctx, (x) => (rm * omega(x) * omega(x)) / G, 0, WMAX, g.X, g.Y, acc, 5);
-    line(ctx, g.X(rpm.v), g.Y(0), g.X(rpm.v), g.Y(Math.min(ratio, RMAX)), ang, 2, [4, 8]);
-    pinned(ctx, gbox, g.X, g.Y, rpm.v, ratio, PAL.ink);
-    const left = rpm.v < 5.5;
-    text(ctx, count3(ratio) + ' g', g.X(rpm.v) + (left ? 18 : -18), g.Y(Math.min(ratio, RMAX)) - 28, acc, { size: 19, weight: 600, align: left ? 'left' : 'right', bg: PAL.panel });
-    headline(ctx, 'At ' + fmt(rpm.v, 2) + ' × 10⁴ rev/min, a point ' + fmt(r.v, 2) + ' cm from the axis is accelerated at ' + count3(ratio) + ' g.');
-    readout(d.readout, `\\kac = \\kr\\kw^2 = (${fmt(rm, 4)}\\ \\text{m})(${Math.round(w)}\\ \\text{rad/s})^2 = ${scitex(ac)}\\ \\text{m/s}^2`,
-      fmt(rpm.v, 2) + ' × 10⁴ rev/min is ' + Math.round(w) + ' rad/s, since one revolution is 2π rad and one minute is 60.0 s.');
+
+    /* the graph: a_c in multiples of g against the distance from the axis, a straight line through the
+       origin for the ω set. Fixed axes: 0 to 15 cm, and 0 to 1,500,000, above the most the sliders
+       reach, 0.15 m × (9425 rad/s)² / 9.80 m/s² = 1.36 × 10⁶. */
+    const gbox = { l: 980, r: 1340, t: 90, b: 420 };
+    const g = axes(ctx, gbox, [0, 15], [0, RMAX], { xl: 'r (cm)', xc: pos, yl: 'a_c / g', yc: acc, nx: 3, ny: 3, fy: (y) => commas(Math.round(y)) });
+    curve(ctx, (x) => ((x / 100) * w * w) / G, 0, 15, g.X, g.Y, acc, 5);
+    const px = g.X(r.v), py = g.Y(ratio), hx = g.X(r.v / 2), hy = g.Y(ratio / 2);
+    line(ctx, px, g.Y(0), px, py, pos, 2, [4, 8]);
+    dot(ctx, hx, hy, acc, false, 9); dot(ctx, px, py, PAL.ink, true, 9);
+    tag(ctx, count3(ratio) + ' g', px, py, acc, gbox);
+    if (hy - py > 28 && r.v > 9) tag(ctx, '½r, ½a_c', hx, hy, PAL.muted, gbox, { size: 18, weight: 400 });
+    tex(d.readout, `\\kac = \\kr\\kw^2 = (${fmt(rm, 4)}\\ \\text{m})(${Math.round(w)}\\ \\text{rad/s})^2 = ${scitex(ac)}\\ \\text{m/s}^2 \\\\ \\frac{\\kac}{\\kg} = \\frac{${scitex(ac)}\\ \\text{m/s}^2}{9.80\\ \\text{m/s}^2} = ${scitex(ratio)}`);
   }
   register(d.fig, { update: () => {}, draw });
 })();

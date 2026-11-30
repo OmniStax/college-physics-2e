@@ -102,128 +102,124 @@ where the text uses it.
 id · replaces · concepts · what moves or still · sliders · headline ·
 graph · 3D
 
-1. `sim-two-masses` · replaces Figure 6.18 (the two bodies, the line
-   joining their centers of mass and the equal and opposite forces) ·
-   universal-gravitation, center-of-mass, gravitational-constant ·
-   **still**: the idea has no time in it. The two bodies attract each
-   other with a force that answers the masses and the separation and
-   nothing else, so there is nothing for a clock to do and the figure gets
-   no transport (rule 14) · the smaller mass $m$ (0.5 to 100 kg, default
-   1.000, ink), the larger mass $M$ (0.5 to 100 kg, default 1.000, ink),
-   the separation $\kr$ (0.5 to 5.0 m, default 1.000, position) · “two
-   1.000 kg masses 1.000 m apart attract each other with 6.674 × 10⁻¹¹ N,
-   the same force on each” · graph below: $\kF$ against $\kr$ for the
-   masses set, the inverse-square curve with the current separation
-   marked, so that doubling the separation quarters the force · no.
-   Readout: $\kF = G\,mM/\kr^2$ with the numbers; small line on the equal
-   magnitudes that Newton’s third law requires. Draws force, position.
-2. `sim-surface-gravity` · replaces Figure 6.19 (Earth, the house on its
-   surface and the radius between the two centers of mass) ·
-   g-from-gravitation, mass-from-g, center-of-mass · **still**: the figure
-   answers its sliders, and nothing in $g = GM/r^2$ runs on a clock · the
-   body’s mass and the body’s radius, both as the power of ten of the ratio to
-   Earth’s, $\log_{10}(M/M_\oplus)$ from −2.00 to 2.60 and
-   $\log_{10}(r/r_\oplus)$ from −1.00 to 1.10, both default 0.00, both ink,
-   with soft detents on the Moon, on Earth, on twice Earth and on Jupiter · “With the mass and the radius of Earth, the surface acceleration is
-   g = 9.80 m/s².” · graph beside the round scene:
-   $\kg$ against $\kr$ out to four radii, the inverse-square fall with the
-   surface value marked, on fixed axes of 1 to 4 radii by 0 to 10 m/s², a
-   stronger surface gravity being clipped at the top edge and read off a
-   pinned marker · 2D, a round body with a graph beside it · labels on,
-   there being six of them and none of them moving. Readout:
-   $\kg = GM/\kr^2$ with the numbers;
-   small line turning it round, $M = \kg\kr^2/G$, which is how Earth’s
-   mass was first found. The bodies the section and its exercises ask about
-   span four and a half decades of mass, from the Moon at a hundredth of
-   Earth’s to Jupiter at three hundred times it, and on a linear slider
-   everything under ten Earth masses would crowd into the first tenth of the
-   track, so both sliders carry the power of ten of the ratio and the
-   headline and the readout write the mass and the radius themselves. The
-   AP items still read straight off the detents, Jupiter at 300 masses and
-   11 radii and the newly discovered planet at twice Earth’s in each.
-   Draws acceleration, position.
-3. `sim-earth-moon` · replaces Figure 6.20 (a) and (b) (Earth and the Moon
-   turning about their common center of mass, and the wiggle in Earth’s
-   path around the Sun) · gravity-as-centripetal-force, center-of-mass,
-   g-from-gravitation · **moves**: the pair turns about the common center
-   of mass once a lunar month, which is a time in the idea, so the figure
-   runs a cycle of one orbit and gets the transport; beneath the pair the
-   center of mass travels in a straight line while Earth traces the
-   wiggle the book draws in (b) · the orbital radius $\kr$ (2.0 to 6.0
-   × 10⁸ m, default 3.84, position), the period $\kT$ (10 to 60 d, default
-   27.3, time) · “at 3.84 × 10⁸ m and 27.3 d, gravity gives 2.70 × 10⁻³
-   m/s² at the Moon and the orbit needs 2.72 × 10⁻³ m/s²” · none: the two
-   orbits and the wiggle are the picture · no. Readout:
-   $\kac = \kr\kw^2$ beside $\kg = GM/\kr^2$ with both numbers; small line
-   on how far apart the two values are, which is Newton’s own test of the
-   law. The sizes and the offset of the center of mass are drawn larger
-   than they are, as the book’s figure draws them. Draws position, time,
-   acceleration, angular-rate.
-4. `sim-tides` · Figure 6.21 + 6.22 (fold kept) · tides, universal-gravitation ·
-   flow by animation (Earth turns under two bulges once a day) and variation
-   (spring to neap as the Sun moves round) · moving: Earth turns, one day per
-   loop, transport kept · $\kr$ (3.00 to 5.00 × 10⁸ m, position) and the Sun's
-   angle $\ktheta$ (0° to 90°, angle, dashed detents on 0° spring and 90° neap) ·
-   headline: hours turned and whether the marked coast runs to high or low
-   tide · tide-at-the-coast graph beside the scene as now · 2D. The scene keeps
-   only the bodies and the two tidal-force arrows on the bulge; the three Moon
-   pulls move entirely to the bar panel below, on the same scale as those two
-   arrows, the Sun stands on a broken line at the scene's edge along its true
-   direction with its not-to-scale clause moved into the readout note, and
-   labels are limited to Earth, the Moon, the Sun, the coast and the two tidal
-   forces, placed by labeller() with every body and arrow blocked; water, r
-   and the orbit step go to F.hover names. The Moon's bulge grows as $1/\kr^3$
-   and the Sun's adds along or across it. No split. Readout:
-   $\kF = G\,mM/\kr^2$ on 1.00 kg of water at the near side, the center and
-   the far side. Draws force, position, angle.
-5. `sim-cavendish` · replaces Figure 6.25 (the torsion balance, the
-   mirror, the light source and the scale) · cavendish-experiment,
-   gravitational-constant, universal-gravitation · **moving**: the large
-   spheres swing in on their arm, the rod turns toward them, the fiber
-   takes up the twist, the mirror carries the beam to a new place on the
-   scale and the balance rings down about its new rest · the mass on the
-   stand $M$ (5 to 160 kg, default 30, ink), the distance between the
-   centers $\kr$ (0.20 to 0.60 m, default 0.20, position), how many
-   times larger than life the twist is drawn (1 to 300, default 150, ink),
-   and a Labels button (off by default);
-   the suspended spheres are 0.73 kg, as Cavendish’s were, and every
-   sphere is drawn at the size lead of its mass has · “Each pair attracts
-   with 3.65 × 10⁻⁸ N, the fiber holds a twist of 0.024°, and the spot rests
-   0.61 mm from the zero mark.” · none, the scale on the floor carrying the
-   reading ·
-   **3D**, under root rule 28.3: the apparatus itself is the explanation, and
-   the fine fiber, the small rod, the mirror and the beam it throws across the
-   floor are an arrangement in space that a flat drawing would have to lie
-   about. Built on the app’s own viewer, `F.view3d`, so that it carries the
-   same chrome every other three-dimensional figure of the collection does:
-   three snap-to-view buttons (the side the book draws the balance from, a
-   look from above and a look along the scale) and zoom in and out with the
-   wheel doing the same. No auto-rotate button: a balance standing in a room
-   with a lamp and a scale has a front, and an idle spin would say nothing
-   about it. The orbit is bounded to the pitches between 8° and 70° above the
-   floor, so the bench is never seen from beneath, and to the yaws within 92°
-   of the side the book draws, which keeps the reader in front of the
-   apparatus where the lamp, the mirror and the scale show at once. The scene
-   is a wooden frame, brass fittings, lead spheres at the size their mass
-   gives them, a strand-textured fiber that takes up the twist, the mirror,
-   the lamp, its beam and the spot on a strip of scale laid along the path the
-   spot really travels, ticked in the true millimeters the readout gives. Wood,
-   brass, lead, the lamp’s warm light, the mirror’s glass and the grey room
-   the metal reflects are drawn in the colors those things have, which is a
-   physical fact and not a type’s hue; the scale takes the page’s grey and the
-   ticks its ink, and both follow a change of theme. The headline, the labels,
-   the $\kF$ arrow and the $\kr$ line are on a 2D layer above the scene, and
-   where WebGL is missing that same canvas draws the balance from above.
-   Labels are tiered by rule 26.7: ten names sit on the apparatus and half of
-   them ride the rod as it turns, so only $\kr$ and $\kF$, the two quantities
-   the readout writes, stay on the drawing, the names of the parts go behind
-   the Labels button, and the pointer names any part it rests on. Readout:
-   $\kF = G\,mM/\kr^2$
-   with the numbers; small line on the twist and the spot’s travel in life,
-   on how many times larger than life they are drawn, and on the time: the
-   balance swings freely once in seven minutes, so the scene runs the motion
-   175 times faster than life while the clock in the headline reads the true
-   minutes. Draws force, position.
+Re-examined 2026-11-30 (Claude Fable 5.2) with the book's images open. The
+five lines below replace the earlier ones.
+
+1. `sim-two-masses` · replaces Figure 6.18 · universal-gravitation,
+   center-of-mass, gravitational-constant · value add: the book's sketch
+   says the two forces are equal; here the reader makes one body ten times
+   the other and the two arrows stay one length, and sees the force fall to
+   a quarter at twice the separation · arrows: symbolic, the two forces ·
+   still: the force answers the masses and the separation and nothing else ·
+   sliders: $m$ 0.25 to 1.5 kg and $M$ 1 to 2.5 kg (both default 1.000,
+   mass), $\kr$ 1 to 3 m (default 1.000, position) · headline: "The pull on
+   m and the pull on M are both 6.674 × 10⁻¹¹ N." · graph below, sharing
+   its $\kr$ axis with the scene: $m$ stands at 0 and $M$ at $\kr$, so the
+   point on the curve is under $M$ · 2D.
+   works: parts: two bodies, a dot at each center of mass, the dashed line
+   joining the two dots, a force arrow from each dot toward the other, the
+   bracket $\kr$ between the dots · flow: none · must hold: the two arrows
+   are the same length at every setting, both drawn 13 units to
+   10⁻¹¹ N; the longest (1.5 kg, 2.5 kg, 1 m: 25.0 × 10⁻¹¹ N, 325 units)
+   ends short of the other body (367 units away), and where the two would
+   overlap they step to either side of the line; the graph's axes are fixed
+   at 0 to 3 m by 0 to 30 × 10⁻¹¹ N; the hollow point is the same masses at
+   twice the separation with a quarter of the force (past 1.5 m, at half the
+   separation with four times, when that is on the axes) · read off the
+   image: labels $m$, $M$, $r$, **F** on each arrow, CM at each center; the
+   book draws $M$ the larger and the line slanted, which the figure does not
+   copy. Opens on the text's own case, 1.000 kg, 1.000 kg, 1.000 m,
+   6.674 × 10⁻¹¹ N.
+2. `sim-surface-gravity` · replaces Figure 6.19 · g-from-gravitation,
+   mass-from-g, center-of-mass · value add: the book's drawing fixes Earth;
+   here the body is any mass and radius, drawn to scale against Earth's
+   outline, and its surface gravity is one point on the curve $GM/r^2$, so
+   shrinking the body at a fixed mass walks the point up the curve ·
+   arrows: symbolic, $\kg$ at the building · still · sliders: the mass $M$
+   on a logarithmic track that shows the mass itself, 5.0 × 10²² to
+   2.0 × 10²⁵ kg (default 5.98 × 10²⁴, mass), and the radius $\kr$, 1.50 to
+   9.90 × 10⁶ m (default 6.38, position), each with detents on the Moon,
+   Mars and Earth · headline: "With the mass and the radius of Earth, g =
+   9.80 m/s² at the surface." · graph beside: $\kg$ against the distance
+   from the center, solid above the surface and dashed inside it, with the
+   Moon, Mars and Earth marked · 2D.
+   works: parts: the body with a quarter cut away to its center of mass, the
+   building on the surface with its own center of mass, the radius between
+   the two centers with a head at each end · flow: none · must hold: one
+   scale for the body at every radius, 22 units to 10⁶ m, Earth's outline
+   dashed round the same center; $\kg$ is drawn 8 units to 1 m/s² and cut
+   short, with a break, above the 20 m/s² the graph's axis ends at; the
+   named bodies give the book's values (Earth 9.80, the Moon 1.62, Mars
+   3.75 m/s²) with the masses and radii the book gives; the graph's axes
+   are fixed, 0 to 10 × 10⁶ m by 0 to 20 m/s² · read off the image: Earth
+   with a cut-away quarter and its layers, CM at the center, $r_e$ from the
+   center to a building, and an inset of the building with $r_e$ reaching
+   its center through a break. The inset is not redrawn: the building's own
+   center of mass is marked on the body instead.
+3. `sim-earth-moon` · replaces Figure 6.20 (a) and (b) ·
+   gravity-as-centripetal-force, center-of-mass · value add: the book's two
+   stills become one motion, with Earth's sideways shift in (a) tied to the
+   height of its path in (b), and a heavier Moon carries the center of mass
+   out of Earth and widens the wiggle, which is how an unseen planet shows
+   in a star's path · arrows: symbolic, the equal and opposite forces the
+   text cites the figure for · moving: Earth and the Moon turn about the
+   center of mass, two months a loop · slider: the Moon's mass $m$, 2 to
+   20 × 10²² kg (default 7.35, mass, detent on the Moon) · headline: "The
+   center of mass is 4700 km from Earth's center, inside Earth." · no
+   graph; (b) is the path · 2D. The earlier sliders for the orbit's radius
+   and period, which set Example 6.6's two accelerations against each
+   other, are gone: the example works that comparison in the text, and a
+   period set apart from the radius is not an orbit.
+   works: parts: (a) Earth, the Moon, the center of mass, the Moon's circle
+   and the dashed circle Earth's center goes round, the line through all
+   three; (b) the straight path of the center of mass and Earth's path
+   about it · flow: the Moon counterclockwise, Earth always on the far side
+   of the center of mass · must hold: Earth's radius, the Moon's radius and
+   the offset of the center of mass share one scale (54 units to
+   6.38 × 10⁶ m), so at the Moon's own mass the center lies 0.73 of the way
+   to the surface, as it does; only the Moon's distance is drawn short and
+   the figure says so; the two force arrows are equal, 12 units to 10²² kg;
+   the dashed link from Earth's center in (a) meets Earth in (b) at the same
+   height · read off the image: (a) CM inside Earth, a dashed circle for
+   Earth's center, counterclockwise arrows, "(not to scale)"; (b) the Sun,
+   the smooth ellipse of the center of mass and Earth's wiggles
+   "(exaggerated)", about thirteen to the year. The figure draws two months
+   of (b) as a straight stretch and leaves the Sun out. The book gives
+   4700 km (problem 5) and "some 1700 km below Earth's surface".
+4. `sim-tides` · Figure 6.21 + 6.22 (fold kept) · tides,
+   universal-gravitation · value add: the coast is carried through a day's
+   two highs and two lows, and the spring and neap tides of Figure 6.22
+   become one slider, with the Moon alone marked on the graph for
+   comparison · arrows: symbolic, the Moon's and the Sun's tidal forces,
+   told apart by weight · moving: Earth turns once in 24 h while the Moon
+   moves 12° · slider: the Moon's angle from the Sun $\ktheta$, 0° to 180°
+   (angle; dashed circles on 0° and 180°, spring, and 90°, neap) ·
+   headline: "Spring tide: the Sun and the Moon stretch the water along one
+   line." · graph below: the water level at the coast over the day · 2D.
+   The Moon-distance slider is gone (the book does not vary it).
+   works: parts: Earth with its coast, the water round it, the Moon on its
+   orbit with its velocity, the Sun at the right as the book places it ·
+   flow: Earth turns counterclockwise under the bulge, the Moon creeps the
+   same way · must hold: the bulge points along the joint tide of the Moon
+   (1) and the Sun (0.46, the text's "about half"), 1.46 at 0° and 180° and
+   0.54 at 90°; high tides come 12 h 25 min apart, as the text says; the
+   bars are the Moon's pull on 1.00 kg at 3.776, 3.84 and 3.904 × 10⁸ m,
+   3.44, 3.33 and 3.22 × 10⁻⁵ N, to scale from zero · read off the image:
+   6.21 has the water as an ellipse with high tide on the Moon's side and
+   the far side and low tide between, Earth turning counterclockwise, the
+   Moon's velocity upward, "(not to scale)"; 6.22 keeps the Sun at the right
+   and puts the Moon (a) on the Sun's side, (b) on the far side, both
+   spring, and (c) at a right angle, neap.
+5. `sim-cavendish` · replaces Figure 6.25 · cavendish-experiment,
+   gravitational-constant, universal-gravitation · kept: the 3D balance is
+   correct against the image (fiber, rod with the two $m$, arm with the two
+   $M$ on the stand, mirror, light source, scale) and its motion, the twist
+   and the travelling spot, is what the still cannot show · moving · sliders
+   $M$, $\kr$ and how many times life size the twist is drawn · 3D, free
+   drag within the earlier bounds. Changed in this pass: the three view
+   buttons are gone (root rule 26.2), the readout is the one formula with
+   its units, the headlines are one line each and the caption is two
+   sentences.
 
 Photographs and artwork, each with keep or drop and the reason:
 

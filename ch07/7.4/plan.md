@@ -202,6 +202,66 @@ Extra simulations (rule 15), thought through and judged:
 
 - 2026-09-15, figure pass (Claude Fable 5.1): `sim-guitar` gets a guitar: a figure-of-eight body in classical proportions, a fretted neck running onto it, a rosette round the sound hole and a bridge with its pins, set clear of the energy bars. `sim-spring-energy`, `sim-double` (its axes were already fixed) and `sim-toy-car` unchanged.
 
+## Figure re-examination, 2026-11-30 (Claude Fable 5.2)
+
+All four drawn figures were judged against the book's images and rebuilt. The plan lines above
+are superseded by these.
+
+1. `sim-spring-energy` · Figure 7.10 · elastic-potential-energy, conservative-force · value add:
+   variation (the reader stretches and squeezes the same spring and the triangle follows) · arrows:
+   symbolic (the applied force on the free end) · still: the energy depends only on where the spring
+   is left · sliders $\kx$ (position, −0.08 to 0.08 m, default 0.040, Example 7.8's compression) and
+   $\kk$ (stiffness, 100 to 400 N/m, default 250, Example 7.8's spring) · headline "Stretched by
+   0.040 m, the spring stores 0.200 J, and squeezed as far it stores the same." · graph below, on the
+   scene's own x scale so the free end stands over its point on the line · 2D.
+   works: parts: a wall, a coil spring fixed to it, the free end (the book's green bead) with the
+   applied force on it, the dashed line at the undeformed length, x measured from that line; under
+   it F against x, a straight line through the origin of slope k, the triangle under it of base x
+   and height kx · flow: none · must hold: the free end is directly above x on the graph at every
+   setting; the force arrow points the way the end was moved; the shaded triangle has base x and
+   height kx and the dashed average-force line halves that height; the mirror triangle has the same
+   area; the axes never move (±0.08 m by ±20 N, a force past 20 N pinned) · read off the image: the
+   book prints no numbers, only F = kx, W = ½kx², PE_s = ½kx², Slope = k, Area = ½kx²; (a) is the
+   x = 0 state of the slider. The book draws only a stretch but its caption says "stretch (or
+   compress)", so the slider runs both ways.
+2. `sim-double` · Sim · elastic-potential-energy · value add: a comparison (n² equal triangles
+   under one force line) · arrows: none · still · choice: the second squeeze, 2x or 3x; slider
+   $\kx$ (position, 0.010 to 0.030 m, in steps of 0.010, default 0.020, so 2x is Example 7.8's 0.040 m); k is the
+   example's 250 N/m, since no force constant changes the count · headline "The second 0.020 m
+   costs three times the first, because the force is already 5.0 N when it starts." · the graph is
+   the scene: its axes are ruled in steps of x and kx, so the triangles keep their places and only
+   the tick values change · 2D. The earlier version drew the four triangles in a corner of fixed
+   0 to 0.12 m axes, a tenth of the box.
+3. `sim-guitar` · Figure 7.11 · elastic-potential-energy, mechanical-energy,
+   conservation-of-mechanical-energy · value add: motion (the oscillation the caption describes) ·
+   arrows: none · moves: the string swings through its rest line without end · sliders the pluck
+   $\kx$ (position, 0.002 to 0.020 m, default 0.010) and $\kk$ (stiffness, 200 to 2,000 N/m, default
+   800) · headline names the state (full pluck, crossing, between) · no graph: one bar of the
+   pluck's energy, split between PE_s and KE · 2D.
+   works: parts: a guitar (headstock, neck, body, sound hole, bridge), one string from nut to
+   bridge pulled aside over the sound hole as the book pulls it, the displacement the book letters
+   d and the text x · flow: the string swings from one side of its rest line to the other · must
+   hold: the bar's whole height is ½kx₀² and never changes; all PE_s at the turning points, all KE
+   on the rest line; the string stays joined to nut and bridge · read off the image: no numbers;
+   labels F, d, PE_string. The hand's force F is not drawn, since the figure starts at the release.
+4. `sim-toy-car` · Figure 7.12 · conservation-of-mechanical-energy, solve-with-mechanical-energy ·
+   value add: motion and a comparison (two cars, two paths, one total) · arrows: kinematic (each
+   car's velocity) · moves: launch, then both paths to the shelf · sliders $\kxi$ (position, 0.030 to
+   0.050 m, default 0.0400) and $\khf$ (position, 0 to 0.24 m, default 0.18); m = 0.100 kg and
+   k = 250 N/m are the example's (the force constant slider only repeated what the compression
+   does) · headline: the stage of the trip, ending "Both cars reach the 0.18 m shelf at 0.687 m/s,
+   whichever path they took." · below the scene one energy bar per car on a fixed joule scale with
+   its zero marked, so the car in the dip shows PE_g below zero and KE above the total · 2D.
+   works: parts: a wall and spring, the car against it, the path of the car (level, a gradual rise,
+   level at h), the alternate path (down from the same point, a dip, a loop whose top touches the
+   starting level, up to the same shelf), the dashed starting level, h = 18 cm · flow: both cars
+   from the spring to the shelf · must hold: both paths start at the release point and end on the
+   same shelf; each bar ends on the total line at every moment; speeds from ½mv² = E − mgh, so
+   2.00 m/s on the level and 0.687 m/s on the 0.18 m shelf (Example 7.8); the cars keep their
+   wheels on the track, round the loop too; a shelf the energy cannot reach stops both cars short ·
+   read off the image: "Path of the Car", "Alternate path", h = 18 cm; the alt text gives the
+   same.
+
 ## Exercises
 
 - No Check Your Understanding box anywhere in the chapter. One conceptual

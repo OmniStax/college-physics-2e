@@ -38,6 +38,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -81,6 +84,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "caption names the second force; note set through the macros"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: one start point, forces to scale, radius-force graph"
     }
    ]
   },
@@ -121,6 +128,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "r label moved off the force arrow; note shortened through the macros"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: car drives the curve, slides when friction runs out"
     }
    ]
   },
@@ -139,8 +150,7 @@
     "force",
     "velocity",
     "position",
-    "angle",
-    "mass"
+    "angle"
    ],
    "ai": [
     {
@@ -162,6 +172,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "caption names the real controls; N label kept out of the headline; note cut"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: forces to scale on the car, ideal speed against angle"
     }
    ]
   },
@@ -194,19 +208,16 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "readout adds up past contact loss; lost stretch drawn broken; note cut"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "forces to one scale and apart, loop to scale, mass fixed"
     }
    ]
   },
   {
    "id": "fig-race-track",
    "kind": "figure",
-   "originals": [
-    "/media/ch06/Figure_07_03_04a.jpg"
-   ],
-   "original_caption": "Two paths around a race track curve are shown. Race car drivers will take the inside path (called cutting the corner) whenever possible because it allows them to take the curve at the highest speed.",
-   "widths": [
-    200
-   ],
    "draws": [],
    "ai": [
     {
@@ -228,19 +239,16 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "corner-cutting path redrawn as the wider arc; caption"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "reverted to the book's image: the still redraw added nothing"
     }
    ]
   },
   {
    "id": "fig-loop-ride",
    "kind": "figure",
-   "originals": [
-    "/media/ch06/Figure_07_03_05a.jpg"
-   ],
-   "original_caption": "Amusement rides with a vertical loop are an example of a form of curved motion.",
-   "widths": [
-    300
-   ],
    "draws": [],
    "ai": [
     {
@@ -262,19 +270,16 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "caption names the cars; repeated note dropped"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "reverted to the book's image: the still redraw added nothing"
     }
    ]
   },
   {
    "id": "fig-merry-go-round",
    "kind": "figure",
-   "originals": [
-    "/media/ch06/Figure_07_03_06a.jpg"
-   ],
-   "original_caption": "A child riding on a merry-go-round releases her lunch box at point P. This is a view from above the clockwise rotation. Assuming it slides with negligible friction, will it follow path A, B, or C, as viewed from Earth’s frame of reference? What will be the shape of the path it leaves in the dust on the merry-go-round?",
-   "widths": [
-    300
-   ],
    "draws": [],
    "ai": [
     {
@@ -291,19 +296,16 @@
      "model": "claude-opus-5-5",
      "effort": "low",
      "part": "built"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "reverted to the book's image: the still redraw added nothing"
     }
    ]
   },
   {
    "id": "fig-nail",
    "kind": "figure",
-   "originals": [
-    "/media/ch06/Figure_07_03_07a.jpg"
-   ],
-   "original_caption": "A mass attached to a nail on a frictionless table moves in a circular path. The force stretching the string is real and not fictional. What is the physical origin of the force on the string?",
-   "widths": [
-    250
-   ],
    "draws": [],
    "ai": [
     {
@@ -325,20 +327,17 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "note repeating the caption dropped"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "reverted to the book's image: the still redraw added nothing"
     }
    ]
   },
   {
    "id": "fig-centrifuge",
    "kind": "figure",
-   "originals": [
-    "/media/ch06/OSX_CPhysics2e_06_03_P22_img.jpg"
-   ],
-   "original_caption": "(a) NASA centrifuge used to subject trainees to accelerations similar to those experienced in rocket launches and reentries. (credit: NASA) (b) Rider in cage showing how the cage pivots outward during rotation. This allows the total force exerted on the rider by the cage to be along its axis at all times.",
-   "draws": [
-    "force",
-    "angle"
-   ],
+   "draws": [],
    "ai": [
     {
      "model": "claude-opus-5",
@@ -354,6 +353,10 @@
      "model": "claude-opus-5-5",
      "effort": "low",
      "part": "built"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "reverted to the book's image: the still redraw added nothing"
     }
    ]
   }
@@ -1124,76 +1127,6 @@
    "label": "the loop track",
    "figures": [
     "sim-loop"
-   ]
-  },
-  {
-   "id": "inside-path",
-   "label": "the inside path",
-   "figures": [
-    "fig-race-track"
-   ]
-  },
-  {
-   "id": "outside-path",
-   "label": "the outside path",
-   "figures": [
-    "fig-race-track"
-   ]
-  },
-  {
-   "id": "cars",
-   "label": "the cars of the ride",
-   "figures": [
-    "fig-loop-ride"
-   ]
-  },
-  {
-   "id": "platform",
-   "label": "the merry-go-round",
-   "figures": [
-    "fig-merry-go-round"
-   ]
-  },
-  {
-   "id": "child",
-   "label": "the child on the horse",
-   "figures": [
-    "fig-merry-go-round"
-   ]
-  },
-  {
-   "id": "body",
-   "label": "the mass on the string",
-   "figures": [
-    "fig-nail"
-   ]
-  },
-  {
-   "id": "string",
-   "label": "the string",
-   "figures": [
-    "fig-nail"
-   ]
-  },
-  {
-   "id": "nail",
-   "label": "the nail",
-   "figures": [
-    "fig-nail"
-   ]
-  },
-  {
-   "id": "cage",
-   "label": "the rider’s cage",
-   "figures": [
-    "fig-centrifuge"
-   ]
-  },
-  {
-   "id": "arm",
-   "label": "the centrifuge arm",
-   "figures": [
-    "fig-centrifuge"
    ]
   }
  ],

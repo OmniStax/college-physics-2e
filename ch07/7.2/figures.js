@@ -15,11 +15,6 @@ const sig3 = (x) => { const a = Math.abs(x); const s = a >= 1000 ? commas(String
 const joules = (j) => (Math.abs(j) >= 10000 ? sig3(j / 1000) + ' kJ' : sig3(j) + ' J');
 /* the decimals a tick label needs for the step nice() chose */
 const decs = (r) => { const st = (r.hi - r.lo) / r.n; return st >= 1 ? 0 : st >= 0.1 ? 1 : 2; };
-/* a filled region under a straight force line, drawn in the energy hue */
-function shade(ctx, x1, x2, y1, y2, yBase, color) {
-  ctx.save(); ctx.fillStyle = alpha(color, 0.22); ctx.beginPath();
-  ctx.moveTo(x1, yBase); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x2, yBase); ctx.closePath(); ctx.fill(); ctx.restore();
-}
 /* a roller belt running from x1 to x2 at the height y: a rail and its rollers */
 function belt(ctx, x1, x2, y) {
   line(ctx, x1, y, x2, y, PAL.muted, 4);
@@ -28,228 +23,209 @@ function belt(ctx, x1, x2, y) {
   ctx.restore();
   line(ctx, x1, y + 34, x2, y + 34, PAL.rule, 3);
 }
-/* a cardboard package centred on (x, y), w by h on its front face and seen a little from above: the
-   side and the top recede, the two top flaps meet along the middle under a strip of tape that runs
-   down the front, and a shipping label sits on the front face, which is what says parcel at a glance */
-function package_(ctx, x, y, w, h, color) {
-  const l = x - w / 2, r = x + w / 2, t = y - h / 2, b = y + h / 2, dp = 18;
-  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineJoin = 'round';
-  ctx.fillStyle = PAL.soft; ctx.beginPath(); ctx.rect(l, t, w, h); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = alpha(color, 0.35); ctx.beginPath(); ctx.moveTo(r, t); ctx.lineTo(r + dp, t - dp); ctx.lineTo(r + dp, b - dp); ctx.lineTo(r, b); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = alpha(color, 0.12); ctx.beginPath(); ctx.moveTo(l, t); ctx.lineTo(l + dp, t - dp); ctx.lineTo(r + dp, t - dp); ctx.lineTo(r, t); ctx.closePath(); ctx.fill(); ctx.stroke();
-  /* the seam where the flaps meet, and the tape across it and down the front */
-  ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(l + dp / 2, t - dp / 2); ctx.lineTo(r + dp / 2, t - dp / 2); ctx.stroke();
-  ctx.fillStyle = PAL.panel; ctx.strokeStyle = alpha(color, 0.6); ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(x - 7, t); ctx.lineTo(x - 7 + dp, t - dp); ctx.lineTo(x + 7 + dp, t - dp); ctx.lineTo(x + 7, t); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.rect(x - 7, t, 14, h); ctx.fill(); ctx.stroke();
-  /* the shipping label, low on the front face beside the tape, with two ruled address lines */
-  ctx.fillStyle = PAL.panel; ctx.strokeStyle = color; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.rect(x + 12, y + 2, w / 2 - 22, h / 2 - 12); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = alpha(color, 0.6); ctx.beginPath();
-  ctx.moveTo(x + 17, y + 11); ctx.lineTo(x + w / 2 - 15, y + 11); ctx.moveTo(x + 17, y + 19); ctx.lineTo(x + w / 2 - 22, y + 19); ctx.stroke();
-  ctx.restore();
+/* a filled rectangle between two levels, in logical units */
+function bar(ctx, x, w, y1, y2, color, a) {
+  ctx.save(); ctx.fillStyle = alpha(color, a); ctx.fillRect(x - w / 2, Math.min(y1, y2), w, Math.abs(y2 - y1)); ctx.restore();
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.strokeRect(x - w / 2, Math.min(y1, y2), w, Math.abs(y2 - y1)); ctx.restore();
 }
 
 /* =====================================================================
    FIGURE 7.3: the work as the area under the F cos θ against d graph.
-   The idea has no time in it — the picture answers its three sliders and
-   nothing travels — so it registers no cycle and carries no transport.
+   Part (a) is one rectangle; part (b) cuts the area under a varying
+   force into strips. The reader picks how the force varies and how many
+   strips to cut, and sees the strips' sum close on the area. No clock.
 ===================================================================== */
 (function () {
-  const d = sim('sim-area', 690);
-  const f1 = ctl(d.controls, { label: '\\kF_{\\text{start}}', cls: 'force', min: 0, max: 200, step: 5, value: 115, unit: 'N', dec: 0, aria: 'the force component where the push begins' });
-  const f2 = ctl(d.controls, { label: '\\kF_{\\text{end}}', cls: 'force', min: 0, max: 200, step: 5, value: 115, unit: 'N', dec: 0, aria: 'the force component where the push ends' });
-  f1.mark([{ at: () => f2.v, label: 'steady' }]); f2.mark([{ at: () => f1.v, label: 'steady' }]);
-  const dd = ctl(d.controls, { label: '\\kd', cls: 'position', min: 0.2, max: 2, step: 0.05, value: 0.8, unit: 'm', dec: 2, aria: 'the distance the force acts through' });
-  const N = 8;                                   /* the strips the book's part (b) cuts the area into */
+  const d = sim('sim-area', 650);
+  const shape = F.choice(d.controls, { label: '\\text{force}', key: 'shape', value: 'steady', aria: 'how the force varies along the push',
+    options: [{ value: 'steady', label: 'steady' }, { value: 'rising', label: 'rising' }, { value: 'hump', label: 'builds and fades' }] });
+  const ff = ctl(d.controls, { label: '(\\kF\\cos\\ktheta)_{\\text{max}}', cls: 'force', min: 20, max: 200, step: 5, value: 115, unit: 'N', dec: 0, aria: 'the greatest force component along the displacement' });
+  const dd = ctl(d.controls, { label: '\\kd', cls: 'position', min: 0.2, max: 1, step: 0.05, value: 0.8, unit: 'm', dec: 2, aria: 'the distance the force acts through' });
+  const nn = ctl(d.controls, { label: '\\text{strips}', cls: '', key: 'strips', min: 1, max: 16, step: 1, value: 6, unit: '', dec: 0, aria: 'the number of strips' });
   const ro = F.readout(d);
-  /* the rectangle of a steady force splits into the strips of a varying one, and closes up again */
-  const split = F.tween(d, 0);
-  let goal = 0;
   function draw() {
     const { ctx } = begin(d.c);
-    const Fa = f1.v, Fb = f2.v, D = dd.v, steady = Math.abs(Fb - Fa) < 1;
-    if ((steady ? 0 : 1) !== goal) { goal = steady ? 0 : 1; split.to(goal, 900); }
-    const k = split.v;
-    const Fav = (Fa + Fb) / 2, W = Fav * D;
+    const Fm = ff.v, D = dd.v, n = Math.round(nn.v), kind = shape.value;
     const cF = C('force'), cE = C('energy'), cD = C('position');
-    const box = { l: 180, r: 1280, t: 150, b: 520 };
-    const g = axes(ctx, box, [0, 2], [0, 200], { xl: 'd (m)', xc: cD, yl: 'F cos θ (N)', yc: cF, nx: 4, ny: 4, fx: (v) => fmt(v, 1) });
-    const Fat = (x) => Fa + ((Fb - Fa) * x) / D;
-    /* the area under the line: the strips close up into one rectangle when the force holds steady */
-    for (let i = 0; i < N; i++) {
-      const xa = (D * i) / N, xb = (D * (i + 1)) / N, h = Fat((xa + xb) / 2);
-      shade(ctx, g.X(xa), g.X(xb), g.Y(h), g.Y(h), g.Y(0), cE);
-      if (i < N - 1) line(ctx, g.X(xb), g.Y(0), g.X(xb), g.Y(h), alpha(PAL.panel, k), 2);
-    }
-    ctx.save(); ctx.globalAlpha = 1 - k;
-    text(ctx, 'W = ' + sig3(W) + ' J', (g.X(0) + g.X(D)) / 2, (g.Y(0) + g.Y(Fav)) / 2, cE, { size: 26, weight: 600, align: 'center' });
-    hbracket(ctx, g.X(0), g.X(D), g.Y(0) + 92, cD, 'd = ' + fmt(D, 2) + ' m');
-    ctx.globalAlpha = k;
-    { const i = 4, xa = (D * i) / N, xb = (D * (i + 1)) / N, h = Fat((xa + xb) / 2);
-      line(ctx, g.X(xa), g.Y(0), g.X(xa), g.Y(h), cE, 3);
-      text(ctx, 'W_i', (g.X(xa) + g.X(xb)) / 2, g.Y(h) / 2 + g.Y(0) / 2, cE, { size: 20, weight: 600, align: 'center' });
-      hbracket(ctx, g.X(xa), g.X(xb), g.Y(0) + 64, cD, 'd_i', { side: 'below' });
-      text(ctx, 'W = ' + sig3(W) + ' J', g.X(D / 2), g.Y(Math.max(Fa, Fb)) - 40, cE, { size: 26, weight: 600, align: 'center' });
-      text(ctx, 'd = ' + fmt(D, 2) + ' m', g.X(D / 2), g.Y(0) + 128, cD, { weight: 600, align: 'center' }); }
-    ctx.restore();
-    /* the force line itself, and the distance it acts through */
-    line(ctx, g.X(0), g.Y(Fa), g.X(D), g.Y(Fb), cF, 5);
-    dot(ctx, g.X(0), g.Y(Fa), cF, false, 10); dot(ctx, g.X(D), g.Y(Fb), cF, true, 10);
-    line(ctx, g.X(D), g.Y(0), g.X(D), g.Y(Fb), PAL.muted, 2, [4, 8]);
-    topline(ctx, steady
-      ? 'The force component holds at ' + sig3(Fa) + ' N through ' + fmt(D, 2) + ' m, so the area under the line is ' + sig3(W) + ' J of work.'
-      : 'The force component ' + (Fb > Fa ? 'climbs from ' : 'falls from ') + sig3(Fa) + ' N to ' + sig3(Fb) + ' N over ' + fmt(D, 2) + ' m, and the eight strips add to ' + sig3(W) + ' J of work.');
-    /* the product of the steady force bends out into the sum over the strips, and back */
-    ro.set(steady
-      ? `\\mk{W}{\\kW} = \\mk{P}{(\\kF\\cos\\ktheta)\\kd} = \\mk{nP}{(${sig3(Fa)}\\ \\text{N})(${fmt(D, 2)}\\ \\text{m})} = \\mk{Wv}{${sig3(W)}}\\ \\text{J}`
-      : `\\mk{W}{\\kW} = \\mk{S}{\\sum_i (\\kF\\cos\\ktheta)_{i(\\text{ave})}\\,{\\kd}_i} = \\mk{nS}{${N}\\times(${sig3(Fav)}\\ \\text{N})(${fmt(D / N, 3)}\\ \\text{m})} = \\mk{Wv}{${sig3(W)}}\\ \\text{J}`, steady
-      ? ''
-      : 'The strips add to the same area as a rectangle of height ' + sig3(Fav) + ' N, so a force that climbs steadily does as much work as a steady force of its average value.', { keyMap: steady ? { S: 'P', nS: 'nP' } : { P: 'S', nP: 'nS' } });
+    /* the force component at the distance x: steady, rising in a straight line from 0.4 of its greatest
+       value (the book's part (b) is such a line), or building from zero and fading back to it */
+    const f = (x) => { const s = x / D; return kind === 'steady' ? Fm : kind === 'rising' ? Fm * (0.4 + 0.6 * s) : Fm * 4 * s * (1 - s); };
+    const exact = kind === 'steady' ? Fm * D : kind === 'rising' ? 0.7 * Fm * D : (2 / 3) * Fm * D;
+    /* fixed axes: the sliders' own ranges, 0 to 1.0 m by 0 to 200 N */
+    const box = { l: 170, r: 1290, t: 150, b: 520 };
+    const g = axes(ctx, box, [0, 1], [0, 200], { xl: 'd (m)', xc: cD, yl: 'F cos θ (N)', yc: cF, nx: 5, ny: 4, fx: (v) => fmt(v, 1) });
+    /* the strips: each as wide as d / n and as tall as the force at its middle */
+    const di = D / n, Fi = [], Wi = [];
+    for (let i = 0; i < n; i++) { Fi.push(f((i + 0.5) * di)); Wi.push(Fi[i] * di); }
+    const sum = Wi.reduce((a, b) => a + b, 0), mk = Math.floor((n - 1) / 2);
+    for (let i = 0; i < n; i++) bar(ctx, g.X((i + 0.5) * di), g.X(di) - g.X(0), g.Y(0), g.Y(Fi[i]), cE, i === mk && n > 1 ? 0.5 : 0.2);
+    /* the force itself over the strips, and where it stops */
+    F.plot(ctx, g, f, cF, { x: [0, D], w: 5 });
+    dot(ctx, g.X(0), g.Y(f(0)), cF, false, 10); dot(ctx, g.X(D), g.Y(f(D)), cF, true, 10);
+    /* one strip named, as the book names one: its width under the axis, its work over its top */
+    const xa = g.X(mk * di), xb = g.X((mk + 1) * di);
+    const dS = n > 1 ? sig3(di) : fmt(di, 2);
+    hbracket(ctx, xa, xb, box.b + 62, cD, (n > 1 ? 'd_i = ' : 'd = ') + dS + ' m', { side: 'below' });
+    const top = Math.min(g.Y(Fi[mk]), g.Y(f(mk * di)), g.Y(f((mk + 1) * di)));
+    const wS = (n > 1 ? 'W_i = ' : 'W = ') + sig3(Fi[mk]) + ' N × ' + dS + ' m = ' + sig3(Wi[mk]) + ' J';
+    /* kept clear of the force axis when the strip is narrow and at the left */
+    F.label(ctx, wS, Math.max((xa + xb) / 2, box.l + 24 + F.measure(ctx, wS, { size: 20, weight: 600 }) / 2), top, { side: 'above', color: cE, weight: 600, gap: 30, bg: PAL.panel });
+    const many = n > 1 ? n + ' strips add to ' : 'One strip holds ';
+    topline(ctx, kind === 'steady'
+      ? 'The force holds at ' + sig3(Fm) + ' N through ' + fmt(D, 2) + ' m, and the area under it is ' + sig3(exact) + ' J of work.'
+      : kind === 'rising'
+        ? many + sig3(sum) + ' J, the whole area under the line: what a strip leaves out on one side it adds on the other.'
+        : many + sig3(sum) + ' J; the area under the curve is ' + sig3(exact) + ' J.');
+    const terms = n <= 4 ? Wi.map((w) => sig3(w) + '\\ \\text{J}').join(' + ') : `${sig3(Wi[0])}\\ \\text{J} + ${sig3(Wi[1])}\\ \\text{J} + \\cdots + ${sig3(Wi[n - 1])}\\ \\text{J}`;
+    const sumLine = `\\kW ${kind === 'hump' ? '\\approx' : '='} \\sum_i (\\kF\\cos\\ktheta)_{i(\\text{ave})}\\,{\\kd}_i = ${terms} = ${sig3(sum)}\\ \\text{J}`;
+    const N = '\\ \\text{N}', M = '\\ \\text{m}';
+    ro.set(kind === 'steady'
+      ? (n === 1 ? '' : sumLine + '\\\\') + `\\kW = (\\kF\\cos\\ktheta)\\kd = (${sig3(Fm)}${N})(${fmt(D, 2)}${M}) = ${sig3(exact)}\\ \\text{J}`
+      : kind === 'rising'
+        ? sumLine + `\\\\ \\text{area under the line} = \\tfrac{1}{2}(${sig3(0.4 * Fm)}${N} + ${sig3(Fm)}${N})(${fmt(D, 2)}${M}) = ${sig3(exact)}\\ \\text{J}`
+        : sumLine + `\\\\ \\text{area under the curve} = \\tfrac{2}{3}(${sig3(Fm)}${N})(${fmt(D, 2)}${M}) = ${sig3(exact)}\\ \\text{J}`,
+      undefined, { form: kind + (n === 1 ? 1 : 2) });
   }
-  register(d.fig, { update: () => {}, draw });
+  register(d.fig, { update: () => {}, draw, arrive: false });
 })();
 
 /* =====================================================================
-   FIGURE 7.4: the package on the roller belt. The net force accelerates
-   it from v0 to v while the kinetic energy accumulates, so the idea has a
-   time in it: the push runs once per loop and takes the scrubber.
+   FIGURE 7.4: the package on the roller belt. The push runs once per
+   loop. Under the belt, on the belt's own distance scale, each force is
+   plotted against the distance, and the area swept under it is the work
+   it has done; the bars add those works to the starting kinetic energy.
 ===================================================================== */
 (function () {
-  const M = 30;                                  /* the book's 30.0-kg package */
-  const d = sim('sim-package', 930);
-  const fa = ctl(d.controls, { label: '\\kFa', cls: 'force', min: 40, max: 200, step: 5, value: 120, unit: 'N', dec: 0, onInput: reset, aria: 'the applied force' });
-  const fr = ctl(d.controls, { label: '\\kff', cls: 'force', min: 0, max: 30, step: 0.5, value: 5, unit: 'N', dec: 2, onInput: reset, aria: 'the friction force' });
-  const dd = ctl(d.controls, { label: '\\kd', cls: 'position', min: 0.2, max: 2, step: 0.05, value: 0.8, unit: 'm', dec: 2, onInput: reset, aria: 'the distance of the push' });
-  const v0 = ctl(d.controls, { label: '\\kvo', cls: 'velocity', min: 0, max: 3, step: 0.1, value: 0.5, unit: 'm/s', dec: 2, aria: 'the initial speed' });
+  const M = 30, G = 9.80;                        /* the book's 30.0-kg package, and its g */
+  const d = sim('sim-package', 940);
+  const fa = ctl(d.controls, { label: '\\kFa', cls: 'force', min: 40, max: 160, step: 5, value: 120, unit: 'N', dec: 0, onInput: reset, aria: 'the applied force' });
+  const fr = ctl(d.controls, { label: '\\kff', cls: 'force', min: 0, max: 30, step: 1, value: 5, unit: 'N', dec: 2, onInput: reset, aria: 'the friction force' });
+  const dd = ctl(d.controls, { label: '\\kd', cls: 'position', min: 0.2, max: 1, step: 0.05, value: 0.8, unit: 'm', dec: 3, onInput: reset, aria: 'the distance of the push' });
+  const v0 = ctl(d.controls, { label: '\\kvo', cls: 'velocity', min: 0, max: 1.5, step: 0.1, value: 0.5, unit: 'm/s', dec: 3, onInput: reset, aria: 'the initial speed' });
   /* the push: a constant net force from v0 through the distance d */
   const push = () => {
     const Fn = fa.v - fr.v, a = Fn / M, D = dd.v, u = v0.v;
     const vf = Math.sqrt(u * u + 2 * a * D), T = (vf - u) / a;
-    return { Fn, a, D, u, vf, T, x: (t) => u * t + 0.5 * a * t * t, v: (t) => u + a * t };
+    return { Fn, a, D, u, vf, T, x: (t) => u * t + 0.5 * a * t * t };
   };
-  const cy = cycle(() => push().T, 1.2);
+  const cy = cycle(() => push().T, 1.6);
   function reset() { cy.reset(); }
+  const ro = F.readout(d);
+  const J = (x) => fmt(x, 2);
   function draw() {
     const { ctx } = begin(d.c);
     const p = push(), t = cy.now(), done = t >= p.T - 1e-9;
-    const x = Math.min(p.D, p.x(t)), v = p.v(t);
-    const KE0 = 0.5 * M * p.u * p.u, KE = 0.5 * M * v * v, Wnet = p.Fn * x;
+    const x = done ? p.D : Math.min(p.D, p.x(t));
+    /* every number shown comes from the distance to the centimetre, so the sums add up as written */
+    const xq = done ? p.D : Math.round(x * 100) / 100;
+    const KE0 = 0.5 * M * p.u * p.u, Wapp = fa.v * xq, Wfr = -fr.v * xq, Wnet = Wapp + Wfr, KE = KE0 + Wnet, v = Math.sqrt((2 * KE) / M);
     const cF = C('force'), cE = C('energy'), cD = C('position'), cV = C('velocity');
-    /* the scene: the belt, the package on it, and the four forces acting */
-    const X = (m) => 340 + (m / p.D) * 760, yB = 330, px = X(x), py = yB - 36;
-    /* one length to the newton for both horizontal arrows, fixed from the applied-force slider's
-       own maximum: the package can reach x = 1100 and the arrow starts 48 units beyond it, so
-       200 N is drawn 190 units long and the longest arrow still stops short of the right edge. */
-    const FSC = 190 / 200;
-    belt(ctx, 200, 1240, yB);
-    arrow(ctx, px - 26, yB - 4, px - 26, 214, cF, 5); text(ctx, 'N', px - 40, 208, cF, { size: 20, weight: 600, align: 'right' });
-    arrow(ctx, px + 26, yB - 4, px + 26, 446, cF, 5); text(ctx, 'w', px + 40, 452, cF, { size: 20, weight: 600 });
-    package_(ctx, px, py, 96, 72, F.ref('package'));
-    arrow(ctx, px + 48, py + 8, px + 48 + fa.v * FSC, py + 8, cF, 5);
-    text(ctx, 'F_app = ' + sig3(fa.v) + ' N', px + 74, py - 16, cF, { size: 20, weight: 600, bg: PAL.panel });
+    /* one distance scale for the belt and the graph under it: 600 units to the metre from x = 300 */
+    const X = (m) => 300 + 600 * m, yB = 320, bw = 140, bh = 100, px = X(x), py = yB - bh / 2;
+    /* one length to the newton for all four forces: 0.6 units, so the 294-N weight is 176 long */
+    const FS = 0.6, wl = M * G * FS;
+    belt(ctx, 90, 1350, yB);
+    dot(ctx, X(0), yB - 8, cD, false, 9);
+    hbracket(ctx, X(0), Math.max(X(0) + 2, px), 128, cD, 'd = ' + fmt(xq, 2) + ' m');
+    F.cardboardBox(ctx, px, py, bw, bh, F.ref('package'));
+    text(ctx, 'm = 30.0 kg', px, py - 26, C('mass'), { size: 17, weight: 600, align: 'center', bg: PAL.soft });
+    /* the push arrives at the left face and friction at the right, as the book draws them */
+    arrow(ctx, px - bw / 2 - fa.v * FS - 4, py + 12, px - bw / 2 - 4, py + 12, cF, 5);
+    text(ctx, 'F_app = ' + sig3(fa.v) + ' N', px - bw / 2 - 10, py - 18, cF, { size: 20, weight: 600, align: 'right' });
     if (fr.v > 0.01) {
-      const fl = Math.max(30, fr.v * FSC);        /* a small friction still gets an arrow long enough to read */
-      arrow(ctx, px - 48, py + 26, px - 48 - fl, py + 26, cF, 5);
-      text(ctx, 'f = ' + sig3(fr.v) + ' N', px - 58 - fl, py + 8, cF, { size: 20, weight: 600, align: 'right' });
+      const fl = Math.max(16, fr.v * FS), xr = px + bw / 2 + bh / 4 + 4;   /* 5 N is 3 units long: the head alone */
+      arrow(ctx, xr + fl, py + 12, xr, py + 12, cF, 5);
+      text(ctx, 'f = ' + fmt(fr.v, 2) + ' N', xr + fl + 10, py + 12, cF, { size: 20, weight: 600 });
     }
-    arrow(ctx, px, py - 74, px + Math.max(24, v * 34), py - 74, cV, 5);
-    text(ctx, 'v = ' + fmt(v, 2) + ' m/s', px + Math.max(24, v * 34) + 12, py - 74, cV, { size: 20, weight: 600 });
-    dot(ctx, X(0), yB - 8, cD, false, 10);
-    hbracket(ctx, X(0), Math.max(X(0) + 2, px), 500, cD, 'd = ' + fmt(x, 2) + ' m');
-    /* the graph: the kinetic energy against the distance travelled */
-    /* fixed axes. The distance axis is the slider's own range, 0 to 2 m, ticked every 0.5 m. The
-       energy the sliders can reach is ½ × 30 kg × (3 m/s)² + 200 N × 2 m = 535 J, but the default
-       push ends at 96 J and would then keep to the bottom fifth of the box, so the energy axis is
-       fixed at 0 to 150 J, ticked every 30, which holds the default push comfortably; a larger
-       energy is clipped at the top edge and read off the pinned marker. Neither range moves. */
-    const DR = 2, ER = 150, gbox = { l: 220, r: 1240, t: 620, b: 850 };
-    const KEf = KE0 + p.Fn * p.D;
-    const g = axes(ctx, gbox, [0, DR], [0, ER], { xl: 'd (m)', xc: cD, yl: 'KE (J)', yc: cE, nx: 4, ny: 5, fx: (u) => fmt(u, 1), fy: (u) => fmt(u, 0) });
-    const dEnd = p.Fn > 1e-9 ? Math.min(p.D, (ER - KE0) / p.Fn) : p.D;
-    line(ctx, g.X(0), g.Y(Math.min(KE0, ER)), g.X(dEnd), g.Y(Math.min(KE0 + p.Fn * dEnd, ER)), cE, 5);
-    line(ctx, g.X(0), g.Y(Math.min(KE0, ER)), g.X(DR), g.Y(Math.min(KE0, ER)), PAL.muted, 2, [10, 10]);
-    dot(ctx, g.X(0), g.Y(KE0), cE, false, 10);
-    /* the bracket waits until it is tall enough to hold its own label clear of the
-       dashed line at the starting energy */
-    const xC = Math.min(x, dEnd), keC = Math.min(KE, ER);
-    if (x > 0.01 && g.Y(Math.min(KE0, ER)) - g.Y(keC) > 28) vbracket(ctx, g.X(xC) + 26, g.Y(Math.min(KE0, ER)), g.Y(keC), cE, 'W_net = ' + sig3(Wnet) + ' J', 1);
-    line(ctx, g.X(xC), g.Y(0), g.X(xC), g.Y(keC), cD, 2, [4, 8]);
-    pinned(ctx, gbox, g.X, g.Y, x, KE, PAL.ink, sig3(KE) + ' J');
-    text(ctx, 'slope = F_net = ' + sig3(p.Fn) + ' N', gbox.r, gbox.t - 22, cF, { size: 18, weight: 600, align: 'right' });
-    topline(ctx, t < 1e-9
-      ? 'The package starts at ' + fmt(p.u, 2) + ' m/s and carries ' + sig3(KE0) + ' J before the push begins.'
+    arrow(ctx, px, 168, px + Math.max(20, v * 40), 168, cV, 5);
+    text(ctx, 'v = ' + fmt(v, 2) + ' m/s', px + Math.max(20, v * 40) + 12, 168, cV, { size: 20, weight: 600 });
+    /* the weight and the normal force under the belt, equal and opposite, doing no work */
+    arrow(ctx, px - 30, yB + 2, px - 30, yB + 2 + wl, cF, 5); text(ctx, 'w = 294 N', px - 44, yB + 2 + wl - 22, cF, { size: 20, weight: 600, align: 'right' });
+    arrow(ctx, px + 30, yB + 2 + wl, px + 30, yB + 2, cF, 5); text(ctx, 'N = 294 N', px + 44, yB + 2 + wl - 22, cF, { size: 20, weight: 600 });
+    /* the forces along the belt against the distance. Fixed axes: 0 to 1.0 m, the distance slider's
+       range, by −90 to 180 N, which holds the 160 N and the −30 N the force sliders reach. */
+    const gbox = { l: X(0), r: X(1), t: 590, b: 850 };
+    const g = axes(ctx, gbox, [0, 1], [-90, 180], { xl: 'd (m)', xc: cD, yl: 'force (N)', yc: cF, nx: 5, ny: 3, fx: (u) => fmt(u, 1), fy: (u) => fmt(u, 0) });
+    bar(ctx, (g.X(0) + g.X(xq)) / 2, g.X(xq) - g.X(0), g.Y(0), g.Y(fa.v), cE, 0.28);
+    if (fr.v > 0.01) bar(ctx, (g.X(0) + g.X(xq)) / 2, g.X(xq) - g.X(0), g.Y(0), g.Y(-fr.v), cE, 0.6);
+    line(ctx, g.X(0), g.Y(0), g.X(1), g.Y(0), PAL.muted, 2);
+    line(ctx, g.X(0), g.Y(fa.v), g.X(p.D), g.Y(fa.v), cF, 5);
+    line(ctx, g.X(p.D), g.Y(fa.v), g.X(p.D), g.Y(-fr.v), cF, 2, [4, 8]);
+    text(ctx, 'F_app', g.X(p.D) + 12, g.Y(fa.v), cF, { size: 18, weight: 600, bg: PAL.panel });
+    if (fr.v > 0.01) { line(ctx, g.X(0), g.Y(-fr.v), g.X(p.D), g.Y(-fr.v), cF, 3); text(ctx, '−f', g.X(p.D) + 12, g.Y(-fr.v) + 16, cF, { size: 18, weight: 600, bg: PAL.panel }); }
+    /* the package's place on the graph, straight under it */
+    line(ctx, px, yB + 38, px, gbox.b, cD, 2, [4, 8]);
+    const lx = Math.max(g.X(p.D / 2), gbox.l + 130);
+    text(ctx, 'W_app = ' + J(Wapp) + ' J', lx, g.Y(fa.v / 2), cE, { size: 20, weight: 600, align: 'center', bg: PAL.panel });
+    if (fr.v > 0.01) text(ctx, 'W_fr = ' + J(Wfr) + ' J', lx, g.Y(-fr.v) + 22, cE, { size: 20, weight: 600, align: 'center', bg: PAL.panel });
+    /* the account: the starting kinetic energy, plus the work of the push, less the work of friction.
+       Fixed axis 0 to 200 J: ½ × 30 kg × (1.5 m/s)² + 160 N × 1.0 m = 193.75 J is the most the sliders reach. */
+    const ebox = { l: 1060, r: 1370, t: 590, b: 850 };
+    const e = axes(ctx, ebox, [0, 4], [0, 200], { yl: 'energy (J)', yc: cE, nx: 0, ny: 4, fy: (u) => fmt(u, 0) });
+    const bx = [0.5, 1.5, 2.5, 3.5].map((u) => e.X(u)), w = 52;
+    const lv = [[0, KE0], [KE0, KE0 + Wapp], [KE0 + Wapp, KE], [0, KE]], al = [0.12, 0.28, 0.6, 0.85];
+    const nm = ['KE_0', 'W_app', 'W_fr', 'KE'], val = [J(KE0), '+' + J(Wapp), J(Wfr), J(KE)];
+    lv.forEach(([a, b], i) => {
+      bar(ctx, bx[i], w, e.Y(a), e.Y(b), cE, al[i]);
+      if (i < 3) line(ctx, bx[i] + w / 2, e.Y(b), bx[i + 1] - w / 2, e.Y(b), PAL.muted, 2, [4, 6]);
+      text(ctx, nm[i], bx[i], ebox.b + 26, cE, { size: 18, weight: 600, align: 'center' });
+      text(ctx, val[i], bx[i], ebox.b + 52, cE, { size: 16, weight: 600, align: 'center' });
+    });
+    topline(ctx, xq < 0.005
+      ? 'The package starts at ' + fmt(p.u, 2) + ' m/s with ' + J(KE0) + ' J of kinetic energy.'
       : done
-        ? 'Over the whole ' + fmt(p.D, 2) + ' m the net force has done ' + sig3(Wnet) + ' J, so the package leaves the push with ' + sig3(KE) + ' J and ' + fmt(v, 2) + ' m/s.'
-        : 'After ' + fmt(x, 2) + ' m the net force has done ' + sig3(Wnet) + ' J, so the package carries ' + sig3(KE) + ' J and moves at ' + fmt(v, 2) + ' m/s.');
-    readout(d.readout,
-      `\\kWnet = \\tfrac{1}{2}\\km\\kv^2 - \\tfrac{1}{2}\\km\\kvo^2 = ${sig3(KE)}\\ \\text{J} - ${sig3(KE0)}\\ \\text{J} = ${sig3(Wnet)}\\ \\text{J}`,
+        ? 'Over ' + fmt(p.D, 2) + ' m the net work is ' + J(Wnet) + ' J, and the package leaves the push at ' + fmt(v, 2) + ' m/s with ' + J(KE) + ' J.'
+        : 'After ' + fmt(xq, 2) + ' m the net work is ' + J(Wnet) + ' J, and the package moves at ' + fmt(v, 2) + ' m/s.');
+    const KEf = KE0 + p.Fn * p.D;
+    ro.set(
+      `\\kWnet = \\kFnet\\kd = (${sig3(fa.v)}\\ \\text{N} - ${fmt(fr.v, 2)}\\ \\text{N})(${fmt(xq, 2)}\\ \\text{m}) = ${J(Wnet)}\\ \\text{J}`
+      + `\\\\ \\kWnet = \\tfrac{1}{2}\\km\\kv^2 - \\tfrac{1}{2}\\km\\kvo^2 = ${J(KE)}\\ \\text{J} - ${J(KE0)}\\ \\text{J} = ${J(Wnet)}\\ \\text{J}`,
       fr.v > 0.01
-        ? 'Once the push stops, friction is the only horizontal force left, and it does negative work until the kinetic energy is gone: the package coasts a further ' + fmt(KE / fr.v, 1) + ' m before it comes to rest.'
-        : 'With no friction the net force is the whole of the applied force, and once the push stops nothing removes the kinetic energy, so the package keeps its speed along the belt.');
+        ? 'After the push, friction alone takes the ' + J(KEf) + ' J away over ' + J(KEf) + ' J ÷ ' + fmt(fr.v, 2) + ' N = ' + fmt(Math.round((KEf / fr.v) * 10 + 1e-6) / 10, 1) + ' m.'
+        : 'With no friction nothing takes the kinetic energy away after the push, and the package keeps its speed.');
   }
-  register(d.fig, { update: (dt) => cy.step(dt, () => push().T / 5), draw });
+  register(d.fig, { update: (dt) => cy.step(dt, () => push().T / 5), draw, arrive: false });
 })();
 
 /* =====================================================================
-   SIM: kinetic energy against speed. Kinetic energy is a property of a
-   speed rather than of a history, so nothing runs: the figure answers its
-   two sliders and registers no cycle.
+   SIM: kinetic energy against speed, for the book's car at 100 km/h and
+   at 50 km/h. Kinetic energy is a property of a speed rather than of a
+   history, so nothing runs: the figure answers its two sliders.
 ===================================================================== */
 (function () {
   const d = sim('sim-ke', 640);
-  const mm = ctl(d.controls, { label: '\\km', cls: 'mass', min: 10, max: 2000, step: 10, value: 900, unit: 'kg', dec: 0, aria: 'the mass' });
-  const vv = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 0, max: 40, step: 0.2, value: 27.8, unit: 'm/s', dec: 1, aria: 'the speed' });
+  const kmh = (v) => fmt(v * 3.6, 0) + ' km/h';
+  const mm = ctl(d.controls, { label: '\\km', cls: 'mass', min: 600, max: 1200, step: 50, value: 900, unit: 'kg', dec: 0, aria: 'the mass of the car' });
+  const vv = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 0, max: 36, step: 0.1, value: 27.8, unit: 'm/s', dec: 1, aria: 'the speed of the car',
+    detents: [{ v: 13.9, label: '50 km/h' }, { v: 27.8, label: '100 km/h' }], snap: true });
   function draw() {
     const { ctx } = begin(d.c);
-    const m = mm.v, v = vv.v, cE = C('energy'), cV = C('velocity');
-    const ke = (u) => 0.5 * m * u * u;
-    /* fixed axes. The sliders reach 2000 kg at 40 m/s, where ½mv² is 1600 kJ, but the book's own
-       car — 900 kg at 27.8 m/s, which is 348 kJ — would then fill a fifth of the box, so the
-       energy axis is fixed from that default state at 0 to 400 kJ, ticked every 100, and the speed
-       axis is the slider's own 0 to 40 m/s. A larger energy runs off the top: the curve stops at
-       the edge and the value is read off the pinned marker. Neither range moves. */
-    const KR = 400, unit = 'kJ', K = 1000;
-    const box = { l: 200, r: 900, t: 150, b: 530 };
-    const g = axes(ctx, box, [0, 40], [0, KR], { xl: 'v (m/s)', xc: cV, yl: 'KE (' + unit + ')', yc: cE, nx: 4, ny: 4, fx: (u) => fmt(u, 0), fy: (u) => fmt(u, 0) });
-    /* the speed at which the curve reaches the top of the box, so nothing is drawn past it */
-    const vTop = Math.sqrt((2 * KR * K) / m), vEnd = Math.min(40, vTop);
-    ctx.save(); ctx.strokeStyle = cE; ctx.lineWidth = 5; ctx.beginPath();
-    for (let i = 0; i <= 80; i++) { const u = (vEnd * i) / 80; if (i) ctx.lineTo(g.X(u), g.Y(ke(u) / K)); else ctx.moveTo(g.X(u), g.Y(ke(u) / K)); }
-    ctx.stroke(); ctx.restore();
-    const half = v / 2;
-    /* the set speed filled and half of it hollow, each pinned at the top edge when it runs past the axis */
-    [[half, false], [v, true]].forEach(([u, filled]) => {
-      const j = ke(u) / K;
-      if (j <= KR) {
-        line(ctx, g.X(u), g.Y(0), g.X(u), g.Y(j), cV, 2, [4, 8]);
-        line(ctx, box.l, g.Y(j), g.X(u), g.Y(j), cE, 2, [10, 10]);
-        dot(ctx, g.X(u), g.Y(j), cE, filled, 10);
-      } else {
-        line(ctx, g.X(u), g.Y(0), g.X(u), g.Y(KR), cV, 2, [4, 8]);
-        pinned(ctx, box, g.X, g.Y, u, j, cE, joules(ke(u)));
-      }
-    });
-    /* the same two energies as bars against the same fixed cap, so the factor of four can be seen at a glance */
-    const bx = [1060, 1240], bw = 110, base = box.b, top2 = box.t;
-    const H = (j) => Math.max(top2, base - ((j / K) / KR) * (base - top2));
+    const m = mm.v, v = vv.v, half = v / 2, cE = C('energy'), cV = C('velocity');
+    const ke = (u) => 0.5 * m * u * u / 1000;      /* in kJ */
+    /* fixed axes: the speed slider's 0 to 36 m/s, shown to 40, by 0 to 800 kJ, which holds the
+       778 kJ of the heaviest car at the greatest speed. Neither range moves. */
+    const box = { l: 170, r: 900, t: 140, b: 520 };
+    const g = axes(ctx, box, [0, 40], [0, 800], { xl: 'v (m/s)', xc: cV, yl: 'KE (kJ)', yc: cE, nx: 4, ny: 4, fx: (u) => fmt(u, 0), fy: (u) => fmt(u, 0) });
+    F.plot(ctx, g, ke, cE, { x: [0, 36], w: 5 });
+    /* the same two energies as bars on the graph's own scale: the tall one cut into blocks the size of the short one */
+    const bx = [1040, 1230], bw = 130;
     [[half, 0], [v, 1]].forEach(([u, i]) => {
-      const h = H(ke(u)), over = ke(u) / K > KR;
-      ctx.save(); ctx.fillStyle = alpha(cE, i ? 0.85 : 0.35); ctx.fillRect(bx[i] - bw / 2, h, bw, base - h); ctx.restore();
-      line(ctx, bx[i] - bw / 2, h, bx[i] + bw / 2, h, cE, over ? 5 : 3, over ? [8, 8] : undefined);
-      text(ctx, joules(ke(u)), bx[i], over ? h + 24 : h - 22, cE, { size: 20, weight: 600, align: 'center', bg: over ? alpha(PAL.panel, 0.85) : undefined });
-      text(ctx, fmt(u, 1) + ' m/s', bx[i], base + 34, cV, { size: 18, weight: 600, align: 'center' });
+      const y = g.Y(ke(u));
+      line(ctx, g.X(u), box.b, g.X(u), y, cV, 2, [4, 8]);
+      line(ctx, g.X(u), y, bx[i] - bw / 2, y, cE, 2, [10, 10]);
+      bar(ctx, bx[i], bw, box.b, y, cE, 0.4);
+      if (i) for (let k = 1; k < 4; k++) line(ctx, bx[i] - bw / 2, g.Y(ke(half) * k), bx[i] + bw / 2, g.Y(ke(half) * k), PAL.panel, 3);
+      dot(ctx, g.X(u), y, cE, !!i, 10);
+      text(ctx, fmt(u, 1) + ' m/s', bx[i], box.b + 30, cV, { size: 19, weight: 600, align: 'center' });
+      text(ctx, sig3(ke(u)) + ' kJ', bx[i], box.b + 58, cE, { size: 19, weight: 600, align: 'center' });
     });
-    line(ctx, 985, base, 1310, base, PAL.muted, 2);
-    text(ctx, 'the same two energies side by side,', 1160, base + 62, PAL.muted, { size: 17, align: 'center' });
-    text(ctx, 'against the same ' + fmt(KR, 0) + ' kJ', 1160, base + 86, PAL.muted, { size: 17, align: 'center' });
+    line(ctx, bx[0] - bw / 2 - 20, box.b, bx[1] + bw / 2 + 20, box.b, PAL.muted, 2);
     topline(ctx, v < 0.05
-      ? 'A body at rest carries no kinetic energy at all, whatever its mass.'
-      : 'At ' + fmt(v, 1) + ' m/s a ' + sig3(m) + ' kg body carries ' + joules(ke(v)) + ', four times the ' + joules(ke(half)) + ' it carries at half that speed.');
-    readout(d.readout,
-      `\\kKE = \\tfrac{1}{2}\\km\\kv^2 = \\tfrac{1}{2}(${fmt(m, 0)}\\ \\text{kg})(${fmt(v, 1)}\\ \\text{m/s})^2 = ${Math.abs(ke(v)) >= 10000 ? sig3(ke(v) / 1000) + '\\ \\text{kJ}' : sig3(ke(v)) + '\\ \\text{J}'}`);
+      ? 'A car at rest has no kinetic energy, whatever its mass.'
+      : 'At ' + fmt(v, 1) + ' m/s (' + kmh(v) + ') the ' + sig3(m) + '-kg car carries ' + sig3(ke(v)) + ' kJ, four times the ' + sig3(ke(half)) + ' kJ it carries at ' + kmh(half) + '.');
+    readout(d.readout, `\\kKE = \\tfrac{1}{2}\\km\\kv^2 = \\tfrac{1}{2}(${fmt(m, 0)}\\ \\text{kg})(${fmt(v, 1)}\\ \\text{m/s})^2 = ${sig3(ke(v))}\\ \\text{kJ}`);
   }
-  register(d.fig, { update: () => {}, draw });
+  register(d.fig, { update: () => {}, draw, arrive: false });
 })();
 
 };

@@ -363,3 +363,80 @@ Figure pass, 2026-09-28 (Claude Opus 5.5, house style). `sim-radius`, `sim-level
 
 - Example 6.4 (Strategy for (b)), the minimum coefficient of friction on a flat curve · score 3 · not built: a worked example of the section's method whose result the book does not offer as general, under the bar
 - Banked curves and the ideal banking angle ('We will derive an expression for θ') · score 3 · built as drv-ideal-banking-angle: three nodes, the horizontal and vertical lines joined to eliminate $N$; replaces the five displays and the sentences between them, whose reasons become facts
+
+## Figure re-examination, 2026-11-30 (Claude Fable 5.2)
+
+Judged as a set against the book's images. This block replaces the figure
+lines above wherever they differ.
+
+1. `sim-radius` · replaces Figure 6.9 · centripetal-force-magnitude,
+   radius-and-centripetal-force · value add: both objects leave ONE point
+   with ONE velocity, so the tighter bend under the larger force is seen
+   directly, and the radius is plotted against the force · arrows:
+   kinematic (the two objects travel their circles) · moving: one turn of
+   the wider circle · sliders $\kv$ (10 to 20 m/s, velocity), $\kFc$ and
+   $\kFc'$ (500 to 2000 N, force); the mass is fixed at 2.00 kg · headline:
+   how many times the force, how many times as tight · graph beside: $r$
+   against $F_c$ at the set speed, both objects on it · 2D.
+   works: parts (two arcs through one point, each with its center, its
+   radius, its velocity tangent and its force toward the center) · flow
+   (both objects start together and cover equal arc lengths in equal
+   times) · must hold (the two velocity arrows are equal; each force points
+   at its own center and is drawn to one scale, 0.10 units a newton; the
+   circles are tangent at the start; radii to one scale, 185 units a meter;
+   the dots on the graph sit at the readout's radii) · read off the image
+   (the book gives no numbers: path counterclockwise, labels $r$, $r'$,
+   $\mathbf{v}$, $f = F_c$, "same v", large $F_c$ with small $r'$).
+2. `sim-level-curve` · replaces Figure 6.10 · friction-as-centripetal-force,
+   free-body-circular-motion · value add: the caption's last sentence, "or
+   the car will move in a larger-radius curve and leave the roadway", is
+   driven rather than read, and the friction the curve asks for is laid
+   against the most the road can give · arrows: kinematic (the car drives
+   the curve) · moving: one pass through the curve · sliders $\kv$ (5 to 40
+   m/s), $\kr$ (100 to 600 m), $\mu_{\text{s}}$ (0.05 to 1.00, marked at dry
+   and wet concrete from Table 5.1 and at the least that holds); mass fixed
+   at the example's 900 kg · headline: the coefficient needed against the
+   one the road has · no graph · 2D. Opens on Example 6.4: 25.0 m/s, 500 m,
+   1,125 N, 0.13.
+   works: parts (the road seen from above with its center and radius; the
+   car on it; beside it the car from behind with $N$ up, $w$ down and $f$
+   toward the center, as the book's free-body diagram) · flow (the car
+   comes up the approach, turns left, leaves to the left; friction appears
+   only while the path bends) · must hold ($N = w$ in length; $f$ to the
+   same scale, so 0.13 of $w$ at the opening; $f$ never longer than the
+   $\mu_s N$ bar; where the bar is too short the car follows the circle of
+   radius $v^2/\mu_s g$, wider than the road's, and crosses the outer edge;
+   plan view to one scale, 0.8 units a meter) · read off the image (car
+   seen from behind turning left; $N$, $w$, $f$; $F_c = F_{\text{net}} = f$;
+   $f = \mu_s N$).
+3. `sim-banked` · replaces Figure 6.11 · banked-curve, ideal-banking-angle,
+   ideal-speed · value add: the forces are on the car and to scale, so the
+   horizontal part of $N$ is seen to grow with the bank while the vertical
+   part stays the weight · arrows: symbolic · still: a balance of forces ·
+   sliders $\ktheta$ (5 to 70°, angle), $\kr$ (50 to 300 m, position); no
+   mass, which cancels · headline: the speed that needs no friction · graph
+   beside: ideal speed against bank angle for the set radius, 0 to 70° by 0
+   to 100 m/s · 2D. Opens on Example 6.5: 100 m, 65.0°, 45.8 m/s, 165 km/h.
+   works: parts (the bank rising to the right; the car on it seen from
+   behind; $w$ straight down and $N$ square to the road from one point; the
+   two dashed parts of $N$) · flow (none) · must hold ($N \cos\theta$ is as
+   long as $w$ at every angle; $N \sin\theta$ points left, to the center;
+   $N$ is square to the road; the car's wheels sit on the road; the graph's
+   point is the readout's speed) · read off the image (car from behind on a
+   slope rising to the right, $\theta$ at the foot of the slope and again
+   between $N$ and the vertical, $N \sin\theta = F_c = F_{\text{net}}$,
+   $N \cos\theta = w$).
+4. `sim-loop` · Sim · kept, with repairs: the loop is drawn to scale (26
+   units a meter, $\kr$ 5 to 10 m), the weight and the normal force share
+   one scale (0.010 units a newton) and start from the two ends of the car
+   so they can be told apart at the top and bottom, the mass slider is gone
+   (it only scaled both forces; fixed at 500 kg), the top of the loop is
+   marked on the graph, and the headline gives the bottom and top forces.
+5. `fig-race-track`, `fig-loop-ride`, `fig-merry-go-round`, `fig-nail`,
+   `fig-centrifuge` · reverted to the book's images. Each was a still
+   redraw that showed nothing the image does not, and three were wrong
+   against it: the race track was a ring segment with neither the book's
+   right-angle corner nor its Path 1 and Path 2 labels, the merry-go-round's
+   three paths ran off the platform to the right where the book fans them
+   toward the viewer, and the centrifuge left out the book's free-body
+   diagram and force triangle and added an angle the image does not mark.

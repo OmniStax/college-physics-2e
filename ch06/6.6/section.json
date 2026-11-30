@@ -39,6 +39,9 @@
       {
         "model": "claude-opus-5-5",
         "effort": "low"
+      },
+      {
+        "model": "claude-fable-5-2"
       }
     ]
   },
@@ -73,6 +76,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "Sun's labels set on panels"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: one ellipse, draggable pencil, string laid straight, graph"
         }
       ]
     },
@@ -83,7 +90,7 @@
       "originals": ["/media/ch06/Figure_07_06_02a.jpg"],
       "original_caption": "The shaded regions have equal areas. It takes equal times for m to go from A to B, from C to D, and from E to F. The mass m moves fastest when it is closest to M. Kepler’s second law was originally devised for planets orbiting the Sun, but it has broader validity.",
       "widths": [300],
-      "draws": ["position", "velocity", "time", "area", "mass"],
+      "draws": ["position", "velocity", "time", "area"],
       "ai": [
         {
           "model": "claude-opus-5",
@@ -104,13 +111,17 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "r named by its symbol; headline typeset; note cut to one sentence"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: 1 AU orbit in km/s and days, speed to scale, sectors A to F"
         }
       ]
     },
     {
       "id": "sim-third-law",
       "kind": "sim",
-      "draws": ["position", "velocity", "acceleration", "force", "time", "mass"],
+      "draws": ["position", "time", "mass"],
       "ai": [
         {
           "model": "claude-opus-5",
@@ -131,6 +142,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "r, F and v placed by a labeller; note cut to one sentence"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: log graph with Table 6.2's satellites; M slides the line"
         }
       ]
     },
@@ -162,6 +177,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "caption's left and right swapped to match the drawing; note cut"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: one scale, epicycle drawn, backward stretches marked, Mars"
         }
       ]
     }
@@ -313,8 +332,7 @@
       "id": "planet",
       "label": "the planet on its ellipse",
       "figures": [
-        "sim-equal-areas",
-        "sim-ellipse"
+        "sim-equal-areas"
       ]
     },
     {
@@ -322,7 +340,6 @@
       "label": "the Sun, the mass M at the focus",
       "figures": [
         "sim-equal-areas",
-        "sim-ellipse",
         "sim-frames"
       ]
     },
@@ -337,7 +354,6 @@
       "id": "earth",
       "label": "Earth, the parent body",
       "figures": [
-        "sim-third-law",
         "sim-frames"
       ]
     },

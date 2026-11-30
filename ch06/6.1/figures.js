@@ -4,7 +4,7 @@ window.OMNISTAX_FIGURES['6.1'] = function (root, F) {
 const { el, fmt, tex, C, PAL, alpha, REDUCED, ctl, choice, cycle, register, begin, line, arrow, dot, text, headline, hbracket, axes, nice, curve, fixed, pinned, labeller } = F;
 const sim = (id, H) => F.sim(root, id, H);
 const TAU = 2 * Math.PI, DEG = 180 / Math.PI;
-function readout(host, main, small) { tex(host, main); if (small) host.appendChild(el('small', null, small)); }
+const bar = (ctx, x1, x2, y, h, color) => { ctx.save(); ctx.fillStyle = color; ctx.fillRect(x1, y - h / 2, x2 - x1, h); ctx.restore(); };
 
 /* Angles are measured counterclockwise from the right, as the book draws them,
    so a point at angle u sits at (cx + r cos u, cy − r sin u). */
@@ -22,291 +22,234 @@ function curl(ctx, cx, cy, r, color, ccw) {
   arcAt(ctx, cx, cy, r, u0, u1, color, 3);
   arrow(ctx, ...at(cx, cy, r, u1 - (u1 - u0) * 0.1), ...at(cx, cy, r, u1), color, 3);
 }
-/* The band a curl arrow occupies, kept clear of labels. */
-function blockArc(L, cx, cy, r, u0, u1) { for (let k = 0; k <= 8; k++) { const [x, y] = at(cx, cy, r, u0 + ((u1 - u0) * k) / 8); L.block(x - 16, y - 16, x + 16, y + 16); } }
-/* The front of a car seen from the side, drawn about its front axle at (x, y) with a wheel of
-   radius R, as the book crops its car: the body runs off the left edge of the drawing, since a
-   whole car is fifteen tyre radii long and would leave the tyre too small to read. The body is
-   drawn first, the wheel arch cut out of it, and the wheel drawn over it. */
-function carBody(ctx, x, y, R, color) {
-  const u = R / 60;
-  ctx.save(); ctx.translate(x, y); ctx.scale(u, u); ctx.strokeStyle = color; ctx.fillStyle = PAL.panel; ctx.lineWidth = 3 / u; ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-210, 20); ctx.lineTo(50, 20); ctx.lineTo(70, 6); ctx.lineTo(76, -34); ctx.lineTo(60, -50); ctx.lineTo(44, -92); ctx.lineTo(-40, -104);
-  ctx.lineTo(-96, -168); ctx.lineTo(-210, -176); ctx.closePath(); ctx.fill(); ctx.stroke();
-  /* the wheel arch */
-  ctx.fillStyle = PAL.soft; ctx.beginPath(); ctx.arc(0, 0, 74, Math.PI, 0); ctx.lineTo(74, 20); ctx.lineTo(-74, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
-  /* the windscreen, the side window and the door line */
-  ctx.fillStyle = PAL.soft;
-  ctx.beginPath(); ctx.moveTo(-44, -110); ctx.lineTo(-90, -160); ctx.lineTo(-120, -160); ctx.lineTo(-120, -110); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(-132, -110); ctx.lineTo(-132, -160); ctx.lineTo(-210, -162); ctx.lineTo(-210, -110); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(-126, -100); ctx.lineTo(-126, 10); ctx.stroke();
-  /* the headlamp */
-  ctx.beginPath(); ctx.ellipse(62, -42, 6, 10, 0, 0, TAU); ctx.fill(); ctx.stroke();
+/* A fly seen from above, heading along (ux, uy): a body, a head and two wings swept back. */
+function fly(ctx, x, y, ux, uy, color) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(uy, ux)); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.ellipse(-2, 0, 15, 8, 0, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(15, 0, 6, 0, TAU); ctx.fill();
+  ctx.fillStyle = alpha(PAL.panel, 0.7);
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(-9, s * 9, 14, 6, s * -0.75, 0, TAU); ctx.fill(); ctx.stroke(); }
   ctx.restore();
 }
-/* A fly: a body and two wings, small enough to ride on a record's rim. */
-function fly(ctx, x, y, color) {
-  ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.ellipse(x, y, 11, 7, 0, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(x - 4, y - 11, 9, 4, -0.6, 0, TAU); ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(x + 4, y - 11, 9, 4, 0.6, 0, TAU); ctx.stroke(); ctx.restore();
+/* A wheel in its tire, seen from the side: the tire a dark ring, the rim inside it, five spokes that
+   stop inside the rim, and one spot of paint on the tread at angle u. */
+function tire(ctx, x, y, R, u, color) {
+  const IN = R * 0.7;
+  ctx.save(); ctx.fillStyle = alpha(PAL.ink, 0.78); ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
+  ctx.fillStyle = PAL.panel; ctx.beginPath(); ctx.arc(x, y, IN, 0, TAU); ctx.fill(); ctx.restore();
+  for (let k = 0; k < 5; k++) line(ctx, x, y, ...at(x, y, IN - 3, u + (k * TAU) / 5), alpha(PAL.muted, 0.75), Math.max(2.5, R * 0.05));
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, IN, 0, TAU); ctx.stroke(); ctx.restore();
+  dot(ctx, x, y, PAL.ink, true, Math.max(4, R * 0.09));
+  dot(ctx, ...at(x, y, R - 5, u), color, true, Math.max(5, Math.min(9, R * 0.12)));
 }
 
 /* =====================================================================
-   FIGURE 6.3 + 6.4: the turning disc. One radius sweeps the rotation
-   angle while two pits at different radii paint their own arcs, and the
-   arcs are unrolled into bars beside the disc, banded in radius lengths
-   so that the same angle can be counted off either of them.
+   FIGURE 6.3 + 6.4: one radius of a CD turned through the rotation angle.
+   Pit 2 on the rim and pit 1 nearer the axis sweep the same angle, and
+   their two arcs are laid out straight beside the disc, banded in lengths
+   of their own radius: both bars hold the same number of bands, which is
+   the angle in radians.
 ===================================================================== */
 (function () {
-  const d = sim('sim-rotation-angle', 760);
-  const rOut = ctl(d.controls, { label: '\\kr', cls: 'position', min: 2, max: 6, step: 0.1, value: 6, unit: 'cm', dec: 1, onInput: reset, aria: 'radius of curvature of the outer pit' });
-  /* the inner pit is set as a fraction of the outer one, so that no setting has to be clamped
-     and the slider's own value is always the one the drawing and the readout use */
-  const rIn = ctl(d.controls, { label: 'r_1/r', cls: '', min: 0.1, max: 0.9, step: 0.05, value: 0.5, unit: '', dec: 2, onInput: reset, aria: 'the radius of the inner pit as a fraction of the radius of the outer one' });
-  const cy = cycle(() => 1, 1.1);
-  function reset() { cy.reset(); }
+  const d = sim('sim-rotation-angle', 700);
+  const A = ctl(d.controls, { label: '\\kdtheta', cls: 'angle', min: 0.1, max: 6.28, step: 0.01, value: 2, unit: 'rad', dec: 2, aria: 'rotation angle',
+    detents: [{ v: 1, label: '1 rad' }, { v: 3.14, label: 'π' }, { v: 6.28, label: '2π' }] });
+  const r1c = ctl(d.controls, { label: 'r_1', cls: 'position', min: 1.5, max: 5.5, step: 0.1, value: 3, unit: 'cm', dec: 1, aria: 'distance of pit 1 from the center' });
+  /* a CD is 12 cm across, so the pit on the rim is 6.0 cm from the center */
+  const R = 6;
   function draw() {
     const { ctx } = begin(d.c);
-    const turn = REDUCED ? 1 : cy.now(), th = TAU * turn;
-    const R = rOut.v, r1 = rIn.v * R;
-    const PX = 40, cx = 400, cyc = 430, sOut = R * th, sIn = r1 * th;
-    const L = labeller(ctx, 760); L.block(0, 0, 1400, 90);
-    /* the disc: a CD, with its clear hub and the hole through the middle */
+    /* the slider steps in hundredths of a radian; a quarter turn is taken exactly where it lands on one */
+    const q = Math.round(A.v / (Math.PI / 2)), th = Math.abs(A.v - (q * Math.PI) / 2) < 0.006 ? (q * Math.PI) / 2 : A.v;
+    const r1 = r1c.v, PX = 42, cx = 350, cyc = 400, s2 = R * th, s1 = r1 * th;
+    const L = labeller(ctx, 700, { headline: true });
+    /* the disc: the clear hub, the hole through it and faint tracks of pits */
     ctx.save(); ctx.fillStyle = PAL.soft; ctx.beginPath(); ctx.arc(cx, cyc, PX * R, 0, TAU); ctx.fill();
-    ctx.strokeStyle = F.ref('cd'); ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = PAL.panel; ctx.beginPath(); ctx.arc(cx, cyc, 30, 0, TAU); ctx.fill(); ctx.strokeStyle = PAL.rule; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = PAL.bg; ctx.beginPath(); ctx.arc(cx, cyc, 12, 0, TAU); ctx.fill(); ctx.strokeStyle = PAL.muted; ctx.stroke(); ctx.restore();
-    /* the tracks of pits, as faint rings */
-    for (let k = 1; k <= 4; k++) { ctx.save(); ctx.strokeStyle = alpha(PAL.muted, 0.35); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cyc, 30 + ((PX * R - 30) * k) / 5, 0, TAU); ctx.stroke(); ctx.restore(); }
+    ctx.strokeStyle = F.ref('cd'); ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+    for (let k = 1; k <= 4; k++) { ctx.save(); ctx.strokeStyle = alpha(PAL.muted, 0.3); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cyc, 34 + ((PX * R - 34) * k) / 5, 0, TAU); ctx.stroke(); ctx.restore(); }
+    ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = PAL.rule; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cyc, 34, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+    /* the swept sector, and a faint radius at each whole radian turned through */
+    ctx.save(); ctx.fillStyle = alpha(C('angle'), 0.1); ctx.beginPath(); ctx.moveTo(cx, cyc); ctx.arc(cx, cyc, PX * R - 2, 0, -th, true); ctx.closePath(); ctx.fill(); ctx.restore();
+    for (let k = 1; k < th - 1e-6; k++) line(ctx, ...at(cx, cyc, 34, k), ...at(cx, cyc, PX * R - 3, k), alpha(PAL.ink, 0.35), 2, [4, 8]);
+    /* the radius where it started and where it is now */
+    line(ctx, cx, cyc, ...at(cx, cyc, PX * R - 3, 0), PAL.muted, 3, [10, 10]);
+    line(ctx, cx, cyc, ...at(cx, cyc, PX * R - 3.5, th), PAL.ink, 4);
+    /* the two arcs, banded in lengths of their own radius: a band is one radian of arc */
+    for (const rad of [R, r1]) for (let j = 0; j < th - 1e-6; j++) arcAt(ctx, cx, cyc, PX * rad, j, Math.min(j + 1, th), j % 2 ? alpha(C('position'), 0.45) : C('position'), 8);
+    const aR = 66; arcAt(ctx, cx, cyc, aR, 0, th, C('angle'), 3);
+    L.add('Δθ', ...at(cx, cyc, aR, th / 2), Math.cos(th / 2), -Math.sin(th / 2), C('angle'), 22, 22);
     dot(ctx, cx, cyc, PAL.muted, true, 5);
-    L.add('O', cx, cyc, -Math.cos(th / 2), Math.sin(th / 2), PAL.muted, 18, 30);
-    curl(ctx, cx, cyc, PX * R + 32, PAL.muted, true);
-    blockArc(L, cx, cyc, PX * R + 32, Math.PI * 0.28, Math.PI * 0.72);
-    /* where the pits started, and the radius they ride on now */
-    /* a radius stops at the rim's inner edge, a further half of its own width
-       back for the round cap, so no spoke crosses the rim */
-    const EDGE = PX * R - 1.5;
-    line(ctx, cx, cyc, ...at(cx, cyc, EDGE - 1.5, 0), PAL.muted, 3, [10, 10]);
-    line(ctx, cx, cyc, ...at(cx, cyc, EDGE - 2, th), C('position'), 4);
-    arcAt(ctx, cx, cyc, PX * R, 0, th, C('position'), 7);
-    arcAt(ctx, cx, cyc, PX * r1, 0, th, alpha(C('position'), 0.55), 7);
-    /* the angle at the center */
-    const aR = 74; arcAt(ctx, cx, cyc, aR, 0, th, C('angle'), 2.5);
-    L.add('Δθ', ...at(cx, cyc, aR, th / 2), Math.cos(th / 2), -Math.sin(th / 2), C('angle'), 22, 24);
-    dot(ctx, ...at(cx, cyc, PX * R, 0), C('position'), false, 9);
-    dot(ctx, ...at(cx, cyc, PX * r1, 0), C('position'), false, 9);
-    dot(ctx, ...at(cx, cyc, PX * R, th), F.ref('pit-2'), true, 11);
-    dot(ctx, ...at(cx, cyc, PX * r1, th), F.ref('pit-1'), true, 10);
-    const [o2x, o2y] = at(cx, cyc, PX * R, th), [o1x, o1y] = at(cx, cyc, PX * r1, th);
-    /* the pits are named on the side ahead of them, off the radius and off the arcs */
-    const ax = -Math.sin(th), ay = -Math.cos(th);
-    L.add('pit 2', o2x, o2y, ax, ay, F.ref('pit-2'), 18, 22);
-    L.add('pit 1', o1x, o1y, ax, ay, F.ref('pit-1'), 18, 22);
-    /* the two arcs unrolled, banded in radius lengths */
-    const bx = 800, BW = 520 / (TAU * 6);
-    for (const [s, rad, lab, by, who] of [[sOut, R, 'pit 2, at r = ' + fmt(R, 1) + ' cm', 310, 'pit-2'], [sIn, r1, 'pit 1, at r = ' + fmt(r1, 1) + ' cm', 500, 'pit-1']]) {
-      line(ctx, bx, by, bx + BW * TAU * rad, by, PAL.rule, 2);
-      const seg = BW * rad, full = BW * s;
-      for (let j = 0; j * seg < full - 1e-6; j++) {
-        const a = j * seg, b = Math.min((j + 1) * seg, full);
-        line(ctx, bx + a, by, bx + b, by, j % 2 ? alpha(C('position'), 0.45) : C('position'), 14);
-      }
-      text(ctx, lab, bx, by - 40, F.ref(who), { size: 19, weight: 600 });
-      text(ctx, 'Δs = ' + fmt(s, 1) + ' cm', bx, by + 40, C('position'), { size: 19, weight: 600 });
+    for (const [rad, who, name] of [[R, 'pit-2', '2'], [r1, 'pit-1', '1']]) {
+      dot(ctx, ...at(cx, cyc, PX * rad, 0), F.ref(who), false, 9);
+      dot(ctx, ...at(cx, cyc, PX * rad, th), F.ref(who), true, 10);
+      /* each pit is named ahead of where it now stands, off the radius and off its arc */
+      const [px, py] = at(cx, cyc, PX * rad, th);
+      L.add('pit ' + name, px, py, -Math.sin(th), -Math.cos(th), F.ref(who), 19, 24);
     }
-    for (const [i, ln] of ['Each band is one radius long, so the', 'number of bands is the rotation angle', 'in radians, the same on both bars.'].entries()) text(ctx, ln, bx, 600 + 26 * i, PAL.muted, { size: 17 });
+    /* the two arcs laid out straight on one scale of centimeters, the full circumference of each drawn faint */
+    const bx = 760, BW = 560 / 40, X = (cm) => bx + BW * cm;
+    for (const [s, rad, by, who, name] of [[s2, R, 270, 'pit-2', 'pit 2'], [s1, r1, 440, 'pit-1', 'pit 1']]) {
+      bar(ctx, X(0), X(TAU * rad), by, 18, alpha(PAL.ink, 0.14));
+      for (let j = 0; j < th - 1e-6; j++) bar(ctx, X(j * rad), X(Math.min(j + 1, th) * rad), by, 18, j % 2 ? alpha(C('position'), 0.45) : C('position'));
+      dot(ctx, X(0), by, F.ref(who), false, 9); dot(ctx, X(s), by, F.ref(who), true, 10);
+      F.rich(ctx, [[name, F.ref(who)], ', r = ' + fmt(rad, 1) + ' cm:  ', ['Δs = ' + fmt(s, 2) + ' cm', C('position')]], bx, by - 46, { size: 21 });
+      F.rich(ctx, [[fmt(th, 2), C('angle')], ' lengths of its radius'], bx, by + 42, { size: 19 });
+    }
+    line(ctx, X(0), 540, X(40), 540, PAL.muted, 2);
+    F.scale(ctx, X, 0, 40, 5, 540, 'cm', 2);
+    F.legend(ctx, { l: bx, r: 1340, t: 600, b: 680 }, [{ s: 'one band is one radius of arc, which is 1 rad', color: C('position'), w: 10 }, { s: 'the whole circle', color: alpha(PAL.ink, 0.14), kind: 'swatch' }], { corner: 'tl', panel: false });
     L.flush();
-    headline(ctx, 'Turning through $\\kdtheta = ' + fmt(th, 2) + '$ rad carries the outer pit ' + fmt(sOut, 1) + ' cm and the inner pit ' + fmt(sIn, 1) + ' cm.');
-    readout(d.readout, `\\kdtheta = \\frac{\\kds}{\\kr} = \\frac{${fmt(sOut, 1)}\\ \\text{cm}}{${fmt(R, 1)}\\ \\text{cm}} = \\frac{${fmt(sIn, 1)}\\ \\text{cm}}{${fmt(r1, 1)}\\ \\text{cm}} = ${fmt(th, 2)}\\ \\text{rad}`,
-      'The disc has turned through ' + fmt(turn, 2) + ' of a revolution, or ' + fmt(th * DEG, 0) + '°.');
+    headline(ctx, 'Both pits turn through $\\kdtheta = ' + fmt(th, 2) + '$ rad, but pit 2 travels ' + fmt(s2, 2) + ' cm and pit 1 only ' + fmt(s1, 2) + ' cm.');
+    tex(d.readout, `\\kdtheta = \\frac{\\kds}{\\kr} = \\frac{${fmt(s2, 2)}\\ \\text{cm}}{${fmt(R, 1)}\\ \\text{cm}} = \\frac{${fmt(s1, 2)}\\ \\text{cm}}{${fmt(r1, 1)}\\ \\text{cm}} = ${fmt(th, 2)}\\ \\text{rad} \\\\ ${fmt(th, 2)}\\ \\text{rad} \\times \\frac{360^\\circ}{2\\pi\\ \\text{rad}} = ${fmt(th * DEG, 1)}^\\circ`);
   }
-  register(d.fig, { update: (dt) => cy.step(dt, () => 0.2), draw });
+  register(d.fig, { update: () => {}, draw });
 })();
 
 /* =====================================================================
-   SIM: the angular velocity as a rate. A wheel turns at a set angular
-   velocity while a clock runs, and the rotation angle is plotted
-   against the time: a straight line whose slope is the angular
-   velocity, so the same ratio is read off any interval of the run.
+   SIM: the angular velocity as a rate. A wheel turns in real time for
+   four seconds at the set angular velocity. Its mark is recorded at each
+   whole second, on the wheel and as a step under the graph of angle
+   against time: the steps are equal, and their height is the angular
+   velocity.
 ===================================================================== */
 (function () {
-  const d = sim('sim-omega', 660);
-  const om = ctl(d.controls, { label: '\\kw', cls: 'angular-rate', min: 2, max: 12, step: 0.1, value: 4, unit: 'rad/s', dec: 1, onInput: reset, aria: 'angular velocity' });
-  /* how many revolutions the wheel runs through is a count and not a quantity, so it is a row of
-     buttons rather than a slider (rule 26.1); three is as many as the fixed time axis will hold at
-     the slowest setting the angular velocity slider allows */
-  const Nc = choice(d.controls, { label: 'N', options: [{ value: '1', label: '1 rev' }, { value: '2', label: '2 rev' }, { value: '3', label: '3 rev' }], value: '2', aria: 'how many revolutions the wheel runs through', onInput: reset });
-  const N = { get v() { return +Nc.value; } };
-  const total = () => (TAU * N.v) / om.v;
-  const cy = cycle(total, 1.1);
+  const d = sim('sim-omega', 640);
+  const om = ctl(d.controls, { label: '\\kw', cls: 'angular-rate', min: 1, max: 5, step: 0.1, value: 3, unit: 'rad/s', dec: 1, onInput: reset, aria: 'angular velocity' });
+  const TT = 4, cy = cycle(() => TT, 1.2);
   function reset() { cy.reset(); }
   function draw() {
     const { ctx } = begin(d.c);
-    const T = total(), t = REDUCED ? T : cy.now(), th = om.v * t;
-    const cx = 300, cyc = 350, RW = 165;
-    /* The rim has a thickness of its own, so a spoke stops at the rim's inner
-       edge and not at the circle through the middle of its stroke, and it
-       stops a further half of its own width back, since a round cap reaches
-       that far past the end of the line. The rim is drawn over the spokes and
-       the hub over their meeting point, so every join closes cleanly. */
-    const RIM_W = 5, SPOKE_W = 3, MARK_W = 5, IN = RW - RIM_W / 2;
-    for (let k = 1; k < 6; k++) line(ctx, cx, cyc, ...at(cx, cyc, IN - SPOKE_W / 2, th + (k * TAU) / 6), alpha(PAL.muted, 0.6), SPOKE_W);
-    line(ctx, cx, cyc, ...at(cx, cyc, IN - SPOKE_W / 2, 0), PAL.muted, SPOKE_W, [10, 10]);
-    line(ctx, cx, cyc, ...at(cx, cyc, IN - MARK_W / 2, th), C('angular-rate'), MARK_W);
-    ctx.save(); ctx.strokeStyle = F.ref('wheel'); ctx.lineWidth = RIM_W; ctx.beginPath(); ctx.arc(cx, cyc, RW, 0, TAU); ctx.stroke(); ctx.restore();
-    dot(ctx, cx, cyc, PAL.muted, true, 10);
-    dot(ctx, ...at(cx, cyc, RW, th), PAL.ink, true, 11);
-    const rest = th - Math.floor(th / TAU) * TAU, aR = 62;
-    arcAt(ctx, cx, cyc, aR, 0, rest, C('angle'), 2.5);
-    text(ctx, 'Δθ', ...at(cx, cyc, aR + 28, rest / 2), C('angle'), { weight: 600, align: 'center', bg: PAL.panel });
-    curl(ctx, cx, cyc, RW + 30, C('angular-rate'), true);
-    text(ctx, 'ω', cx, cyc - RW - 58, C('angular-rate'), { weight: 600, align: 'center' });
-    text(ctx, 'Δt = ' + fmt(t, 2) + ' s', cx, cyc + RW + 54, C('time'), { size: 24, weight: 600, align: 'center' });
-    text(ctx, 'Δθ = ' + fmt(th, 2) + ' rad', cx, cyc + RW + 92, C('angle'), { size: 24, weight: 600, align: 'center' });
-    /* the angle against the time */
-    /* fixed axes, from the slider maxima and the longest run the buttons allow. The angle never
-       passes 2πN = 2π × 3 = 18.8 rad, so the vertical range is 0 to 20 rad, ticked every 5 rad. The
-       run lasts 2πN/ω, which at the slowest wheel and the longest run is 9.4 s, so the time range is
-       0 to 10 s, ticked every 2 s. Every setting of the two controls fits inside both, and neither
-       range moves. */
-    const XR = 10, YR = 20, box = { l: 760, r: 1330, t: 150, b: 500 };
-    const { X, Y } = axes(ctx, box, [0, XR], [0, YR], { xl: 'Δt (s)', xc: C('time'), yl: 'Δθ (rad)', yc: C('angle'), nx: 5, ny: 4, fx: (q) => fmt(q, 0), fy: (q) => fmt(q, 0) });
-    for (let k = 1; k <= N.v; k++) {
-      line(ctx, box.l, Y(TAU * k), box.r, Y(TAU * k), alpha(PAL.ink, 0.4), 2, [7, 7]);
-      text(ctx, k === 1 ? '1 revolution' : k + ' revolutions', box.r - 8, Y(TAU * k) - 19, PAL.muted, { size: 16, align: 'right', bg: PAL.panel });
+    const t = REDUCED ? TT : cy.now(), w = om.v, th = w * t;
+    const cx = 290, cyc = 350, RW = 170, IN = RW - 2.5;
+    const L = labeller(ctx, 640, { headline: true });
+    /* the angle swept since the last whole second, shaded */
+    const k0 = Math.min(TT - 1, Math.floor(t + 1e-9));
+    ctx.save(); ctx.fillStyle = alpha(C('angle'), 0.16); ctx.beginPath(); ctx.moveTo(cx, cyc); ctx.arc(cx, cyc, IN, -w * k0, -th, true); ctx.closePath(); ctx.fill(); ctx.restore();
+    for (let k = 1; k < 6; k++) line(ctx, cx, cyc, ...at(cx, cyc, IN - 1.5, th + (k * TAU) / 6), alpha(PAL.muted, 0.45), 3);
+    /* where the mark stood at the start and at each whole second since */
+    line(ctx, cx, cyc, ...at(cx, cyc, IN - 1.5, 0), PAL.muted, 3, [10, 10]);
+    for (let k = 1; k <= Math.floor(t + 1e-9); k++) {
+      line(ctx, cx, cyc, ...at(cx, cyc, IN - 1.5, w * k), alpha(C('time'), 0.7), 3, [10, 10]);
+      const [px, py] = at(cx, cyc, RW, w * k);
+      L.add(k + ' s', px, py, Math.cos(w * k), -Math.sin(w * k), C('time'), 18, 20);
     }
-    /* the line is drawn only as far as the box reaches, so the axes never stretch to follow it */
-    const tEnd = Math.min(T, XR, YR / om.v), tNow = Math.min(t, tEnd);
-    curve(ctx, (s) => om.v * s, 0, tEnd, X, Y, C('angular-rate'), 5, 2);
-    line(ctx, X(tNow), box.b, X(tNow), Y(om.v * tNow), PAL.muted, 2, [4, 8]);
-    line(ctx, box.l, Y(om.v * tNow), X(tNow), Y(om.v * tNow), PAL.muted, 2, [4, 8]);
-    pinned(ctx, box, X, Y, t, th, PAL.ink, fmt(th, 1) + ' rad at ' + fmt(t, 2) + ' s');
-    /* the slope is named in the lower right corner, under the first revolution's level, which no line reaches */
-    text(ctx, 'the slope is ω = ' + fmt(om.v, 1) + ' rad/s', box.r - 12, Y(2.6), C('angular-rate'), { size: 19, weight: 600, align: 'right', bg: PAL.panel });
-    headline(ctx, 'In ' + fmt(t, 2) + ' s the wheel turns through ' + fmt(th, 2) + ' rad, and $\\kdtheta/\\kdt$ is ' + fmt(om.v, 2) + ' rad/s throughout.');
-    readout(d.readout, `\\kw = \\frac{\\kdtheta}{\\kdt} = \\frac{${fmt(th, 2)}\\ \\text{rad}}{${fmt(t, 2)}\\ \\text{s}} = ${fmt(om.v, 2)}\\ \\text{rad/s}`,
-      'One complete revolution is 2π = 6.28 rad, so at this angular velocity the wheel goes round once every ' + fmt(TAU / om.v, 2) + ' s and takes ' + fmt(T, 2) + ' s over the ' + fmt(N.v, 0) + ' revolutions of the run.');
+    line(ctx, cx, cyc, ...at(cx, cyc, IN - 2.5, th), C('angular-rate'), 5);
+    ctx.save(); ctx.strokeStyle = F.ref('wheel'); ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cyc, RW, 0, TAU); ctx.stroke(); ctx.restore();
+    dot(ctx, cx, cyc, PAL.muted, true, 10);
+    dot(ctx, ...at(cx, cyc, RW, th), C('angular-rate'), true, 11);
+    L.add('start', ...at(cx, cyc, RW, 0), 1, 0, PAL.muted, 18, 20);
+    /* fixed axes: the run lasts 4 s and the fastest wheel turns 5 rad/s × 4 s = 20 rad in it */
+    const box = { l: 700, r: 1240, t: 130, b: 530 };
+    const ax = axes(ctx, box, [0, TT], [0, 20], { xl: 'Δt (s)', xc: C('time'), yl: 'Δθ (rad)', yc: C('angle'), nx: 4, ny: 4 }), { X, Y } = ax;
+    for (let k = 1; k <= 3; k++) {
+      line(ctx, box.l, Y(TAU * k), box.r, Y(TAU * k), alpha(PAL.ink, 0.35), 2, [7, 7]);
+      text(ctx, k === 1 ? '1 turn' : k + ' turns', box.r + 12, Y(TAU * k), PAL.muted, { size: 17, align: 'left' });
+    }
+    /* a step for each whole second run: one second across, and up by the angle turned in it */
+    for (let k = 1; k <= Math.floor(t + 1e-9); k++) {
+      line(ctx, X(k - 1), Y(w * (k - 1)), X(k), Y(w * (k - 1)), C('time'), 2.5, [6, 6]);
+      line(ctx, X(k), Y(w * (k - 1)), X(k), Y(w * k), C('angle'), 2.5, [6, 6]);
+    }
+    F.plot(ctx, ax, (s) => w * s, C('angular-rate'), { x: [0, Math.max(t, 1e-3)] });
+    dot(ctx, X(t), Y(th), C('angular-rate'), true, 9);
+    F.legend(ctx, ax, [{ s: 'one second', color: C('time'), w: 2.5, dash: [6, 6] }, { s: fmt(w, 1) + ' rad turned in it', color: C('angle'), w: 2.5, dash: [6, 6] }], { corner: 'tl' });
+    L.flush();
+    const tt = Math.max(t, 0.02);
+    headline(ctx, 'In ' + fmt(t, 2) + ' s the wheel has turned ' + fmt(th, 2) + ' rad: ' + fmt(w, 1) + ' rad in every second.');
+    tex(d.readout, `\\kw = \\frac{\\kdtheta}{\\kdt} = \\frac{${fmt(w * tt, 2)}\\ \\text{rad}}{${fmt(tt, 2)}\\ \\text{s}} = ${fmt(w, 2)}\\ \\text{rad/s} \\\\ ${fmt(w, 2)}\\ \\frac{\\text{rad}}{\\text{s}} \\times \\frac{1\\ \\text{rev}}{2\\pi\\ \\text{rad}} \\times \\frac{60\\ \\text{s}}{1\\ \\text{min}} = ${fmt((w * 60) / TAU, 1)}\\ \\text{rev/min}`);
   }
-  register(d.fig, { update: (dt) => cy.step(dt, () => total() / 5), draw });
+  register(d.fig, { update: (dt) => cy.step(dt, () => 1), draw });
 })();
 
 /* =====================================================================
-   FIGURE 6.5: the car tire. The wheel rolls through one revolution, so
-   the tread lays down an arc length equal to the distance the car
-   covers, and the curve below reads the angular velocity off the tire
-   radius at the speed the car is driven at.
+   FIGURE 6.5: the car tire and the earth mover's tire of Example 6.1,
+   drawn to one scale and rolled along two roads at the same speed, ten
+   times slower than life. The run lasts one turn of the large tire, and
+   each tire leaves a mark on its road every time its spot of paint comes
+   round, so the turns can be counted.
 ===================================================================== */
 (function () {
-  const d = sim('sim-tire', 850);
-  const v = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 2, max: 30, step: 0.5, value: 15, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed of the car' });
-  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.2, max: 1.4, step: 0.02, value: 0.3, unit: 'm', dec: 2, onInput: reset, aria: 'tire radius' });
-  const total = () => (TAU * r.v) / v.v;
-  const cy = cycle(total, 1.1);
+  const d = sim('sim-tire', 670);
+  const v = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 10, max: 30, step: 0.5, value: 15, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed of both vehicles' });
+  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.2, max: 0.6, step: 0.01, value: 0.3, unit: 'm', dec: 2, onInput: reset, aria: 'radius of the car tire', detents: [{ v: 0.3, label: 'Example 6.1' }] });
+  const RE = 1.2, DIST = TAU * RE, PXM = 95, x0 = 190;
+  const total = () => DIST / v.v;
+  const cy = cycle(total, 1.2);
   function reset() { cy.reset(); }
   function draw() {
     const { ctx } = begin(d.c);
-    const T = total(), t = REDUCED ? T : cy.now(), om = v.v / r.v, th = om * t;
-    /* the front wheel is the one watched; the car's body trails to the left of it as the book
-       draws it, and the rear wheel turns with the front one. The wheel is drawn 60 to 90 units
-       across the range of the radius slider, which leaves the body inside the canvas from the
-       start of the roll to its end. */
-    const RW = 55 + 25 * ((r.v - 0.2) / 1.2), roadY = 380, x0 = 700 - RW * Math.PI, cx = x0 + RW * th, wy = roadY - RW;
-    fixed(ctx, 60, roadY, 1280, 26);
-    carBody(ctx, cx, wy, RW, F.ref('car'));
-    /* a wheel: a tyre, spokes that stop inside the rim, the rim stroked over them and the hub over their meeting point */
-    const wheel = (wx, marked) => {
-      const rim = marked ? F.ref('tire') : PAL.ink;
-      const IN = RW - 12;
-      ctx.save(); ctx.fillStyle = PAL.soft; ctx.beginPath(); ctx.arc(wx, wy, RW, 0, TAU); ctx.fill(); ctx.restore();
-      ctx.save(); ctx.fillStyle = PAL.panel; ctx.beginPath(); ctx.arc(wx, wy, IN, 0, TAU); ctx.fill(); ctx.restore();
-      for (let k = 1; k < 5; k++) line(ctx, wx, wy, ...at(wx, wy, IN - 1.5, -th + (k * TAU) / 5), alpha(PAL.muted, 0.7), 3);
-      if (marked) line(ctx, wx, wy, ...at(wx, wy, IN - 2.5, -th), C('position'), 5);
-      else line(ctx, wx, wy, ...at(wx, wy, IN - 1.5, -th), alpha(PAL.muted, 0.7), 3);
-      ctx.save(); ctx.strokeStyle = rim; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(wx, wy, RW, 0, TAU); ctx.stroke(); ctx.strokeStyle = PAL.muted; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(wx, wy, IN, 0, TAU); ctx.stroke(); ctx.restore();
-      dot(ctx, wx, wy, PAL.ink, true, 8);
-    };
-    wheel(cx, true);
-    /* the tread that has met the road, laid along the tyre from the bottom backward */
-    arcAt(ctx, cx, wy, RW - 6, -Math.PI / 2 - th, -Math.PI / 2, alpha(C('position'), 0.75), 8);
-    /* r is named beside the marked spoke, off it */
-    { const [lx, ly] = at(cx, wy, RW * 0.5, -th); text(ctx, 'r', lx + 18 * Math.sin(-th), ly + 18 * Math.cos(-th), C('position'), { weight: 600, align: 'center', bg: PAL.panel }); }
-    const LV = 60 + 3 * v.v, vx = cx + 10;
-    arrow(ctx, vx, wy, vx + RW + LV, wy, C('velocity'), 5);
-    text(ctx, 'v = ' + fmt(v.v, 1) + ' m/s', vx + RW + LV + 14, wy, C('velocity'), { weight: 600, align: 'left', bg: PAL.panel });
-    curl(ctx, cx, wy, RW + 22, C('angular-rate'), false);
-    text(ctx, 'ω', cx + RW + 34, wy - RW - 4, C('angular-rate'), { weight: 600, align: 'center', bg: PAL.panel });
-    /* how far the car has come, and how far one revolution carries it */
-    const full = x0 + RW * TAU;
-    hbracket(ctx, x0, Math.max(x0 + 1, cx), roadY + 76, C('position'), 'Δs = ' + fmt(r.v * th, 2) + ' m');
-    hbracket(ctx, x0, full, roadY + 138, PAL.muted, 'one revolution carries the car 2πr = ' + fmt(TAU * r.v, 2) + ' m');
-    /* the angular velocity across the range of tire sizes, at this speed */
-    /* fixed axes: ω = v/r is largest on the smallest tire at the highest speed, 30 / 0.2 = 150 rad/s,
-       so the vertical range is always 0 to 150 rad/s, ticked every 30, and never rescales */
-    const WR = 150, box = { l: 210, r: 1300, t: 580, b: 770 };
-    const { X, Y } = axes(ctx, box, [0.2, 1.4], [0, WR], { xl: 'r (m)', xc: C('position'), yl: 'ω (rad/s)', yc: C('angular-rate'), nx: 6, ny: 5, fx: (q) => fmt(q, 1), fy: (q) => fmt(q, 0) });
-    curve(ctx, (q) => v.v / q, 0.2, 1.4, X, Y, C('angular-rate'), 5, 120);
-    dot(ctx, X(1.2), Y(v.v / 1.2), F.ref('earth-mover'), true, 9);
-    pinned(ctx, box, X, Y, r.v, om, F.ref('tire'), fmt(om, 1) + ' rad/s');
-    /* both points are named above the curve, the earth mover up and to the left and this tire up and to the right,
-       or straight up once it is near the earth mover, and the labeller steps it further up where the two would meet */
-    const GL = labeller(ctx, 850);
-    GL.add('an earth mover, ' + fmt(v.v / 1.2, 1) + ' rad/s', X(1.2), Y(v.v / 1.2), -0.5, -0.87, F.ref('earth-mover'), 17, 30);
-    GL.add('this tire, ' + fmt(om, 1) + ' rad/s', X(r.v), Y(om), r.v < 0.8 ? 0.5 : 0, r.v < 0.8 ? -0.87 : -1, F.ref('tire'), 17, 30);
-    GL.flush();
-    headline(ctx, 'In ' + fmt(t, 3) + ' s the tire has turned through ' + fmt(th, 2) + ' rad and laid down ' + fmt(r.v * th, 2) + ' m of road.');
-    readout(d.readout, `\\kw = \\frac{\\kv}{\\kr} = \\frac{${fmt(v.v, 1)}\\ \\text{m/s}}{${fmt(r.v, 3)}\\ \\text{m}} = ${fmt(om, 1)}\\ \\text{rad/s}`,
-      'An earth mover with tires 1.20 m in radius, moving at the same ' + fmt(v.v, 1) + ' m/s, would turn them at only ' + fmt(v.v / 1.2, 1) + ' rad/s, because the same speed is spread round a longer rim.');
+    const t = REDUCED ? total() : cy.now(), s = v.v * t, LV = 40 + 3 * v.v;
+    const lanes = [[r.v, 270, 'tire', 'car tire', 116], [RE, 610, 'earth-mover', 'earth mover’s tire', 350]];
+    for (const [rad, roadY, who, name, ty] of lanes) {
+      const R = PXM * rad, cx = x0 + PXM * s, wy = roadY - R, th = s / rad, col = F.ref(who), om = v.v / rad;
+      fixed(ctx, 40, roadY, 1320, 22);
+      /* a mark on the road wherever the spot of paint has touched down */
+      for (let k = 0; k <= Math.floor(th / TAU + 1e-9); k++) { const mx = x0 + PXM * TAU * rad * k; line(ctx, mx, roadY - 1, mx, roadY + 26, col, 5); }
+      tire(ctx, cx, wy, R, -Math.PI / 2 - th, col);
+      arrow(ctx, cx, wy, cx + R + LV, wy, C('velocity'), 5);
+      text(ctx, 'v = ' + fmt(v.v, 1) + ' m/s', cx + R + LV + 12, wy, C('velocity'), { size: 20, weight: 600, align: 'left' });
+      curl(ctx, cx, wy, R + 16, C('angular-rate'), false);
+      text(ctx, 'ω = ' + fmt(om, 1) + ' rad/s', cx, wy - R - 40, C('angular-rate'), { size: 20, weight: 600, align: 'center' });
+      F.rich(ctx, [[name, col], ', r = ' + fmt(rad, 2) + ' m'], 1370, ty, { size: 21, align: 'right' });
+      F.rich(ctx, [[fmt(th / TAU, 2), col], ' turns, a mark every 2πr = ', [fmt(TAU * rad, 2) + ' m', C('position')]], 1370, ty + 32, { size: 19, align: 'right' });
+    }
+    text(ctx, 'shown 10 times slower', 1370, 652, PAL.muted, { size: 17, align: 'right' });
+    headline(ctx, 'After ' + fmt(s, 2) + ' m at ' + fmt(v.v, 1) + ' m/s the car tire has made ' + fmt(s / r.v / TAU, 2) + ' turns and the earth mover’s tire ' + fmt(s / RE / TAU, 2) + '.');
+    tex(d.readout, `\\text{car tire: }\\kw = \\frac{\\kv}{\\kr} = \\frac{${fmt(v.v, 1)}\\ \\text{m/s}}{${fmt(r.v, 3)}\\ \\text{m}} = ${fmt(v.v / r.v, 1)}\\ \\text{rad/s} \\\\ \\text{earth mover: }\\kw = \\frac{\\kv}{\\kr} = \\frac{${fmt(v.v, 1)}\\ \\text{m/s}}{${fmt(RE, 2)}\\ \\text{m}} = ${fmt(v.v / RE, 1)}\\ \\text{rad/s}`);
   }
-  register(d.fig, { update: (dt) => cy.step(dt, () => total() / 5), draw });
+  register(d.fig, { update: (dt) => cy.step(dt, () => 0.1), draw });
 })();
 
 /* =====================================================================
-   FIGURE 6.6: the fly on the record. The record turns clockwise and the
-   velocity of each fly is drawn where it stands, always along the
-   tangent, while both flies share the one angular velocity.
+   FIGURE 6.6: the flies on the record. The record turns in real time, one
+   fly on its edge and one that can be moved in toward the center. Each
+   velocity arrow lies along the tangent to its fly's circle, drawn to one
+   scale, so the arrow shortens as the fly moves in and turns round when
+   the record turns the other way.
 ===================================================================== */
 (function () {
-  const d = sim('sim-record', 860);
-  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.05, max: 0.16, step: 0.002, value: 0.152, unit: 'm', dec: 3, onInput: reset, aria: 'radius of the record' });
-  const om = ctl(d.controls, { label: '\\kw', cls: 'angular-rate', min: 1, max: 8, step: 0.1, value: 3.5, unit: 'rad/s', dec: 1, onInput: reset, aria: 'angular velocity' });
-  const total = () => TAU / om.v;
-  const cy = cycle(total, 0.9);
+  const d = sim('sim-record', 800);
+  const RREC = 0.152; /* a 12-inch record is 0.152 m in radius */
+  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.04, max: RREC, step: 0.002, value: RREC, unit: 'm', dec: 3, aria: 'distance of the second fly from the center', detents: [{ v: 0.076, label: 'halfway' }, { v: RREC, label: 'edge' }] });
+  const om = ctl(d.controls, { label: '\\kw', cls: 'angular-rate', min: 1, max: 6, step: 0.01, value: 3.49, unit: 'rad/s', dec: 2, onInput: reset, aria: 'angular velocity of the record', detents: [{ v: 3.49, label: '33⅓ rev/min' }] });
+  const dir = choice(d.controls, { label: 'turning', options: [{ value: 'cw', label: 'clockwise' }, { value: 'ccw', label: 'counterclockwise' }], value: 'cw', aria: 'direction of the angular velocity', onInput: reset });
+  /* whole turns that last about five seconds, in real time */
+  const total = () => (Math.max(1, Math.round((5 * om.v) / TAU)) * TAU) / om.v;
+  const cy = cycle(total, 0.6);
   function reset() { cy.reset(); }
   function draw() {
     const { ctx } = begin(d.c);
-    const T = total(), t = REDUCED ? T * 0.3 : cy.now(), u = -om.v * t;
-    const cx = 700, cyc = 460, RR = 1700 * r.v, sp = r.v * om.v;
+    const t = REDUCED ? 0 : cy.now(), sg = dir.value === 'cw' ? -1 : 1, u = sg * om.v * t;
+    const cx = 700, cyc = 440, PXM = 290 / RREC, RR = 290, KV = 190;
     ctx.save(); ctx.fillStyle = PAL.soft; ctx.beginPath(); ctx.arc(cx, cyc, RR, 0, TAU); ctx.fill();
     ctx.strokeStyle = F.ref('record'); ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
-    for (let k = 1; k <= 3; k++) { ctx.save(); ctx.strokeStyle = PAL.rule; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cyc, RR * (0.48 + 0.14 * k), 0, TAU); ctx.stroke(); ctx.restore(); }
+    for (let k = 0; k <= 4; k++) { ctx.save(); ctx.strokeStyle = PAL.rule; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cyc, RR * (0.42 + 0.13 * k), 0, TAU); ctx.stroke(); ctx.restore(); }
     ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = PAL.muted; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cyc, RR * 0.33, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+    /* the sense of the rotation, on the record's label as the book draws it, turning with the record */
+    { const a0 = u + Math.PI * 1.25, a1 = a0 + sg * 1.3; arcAt(ctx, cx, cyc, 46, a0, a1, C('angular-rate'), 4); arrow(ctx, ...at(cx, cyc, 46, a1 - sg * 0.2), ...at(cx, cyc, 46, a1 + sg * 0.12), C('angular-rate'), 4);
+      const [lx, ly] = at(cx, cyc, 24, a0 + sg * 0.65); text(ctx, 'ω', lx, ly, C('angular-rate'), { size: 22, weight: 600, align: 'center' }); }
+    const L = labeller(ctx, 800, { headline: 2 });
+    const flies = [[RREC, u + Math.PI / 2, 'fly-1'], [r.v, u, 'fly-2']];
+    /* the circle the second fly rides, where it is not the edge itself */
+    if (r.v < RREC - 1e-6) { ctx.save(); ctx.strokeStyle = alpha(F.ref('fly-2'), 0.7); ctx.lineWidth = 2; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.arc(cx, cyc, PXM * r.v, 0, TAU); ctx.stroke(); ctx.restore(); }
+    for (const [rad, a] of flies) line(ctx, cx, cyc, ...at(cx, cyc, PXM * rad - 14, a), C('position'), 3.5);
     dot(ctx, cx, cyc, PAL.muted, true, 6);
-    curl(ctx, cx, cyc, RR + 20, C('angular-rate'), false);
-    const L = labeller(ctx, 860, { headline: true });
-    blockArc(L, cx, cyc, RR + 20, Math.PI * 0.28, Math.PI * 0.72);
-    const [wx, wy] = at(cx, cyc, RR + 48, Math.PI * 0.22); L.block(wx - 16, wy - 16, wx + 16, wy + 16);
-    /* both lines stop at the rim's inner edge, a half width back for the cap */
-    const IN = RR - 1.5;
-    line(ctx, ...at(cx, cyc, IN - 1, u + Math.PI), ...at(cx, cyc, IN - 1, u), PAL.muted, 2, [10, 10]);
-    line(ctx, cx, cyc, ...at(cx, cyc, IN - 2, u), C('position'), 4);
-    { const [lx, ly] = at(cx, cyc, RR * 0.6, u); text(ctx, 'r', lx - 18 * Math.sin(u), ly - 18 * Math.cos(u), C('position'), { weight: 600, align: 'center', bg: PAL.panel }); }
-    const LA = 90 + 120 * (sp / 1.28);
-    for (const [s, who] of [[0, 'fly-1'], [Math.PI, 'fly-2']]) {
-      const a = u + s, [px, py] = at(cx, cyc, RR, a);
-      arrow(ctx, px, py, px + LA * Math.sin(a), py + LA * Math.cos(a), C('velocity'), 5);
-      L.block(px - 18, py - 22, px + 18, py + 12);
-      L.add('v = ' + fmt(sp, 2) + ' m/s', px + LA * Math.sin(a), py + LA * Math.cos(a), Math.sin(a), Math.cos(a), C('velocity'), 19, 22);
-      fly(ctx, px, py, F.ref(who));
+    for (const [rad, a, who] of flies) {
+      const [px, py] = at(cx, cyc, PXM * rad, a), tx = -sg * Math.sin(a), ty = -sg * Math.cos(a), sp = rad * om.v, LA = KV * sp;
+      arrow(ctx, px, py, px + LA * tx, py + LA * ty, C('velocity'), 5);
+      fly(ctx, px, py, tx, ty, F.ref(who));
+      L.block(px - 20, py - 20, px + 20, py + 20);
+      L.add('v = ' + fmt(sp, 2) + ' m/s', px + LA * tx, py + LA * ty, tx, ty, C('velocity'), 20, 22);
+      const [mx, my] = at(cx, cyc, PXM * rad * 0.62, a);
+      L.add('r = ' + fmt(rad, 3) + ' m', mx, my, sg * Math.sin(a), sg * Math.cos(a), C('position'), 18, 34);
     }
-    /* ω is set last, on a panel, since a velocity arrow sweeps past it once a turn */
-    text(ctx, 'ω', wx, wy, C('angular-rate'), { weight: 600, align: 'center', bg: PAL.panel });
     L.flush();
-    headline(ctx, 'The record turns clockwise at $\\kw = ' + fmt(om.v, 2) + '$ rad/s, so each fly moves at $\\kv = \\kr\\kw = ' + fmt(sp, 2) + '$ m/s.');
-    readout(d.readout, `\\kv = \\kr\\kw = (${fmt(r.v, 3)}\\ \\text{m})(${fmt(om.v, 2)}\\ \\text{rad/s}) = ${fmt(sp, 2)}\\ \\text{m/s}`,
-      'The record goes round once every ' + fmt(T, 2) + ' s.');
+    const ve = RREC * om.v, vi = r.v * om.v, same = r.v > RREC - 1e-6, way = dir.value === 'cw' ? 'clockwise' : 'counterclockwise';
+    headline(ctx, same ? 'Turning ' + way + ' at ' + fmt(om.v, 2) + ' rad/s, both flies move at ' + fmt(ve, 2) + ' m/s along the tangent.'
+      : 'Turning ' + way + ' at ' + fmt(om.v, 2) + ' rad/s, the fly on the edge moves at ' + fmt(ve, 2) + ' m/s and the fly nearer the center at ' + fmt(vi, 2) + ' m/s.');
+    const ln = (rad, sp) => `\\kv = \\kr\\kw = (${fmt(rad, 3)}\\ \\text{m})(${fmt(om.v, 2)}\\ \\text{rad/s}) = ${fmt(sp, 2)}\\ \\text{m/s}`;
+    tex(d.readout, same ? ln(RREC, ve) : ln(RREC, ve) + ' \\\\ ' + ln(r.v, vi));
   }
-  register(d.fig, { update: (dt) => cy.step(dt, () => total() / 5), draw });
+  register(d.fig, { update: (dt) => cy.step(dt, () => 1), draw });
 })();
 };

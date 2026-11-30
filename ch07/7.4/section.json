@@ -39,6 +39,9 @@
       {
         "model": "claude-opus-5-5",
         "effort": "low"
+      },
+      {
+        "model": "claude-fable-5-2"
       }
     ]
   },
@@ -82,6 +85,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "rest-line and slope labels moved clear of the headline and the line"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: stretch and squeeze over a shared x scale, average-force line"
         }
       ]
     },
@@ -114,6 +121,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "setting labels shortened inside the stage, note dropped"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: 2x or 3x on a frame ruled in x and kx, n² equal triangles"
         }
       ]
     },
@@ -153,6 +164,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "stretch label hidden near the rest line, note cut to the time scale"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "library guitar, pluck over the sound hole, one stacked energy bar"
         }
       ]
     },
@@ -192,6 +207,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "speed labels on panels, energy bar lowered off the dip label"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: book track, cars turn with it, a signed energy bar per car"
         }
       ]
     }
