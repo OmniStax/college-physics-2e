@@ -9,8 +9,9 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 /* three significant figures as the book prints them (35.0, 0.150, 0.0748), a true minus, and a plain 0 */
 function f3(x, d) {
   if (!isFinite(x) || Math.abs(x) < 5e-7) return '0';
-  if (Math.abs(x) >= 1000) return String(Number(x.toPrecision(d || 3))).replace('-', '−');
-  return x.toPrecision(d || 3).replace('-', '−');
+  const y = x * (1 + 1e-9);   /* 0.7625 is held just under itself in binary; the book rounds it up */
+  if (Math.abs(y) >= 1000) return String(Number(y.toPrecision(d || 3))).replace('-', '−');
+  return y.toPrecision(d || 3).replace('-', '−');
 }
 /* a − b or a + b with the unit on each number, for a readout */
 const terms = (a, b, u) => `${f3(a)}\\ \\text{${u}} ${b < 0 ? '-' : '+'} ${f3(Math.abs(b))}\\ \\text{${u}}`;
@@ -45,7 +46,7 @@ function velocity(ctx, x, y, v, K, name, H) {
    while the two energy bars do not match.
 ===================================================================== */
 (function () {
-  const H = 790;
+  const H = 770;
   const d = sim('sim-collision', H);
   /* Each case has its numbers (8.7 has none in the book: 1.00 kg at 2.00 m/s; 8.8 is Example 8.5;
      8.9 is Example 8.6, whose velocities give c = 7.70/2.50 = 3.08) and its fixed scales: SC units
@@ -64,7 +65,7 @@ function velocity(ctx, x, y, v, K, name, H) {
   });
   const cc = ctl(d.controls, { label: 'c', cls: '', min: 0, max: 1, step: 0.01, value: 0, unit: '', dec: 2, specials: [{ at: 0, label: 'they stick' }, { at: 1, label: 'elastic' }], detents: [{ v: 3.08, label: '3.08' }], snap: true, onInput: reset, aria: 'the speed the objects part at divided by the speed they met at' });
   const ro = F.readout(d);
-  const TC = 2, T = 4, GY = 400;
+  const TC = 2, T = 4, GY = 380;
   const cy = cycle(() => T, 1.2);
   function reset() { cy.reset(); }
   /* the velocities after the collision follow from conservation of momentum and from c */
@@ -103,7 +104,7 @@ function velocity(ctx, x, y, v, K, name, H) {
       F.silhouette(ctx, { x: gx, y: GY, s: GS, face: -1, color: c2, ...GOALIE });
       puck(ctx, f1, c1);
       a1 = f1 - PW / 2; a2 = hipx; top1 = GY - PH; top2 = GY - 92 * GS;
-      F.label(ctx, 'm₁ = 0.150 kg', a1, GY + 26, { side: 'below', gap: 24, leader: false, color: c1, size: 18, H });
+      F.label(ctx, 'm₁ = 0.150 kg', f1 - PW, GY - PH / 2, { side: 'left', gap: 14, leader: false, color: c1, size: 18, H });
       F.label(ctx, 'm₂ = 70.0 kg', gx + 62 * GS, GY - 40 * GS, { side: 'right', gap: 10, leader: false, color: c2, size: 18, H });
       hits.push({ x: a1, y: GY - 8, r: 34, name: 'the puck, m₁' }, { x: hipx, y: GY - 50 * GS, r: 90, name: 'the goalie, m₂' });
     } else if (fig === 'carts') {
@@ -136,7 +137,7 @@ function velocity(ctx, x, y, v, K, name, H) {
     hitsNow = hits;
     /* the momenta, tip to tail on a momentum axis: p₁ from zero, p₂ from where p₁ ends. Before and
        after both end on the dashed line of the total. The row the scene has not reached is faint. */
-    const bP = { l: 170, r: 560, t: 500, b: 710 };
+    const bP = { l: 170, r: 560, t: 480, b: 690 };
     const AP = axes(ctx, bP, q.pr, [0, 1], { xl: 'momentum (kg·m/s)', xc: cp, nx: q.npx, ny: 0 });
     line(ctx, AP.X(0), bP.t, AP.X(0), bP.b, alpha(PAL.ink, 0.5), 2);
     const seg = (xa, xb, y, w) => { if (Math.abs(xb - xa) < 7) dot(ctx, xb, y, cp, true, w + 1); else arrow(ctx, xa, y, xb, y, cp, w); };
@@ -150,22 +151,22 @@ function velocity(ctx, x, y, v, K, name, H) {
     const xt = AP.X(s.ptot);
     line(ctx, xt, bP.t - 6, xt, bP.b, cp, 2.5, [10, 10]);
     F.label(ctx, 'p_{tot} = ' + f3(s.ptot) + ' kg·m/s', xt, bP.t - 6, { side: 'above', gap: 16, leader: false, color: cp, size: 18, H });
-    const dim = after ? [0.4, 1] : [1, 0.4];
+    const dim = after ? [0.5, 1] : [1, 0.5];
     const rowName = (x, y, s0, on) => text(ctx, s0, x, y, on ? PAL.ink : PAL.muted, { size: 18, weight: on ? 600 : 400, align: 'right' });
-    rowName(bP.l - 14, 545, 'before', !after); rowName(bP.l - 14, 655, 'after', after);
-    F.faded(ctx, dim[0], [0, 0], () => chain(530, q.m1 * q.v1, q.m2 * q.v2, 'p₁', 'p₂'));
-    F.faded(ctx, dim[1], [0, 0], () => chain(640, q.m1 * s.v1p, q.m2 * s.v2p, 'p₁′', 'p₂′'));
+    rowName(bP.l - 14, 525, 'before', !after); rowName(bP.l - 14, 635, 'after', after);
+    F.faded(ctx, dim[0], [0, 0], () => chain(510, q.m1 * q.v1, q.m2 * q.v2, 'p₁', 'p₂'));
+    F.faded(ctx, dim[1], [0, 0], () => chain(620, q.m1 * s.v1p, q.m2 * s.v2p, 'p₁′', 'p₂′'));
     /* the internal kinetic energy as two bars on one axis */
-    const bK = { l: 875, r: 1195, t: 500, b: 710 };
+    const bK = { l: 875, r: 1195, t: 480, b: 690 };
     const AK = axes(ctx, bK, [0, q.khi], [0, 1], { xl: 'internal kinetic energy (J)', xc: ce, nx: 4, ny: 0 });
     const bar = (y, v, name) => {
       const x = AK.X(Math.min(v, q.khi));
       ctx.save(); ctx.fillStyle = ce; ctx.fillRect(bK.l, y - 20, Math.max(3, x - bK.l), 40); ctx.restore();
       F.label(ctx, name + ' = ' + f3(v) + ' J', Math.max(x, bK.l + 3), y, { side: 'right', gap: 16, leader: false, color: ce, size: 18, H });
     };
-    rowName(bK.l - 14, 545, 'before', !after); rowName(bK.l - 14, 655, 'after', after);
-    F.faded(ctx, dim[0], [0, 0], () => bar(545, s.ke, 'KE_{int}'));
-    F.faded(ctx, dim[1], [0, 0], () => bar(655, s.kep, 'KE′_{int}'));
+    rowName(bK.l - 14, 525, 'before', !after); rowName(bK.l - 14, 635, 'after', after);
+    F.faded(ctx, dim[0], [0, 0], () => bar(525, s.ke, 'KE_{int}'));
+    F.faded(ctx, dim[1], [0, 0], () => bar(635, s.kep, 'KE′_{int}'));
     /* the headline says what became of the energy in the state set */
     const two = fig === 'goalie' ? 'The puck and the goalie' : fig === 'carts' ? 'The carts' : 'The blocks';
     const ke = f3(s.ke) + ' J', kep = f3(s.kep) + ' J';
@@ -197,8 +198,8 @@ function velocity(ctx, x, y, v, K, name, H) {
   const mass2 = (lg) => Number(Math.pow(10, lg).toPrecision(3));
   const m2 = ctl(d.controls, { label: '\\kmtwo', cls: 'mass', min: -2, max: 2, step: 0.001, value: Math.round(Math.log10(70) * 1000) / 1000, unit: '', fmt: (lg) => f3(mass2(lg)) + ' kg',
     specials: [{ at: () => Math.log10(m1.v), label: 'equal masses' }], detents: [{ v: Math.round(Math.log10(70) * 1000) / 1000, label: '70 kg' }], snap: true, aria: 'mass of the catcher' });
-  const GY = 290, KV = 5, BW = 300;
-  const side = (m) => 24 + 20 * Math.cbrt(m);
+  const GY = 310, KV = 5, BW = 300;
+  const side = (m) => 34 + 20 * Math.cbrt(m);
   function draw() {
     const { ctx } = begin(d.c);
     const M2 = mass2(m2.v), fr = m1.v / (m1.v + M2), v = fr * v1.v, ke = 0.5 * m1.v * v1.v * v1.v, kep = 0.5 * (m1.v + M2) * v * v;
@@ -206,8 +207,8 @@ function velocity(ctx, x, y, v, K, name, H) {
     const w1 = side(m1.v), w2 = side(M2);
     strip(ctx, 40, 1360, GY + 13, 26);
     line(ctx, 700, 96, 700, GY + 120, PAL.rule, 2, [8, 8]);
-    text(ctx, 'before the catch', 60, 100, PAL.muted, { size: 19 });
-    text(ctx, 'after the catch', 740, 100, PAL.muted, { size: 19 });
+    text(ctx, 'before the catch', 60, 98, PAL.muted, { size: 19 });
+    text(ctx, 'after the catch', 740, 98, PAL.muted, { size: 19 });
     /* before: the object comes in and the catcher is at rest */
     body(ctx, 130, GY, w1, w1, c1, 'm₁'); body(ctx, 580, GY, w2, w2, c2, 'm₂');
     velocity(ctx, 130, GY - w1 - 30, v1.v, KV, 'v₁', H);
@@ -228,17 +229,17 @@ function velocity(ctx, x, y, v, K, name, H) {
     /* the fraction kept against the catcher's mass. Fixed axes: the mass over the slider's own four
        decades, 0.01 kg to 100 kg, and the fraction from 0 to 1 on a plain scale, where equal masses
        sit at one half. */
-    const g0 = { l: 190, r: 1290, t: 470, b: 680 };
-    const g = axes(ctx, g0, [-2, 2], [0, 1], { xl: 'mass of the catcher m₂ (kg)', xc: cm, yl: 'fraction kept, m₁/(m₁ + m₂)', nx: 4, ny: 4, fx: (L) => String(Number(Math.pow(10, L).toPrecision(1))) });
-    const f = (L) => m1.v / (m1.v + Math.pow(10, L));
+    const g0 = { l: 190, r: 1290, t: 500, b: 690 };
+    const g = axes(ctx, g0, [0, 4], [0, 1], { xl: 'mass of the catcher m₂ (kg)', xc: cm, yl: 'fraction kept, m₁/(m₁ + m₂)', nx: 4, ny: 4, fx: (L) => String(Number(Math.pow(10, L - 2).toPrecision(1))) });
+    const f = (L) => m1.v / (m1.v + Math.pow(10, L - 2));
     F.plot(ctx, g, f, PAL.ink, { w: 5 });
     /* equal masses: one half */
-    const Le = Math.log10(m1.v), xe = g.X(Le), ye = g.Y(0.5), equal = Math.abs(M2 - m1.v) < 1e-9;
+    const Le = Math.log10(m1.v) + 2, xe = g.X(Le), ye = g.Y(0.5), equal = Math.abs(M2 - m1.v) < 1e-9;
     if (!equal) { dot(ctx, xe, ye, PAL.ink, false, 8); F.label(ctx, 'equal masses, one half', xe - 6, ye + 24, { side: 'left', gap: 8, leader: false, color: PAL.muted, size: 17, H }); }
-    const L2 = Math.log10(M2), px = g.X(L2), py = g.Y(fr);
+    const L2 = Math.log10(M2) + 2, px = g.X(L2), py = g.Y(fr);
     line(ctx, px, g0.b, px, py, cm, 2, [4, 8]); line(ctx, g0.l, py, px, py, alpha(PAL.ink, 0.5), 2, [4, 8]);
     dot(ctx, px, py, PAL.ink, true, 9);
-    F.label(ctx, 'v′/v₁ = KE′_{int}/KE_{int} = ' + f3(fr), px, py, { side: fr > 0.85 ? 'below' : fr < 0.15 ? 'above' : 'right', gap: 24, leader: false, size: 19, H });
+    F.label(ctx, 'v′/v₁ = KE′_{int}/KE_{int} = ' + f3(fr), px, py, { side: fr > 0.85 ? 'below' : fr < 0.15 ? 'above' : 'right', gap: 30, leader: false, size: 19, H });
     const pct = f3(100 * fr) + '%';
     topline(ctx, 'The pair moves off with ' + pct + ' of the incoming velocity and keeps ' + pct + ' of the kinetic energy.');
     tex(d.readout, `\\kvprime = \\frac{\\kmone}{\\kmone + \\kmtwo}\\kvone = \\frac{${f3(m1.v)}\\ \\text{kg}}{${f3(m1.v)}\\ \\text{kg} + ${f3(M2)}\\ \\text{kg}}(${f3(v1.v)}\\ \\text{m/s}) = ${f3(v)}\\ \\text{m/s} \\\\ \\kKEintprime = \\tfrac{1}{2}(\\kmone + \\kmtwo){\\kvprime}^{2} = \\tfrac{1}{2}(${f3(m1.v + M2, 4)}\\ \\text{kg})(${f3(v)}\\ \\text{m/s})^{2} = ${f3(kep)}\\ \\text{J}`);

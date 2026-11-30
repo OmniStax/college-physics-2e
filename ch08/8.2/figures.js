@@ -98,7 +98,11 @@ function ball(ctx, x, y, color, n, r = 20) {
       ctx.save(); ctx.fillStyle = alpha(cp, 0.22); ctx.fillRect(g.X(0), g.Y(Fn), g.X(L.T) - g.X(0), g.Y(0) - g.Y(Fn));
       ctx.strokeStyle = L.color; ctx.lineWidth = 4; ctx.strokeRect(g.X(0), g.Y(Fn), g.X(L.T) - g.X(0), g.Y(0) - g.Y(Fn)); ctx.restore();
     });
-    if (tr > 0) line(ctx, g.X(Math.min(tr, 0.04)), box.t, g.X(Math.min(tr, 0.04)), box.b, C('time'), 2, [4, 8]);
+    if (tr > 0) {
+      const tc = Math.min(tr, Math.max(dt.v, TH));
+      line(ctx, g.X(tc), box.t, g.X(tc), box.b, C('time'), 2, [4, 8]);
+      text(ctx, 't = ' + fmt(tc, 3) + ' s', Math.max(g.X(tc), box.l + 150), box.t - 14, C('time'), { size: 17, weight: 600, align: 'center' });
+    }
     F.legend(ctx, g, [
       { s: 'the dashboard', color: lanes[0].color, w: 4 },
       { s: 'the airbag', color: lanes[1].color, w: 4 },
@@ -217,9 +221,9 @@ function ball(ctx, x, y, color, n, r = 20) {
     const { ctx } = begin(d.c);
     const D = dur.v, t2 = T1 + D, P = fp.v, Lv = lv.v, feff = P / 2, imp = feff * D, match = Math.abs(Lv - feff) < 0.5;
     const cf = C('force'), ct = C('time'), cp = C('momentum');
-    /* fixed axes: 0 to 0.05 s holds the longest contact, which ends at 0.045 s, and 0 to 400 N is the two force sliders' range */
+    /* fixed axes: 0 to 0.05 s holds the longest contact, which ends at 0.045 s, and 0 to 500 N holds the two force sliders' 400 N with room over the peak for its name */
     const box = { l: 200, r: 1300, t: 130, b: 500 };
-    const g = axes(ctx, box, [0, 0.05], [0, 400], { xl: 't (s)', xc: ct, yl: 'F (N)', yc: cf, nx: 5, ny: 4, fx: (t) => fmt(t, 2), fy: (q) => fmt(q, 0) });
+    const g = axes(ctx, box, [0, 0.05], [0, 500], { xl: 't (s)', xc: ct, yl: 'F (N)', yc: cf, nx: 5, ny: 5, fx: (t) => fmt(t, 2), fy: (q) => fmt(q, 0) });
     const Fa = (t) => (t <= T1 || t >= t2 ? 0 : P * Math.pow(Math.sin((Math.PI * (t - T1)) / D), 2));
     const N = 240, ts = Array.from({ length: N + 1 }, (_, i) => T1 + (D * i) / N);
     const region = (top, bot, fill) => {
@@ -238,8 +242,7 @@ function ball(ctx, x, y, color, n, r = 20) {
     ctx.strokeRect(g.X(T1), g.Y(Lv), g.X(t2) - g.X(T1), g.Y(0) - g.Y(Lv)); ctx.restore();
     line(ctx, g.X(0), g.Y(Lv), g.X(T1), g.Y(Lv), alpha(cf, 0.5), 2, [4, 8]);
     curve(ctx, Fa, 0, 0.05, g.X, g.Y, cf, 5, 300);
-    if (P > Lv + 30) text(ctx, 'F_{actual}', g.X(T1 + D / 2), g.Y(P) - 24, cf, { size: 21, weight: 600, align: 'center' });
-    else text(ctx, 'F_{actual}', g.X(T1 + D * 0.5), g.Y(Math.max(P, Lv)) - 24, cf, { size: 21, weight: 600, align: 'center' });
+    text(ctx, 'F_{actual}', g.X(T1 + D / 2), g.Y(Math.max(P, Lv)) - 24, cf, { size: 21, weight: 600, align: 'center' });
     text(ctx, (match ? 'F_{eff} = ' : 'steady F = ') + fmt(Lv, 0) + ' N', g.X(t2) + 14, g.Y(Lv), cf, { size: 21, weight: 600, base: 'middle' });
     line(ctx, g.X(T1), g.Y(0) + 10, g.X(T1), g.Y(0) + 34, PAL.muted, 2);
     line(ctx, g.X(t2), g.Y(0) + 10, g.X(t2), g.Y(0) + 34, PAL.muted, 2);

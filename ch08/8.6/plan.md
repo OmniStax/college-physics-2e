@@ -83,88 +83,17 @@ coverage rows mark as used where the text uses them.
 id · replaces or Sim · concepts · what moves or still, and why · sliders ·
 headline · graph · 3D
 
-1. `sim-scatter` · replaces Figure 8.10 · two-dimensional-collision,
-   point-mass, momentum-conservation-x, momentum-conservation-y ·
-   **moves**: the idea has a time in it, since one object travels in,
-   strikes the other and the two travel out, so the figure runs the
-   collision once per loop and takes the scrubber. Object 1 comes in
-   along the $x$-axis at $\kvone$, meets object 2 at the origin and the
-   two leave at $\theta_1$ above and $\theta_2$ below the axis; the
-   momentum of each object is drawn as an arrow with its $x$- and
-   $y$-components as dashed lines. The two angles are what the reader
-   sets, and the two final speeds are what the conservation equations
-   give, which is the section's own "two equations can only be used to
-   find two unknowns" read the other way round. $m_1$ is held at
-   0.250 kg, the mass of the incoming object in the worked example, and
-   the defaults reproduce the example: $\kvoneprime = 1.50$ m/s and
-   $\kvtwoprime = 0.886$ m/s. · sliders: $\kvone$ (1.00 to 4.00 m/s,
-   default 2.00, velocity), $\theta_1$ ($10^\circ$ to $80^\circ$, default
-   $45^\circ$, ink), $\theta_2$ ($-80^\circ$ to $-10^\circ$, default
-   $-48.5^\circ$, ink), $m_2$ (0.100 to 1.000 kg, default 0.400, ink); the two momentum labels
-   would ride objects that move and crowd at a small angle of separation, so
-   they are not drawn (rule 26.7): the kind is named once beside the scene and
-   either object gives its name and its momentum under the pointer ·
-   "The two objects leave at 1.50 m/s and 0.886 m/s, and their momenta along
-   y still cancel." · every momentum arrow is on one fixed scale, 120 units
-   per kg·m/s, and the ledger bars on theirs, 400 units per kg·m/s along $x$
-   and 380 along $y$, so a slider lengthens what it should · graph below: a
-   momentum ledger, one bar for the momentum along $x$
-   before the collision against the two after it, and one for the two
-   $y$-components, which are equal and opposite. Under the scene the figure
-   states the internal kinetic energy before the collision and after it, and
-   says so plainly when the two angles the reader has set would need energy
-   from somewhere, since momentum alone allows pairs of angles no collision
-   could reach · no. Readout: the
-   $x$-axis equation with the live numbers; small line on the $y$-axis
-   equation. Draws momentum, velocity and energy.
-   Manim pass, 2026-09-28: the Labels button was removed (rule 26.7); the kind is named once beside the scene and each object gives its name and momentum under the pointer.
-2. `sim-dark-room` · replaces Figure 8.11 · scattering-to-find-unseen-object,
-   momentum-conservation-x, momentum-conservation-y · **moves**: the same
-   reason as the first figure, and here the reader also watches the object
-   cross the room it cannot be seen in; one run per loop, with the
-   scrubber. An object slides into a dark room, strikes something at rest
-   inside it and emerges at $\theta_1$ with speed $\kvoneprime$; the
-   velocity of the unseen object, which the two conservation equations
-   give, is drawn dashed inside the room. The defaults are Example 8.7 and
-   the figure reads out $\theta_2 = 311.5^\circ$ and
-   $\kvtwoprime = 0.886$ m/s. · sliders: $\kvone$ (1.00 to 4.00 m/s,
-   default 2.00, velocity), $\kvoneprime$ (0.50 to 3.00 m/s, default 1.50,
-   velocity), $\theta_1$ ($10^\circ$ to $80^\circ$, default $45^\circ$,
-   ink), $m_2$ (0.100 to 1.000 kg, default 0.400, ink) · "The unseen object
-   leaves at 0.886 m/s and 311.5º." · the velocity arrows are on a fixed
-   scale, 21 units per m/s · none: the room is
-   the picture, and the ledger belongs to the figure above · no. Readout:
-   the scattering-angle equation with the live numbers; small line on the
-   internal kinetic energy before and after, which is the Discussion of
-   the example. Draws velocity; the internal kinetic energy is stated in
-   words in the readout and is not colored, so it is not a type this figure
-   binds.
-   Manim pass, 2026-09-28: the readout is the one scattering-angle equation ending in $\theta_2$; ${v'}_2$ moved into the small line.
-3. `sim-billiards` · Sim, replacing nothing in the book ·
-   equal-mass-elastic-2d, ninety-degree-separation · **moves**: a cue ball
-   strikes a ball at rest and the two roll away, so the idea has a time in
-   it; one shot per loop, with the scrubber. The two balls have the same
-   mass, and the reader sets the angle of separation directly; the graph
-   below plots the internal kinetic energy after the collision against the
-   angle of separation, and the curve crosses the value before the
-   collision at exactly $90^\circ$. This is the one thing the print
-   figures cannot show at all: the section states the result and leaves
-   the algebra to the reader, and here the reader can break the angle and
-   watch the kinetic energy fail to balance. · sliders: $\kvone$ (2.00 to
-   10.00 m/s, default 6.00, velocity), $\theta_1$ ($5^\circ$ to $85^\circ$,
-   default $30^\circ$, ink), the angle of separation $\theta_1 - \theta_2$
-   ($-80^\circ$ to $-10^\circ$ as $\theta_2$, default $-60^\circ$, ink) · "The
-   balls separate at 90º, the cue ball leaving at 5.20 m/s and the struck
-   ball at 3.00 m/s." · the velocity arrows are on a fixed scale, 8.5 units
-   per m/s, and the marker on the graph is pinned at the edge where the
-   ratio leaves the fixed 0.5 to 1.5 range ·
-   graph below: the ratio of the internal kinetic energy after the
-   collision to the internal kinetic energy before it, against the angle
-   of separation, with the value 1 marked · no. Readout: the equal-mass
-   identity with the live numbers; small line on the extra term
-   $m\kvoneprime\kvtwoprime\cos(\theta_1 - \theta_2)$ and where it
-   vanishes. Draws velocity and energy.
-   Manim pass, 2026-09-28: a dashed circle on $\theta_2$ at $\theta_1 - 90^\circ$ marks the ninety-degree separation, recomputed as $\theta_1$ moves.
+Second pass, 2026-11-30 (claude-fable-5-2). The three figures were one scene drawn three times (an object slides in, two leave, the reader sets angles) with small discs, unnamed arrows and the lesson in a corner. Each now has one lesson of its own, and the three share one contact geometry: the object at rest sits at the origin, the incoming object travels parallel to $x$ and touches it where the line of centres points along $\theta_2$, since that is the only direction the push on a smooth object at rest can have.
+
+1. `sim-scatter` · replaces Figure 8.10 · two-dimensional-collision, point-mass, momentum-conservation-x, momentum-conservation-y · value add: the book's sketch draws velocities only and never the components its two equations are about; here the two momenta after the collision are laid tail to head on the one before, so the reader sees the $x$ parts fill the incoming momentum end to end and the $y$ parts stand equal and opposite, at every pair of angles (variation) · arrows: kinematic (the objects travel) in the scene, symbolic in the triangle · **moves**: the scene runs the collision once per loop with the scrubber, each object leaving faded images behind it as the book's sketch does; the triangle is complete at all times, since it is a statement about before and after, and a slider does not restart the run · sliders: $\theta_1$ ($10^\circ$ to $65^\circ$, default $45.0^\circ$, angle), $\theta_2$ ($-65^\circ$ to $-10^\circ$, default $-48.5^\circ$, angle, with a dashed circle where the collision is elastic), $m_2$ (0.250 to 1.000 kg, default 0.400, mass); $m_1 = 0.250$ kg and $v_1 = 2.00$ m/s are fixed at Example 8.7's, so the figure opens on the example ($v'_1 = 1.50$ m/s, $v'_2 = 0.886$ m/s). The old $v_1$ slider only scaled the picture and is gone; $m_2$ stays because it changes the speed of object 2 and leaves the triangle alone, which is the difference between momentum and velocity · headline: the two speeds, the only ones whose momenta add up to what came in; past the elastic mark it says how much kinetic energy the angles would need from somewhere · graph: none; the triangle beside the scene replaces the bar ledger · 2D. Labels: the moving objects carry velocity arrows without names (hover gives them, rule 26.7); the triangle is still and is labelled.
+   works: parts: object 1 (filled) coming in from the left parallel to $x$; object 2 (open) at rest at the origin; after the collision object 1 leaving up and to the right at $\theta_1$ from its incoming line and object 2 down and to the right at $\theta_2$ from the $x$-axis; a velocity arrow on each moving object; an axes glyph. Beside it the momentum triangle: $p_1$ along $x$ as the base, ${p'}_1$ from its tail at $\theta_1$, ${p'}_2$ from the head of ${p'}_1$ to the head of $p_1$; under the base the two $x$-components end to end; at the side the two $y$-components as an up arrow and a down arrow of one length · flow: object 1 travels in, touches object 2, both travel out; distances are to one scale, so the faster object goes further · must hold: (1) on load ${p}_1 = 0.500$, ${p'}_1 = 0.375$, ${p'}_2 = 0.354$ kg·m/s, $x$ parts 0.265 + 0.235 = 0.500, $y$ parts +0.265 and −0.265, speeds 1.50 and 0.886 m/s; (2) the triangle closes at every setting and its sides are at the sliders' angles; (3) all three momenta on one scale, all velocities on one scale; (4) the line of centres at contact points along $\theta_2$; (5) the $m_2$ slider changes object 2's speed and size and not the triangle; (6) the elastic mark on $\theta_2$ is where the kinetic energy after equals 0.500 J ($-54.4^\circ$ on load), and past it the headline says the angles are out of reach; (7) no label covers an arrow at the slider extremes · read off the image: Before, ${\bf p}_1 = {\bf p}_\text{tot}$, ${\bf v}_2 = 0$, net ${\bf F} = 0$; After, ${\bf p'}_1 + {\bf p'}_2 = {\bf p}_\text{tot}$; $m_1$ purple coming in along a dashed line with faded images behind it, $m_2$ orange at the vertex; $m_1$ leaves above the dashed line at $\theta_1$ with ${\bf v'}_1$, $m_2$ below at $\theta_2$ with ${\bf v'}_2$; a small $x$, $y$ glyph at the top; the two "system of interest" loops are the book's bookkeeping and are not redrawn. The image carries no numbers.
+   Was: a small scene on full axes, unnamed arrows, two bar ledgers and two lines of energy text in a corner; the caption promised components that were not drawn.
+2. `sim-dark-room` · replaces Figure 8.11 · scattering-to-find-unseen-object, momentum-conservation-x, momentum-conservation-y · value add: the book's sketch prints ${v'}_2 = ?$ and $\theta_2 = ?$; here the answer is drawn inside the room and follows the measurements (variation), and the Discussion's energy audit, which the book leaves to a problem, stands beside it as two bars · arrows: kinematic · **moves**: one run per loop with the scrubber; the tracks and the answer are drawn at all times and a slider does not restart the run · sliders: ${v'}_1$ (0.50 to 2.00 m/s, default 1.50, velocity, dashed circle where the collision would be elastic), $\theta_1$ ($10^\circ$ to $80^\circ$, default $45.0^\circ$, angle), $m_2$ (0.100 to 1.000 kg, default 0.400, mass); $m_1 = 0.250$ kg and $v_1 = 2.00$ m/s fixed, as the example gives them (the old $v_1$ slider is gone: with the speed going in fixed, the two measurements at the door are what the reader changes) · headline: the unseen object's speed and direction, and how much kinetic energy went · graph beside: internal kinetic energy before and after, the after bar split by object, the loss bracketed · 2D. Readout: the example's two formulas with its numbers.
+   works: parts: a square room, walls with a gap where object 1 goes in and one where it comes out; object 1 outside on the left, its track straight in along $x$, then out at $\theta_1$; inside, object 2 at rest (dashed outline: nobody sees it), its track from the origin at $\theta_2$ with ${v'}_2$ and $\theta_2$ named; the angle $\theta_2$ swept counterclockwise from $+x$ the long way round, as the example counts it · flow: object 1 slides in, strikes object 2 inside, leaves through the wall; object 2 moves off inside the room · must hold: (1) on load $\tan\theta_2 = -1.129$, $\theta_2 = 311.5^\circ$, ${v'}_2 = 0.886$ m/s; (2) kinetic energy 0.500 J before, 0.281 + 0.157 = 0.438 J after, 0.062 J lost; (3) object 2 leaves below the axis, to the right; (4) object 1's track outside the room is at the slider's $\theta_1$ and object 2's inside at the computed $\theta_2$; (5) the elastic mark on ${v'}_1$ is 1.65 m/s on load and the bars are level there; above it the after bar passes the before level and is flagged; (6) labels clear of tracks and walls at the extremes · read off the image: net ${\bf F} = 0$; Before ${\bf p}_1 = {\bf p}_\text{tot}$; After ${\bf p'}_1 + {\bf p'}_2 = {\bf p}_\text{tot}$; an $x$, $y$ glyph; a pale blue square room with teal walls broken by gaps in the left, top, right and bottom walls; $m_1$ outside the left gap with ${\bf v}_1$ pointing in; $m_2$ inside with "$m_2 = 0.400$ kg" and ${\bf v}_2 = 0$; $m_1$ again outside the top wall on a dashed line at $\theta_1 = 45^\circ$ with ${\bf v'}_1$; inside the room ${\bf v'}_2 = ?$ and $\theta_2 = ?$. The alt text omits the gaps in the walls.
+   Was: discs 8 px across, the name of the object at rest printed over the incoming one, a room with no way in, and the energy in a sentence.
+3. `sim-billiards` · Sim, replacing nothing in the book · equal-mass-elastic-2d, ninety-degree-separation · value add: the section states the ninety-degree result and leaves the algebra to the reader; here the cue ball is aimed as a player aims it and the right angle survives every aim, and the reason is in view: with equal masses ${v'}_1$ and ${v'}_2$ add tail to head to $v_1$, and keeping the kinetic energy makes that triangle right-angled, its corner on the circle that has $v_1$ as diameter. The three ways the book lists for the term to vanish are that circle: head-on and miss are its two ends · arrows: kinematic · **moves**: one shot per loop with the scrubber; the triangle is complete at all times · controls: $\theta_2$ ($-90^\circ$ to $0^\circ$, default $-60^\circ$, angle; detents "miss" at $-90^\circ$ and "head-on" at $0^\circ$), which is where the cue ball strikes, since the struck ball leaves along the line of centres; a choice, elastic or inelastic. Inelastic is a ball that springs back along the line of centres at half the closing speed, a loss of kinetic energy and nothing the text has not taught; $v_1 = 6.00$ m/s fixed, so the figure opens on problem 1 of the section (6.00 m/s, $30.0^\circ$, answer 3.00 m/s at $60^\circ$ below) · headline: the two speeds and the angle between the paths · graph: none; the old plot of an energy ratio against the angle is replaced by the velocity triangle · 2D. Readout: the section's identity divided through by $\tfrac{1}{2}m$, with the numbers.
+   works: parts: a pool table (rails, six pockets); the cue ball coming in parallel to the long rail; the struck ball at rest; at contact the two centres one diameter apart along $\theta_2$; the struck ball's path from its centre along $\theta_2$, the cue ball's path from where it stood at contact along $\theta_1$; the angle between the two paths marked at that point. Beside the table: $v_1$ as a base, the half circle on it, ${v'}_1$ from the tail and ${v'}_2$ on to the head · must hold: (1) on load ${v'}_1 = 5.20$ m/s at $\theta_1 = 30^\circ$, ${v'}_2 = 3.00$ m/s at $-60^\circ$, $36.0 = 27.0 + 9.0 + 0.0$; (2) elastic: the paths are $90^\circ$ apart at every aim and the corner is on the circle; (3) inelastic: less than $90^\circ$, the corner inside the circle, and the last term of the readout equals what the first two fall short by; (4) at $0^\circ$ elastic the cue ball stops, at $-90^\circ$ it rolls on and the struck ball stays; (5) balls never overlap; (6) arrows to one scale in the scene and one in the triangle.
+   Was: both angles free, so most settings were collisions no table produces, and the lesson was a marker on an abstract curve.
 
 Both of the book's figures are sketches and both are replaced. The section
 has no photograph to keep or drop.

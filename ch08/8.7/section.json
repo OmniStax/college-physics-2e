@@ -40,6 +40,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -61,7 +64,6 @@
     "velocity",
     "force",
     "acceleration",
-    "momentum",
     "time",
     "mass"
    ],
@@ -85,6 +87,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "curve clipped not flattened, exhaust label off the fin, note cut to macros"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: one burn with gravity, tank emptying, pad case, forces to one scale"
     }
    ]
   },
@@ -92,8 +98,7 @@
    "id": "sim-mass-ratio",
    "kind": "sim",
    "draws": [
-    "velocity",
-    "mass"
+    "velocity"
    ],
    "ai": [
     {
@@ -115,6 +120,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "labels clear of graph and drop line, escape level keyed, note cut"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: fuel share to scale beside the curve, 180 marked, caption cut"
     }
    ]
   },

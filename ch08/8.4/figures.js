@@ -20,17 +20,16 @@ const PU = '\\ \\text{kg}\\cdot\\text{m/s}';
 const vlab = (s, v) => '$' + s + '$ = ' + (Math.abs(v) < 0.005 ? '0' : num(v, 2) + ' m/s');
 
 /* A velocity arrow on its own row above a block, joined to the block by a drop line.
-   k is the scale in units per m/s; the label stands past the head, or behind the tail
-   where the head runs to the edge [lo, hi] of the scene. */
-function velocity(ctx, x, top, y, v, k, s, lo, hi) {
-  const c = C('velocity'), lab = vlab(s, v);
+   k is the scale in units per m/s. The label stands at the arrow's outer end (out = −1 for
+   the left-hand block, 1 for the right-hand one), so it never crosses the other block's
+   arrow; where that end runs to the edge [lo, hi] of the scene it moves to the inner end. */
+function velocity(ctx, x, top, y, v, k, s, out, lo, hi) {
+  const c = C('velocity'), lab = vlab(s, v), zero = Math.abs(v) < 0.005, room = 190;
   line(ctx, x, y + 8, x, top - 4, alpha(PAL.ink, 0.35), 2, [4, 8]);
-  if (Math.abs(v) < 0.005) { dot(ctx, x, y, c, false, 7); sym(ctx, lab, x + 16, y, c); return; }
-  const dir = v < 0 ? -1 : 1, L = Math.abs(v) * k, hx = x + dir * L, room = 200;
-  arrow(ctx, x, y, hx, y, c, 5);
-  const past = dir > 0 ? hx + 12 + room <= hi : hx - 12 - room >= lo;
-  if (past) sym(ctx, lab, hx + dir * 12, y, c, { align: dir < 0 ? 'right' : 'left' });
-  else sym(ctx, lab, x - dir * 12, y, c, { align: dir < 0 ? 'left' : 'right' });
+  const hx = x + v * k, l = Math.min(x, hx) - (zero ? 8 : 0), r = Math.max(x, hx) + (zero ? 8 : 0);
+  if (zero) dot(ctx, x, y, c, false, 7); else arrow(ctx, x, y, hx, y, c, 5);
+  const side = (out < 0 ? l - 12 - room >= lo : r + 12 + room <= hi) ? out : -out;
+  sym(ctx, lab, side < 0 ? l - 12 : r + 12, y, c, { align: side < 0 ? 'right' : 'left' });
 }
 
 /* =====================================================================
@@ -52,7 +51,7 @@ function velocity(ctx, x, top, y, v, k, s, lo, hi) {
   /* SC: stage units a block covers per second for each m/s; the blocks touch at t = TC.
      KV: 22 units of arrow per m/s, which holds the fastest outcome the sliders reach
      (15.6 m/s) inside the stage with the 280 units a block travels after the impact. */
-  const SC = 85, TC = 1.0, GY = 272, KV = 22, RUN = 280;
+  const SC = 60, TC = 1.0, GY = 272, KV = 22, RUN = 280;
   const side = (m) => 64 + 38 * Math.sqrt(m);
   const state = () => {
     const a = after(m1.v, m2.v, v1.v, v2.v);
@@ -111,8 +110,8 @@ function velocity(ctx, x, top, y, v, k, s, lo, hi) {
     sym(ctx, '$\\kmtwo$', x2, GY - s2 / 2 - 2, C('mass'), { align: 'center', size: 22 });
     /* one row per arrow, both clear of the taller block, so two arrows never lie on one line */
     const row2 = GY - Math.max(s1, s2) - 28, row1 = row2 - 34;
-    velocity(ctx, x1, GY - s1 - 2, row1, u1, KV, hit ? '\\kvoneprime' : '\\kvone', 30, 1370);
-    velocity(ctx, x2, GY - s2 - 2, row2, u2, KV, hit ? '\\kvtwoprime' : '\\kvtwo', 30, 1370);
+    velocity(ctx, x1, GY - s1 - 2, row1, u1, KV, hit ? '\\kvoneprime' : '\\kvone', -1, 30, 1370);
+    velocity(ctx, x2, GY - s2 - 2, row2, u2, KV, hit ? '\\kvtwoprime' : '\\kvtwo', 1, 30, 1370);
 
     /* the after rows stand faint until the blocks touch */
     const aft = hit ? Math.min(1, 0.3 + 0.7 * (t - TC) / 0.25) : 0.3;
@@ -166,7 +165,7 @@ function velocity(ctx, x, top, y, v, k, s, lo, hi) {
   const v1 = ctl(d.controls, { label: '\\kvone', cls: 'velocity', min: 1, max: 5, step: 0.25, value: 4, unit: 'm/s', dec: 2, aria: 'velocity of the first object before the collision' });
   m1.refresh();
 
-  const side = (m) => 56 + 34 * Math.sqrt(m), KV = 20;
+  const side = (m) => 50 + 30 * Math.sqrt(m), KV = 14;   /* 14 units of arrow per m/s in both scenes */
   /* the two blocks as one crossing has them: apart and closing, or just after they touched */
   function scene(ctx, top, gy, hollow, title, sub, M1, M2, u1, u2) {
     dot(ctx, 792, top, C('velocity'), !hollow, hollow ? 11 : 9);
@@ -174,14 +173,14 @@ function velocity(ctx, x, top, y, v, k, s, lo, hi) {
     sym(ctx, sub, 780, top + 34, PAL.muted, { size: 18, weight: 400 });
     line(ctx, 780, gy, 1340, gy, PAL.muted, 3);
     const s1 = side(M1), s2 = side(M2);
-    const x1 = hollow ? 880 : 996 - s1 / 2, x2 = hollow ? 1170 : 1004 + s2 / 2;
+    const x1 = hollow ? 900 : 986 - s1 / 2, x2 = hollow ? 1170 : 994 + s2 / 2;
     block(ctx, x1, gy - s1 / 2 - 2, s1, s1, F.ref('object-1'));
     block(ctx, x2, gy - s2 / 2 - 2, s2, s2, F.ref('object-2'));
     sym(ctx, '$\\kmone$', x1, gy - s1 / 2 - 2, C('mass'), { align: 'center' });
     sym(ctx, '$\\kmtwo$', x2, gy - s2 / 2 - 2, C('mass'), { align: 'center' });
     const row2 = gy - Math.max(s1, s2) - 26, row1 = row2 - 32;
-    velocity(ctx, x1, gy - s1 - 2, row1, u1, KV, '\\kvoneprime', 770, 1390);
-    velocity(ctx, x2, gy - s2 - 2, row2, u2, KV, '\\kvtwoprime', 770, 1390);
+    velocity(ctx, x1, gy - s1 - 2, row1, u1, KV, '\\kvoneprime', -1, 680, 1390);
+    velocity(ctx, x2, gy - s2 - 2, row2, u2, KV, '\\kvtwoprime', 1, 680, 1390);
   }
 
   function draw() {
@@ -193,10 +192,11 @@ function velocity(ctx, x, top, y, v, k, s, lo, hi) {
        hold every outcome; the ellipse is clipped where it leaves the frame. Neither range moves. */
     const box = { l: 100, r: 640, t: 92, b: 632 };
     const ax = axes(ctx, box, [-6, 6], [-2, 10], {
-      xl: 'v′_1  (m/s)', yl: 'v′_2  (m/s)', xc: C('velocity'), yc: C('velocity'),
       nx: 6, ny: 6, fx: (v) => num(v, 0), fy: (v) => num(v, 0),
     });
     const { X, Y } = ax;
+    sym(ctx, '$\\kvoneprime$ (m/s)', box.r, box.b + 58, C('velocity'), { align: 'right' });
+    sym(ctx, '$\\kvtwoprime$ (m/s)', box.l, box.t - 24, C('velocity'));
     F.legend(ctx, { l: 60, r: 700, t: 6, b: 50 }, [
       { s: 'momentum conserved', color: C('momentum'), w: 5 },
       { s: 'internal kinetic energy conserved', color: C('energy'), w: 5 },
@@ -219,8 +219,8 @@ function velocity(ctx, x, top, y, v, k, s, lo, hi) {
     pinned(ctx, box, X, Y, v1p, v2p, C('velocity'));
 
     const same = Math.abs(M1 - M2) < 1e-9;
-    scene(ctx, 70, 318, true, 'The initial condition, discarded', 'Both equations hold, but nothing has collided yet.', M1, M2, V, 0);
-    scene(ctx, 400, 648, false, 'After the collision',
+    scene(ctx, 70, 330, true, 'The initial condition, discarded', 'Both equations hold, but nothing has collided yet.', M1, M2, V, 0);
+    scene(ctx, 410, 664, false, 'After the collision',
       same ? 'Object 1 stops and object 2 leaves at $\\kvone$.' : v1p < 0 ? 'Object 1 bounces back.' : 'Both objects move forward.', M1, M2, v1p, v2p);
 
     const k1 = 0.5 * M1 * v1p * v1p, k2 = 0.5 * M2 * v2p * v2p;

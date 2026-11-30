@@ -66,47 +66,59 @@ momentum against kinetic energy also reach for `kinetic-energy` (7.2) and
 id · replaces or Sim · concepts · what moves or still · sliders · headline ·
 graph · 3D
 
-1. `sim-momentum` · **Sim**, no number: the book draws nothing here, so the
-   figure replaces nothing · linear-momentum, calculate-momentum ·
-   **moves**: the idea has a time in it, because a speed is only visible as
-   ground covered in a time. The football player and the football start
-   together at the left of a thirty-meter strip and each travels at its own
-   speed, so the ball outruns the player across the picture while the
-   momentum bar beneath the player stays far the longer of the two; one run
-   of the strip per loop, with the scrubber · the player's mass (50 to 150
-   kg, default 110, ink), the player's speed $\kv$ (1.0 to 15.0 m/s,
-   default 8.00, velocity), the football's mass (0.100 to 2.000 kg, default
-   0.410, ink), the football's speed $\kv$ (5.0 to 40.0 m/s, default 25.0,
-   velocity) · "At t = 0.60 s the player carries 85.4 times the momentum of
-   the football." · no graph: the two lanes and the two momentum bars
-   beneath them are the picture · no 3D. Readout: $\kpplayer = m\kv$ with the
-   numbers; small line on the football and on the ratio of the two. Draws
-   momentum and velocity. Both bar scales are fixed and never move: 560
-   units at 40 m/s and 900 units at 2,250 kg·m/s, the most the sliders can
-   reach, so the football's momentum reads as the stub beside the player's
-   that the example says it is. The player's speed reaches down to a walk so
-   that the two momenta can be made to match, as the caption invites.
-   Manim pass, 2026-09-28: a dashed circle on each speed slider marks the speed at which the two momenta are equal, recomputed from the other three values, so the match the caption invites is a place the thumb catches.
-2. `sim-force` · **Sim**, no number: the book draws nothing here either ·
-   newtons-second-law-momentum, constant-mass-second-law · **moves**: the
-   idea has a time in it, since the momentum accumulates while the racquet
-   and the ball are in contact. The whole loop is the contact interval: the
-   ball rests against the strings at $\kvi = 0$, the racquet pushes it with
-   a steady net force, and the momentum the ball has taken up grows along a
-   straight line until the ball leaves at $\kvf$; one contact per loop,
-   with the scrubber · the ball's mass (0.020 to 0.200 kg, default 0.057,
-   ink), the speed just after impact $\kvf$ (10.0 to 80.0 m/s, default
-   58.0, velocity), the contact time $\kdt$ (1.0 to 10.0 ms, default 5.0,
-   time, with a detent at the 5.0 ms of the example; the range is the range
-   of the time axis, so no label ever leaves the graph) · "At t = 3.0 ms the
-   ball has taken up 2.0 of the 3.3 kg·m/s the racquet will give it." · graph below the scene: the
-   momentum of the ball against time, a straight line from zero to $\kdp$
-   whose slope is $\kFnet$, with the slope triangle drawn and labelled ·
-   no 3D. Readout: $\kFnet = \kdp/\kdt = m(\kvf - \kvi)/\kdt$ with the
-   numbers; small line on the same force found the other way, as
-   $m\ka$ with $\ka = \kdv/\kdt$, which is the constant-mass case. Draws
-   momentum, force, velocity, time and acceleration.
-   Manim pass, 2026-09-28: the readout is the one equation $\kFnet = \kdp/\kdt$ with its numbers; the $m\ka$ form moved into the small line.
+1. `sim-momentum` · **Sim**, no number: the book draws nothing here ·
+   linear-momentum, calculate-momentum, newtons-second-law-momentum · value
+   add: what a momentum is worth. The player and the football of Example 8.1
+   meet the same steady opposing force at one line; the force takes momentum
+   from each at the same rate, so the football (1/85.9 of the player's
+   momentum) is at rest almost at once and the player runs on · arrows:
+   kinematic, a velocity arrow over each body and the force meeting its
+   front, one scale for both lanes · **moves**: one stop of the player per
+   loop, with the scrubber · the force $\kFnet$ (100 to 500 N, default 100,
+   force), the player's mass (60 to 130 kg, default 110, ink), the player's
+   speed (2.00 to 8.00 m/s, default 8.00, velocity); the football stays the
+   book's 0.410 kg at 25.0 m/s · headline at rest: "The player has 85.9
+   times the momentum of the football and takes 85.9 times as long to
+   stop." · graph below: the momentum each still has against time, two
+   lines of one slope · 2D. It stands at the end of `second-law`, after the
+   box "Force acting over time can change momentum", since it uses the law.
+   works: read off the image · there is no book image. From Example 8.1:
+   110 kg at 8.00 m/s is 880 kg·m/s; 0.410 kg at 25.0 m/s is 10.3 kg·m/s;
+   the ratio without rounding is 85.9. must hold: the two force arrows are
+   the same length and point against the motion; the football's velocity
+   arrow is 25/8 of the player's at the start; at 100 N the football stops
+   after 0.103 s and 1.28 m, the player after 8.80 s and 35.2 m; the two
+   lines of the graph are parallel; nothing leaves the ground (longest stop
+   41.6 m of 44) or the graph (1040 kg·m/s of 1200, 10.4 s of 12).
+   Re-examination, 2026-11-30: the earlier figure ran the two across thirty
+   meters over a velocity bar and a momentum bar each; the football's
+   momentum bar was a dot, the run showed only the speeds, and the equal-
+   momenta catch on the sliders lay outside their ranges. Rebuilt.
+2. `sim-force` · **Sim**, no number · newtons-second-law-momentum ·
+   value add: the force as the slope of momentum against time, on Example
+   8.2's numbers, with the example's own line left dashed on the graph once
+   a slider moves, so a longer contact is seen to need a smaller force ·
+   arrows: kinematic, the ball's velocity above it and the steady force on
+   it, to scale · **moves**: one contact per loop, with the scrubber · the
+   contact time $\kdt$ (2.0 to 8.0 ms, default 5.0, time) and the speed
+   just after impact $\kvf$ (20 to 80 m/s, default 58, velocity), each
+   catching on the example's value; the ball's mass stays 0.057 kg ·
+   "Giving the ball 3.31 kg·m/s in 5.0 ms takes a steady 661 N." · graph
+   below: p against t with the slope triangle · 2D.
+   works: parts · the strings (edge on, cropped) behind the ball, the ball,
+   a dashed line and an outline where the two met. flow: the strings carry
+   the ball to the right while they touch. must hold: the scene is one
+   scale, 2800 units to the meter (the ball 6.7 cm across), so the ball is
+   carried ½ × 58 m/s × 5.0 ms = 14.5 cm in the example and farther in a
+   longer contact; the force arrow keeps its length through a contact and
+   shortens as the contact lengthens; the line ends at (Δt, Δp); 3.31
+   kg·m/s and 661 N at the defaults. read off the image: no book image;
+   Example 8.2 gives 0.057 kg, 58 m/s, 5.0 ms, 3.306 kg·m/s, 661 N.
+   Re-examination, 2026-11-30: the scene was a small racquet and ball with
+   no force drawn, stretched to the same width at every contact time, over
+   a graph whose line reached under half its height. Rebuilt; the mass
+   slider and the $m\ka$ line of the readout went, as nothing drawn showed
+   them.
 
 The section has no book figure of any kind, so nothing is replaced and
 nothing is folded, and there is no photograph to keep or drop. No exercise
@@ -186,13 +198,11 @@ Two built, three left.
 
 ## Colour
 
-The page binds momentum, velocity, force, time and acceleration.
-`sim-momentum` carries two speeds on velocity sliders and draws a momentum
-bar for each body; `sim-force` carries a speed and a contact time on
-sliders, draws the momentum against time, the force arrow on the ball and
-the slope of the line, and states the acceleration in its small line. The
-masses, on their own sliders and in every readout, stay in ink, as do the
-distances of the strip and the ratio of the two momenta.
+The page binds momentum, velocity, force, time and acceleration. Both
+figures draw momentum, velocity, force and time and carry a mass in ink or
+on a mass slider; neither draws acceleration. The player, the football, the
+racquet and the tennis ball wear their referent colours, and the lines of
+`sim-momentum`'s graph are the two bodies'.
 
 ## Wanted at chapter level
 

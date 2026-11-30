@@ -1,9 +1,8 @@
 /* Figures for section 8.7 Introduction to Rocket Propulsion. Boots against the section's text article. */
 window.OMNISTAX_FIGURES = window.OMNISTAX_FIGURES || {};
 window.OMNISTAX_FIGURES['8.7'] = function (root, F) {
-const { el, fmt, tex, C, PAL, alpha, ctl, cycle, register, begin, line, arrow, dot, text, topline, vbracket, axes, nice, curve, pinned } = F;
+const { fmt, tex, C, PAL, alpha, ctl, cycle, register, begin, line, arrow, dot, text, measure, topline, vbracket, axes, curve, pinned, hover, legend } = F;
 const sim = (id, H) => F.sim(root, id, H);
-function readout(host, main, small) { tex(host, main); if (small) { const n = el('small', null, small); host.appendChild(n); F.renderMath(n); } }
 
 /* ---------- numbers ---------- */
 const G = 9.80;
@@ -22,173 +21,202 @@ function sciX(v, d = 2) {
 }
 /* thousands separated, so a tick reads 15,000 rather than 15000 */
 const commas = (t) => t.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-/* the decimals a tick label needs for the step nice() chose */
-const decs = (r) => ((r.hi - r.lo) / r.n < 1 ? 1 : 0);
 
-/* ---------- sprites, in the colour they are handed ---------- */
-/* a rocket standing on its fins, centered on (x, y), 134 units tall at scale 1 */
-function rocket(ctx, x, y, color, s = 1) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-  ctx.fillStyle = PAL.panel; ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(0, -70); ctx.lineTo(17, -30); ctx.lineTo(17, 40); ctx.lineTo(32, 64); ctx.lineTo(-32, 64); ctx.lineTo(-17, 40); ctx.lineTo(-17, -30);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(-17, -8); ctx.lineTo(17, -8); ctx.stroke();
+/* ---------- the rocket, standing on its nozzle ----------
+   Nose tip at (x, top), body w wide from top + nose to bot, engine bell and fins below it.
+   The tank is the stretch of the body from y1 down to y2, cut open: `level` (0 to 1) of it is
+   fuel, in the colour handed in. Body strokes in the rocket's colour, thinner than a force arrow. */
+function rocket(ctx, x, top, bot, w, nose, cr, tank) {
+  const h = w / 2;
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = cr; ctx.fillStyle = PAL.panel;
+  /* fins and engine bell first, so the body's edge runs over them */
+  ctx.beginPath(); ctx.moveTo(-h + x, bot - 70); ctx.lineTo(x - h - 34, bot + 30); ctx.lineTo(x - h, bot + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(h + x, bot - 70); ctx.lineTo(x + h + 34, bot + 30); ctx.lineTo(x + h, bot + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 18, bot); ctx.lineTo(x - 30, bot + 30); ctx.lineTo(x + 30, bot + 30); ctx.lineTo(x + 18, bot); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x, top); ctx.quadraticCurveTo(x + h, top + nose * 0.55, x + h, top + nose); ctx.lineTo(x + h, bot); ctx.lineTo(x - h, bot); ctx.lineTo(x - h, top + nose);
+  ctx.quadraticCurveTo(x - h, top + nose * 0.55, x, top); ctx.closePath(); ctx.fill(); ctx.stroke();
+  if (tank) {
+    const { y1, y2, level, color } = tank, yl = y2 - (y2 - y1) * Math.max(0, Math.min(1, level));
+    ctx.fillStyle = alpha(color, 0.45); ctx.fillRect(x - h + 2, yl, w - 4, y2 - yl);
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - h, y1); ctx.lineTo(x + h, y1); ctx.stroke();
+    if (level > 0.004 && level < 0.996) { ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - h + 2, yl); ctx.lineTo(x + h - 2, yl); ctx.stroke(); }
+  }
   ctx.restore();
 }
-/* the exhaust streaming from the nozzle at (x, y), len units long */
+/* the exhaust streaming from the engine bell at (x, y), len long */
 function plume(ctx, x, y, len, color) {
   ctx.save(); ctx.fillStyle = alpha(color, 0.3);
-  ctx.beginPath(); ctx.moveTo(x - 20, y); ctx.quadraticCurveTo(x - 11, y + len * 0.6, x, y + len); ctx.quadraticCurveTo(x + 11, y + len * 0.6, x + 20, y);
+  ctx.beginPath(); ctx.moveTo(x - 30, y); ctx.quadraticCurveTo(x - 44, y + len * 0.5, x, y + len); ctx.quadraticCurveTo(x + 44, y + len * 0.5, x + 30, y);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = alpha(color, 0.35);
+  ctx.beginPath(); ctx.moveTo(x - 16, y); ctx.quadraticCurveTo(x - 20, y + len * 0.35, x, y + len * 0.62); ctx.quadraticCurveTo(x + 20, y + len * 0.35, x + 16, y);
   ctx.closePath(); ctx.fill(); ctx.restore();
-}
-/* a bar from x1 to x2 at y, h tall, filled to the fraction f in color */
-function bar(ctx, x1, x2, y, h, f, color) {
-  ctx.save(); ctx.fillStyle = PAL.soft; ctx.fillRect(x1, y, x2 - x1, h);
-  ctx.fillStyle = color; ctx.fillRect(x1, y, Math.max(0, Math.min(1, f)) * (x2 - x1), h);
-  ctx.strokeStyle = PAL.muted; ctx.lineWidth = 2; ctx.strokeRect(x1, y, x2 - x1, h); ctx.restore();
 }
 
 /* =====================================================================
-   FIGURE 8.12: the rocket before and after it ejects a mass of gas, with
-   its free-body diagram. The mass falls while the rocket burns, so the
-   idea has a clock in it: one burn per loop, from liftoff to the moment
-   the fuel is exhausted, with the scrubber. Three quarters of the liftoff
-   mass is fuel, so that the burn has an end.
+   FIGURE 8.12: one burn of the rocket, liftoff to burnout. Section 4.4 has
+   the thrust of gas thrown back in empty space at constant mass; this
+   section adds gravity and the falling mass. The thrust stays, the weight
+   shrinks as the tank empties, and the acceleration climbs to its greatest
+   value at burnout. Opens on the Saturn V of Example 8.8. Three quarters
+   of the liftoff mass is fuel, our choice, so that the burn has an end.
 ===================================================================== */
 (function () {
   const d = sim('sim-rocket', 800);
-  const ve = ctl(d.controls, { label: '\\kve', cls: 'velocity', min: 0.5, max: 2.5, step: 0.05, value: 2.4, unit: '\u00d7 10\u00b3 m/s', dec: 2, onInput: reset, aria: 'exhaust velocity' });
-  const rate = ctl(d.controls, { label: '\\kdm / \\kdt', cls: '', min: 2, max: 20, step: 0.5, value: 14, unit: '\u00d7 10\u00b3 kg/s', dec: 1, onInput: reset, aria: 'rate at which gas is ejected' });
-  const m0 = ctl(d.controls, { label: '\\kmo', cls: 'mass', min: 0.5, max: 4, step: 0.05, value: 2.8, unit: '\u00d7 10\u2076 kg', dec: 2, onInput: reset, aria: 'mass at liftoff' });
-  const FUEL = 0.75;                                    /* the share of the liftoff mass that is fuel in this scene */
+  /* 1.0 to 2.5 × 10³ m/s, the top being the practical limit the text gives for hot gas */
+  const ve = ctl(d.controls, { label: '\\kve', cls: 'velocity', min: 1, max: 2.5, step: 0.05, value: 2.4, unit: '\u00d7 10\u00b3 m/s', dec: 2, onInput: reset, aria: 'exhaust velocity' });
+  const rate = ctl(d.controls, { label: '\\kdm / \\kdt', cls: '', min: 11, max: 20, step: 0.5, value: 14, unit: '\u00d7 10\u00b3 kg/s', dec: 1, onInput: reset, aria: 'rate at which gas is ejected' });
+  const m0 = ctl(d.controls, { label: '\\kmo', cls: 'mass', min: 1.5, max: 3.5, step: 0.05, value: 2.8, unit: '\u00d7 10\u2076 kg', dec: 2, onInput: reset, aria: 'mass at liftoff' });
+  const FUEL = 0.75;
   const V = () => ve.v * 1e3, R = () => rate.v * 1e3, M0 = () => m0.v * 1e6;
   const burn = () => (FUEL * M0()) / R();               /* the time the fuel lasts */
   const mass = (t) => M0() - R() * t;
-  const acc = (t) => (V() * R()) / mass(t) - G;
-  const vel = (t) => V() * Math.log(M0() / mass(t)) - G * t;
-  /* the height reached, integrated in closed form, so the drawing is a function of the time alone */
-  const height = (t) => { const A = mass(t); return (V() / R()) * (R() * t - A * Math.log(M0() / A)) - 0.5 * G * t * t; };
+  const formula = (t) => (V() * R()) / mass(t) - G;     /* what the equation gives, negative while the pad still holds the rocket */
+  /* the rocket leaves the pad when its weight has fallen to the thrust */
+  const tLift = () => Math.max(0, (M0() - (V() * R()) / G) / R());
+  const acc = (t) => (t < tLift() ? 0 : formula(t));
+  const vel = (t) => { const tl = tLift(); return t <= tl ? 0 : V() * Math.log(mass(tl) / mass(t)) - G * (t - tl); };
+  const height = (t) => { const tl = tLift(); if (t <= tl) return 0; const mL = mass(tl), A = mass(t), u = t - tl; return (V() / R()) * (R() * u - A * Math.log(mL / A)) - 0.5 * G * u * u; };
   const cy = cycle(() => burn(), 1.2);
   function reset() { cy.reset(); }
+  /* fixed scales. Forces: 4 units per 10⁶ N on both arrows (5.0 × 10⁷ N of thrust at most, 200
+     units; 3.43 × 10⁷ N of weight at most, 137). The rocket's velocity: 100 units at 3500 m/s,
+     more than any burn here reaches. The pad drops by the true height at the rocket's own scale,
+     486 units for the 111 m of a Saturn V. Graph: 0 to 250 s (the longest burn is
+     0.75 × 3.5 × 10⁶ / 1.1 × 10⁴ = 239 s) by −10 to 50 m/s²; a faster climb leaves the top and
+     is pinned there. */
+  const KF = 4e-6, KV = 100 / 3500, KH = 486 / 111, RX = 300, TOP = 212, BOT = 668, W = 104, NOSE = 96, T1 = 356, T2 = 660;
+  const FX = 600, FY = 452, box = { l: 850, r: 1335, t: 170, b: 650 }, TR = 250, ALO = -10, AHI = 50;
+  let hits = [];
   function draw() {
     const { ctx } = begin(d.c);
-    const T = burn(), tau = cy.now(), done = tau >= T - 1e-9;
-    const m = mass(tau), a = acc(tau), v = vel(tau), p = m * v;
-    /* the free-body arrows are on one scale fixed from the slider maxima, 150 units at 5 × 10⁷ N,
-       which is the fiercest thrust the sliders allow, and the momentum bar is fixed at 2.2 × 10⁹
-       kg·m/s, the most a rocket of this scene can gather. Neither scale moves. */
-    const thrust = V() * R(), weight = m * G, Fmax = 5e7, pMax = 2.2e9;
-    const yTop = Math.max(1e-6, height(T)), prog = Math.max(0, Math.min(1, height(tau) / yTop));
+    const T = burn(), tau = Math.min(cy.now(), T), done = tau >= T - 1e-9, tl = tLift();
+    const m = mass(tau), a = acc(tau), v = vel(tau), hgt = height(tau);
+    const thrust = V() * R(), weight = m * G, onPad = tau < tl || (tl > 0 && tau === 0);
+    const cr = F.ref('rocket'), cg = F.ref('gas'), cf = C('force'), ca = C('acceleration'), cv = C('velocity'), cm = C('mass');
 
-    /* the scene: the rocket and the gas it throws down */
-    const rx = 270, ry = 600 - 340 * prog, S = 1.3;
-    const Lv = 40 + 50 * (V() / 2500);
-    const cr = F.ref('rocket');
-    plume(ctx, rx, ry + 81, 70 + 40 * (R() / 2e4), F.ref('gas'));
-    rocket(ctx, rx, ry, cr, S);
-    arrow(ctx, rx, ry + 100, rx, ry + 100 + Lv, C('velocity'), 5);
-    text(ctx, 'v\u2091 = ' + sciT(V()) + ' m/s', rx - 58, Math.min(ry + 100 + Lv / 2, 656), C('velocity'), { size: 20, weight: 600, align: 'right' });   /* held above the ground line so it never lands on its label at liftoff */
-    line(ctx, 40, 686, 190, 686, PAL.rule, 2, [10, 10]);
-    text(ctx, 'where it lifted off', 40, 708, PAL.muted, { size: 17 });
+    /* the pad, falling away below once the rocket is up */
+    const py = BOT + 34 + hgt * KH;
+    if (py < 800) {
+      line(ctx, 90, py, 510, py, PAL.ink, 3);
+      for (let x = 100; x < 510; x += 28) line(ctx, x, py, x - 14, py + 14, PAL.muted, 2);
+      text(ctx, 'launch pad', 96, py - 16, PAL.muted, { size: 17 });
+    }
+    plume(ctx, RX, BOT + 30, 60 + 40 * (R() / 2e4), cg);
+    rocket(ctx, RX, TOP, BOT, W, NOSE, cr, { y1: T1, y2: T2, level: (m - (1 - FUEL) * M0()) / (FUEL * M0()), color: cg });
+    /* the exhaust velocity, relative to the rocket, and the rocket's own velocity at its nose */
+    const Le = 26 + 34 * (V() / 2500);
+    arrow(ctx, RX, BOT + 38, RX, BOT + 38 + Le, cv, 5);
+    text(ctx, 'v_e = ' + sciT(V()) + ' m/s', RX + 52, BOT + 84, cv, { size: 20, weight: 600 });
+    const Lv = v * KV;
+    if (Lv > 6) arrow(ctx, RX, TOP - 8, RX, TOP - 8 - Lv, cv, 5);
+    text(ctx, 'v = ' + commas(fmt(Math.max(0, v), 0)) + ' m/s', RX + 22, TOP - 30, cv, { size: 20, weight: 600 });
+    /* what is left of the rocket */
+    text(ctx, 'm = ' + sciT(m) + ' kg', 232, 330, cm, { size: 20, weight: 600, align: 'right' });
+    text(ctx, done ? 'no fuel left' : 'fuel left ' + sciT(m - (1 - FUEL) * M0()) + ' kg', 232, 508, PAL.ink, { size: 18, align: 'right' });
+    text(ctx, 'height ' + (hgt < 1000 ? fmt(hgt, 0) + ' m' : fmt(hgt / 1000, 1) + ' km'), 232, 150, PAL.muted, { size: 18, align: 'right' });
 
-    /* the free-body diagram: the thrust that lifts the rocket and the weight that holds it down */
-    const fx = 600, fy = 410, Lt = 40 + 150 * Math.min(1, thrust / Fmax), Lw = 40 + 150 * Math.min(1, weight / Fmax);
-    dot(ctx, fx, fy, cr, true, 10);
-    text(ctx, 'the rocket', fx + 22, fy, cr, { size: 17 });
-    arrow(ctx, fx, fy, fx, fy - Lt, C('force'), 5);
-    text(ctx, 'thrust = ' + sciT(thrust) + ' N', fx, fy - Lt - 24, C('force'), { size: 20, weight: 600, align: 'center' });
-    arrow(ctx, fx, fy, fx, fy + Lw, C('force'), 5);
-    text(ctx, 'weight mg = ' + sciT(weight) + ' N', fx, fy + Lw + 24, C('force'), { size: 20, weight: 600, align: 'center' });
-    text(ctx, 'the two external forces on the rocket', fx, 708, PAL.muted, { size: 17, align: 'center' });
+    /* the free-body diagram: one scale for both forces */
+    const Lt = thrust * KF, Lw = weight * KF;
+    arrow(ctx, FX, FY, FX, FY - Lt, cf, 5);
+    arrow(ctx, FX, FY, FX, FY + Lw, cf, 5);
+    dot(ctx, FX, FY, cr, true, 10);
+    text(ctx, 'thrust ' + sciT(thrust) + ' N', FX, FY - Lt - 24, cf, { size: 20, weight: 600, align: 'center' });
+    text(ctx, 'weight mg = ' + sciT(weight) + ' N', FX, FY + Lw + 26, cf, { size: 20, weight: 600, align: 'center' });
+    if (onPad) text(ctx, 'the pad holds up the rest', FX, FY + Lw + 54, PAL.muted, { size: 17, align: 'center' });
 
-    /* the graph beside the scene: the acceleration climbing as the mass falls */
-    const box = { l: 860, r: 1340, t: 200, b: 500 };
-    /* fixed axes. The slowest burn lasts 0.75 × 4 × 10⁶ / (2 × 10³) = 1500 s and the fiercest
-       engine ends at 390 m/s², but the Saturn V of the example burns for 150 s and finishes at
-       38 m/s², so on ranges that large it would be a mark in the corner. Both are fixed to hold
-       that default flight comfortably instead, 0 to 200 s by −10 to 50 m/s², ticked every 50 s and
-       every 10 m/s². A longer or fiercer burn is clipped at the edge and its acceleration is
-       pinned there. Neither range moves. */
-    const TR = 200, ALO = -10, AHI = 50;
-    const { X, Y } = axes(ctx, box, [0, TR], [ALO, AHI], { xl: 't (s)', yl: 'a (m/s\u00b2)', xc: C('time'), yc: C('acceleration'), nx: 4, ny: 6, fx: (u) => fmt(u, 0), fy: (u) => fmt(u, 0) });
-    const ca = (t) => Math.min(Math.max(acc(t), ALO), AHI);
-    /* the curve leaves the frame where it passes the range rather than running flat along its top */
-    ctx.save(); ctx.beginPath(); ctx.rect(box.l, box.t, box.r - box.l, box.b - box.t); ctx.clip();
-    curve(ctx, acc, 0, Math.min(T, TR), X, Y, alpha(C('acceleration'), 0.35), 5, 90);
-    curve(ctx, acc, 0, Math.min(Math.max(tau, 1e-6), TR), X, Y, C('acceleration'), 5, 90);
+    /* the graph: the acceleration against the time */
+    const ax = axes(ctx, box, [0, TR], [ALO, AHI], { xl: 't (s)', yl: 'a (m/s\u00b2)', xc: C('time'), yc: ca, nx: 5, ny: 6, fx: (u) => fmt(u, 0), fy: (u) => fmt(u, 0) });
+    const { X, Y } = ax;
+    line(ctx, box.l, Y(0), box.r, Y(0), alpha(PAL.ink, 0.35), 2);
+    ctx.save(); ctx.beginPath(); ctx.rect(box.l, box.t - 2, box.r - box.l + 2, box.b - box.t + 2); ctx.clip();
+    if (tl > 0) { F.plot(ctx, ax, formula, alpha(ca, 0.5), { w: 3, x: [0, Math.min(tl, TR)], dash: [10, 10] }); curve(ctx, () => 0, 0, Math.min(tl, TR), X, Y, alpha(ca, 0.35), 5, 2); }
+    curve(ctx, formula, tl, Math.min(T, TR), X, Y, alpha(ca, 0.35), 5, 120);
+    if (tau > 1e-6) { curve(ctx, () => 0, 0, Math.min(tau, tl), X, Y, ca, 5, 2); if (tau > tl) curve(ctx, formula, tl, tau, X, Y, ca, 5, 120); }
     ctx.restore();
-    line(ctx, X(Math.min(tau, TR)), Y(ca(Math.min(tau, TR))), X(Math.min(tau, TR)), box.b, C('acceleration'), 2, [4, 8]);
-    dot(ctx, X(0), Y(ca(0)), C('acceleration'), false, 10);
-    pinned(ctx, box, X, Y, tau, a, C('acceleration'), fmt(a, 1) + ' m/s²');
+    /* liftoff and burnout, the two ends of the climb */
+    dot(ctx, X(tl), Y(acc(tl)), ca, false, 10);
+    const liftLeft = X(tl) + 250 > box.r;   /* no room to the right: above the zero line, clear of the dashed curve below it */
+    text(ctx, tl > 0 ? 'leaves the pad at ' + fmt(tl, 0) + ' s' : fmt(formula(0), 2) + ' m/s\u00b2 at liftoff', X(tl) + (liftLeft ? -16 : 16), Y(0) + (liftLeft ? -22 : 34), ca, { size: 19, weight: 600, align: liftLeft ? 'right' : 'left' });
+    const aT = formula(T), sEnd = fmt(aT, 1) + ' m/s\u00b2 at burnout';
+    if (aT <= AHI) {
+      dot(ctx, X(T), Y(aT), ca, done, 10);
+      const wEnd = measure(ctx, sEnd, { size: 19, weight: 600 }), right = X(T) + 18 + wEnd < 1392;
+      text(ctx, sEnd, X(T) + (right ? 18 : -18), Y(aT) - (right ? 0 : 32), ca, { size: 19, weight: 600, align: right ? 'left' : 'right' });
+    } else text(ctx, sEnd, box.r - 8, box.t + 20, ca, { size: 19, weight: 600, align: 'right' });
+    if (!done || aT > AHI) {
+      pinned(ctx, box, X, Y, tau, a, ca, '');
+    }
 
-    /* what is left of the rocket, and the momentum it has gathered */
-    bar(ctx, 860, 1340, 600, 34, m / M0(), alpha(C('mass'), 0.3));
-    line(ctx, 860 + (1 - FUEL) * 480, 596, 860 + (1 - FUEL) * 480, 638, PAL.muted, 3);
-    text(ctx, 'mass now m = ' + sciT(m) + ' kg', 860, 578, C('mass'), { size: 20, weight: 600 });
-    text(ctx, 'm\u1d63, what is left at burnout', 860 + (1 - FUEL) * 480, 658, PAL.muted, { size: 17, align: 'center' });
-    bar(ctx, 860, 1340, 722, 34, p / pMax, alpha(C('momentum'), 0.55));
-    text(ctx, 'momentum p = mv = ' + sciT(p) + ' kg\u00b7m/s', 860, 700, C('momentum'), { size: 20, weight: 600 });
-
-    topline(ctx, acc(0) <= 0 && tau < 1e-9 ? 'The thrust of ' + sciT(thrust) + ' N is less than the weight of ' + sciT(weight) + ' N, so the rocket stays on the pad.'
-      : tau < 1e-9 ? 'The rocket lifts off at ' + fmt(acc(0), 2) + ' m/s\u00b2, a thrust of ' + sciT(thrust) + ' N against a weight of ' + sciT(weight) + ' N.'
-      : done ? 'The fuel is exhausted after ' + fmt(T, 0) + ' s, and the acceleration has reached its greatest value, ' + fmt(a, 1) + ' m/s\u00b2.'
-      : 'After ' + fmt(tau, 0) + ' s, ' + sciT(m) + ' kg is left of the rocket, so the same thrust now gives it ' + fmt(a, 1) + ' m/s\u00b2.');
-    readout(d.readout, `\\ka = \\frac{\\kve}{\\km}\\;\\frac{\\kdm}{\\kdt} - \\kg = \\frac{${sciX(V())}\\ \\text{m/s}}{${sciX(m)}\\ \\text{kg}}(${sciX(R())}\\ \\text{kg/s}) - 9.80\\ \\text{m/s}^2 = ${fmt(a, 2)}\\ \\text{m/s}^2`,
-      `The thrust is $\\kFthrust = \\kve\\,\\kdm/\\kdt = ${sciX(thrust)}\\ \\text{N}$ all through the burn.`);
+    topline(ctx, tau < 1e-9 && tl > 0 ? 'The thrust is less than the weight, so the rocket sits on the pad and burns fuel until it is light enough to lift.'
+      : tau < 1e-9 ? 'At liftoff the thrust is only a little more than the weight, and the rocket starts up at $\\ka = ' + fmt(a, 2) + '\\ \\text{m/s}^2$.'
+      : tau < tl ? 'After $\\kt = ' + fmt(tau, 0) + '\\ \\text{s}$ the rocket is still too heavy for its thrust and has not left the pad.'
+      : done ? 'The fuel runs out after $\\kt = ' + fmt(T, 0) + '\\ \\text{s}$, with the rocket at its lightest and its acceleration greatest, $' + fmt(a, 1) + '\\ \\text{m/s}^2$.'
+      : 'After $\\kt = ' + fmt(tau, 0) + '\\ \\text{s}$ the same thrust pushes a lighter rocket, and its acceleration is $' + fmt(a, 1) + '\\ \\text{m/s}^2$.');
+    hits = [{ x: RX, y: 290, r: 60, name: 'the rocket' }, { x: RX, y: (T1 + T2) / 2, r: 80, name: 'the fuel tank, three quarters of the liftoff mass when full' }, { x: RX, y: BOT + 70, r: 44, name: 'the hot gas the rocket ejects' },
+      { x: FX, y: FY, r: 40, name: 'free-body diagram of the rocket, both forces to one scale' }, { x: 300, y: py, r: 30, name: 'the launch pad' }];
+    tex(d.readout, `\\ka = \\frac{\\kve}{\\km}\\;\\frac{\\kdm}{\\kdt} - \\kg = \\frac{${sciX(V())}\\ \\text{m/s}}{${sciX(m)}\\ \\text{kg}}(${sciX(R())}\\ \\text{kg/s}) - 9.80\\ \\text{m/s}^2 = ${fmt(formula(tau), 2)}\\ \\text{m/s}^2`
+      + ` \\\\ \\kFthrust = \\kve\\,\\frac{\\kdm}{\\kdt} = (${sciX(V())}\\ \\text{m/s})(${sciX(R())}\\ \\text{kg/s}) = ${sciX(thrust)}\\ \\text{N}`);
   }
+  hover(d.stage, () => hits);
   register(d.fig, { update: (dt) => cy.step(dt, () => burn() / 5), draw });
 })();
 
 /* =====================================================================
    SIM: the final velocity of a one-stage rocket and its mass ratio. The
-   equation is what a whole burn comes to, so the picture answers its
-   sliders and has no time in it: a still figure with no transport.
+   body's length stands for the liftoff mass, and the band at its top is
+   what is left at burnout, to scale; the curve beside it is the logarithm
+   that makes that band so thin. Opens on the text's escape from Earth:
+   2.5 × 10³ m/s and a ratio of 88. A whole burn's result, so no clock.
 ===================================================================== */
 (function () {
-  const d = sim('sim-mass-ratio', 640);
-  const ve = ctl(d.controls, { label: '\\kve', cls: 'velocity', min: 0.5, max: 5, step: 0.1, value: 2.5, unit: '\u00d7 10\u00b3 m/s', dec: 1, aria: 'exhaust velocity' });
-  const ratio = ctl(d.controls, { label: 'm_0 / m_{\\text{r}}', cls: '', min: 1, max: 200, step: 1, value: 88, unit: '', dec: 0, aria: 'mass ratio',
+  const d = sim('sim-mass-ratio', 660);
+  const ve = ctl(d.controls, { label: '\\kve', cls: 'velocity', min: 1, max: 4.5, step: 0.1, value: 2.5, unit: '\u00d7 10\u00b3 m/s', dec: 1, aria: 'exhaust velocity',
+    detents: [{ v: 2.5, label: 'hot-gas limit' }] });
+  const ratio = ctl(d.controls, { label: '\\kmo / \\kmr', cls: '', min: 1, max: 200, step: 1, value: 88, unit: '', dec: 0, aria: 'mass ratio',
     specials: [{ at: () => Math.exp(11.2 / ve.v), label: 'escape velocity' }] });
-  const ESCAPE = 11.2e3;
+  const ESCAPE = 11.2;                                   /* × 10³ m/s, the text's value */
+  /* fixed axes: 4.5 ln 200 = 23.8, so 0 to 200 by 0 to 25 × 10³ m/s, ticked every 5 */
+  const box = { l: 700, r: 1330, t: 170, b: 540 }, RX = 210, TOP = 112, BOT = 560, W = 130, NOSE = 78, B1 = TOP + NOSE;
+  let hits = [];
   function draw() {
     const { ctx } = begin(d.c);
-    const V = ve.v * 1e3, Rm = ratio.v, v = V * Math.log(Rm), left = 100 / Rm;
+    const Rm = ratio.v, v = ve.v * Math.log(Rm), left = 100 / Rm, cr = F.ref('escape-rocket'), cv = C('velocity');
 
-    /* the rocket, with its tanks drawn as the share of the liftoff mass that is fuel */
-    const rx = 340, top = 160, bot = 540, w = 92;
-    const keep = Math.max(7, (bot - top) / Rm);               /* what is left at burnout, never thinner than a drawn line */
-    const cr = F.ref('escape-rocket');
-    ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = cr; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(rx, top - 66); ctx.lineTo(rx + w / 2, top); ctx.lineTo(rx + w / 2, bot); ctx.lineTo(rx - w / 2, bot); ctx.lineTo(rx - w / 2, top); ctx.closePath();
-    ctx.fill(); ctx.stroke(); ctx.restore();
-    ctx.save(); ctx.fillStyle = alpha(cr, 0.22); ctx.fillRect(rx - w / 2 + 2, top + keep, w - 4, bot - top - keep); ctx.restore();
-    line(ctx, rx - w / 2, top + keep, rx + w / 2, top + keep, cr, 3);
-    vbracket(ctx, rx + w / 2 + 40, top + keep, bot, PAL.ink, 'fuel, ' + fmt(100 - left, 1) + '% of m\u2080', 1);
-    arrow(ctx, rx - w / 2 - 120, top + keep / 2, rx - w / 2 - 10, top + keep / 2, PAL.ink, 4);
-    text(ctx, 'm\u1d63, ' + fmt(left, 2) + '%', rx - w / 2 - 128, top + keep / 2, PAL.ink, { size: 20, weight: 600, align: 'right' });
+    /* the rocket: the body from B1 to BOT is the liftoff mass, the band at its top what is left */
+    const keep = (BOT - B1) / Rm;
+    rocket(ctx, RX, TOP, BOT, W, NOSE, cr, null);
+    ctx.save(); ctx.fillStyle = alpha(PAL.muted, 0.28); ctx.fillRect(RX - W / 2 + 2, B1 + keep, W - 4, BOT - B1 - keep - 2);
+    ctx.fillStyle = cr; ctx.fillRect(RX - W / 2, B1, W, Math.max(2, keep)); ctx.restore();
+    if (Rm > 1) vbracket(ctx, RX + W / 2 + 26, B1 + keep, BOT, PAL.ink, 'fuel, ' + fmt(100 - left, 1) + '%', 1);
+    const ly = B1 + Math.min(keep / 2, 150);
+    line(ctx, RX + W / 2 + 8, ly, RX + W / 2 + 62, ly - 50, alpha(PAL.ink, 0.4), 2);
+    text(ctx, 'left at burnout', RX + W / 2 + 70, ly - 64, cr, { size: 20, weight: 600 });
+    text(ctx, 'm_r = m_0/' + fmt(Rm, 0) + ' = ' + fmt(left, 1) + '%', RX + W / 2 + 70, ly - 38, cr, { size: 20, weight: 600 });
+    text(ctx, 'whole body: liftoff mass m_0', RX, BOT + 62, PAL.muted, { size: 17, align: 'center' });
 
-    /* the graph: the velocity against the mass ratio, flattening as the logarithm does */
-    const box = { l: 830, r: 1330, t: 170, b: 490 };
-    /* fixed axes: the fastest exhaust the slider allows, 5 × 10³ m/s, reaches
-       5000 ln 200 = 26,500 m/s at the far end of the mass-ratio axis, so the graph is always
-       1 to 200 by 0 to 30,000 m/s, ticked every 6000, and never rescales */
-    const VR = 30000;
-    const { X, Y } = axes(ctx, box, [0, 200], [0, VR], { xl: 'mass ratio m\u2080 / m\u1d63', yl: 'v (m/s)', xc: PAL.ink, yc: C('velocity'), nx: 4, ny: 5, fx: (u) => fmt(u, 0), fy: (u) => commas(fmt(u, 0)) });
-    curve(ctx, (r) => V * Math.log(r), 1, 200, X, Y, C('velocity'), 5, 120);
-    line(ctx, X(Rm), Y(Math.min(v, VR)), X(Rm), box.b, C('velocity'), 2, [4, 8]);
-    if (ESCAPE <= VR) {
-      line(ctx, box.l, Y(ESCAPE), box.r, Y(ESCAPE), PAL.muted, 3, [10, 10]);
-      /* named in a key above the frame, where neither the curve nor the drop line runs */
-      line(ctx, box.l + 140, box.t - 34, box.l + 190, box.t - 34, PAL.muted, 3, [10, 10]);
-      text(ctx, 'escape velocity, 11.2 \u00d7 10\u00b3 m/s', box.l + 204, box.t - 34, PAL.muted, { size: 17 });
+    /* the graph: the final velocity against the mass ratio */
+    const ax = axes(ctx, box, [0, 200], [0, 25], { xl: 'mass ratio m_0 / m_r', yl: 'v (10\u00b3 m/s)', xc: PAL.ink, yc: cv, nx: 4, ny: 5, fx: (u) => fmt(u, 0), fy: (u) => fmt(u, 0) });
+    const { X, Y } = ax;
+    line(ctx, box.l, Y(ESCAPE), box.r, Y(ESCAPE), PAL.muted, 3, [10, 10]);
+    legend(ctx, ax, [{ s: 'escape velocity, 11.2 \u00d7 10\u00b3 m/s', color: PAL.muted, w: 3, dash: [10, 10] }], { corner: 'above' });
+    curve(ctx, (r) => ve.v * Math.log(r), 1, 200, X, Y, cv, 5, 200);
+    /* the ratio the text says drag and gravity demand, at its own exhaust velocity */
+    if (Math.abs(ve.v - 2.5) < 0.01) {
+      dot(ctx, X(180), Y(2.5 * Math.log(180)), cv, false, 8);
+      text(ctx, 'm_0/180, what drag and gravity demand', X(180) + 6, Y(2.5 * Math.log(180)) - 30, PAL.ink, { size: 17, align: 'right', bg: PAL.panel });
     }
-    pinned(ctx, box, X, Y, Rm, v, C('velocity'), commas(fmt(v, 0)) + ' m/s');
+    line(ctx, X(Rm), Y(v), X(Rm), box.b, cv, 2, [4, 8]);
+    dot(ctx, X(Rm), Y(v), cv, true, 9);
+    const lx = X(Rm) + 190 > box.r;
+    text(ctx, fmt(v, 1) + ' \u00d7 10\u00b3 m/s', X(Rm) + (lx ? -14 : 14), Y(v) + 28, cv, { size: 19, weight: 600, align: lx ? 'right' : 'left', bg: PAL.panel });
 
-    topline(ctx, 'An exhaust velocity of ' + sciT(V) + ' m/s and a mass ratio of ' + fmt(Rm, 0) + ' give a final velocity of ' + sciT(v) + ' m/s.');
-    readout(d.readout, `\\kv = \\kve\\;\\text{ln}\\;\\frac{\\kmo}{\\kmr} = (${sciX(V)}\\ \\text{m/s})\\,\\text{ln}\\;${fmt(Rm, 0)} = ${sciX(v)}\\ \\text{m/s}`,
-      'Payload, engines and tanks together are the ' + fmt(left, 2) + ' percent of the liftoff mass left when the fuel is burnt.');
+    topline(ctx, Rm <= 1 ? 'With no fuel the rocket gains no velocity.'
+      : 'A rocket that is ' + fmt(100 - left, 1) + '% fuel at liftoff ' + (v >= ESCAPE - 0.05 ? 'reaches' : 'gains only') + ' $\\kv = ' + fmt(v, 1) + ' \\times 10^3\\ \\text{m/s}$' + (v >= ESCAPE - 0.05 ? ', enough to escape Earth.' : '.'));
+    hits = [{ x: RX, y: (B1 + BOT) / 2, r: 110, name: 'the rocket: the length of its body stands for its liftoff mass' }, { x: X(Rm), y: Y(v), r: 24, name: 'final velocity at this mass ratio' }];
+    tex(d.readout, `\\kv = \\kve\\;\\text{ln}\\;\\frac{\\kmo}{\\kmr} = (${fmt(ve.v, 1)}\\times10^{3}\\ \\text{m/s})\\,\\text{ln}\\;${fmt(Rm, 0)} = ${fmt(v, 1)}\\times10^{3}\\ \\text{m/s}`);
   }
+  hover(d.stage, () => hits);
   register(d.fig, { update: () => {}, draw });
 })();
 

@@ -74,73 +74,77 @@ where the text uses it.
 id · replaces · concepts · what moves · sliders · headline · graph · 3D
 
 1. `sim-impulse` · new, a Sim · impulse, change-in-momentum,
-   extending-collision-time, average-force-from-impulse · **moves**: a
-   passenger of mass $m$ rides at $\kv$ into a padded barrier and is
-   brought to rest over the contact time $\kdt$; the momentum arrow
-   shrinks to nothing while the force the padding exerts is drawn
-   backward at a constant length, and the contact is drawn in slow
-   motion, since it lasts only a few hundredths of a second. The idea has
-   a time in it — the passenger travels and then stops — so it runs a
-   finite loop and gets the scrubber · mass $m$ (40 to 120 kg, default
-   75.0, ink), speed $\kv$ (5 to 30 m/s, default 20.0, velocity), contact
-   time $\kdt$ (0.02 to 0.50 s, default 0.10, time) · "After 0.020 s of
-   contact, 750 kg·m/s is left and the padding pushes back with 15,000 N." ·
-   the momentum arrow and the force arrow are on scales fixed from the
-   slider maxima, 320 units at 3,600 kg·m/s and 250 units at 180,000 N, so
-   neither is ever capped · graph below: the
-   force against the contact time, the hyperbola $\kFnet = \kdp/\kdt$,
-   with the current stop marked and the rectangle of area $\kdp$ under it
-   shaded · no. Readout: $\kFnet = \kdp/\kdt$ with the numbers; small
-   line on the momentum change being the same however long the stop
-   takes. Draws momentum, force, velocity, time.
-2. `sim-billiard` · new, a Sim · change-in-momentum, impulse · **moves**:
-   a billiard ball of mass $m$ comes in at $\theta$ from the perpendicular
-   at speed $\ku$, strikes the rigid wall and leaves at the same angle
-   and the same speed; the momentum before and after are drawn as arrows
-   from the point of contact, the change in momentum is drawn between
-   their tips and carried to the wall along the perpendicular, and the
-   force on the wall is drawn the other way by Newton's third law. The
-   ball travels, so the figure runs a finite loop and gets the scrubber ·
-   angle from the perpendicular $\theta$ (0º to 60º, default 30, ink),
-   speed $\ku$ (1.0 to 10.0 m/s, default 5.0, velocity), mass $m$ (0.10 to
-   0.30 kg, default 0.16, ink) · "The speed is the same on the way out, and
-   the impulse the wall gives the ball is 1.39 kg·m/s." The impulse on the
-   ball points away from the wall, which is the way its arrow is drawn, and
-   the force on the wall is drawn the other way. Every momentum arrow is on
-   one fixed scale, 83 units per kg·m/s, which holds the largest the sliders
-   can make without capping it · none: the scene is the
-   picture · no. Readout: $\Delta p_x = -2m\ku\cos\theta$ with the
-   numbers; small line on the ratio to the head-on strike,
-   $1/\cos\theta$, which is the book's 1.155 at 30º. Draws momentum,
-   velocity, force. The book draws no figure for this example and tells
-   the reader to sketch one, which is the reason the figure is here.
+   extending-collision-time, average-force-from-impulse · value add: the
+   comparison the note makes in words (airbag or no airbag, same momentum
+   change, less force) seen side by side · arrows: kinematic, the momentum
+   each passenger still has and the push of each surface · **moves**: two
+   75-kg passengers close on a dashboard and on an airbag at $\kv$ and are
+   brought to rest, the dashboard in a fixed 0.004 s and the airbag in
+   $\kdt$; a close-up in slow motion on one scale (150 units to the metre,
+   60 s of the drawing to the second), so the give of each surface,
+   $v\Delta t/2$, and the two contact times are in proportion · speed $\kv$
+   (10 to 30 m/s, default 20, velocity), the airbag's time $\kdt$ (0.005 to
+   0.040 s, default 0.020, time); the mass is fixed at 75 kg, since it only
+   scales both stops alike · "The airbag takes 5 times as long to stop the
+   passenger, so its force is 5 times smaller." · graph below: force against
+   time, each stop a rectangle outlined in its surface's colour, both of
+   area $\kdp$, with the running time as a cursor · 2D. Readout: one line
+   of $\kFnet = \kdp/\kdt$ with its numbers for each surface. Arrows on
+   fixed scales: 200 units at 2,250 kg·m/s and 300 units at 600,000 N.
+   Draws momentum, force, velocity, time. The speed and mass on load are
+   those of problem 7; its compressions are not used, so the figure does
+   not print the problem's answers.
+2. `sim-billiard` · new, a Sim · change-in-momentum, impulse · value add:
+   the sketch Example 8.3 asks the reader to make, for both balls at once,
+   so the two impulses can be compared by eye · arrows: kinematic, the
+   momentum before and after and the change between them · **moves**: ball
+   1 strikes the wall along the perpendicular and ball 2 at $\theta$ from
+   it, both at $\ku$, and each leaves at the same speed and angle; one loop
+   in and out with the scrubber · angle of ball 2 $\theta$ (0° to 60°,
+   default 30, angle), speed $\ku$ (1.0 to 5.0 m/s, default 4.0,
+   velocity); the mass is fixed at 0.16 kg · "The wall gives ball 1 1.155
+   times the impulse it gives ball 2, at any speed." · none: on the right
+   each ball's two momenta are drawn from one tail with the change under
+   their heads, ball 1's change carried down as two dashed guides beside
+   ball 2's · 2D. Readout: $\Delta p_x = -2mu$ and
+   $\Delta p_x = -2mu\cos\theta$, one line each with the numbers. Every
+   momentum arrow on one scale, 300 units per kg·m/s. Draws momentum,
+   velocity, force, mass, angle.
+   works: parts: a rigid wall (hatched, its face on the left); ball 1 on
+   the perpendicular; ball 2 on a path at θ to the perpendicular, in and
+   out; momentum arrows beside each leg; the force on the wall at each
+   point of contact, into the wall · flow: both balls reach the wall at
+   the same instant and leave at the same speed · must hold: both balls
+   move at the same speed on the drawing; the angle out equals the angle
+   in; both Δp arrows point straight away from the wall; Δp₂ = Δp₁ cos θ
+   to scale; the force on the wall points into it for both balls; at 30°
+   the ratio reads the book's 1.155 · read off the image: the book prints
+   no image; the numbers are the example's 30° and 2/√3 = 1.155.
 3. `sim-effective-force` · replaces Figure 8.2 (the actual and the
-   effective force on a bouncing ball) · effective-force, impulse ·
-   **still**: the idea is an area against another area and no clock runs
-   in it, so the figure answers its sliders and carries no transport
-   (rule 14, and the chapter's config says the same) · peak force
-   $\kFeff$... the peak of the actual force $F$ (200 to 2,000 N, default
-   1,000, force), the length of the contact $\kdt$ (0.02 to 0.30 s,
-   default 0.10, time), the shape of the bump (1.0 to 6.0, default 1.6,
-   ink, since it is a dimensionless exponent) · "The ball pushes with up to
-   1,000 N, and a steady 553 N over the same 0.100 s would give the same
-   impulse." · the graph is the
-   figure: force against time, the bell-shaped actual force with the
-   area under it shaded, and the rectangle of the effective force over
-   the same interval shaded to the same area · no. Readout:
-   $\kdp = \kFeff\kdt$ with the numbers; small line saying the two areas
-   are equal and both are the impulse. Draws force, time, momentum, since
-   the shaded area is an impulse and is shaded as one (rule 7).
-4. `fig-bounce` · a figure that serves exercises, copied faithfully,
-   labelled Figure with no number since the book gives it none ·
-   effective-force · **still** · none · none · the graph is the figure: a
-   force of 15 N standing from 0.080 s to 0.24 s and nothing outside it ·
-   no. Draws force, time.
-5. `fig-collision` · a figure that serves exercises, copied faithfully,
-   labelled Figure with no number · effective-force · **still** · none ·
-   none · the graph is the figure: the force rising from zero to 15 N by
-   0.080 s, standing there until 0.24 s and falling back to zero by
-   0.32 s · no. Draws force, time.
+   effective force on a bouncing ball) · effective-force, impulse · value
+   add: the reader finds the effective force, sliding a steady force until
+   the part of the bump above it equals the gaps under it, which the still
+   image only asserts · arrows: none · **still**: one area against another,
+   no clock (rule 14) · peak of the actual force (100 to 400 N, default
+   300, force), the length of the contact $\kdt$ (0.010 to 0.040 s, default
+   0.030, time), the steady force (20 to 400 N, default 150, force, with
+   the effective force marked on its track) · "A steady 150 N over the same
+   0.030 s gives the ball the same impulse, 4.50 kg·m/s." · the graph is
+   the figure · 2D. Readout: $\kdp = \kFeff\kdt$ with the numbers when the
+   steady force is the effective one, and $F\Delta t$ set against $\kdp$
+   when it is not. Draws force, time, momentum.
+   works: read off the image: axes F against t with no numbers; a smooth
+   bump F_actual that leaves the axis at t₁ and returns to it at t₂ with
+   flat feet (drawn here as F_peak sin², whose mean is half its peak); a
+   dashed level F_eff below the peak; the rectangle under F_eff from t₁ to
+   t₂; the part of the bump above F_eff and the corners of the rectangle
+   outside the bump shaded apart, which is the image's own argument and
+   the one the figure opens on. The alt text names none of the shading.
+   must hold: at load the steady force is F_eff and the two areas in the
+   key are equal; the solid area minus the hatched area equals
+   Δp − F Δt at every setting; t₁ and t₂ stand under the ends of the bump.
+4. `fig-bounce` · the book's image, kept · effective-force · still.
+5. `fig-collision` · the book's image, kept · effective-force · still.
 
 Photographs: the section prints none, so there is none to keep or drop.
 The book's one numbered figure, 8.2, is a sketch of a graph and is
@@ -268,3 +272,5 @@ Figure pass, 2026-09-15 (Claude Fable 5.1). `sim-impulse`: the stick passenger i
 ## Derivations
 
 - Example 8.3, the impulses on two billiard balls · score 2 · not built: a worked example resolving momenta into components, every line printed
+
+Figure pass, 2026-11-30 (Claude Fable 5.2). `sim-impulse` rebuilt: one passenger and a hyperbola became two stops side by side, the dashboard and an airbag, to scale in slow motion, with the two force-time rectangles of equal area under them; the force arrow of the old figure was not to scale. `sim-billiard` rebuilt on the book's example: both balls, the two changes in momentum drawn one under the other. `sim-effective-force` rebuilt: the reader sets the steady force and the surplus and the gaps are shaded apart as the book's image shades them. `fig-bounce` and `fig-collision` reverted to the book's images: the redraws were plain copies and had lost the dashed drops and the axis labels (0.080 s, 0.24 s, 0.32 s, 15 N) the items are read from.

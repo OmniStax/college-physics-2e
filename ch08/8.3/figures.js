@@ -38,12 +38,12 @@ function outline(ctx, l, t, r, b, color) {
    per pass, slowed while the bumpers touch, and takes the scrubber.
 ===================================================================== */
 (function () {
-  const d = sim('sim-collision', 800);
-  const M2 = 1000, DT = 0.20, TC = 1.0, T = 2.4, LCAR = 4.5;
+  const d = sim('sim-collision', 860);
+  const M2 = 1000, DT = 0.20, TC = 0.8, T = 1.8, LCAR = 4.5;
   const m1 = ctl(d.controls, { label: '\\kmone', cls: 'mass', min: 600, max: 2000, step: 50, value: 1500, unit: 'kg', dec: 0, onInput: reset, aria: 'mass of the trailing car' });
   const v1 = ctl(d.controls, { label: '\\kvone', cls: 'velocity', min: 6, max: 18, step: 0.5, value: 15, unit: 'm/s', dec: 1, onInput: reset, aria: 'velocity of the trailing car' });
   const v2 = ctl(d.controls, { label: '\\kvtwo', cls: 'velocity', min: 2, max: 12, step: 0.5, value: 8, unit: 'm/s', dec: 1, onInput: reset, aria: 'velocity of the lead car' });
-  const bo = ctl(d.controls, { label: 'c', cls: '', min: 0, max: 1, step: 0.05, value: 0.5, unit: '', dec: 2, detents: [{ v: 0, label: '0' }, { v: 1, label: '1' }], snap: true, onInput: reset, aria: 'the speed the bumpers part at divided by the speed they met at' });
+  const bo = ctl(d.controls, { label: 'c', cls: '', min: 0, max: 1, step: 0.05, value: 0.25, unit: '', dec: 2, detents: [{ v: 0, label: '0' }, { v: 1, label: '1' }], snap: true, onInput: reset, aria: 'the speed the bumpers part at divided by the speed they met at' });
   const cy = cycle(() => T, 1.2);
   function reset() { cy.reset(); }
   function model() {
@@ -69,31 +69,31 @@ function outline(ctx, l, t, r, b, color) {
     const { ctx } = begin(d.c);
     const f = model(), tau = cy.now(), touching = f.hits && tau > f.tc && tau < f.tc + DT, after = f.hits && tau >= f.tc + DT;
     const cm = C('momentum'), c1 = F.ref('car-1'), c2 = F.ref('car-2');
-    /* one fixed scale, 34 units to the meter, so a car is 153 units long whatever the sliders say. The
+    /* one fixed scale, 48 units to the meter, so a car is 216 units long whatever the sliders say. The
        picture rides with the center of mass of the pair, which keeps one velocity through the bump,
-       and the road's marks slide under the cars. The widest pair the sliders make, 16 m/s apart for a
-       second before the bump and 1.2 s after it, stays on the canvas. */
-    const SC = 34, xcm = (f.M1 * f.x1(tau) + M2 * f.x2(tau)) / (f.M1 + M2);
+       and the road's marks slide under the cars. The widest pair the sliders make, 16 m/s apart for
+       0.8 s before the bump and after it, stays on the canvas. */
+    const SC = 48, xcm = (f.M1 * f.x1(tau) + M2 * f.x2(tau)) / (f.M1 + M2);
     const X = (m) => 700 + (m - xcm) * SC, s = (LCAR * SC) / 82;
     const yCar = 262, yG = yCar + 16 * s, yTop = yCar - 24 * s;
     /* the road: a band under the wheels whose dashes and meter marks move with the ground */
     ctx.save(); ctx.fillStyle = PAL.soft; ctx.fillRect(0, yG, 1400, 30); ctx.restore();
     line(ctx, 0, yG, 1400, yG, PAL.muted, 2);
-    const m0 = Math.floor((xcm - 21) / 5) * 5;
-    for (let m = m0; m <= xcm + 21; m += 5) line(ctx, X(m) - 34, yG + 15, X(m) + 34, yG + 15, PAL.panel, 3);
-    scale(ctx, X, Math.ceil((xcm - 19.5) / 10) * 10, Math.floor((xcm + 19.5) / 10) * 10, 10, yG + 44, 'm', 1);
+    const m0 = Math.floor((xcm - 16) / 5) * 5;
+    for (let m = m0; m <= xcm + 16; m += 5) line(ctx, X(m) - 48, yG + 15, X(m) + 48, yG + 15, PAL.panel, 4);
+    scale(ctx, X, Math.ceil((xcm - 13.5) / 5) * 5, Math.floor((xcm + 13.5) / 5) * 5, 5, yG + 44, 'm', 1);
     const px1 = X(f.x1(tau)), px2 = X(f.x2(tau));
     /* the system of interest, as the book outlines it: both cars and nothing else */
-    outline(ctx, px1 - 150, 104, px2 + 196, yG + 10, PAL.muted);
-    text(ctx, 'system of interest: net F = 0', (px1 + px2) / 2 + 23, 104, PAL.muted, { size: 18, align: 'center', bg: PAL.panel });
+    outline(ctx, Math.max(14, px1 - 150), 106, Math.min(1386, px2 + 150), yG + 10, PAL.muted);
+    text(ctx, 'system of interest: net F = 0', (px1 + px2) / 2, 106, PAL.muted, { size: 18, align: 'center', bg: PAL.panel });
     car(ctx, px1, yCar, c1, s); car(ctx, px2, yCar, c2, s);
     /* each car's mass and velocity above it, car 1's set to the left and car 2's to the right so they
        stay apart when the bumpers meet; velocities on one scale, 5 units to the m/s */
     const LV = 5, yV = yTop - 44, named = tau < f.tc + DT ? ['v₁', 'v₂'] : ['v′₁', 'v′₂'];
-    [[px1, f.V1(tau), named[0], 'm₁ = ' + whole(f.M1) + ' kg', 'right', 44], [px2, f.V2(tau), named[1], 'm₂ = 1,000 kg', 'left', -44]].forEach(([x, v, nm, ms, al, dx]) => {
+    [[px1, f.V1(tau), named[0], 'm₁ = ' + whole(f.M1) + ' kg', 'right', 60], [px2, f.V2(tau), named[1], 'm₂ = 1,000 kg', 'left', -60]].forEach(([x, v, nm, ms, al, dx]) => {
       arrow(ctx, x, yV, x + v * LV, yV, C('velocity'), 4);
-      text(ctx, nm + ' = ' + fmt(v, 1) + ' m/s', x + dx, yV - 26, C('velocity'), { size: 19, weight: 600, align: al });
-      text(ctx, ms, x + dx, yV - 52, C('mass'), { size: 19, align: al });
+      text(ctx, nm + ' = ' + fmt(v, 1) + ' m/s', x + dx, yV - 24, C('velocity'), { size: 19, weight: 600, align: al });
+      text(ctx, ms, x, yCar - 4 * s, C('mass'), { size: 18, weight: 600, align: 'center', bg: PAL.panel });
     });
     /* while the bumpers press, the two forces are drawn from the point of contact, equal and opposite,
        250 units at 100,000 N */
@@ -106,24 +106,25 @@ function outline(ctx, l, t, r, b, color) {
     /* the two momenta laid end to end on one scale fixed from the slider maxima, 880 units at
        50,000 kg·m/s (the largest total is 2000 × 18 + 1000 × 12 = 48,000). The join moves; the far
        end does not. */
-    const x0 = 250, yB = 452, hB = 40, BS = 880 / 50000, P1 = f.p1(tau), P2 = f.p2(tau);
+    const x0 = 250, yB = 478, hB = 40, BS = 880 / 50000, P1 = f.p1(tau), P2 = f.p2(tau);
     const xa = x0 + BS * P1, xb = x0 + BS * f.ptot;
     ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = cm;
     ctx.fillStyle = alpha(cm, 0.5); ctx.fillRect(x0, yB - hB / 2, xa - x0, hB);
     ctx.fillStyle = alpha(cm, 0.16); ctx.fillRect(xa, yB - hB / 2, xb - xa, hB);
     ctx.strokeRect(x0, yB - hB / 2, xb - x0, hB); ctx.restore();
     line(ctx, xa, yB - hB / 2 - 8, xa, yB + hB / 2 + 8, cm, 4);
-    F.rich(ctx, [['car 1  ', c1], ['p₁ = ' + whole(P1), cm]], x0 - 14, yB, { size: 19, weight: 600, align: 'right' });
-    F.rich(ctx, [['p₂ = ' + whole(f.ptot - Math.round(P1)), cm], ['  car 2', c2]], xb + 14, yB, { size: 19, weight: 600 });
-    hbracket(ctx, x0, xb, yB + hB / 2 + 22, cm, 'p₁ + p₂ = ' + whole(f.ptot) + ' kg·m/s', { side: 'below', size: 20 });
+    line(ctx, x0, yB + hB / 2 + 6, xa, yB + hB / 2 + 6, c1, 5); line(ctx, xa, yB + hB / 2 + 6, xb, yB + hB / 2 + 6, c2, 5);
+    text(ctx, 'p₁ = ' + whole(P1) + ' kg·m/s', x0 - 14, yB, cm, { size: 19, weight: 600, align: 'right' });
+    text(ctx, 'p₂ = ' + whole(f.ptot - Math.round(P1)) + ' kg·m/s', xb + 14, yB, cm, { size: 19, weight: 600 });
+    hbracket(ctx, x0, xb, yB + hB / 2 + 28, cm, 'p₁ + p₂ = ' + whole(f.ptot) + ' kg·m/s', { side: 'below', size: 20 });
     if (f.hits && tau > f.tc) {
       const xo = x0 + BS * f.P1, moved = f.P1 - Math.round(P1);
       line(ctx, xo, yB - hB / 2 - 8, xo, yB + hB / 2 + 8, PAL.muted, 2, [5, 5]);
       if (xo - xa > 3) hbracket(ctx, xa, xo, yB - hB / 2 - 18, cm, whole(moved) + ' kg·m/s has passed from car 1 to car 2', { side: 'above', size: 19 });
     }
-    /* the graph: fixed at 0 to 2.4 s, the length of every pass, by 0 to 50,000 kg·m/s */
-    const box = { l: 250, r: 1240, t: 596, b: 736 };
-    const ax = axes(ctx, box, [0, T], [0, 50000], { xl: 't (s)', yl: 'p (kg·m/s)', xc: C('time'), yc: cm, nx: 6, ny: 5, fx: (v) => fmt(v, 1), fy: (v) => whole(v) });
+    /* the graph: fixed at 0 to 1.8 s, the length of every pass, by 0 to 50,000 kg·m/s */
+    const box = { l: 250, r: 1240, t: 618, b: 792 };
+    const ax = axes(ctx, box, [0, T], [0, 50000], { xl: 't (s)', yl: 'p (kg·m/s)', xc: C('time'), yc: cm, nx: 9, ny: 5, fx: (v) => fmt(v, 1), fy: (v) => whole(v) });
     if (f.hits) {
       ctx.save(); ctx.fillStyle = alpha(C('time'), 0.16); ctx.fillRect(ax.X(f.tc), box.t, ax.X(f.tc + DT) - ax.X(f.tc), box.b - box.t); ctx.restore();
       text(ctx, 'Δt = 0.20 s, bumpers touching', ax.X(f.tc + DT / 2), box.t - 18, C('time'), { size: 17, align: 'center' });
@@ -143,7 +144,7 @@ function outline(ctx, l, t, r, b, color) {
       + ` \\\\ \\Delta \\kpone = \\kFone \\kdt = (${tnum(-f.Fc)}\\ \\text{N})(${fmt(DT, 2)}\\ \\text{s}) = ${tnum(f.P1p - f.P1)}${KGMS} = -\\Delta \\kptwo`);
   }
   /* the pass takes about five seconds, of which the fifth of a second of contact is given one and a half */
-  register(d.fig, { update: (dt) => cy.step(dt, () => { const t = cy.now(); return v1.v > v2.v && t > TC && t < TC + DT ? DT / 1.5 : (T - DT) / 3.6; }), draw });
+  register(d.fig, { update: (dt) => cy.step(dt, () => { const t = cy.now(); return v1.v > v2.v && t > TC && t < TC + DT ? DT / 1.5 : (T - DT) / 3.2; }), draw });
 })();
 
 /* =====================================================================

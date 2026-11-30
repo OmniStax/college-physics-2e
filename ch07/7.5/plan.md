@@ -71,177 +71,101 @@ reinforced where the text leans on it.
 
 ## Figures
 
-id · replaces · concepts · what moves · sliders · headline · graph or none · 3D
+id · replaces · concepts · value add · arrows · moving or still · sliders and choices · headline · graph · 3D
 
-1. `sim-erasure` · replaces Figure 7.13 (the happy face erased along two
-   paths) · nonconservative-force · **still**: the idea has no time in it.
-   The two faces stand side by side with their routes already rubbed
-   through them, and the picture answers its sliders and nothing else, so it
-   registers no cycle and takes no transport (rule 14, and the chapter's
-   `config.md`, which names the erased happy face among the chapter's still
-   pictures) · the friction $\kff$ on the eraser (2 to 20 N, default 8,
-   force) and the detour, how far the eraser wanders from the straight line
-   (0 to 14 cm, default 8, ink, since it is a length of the scene; at 14 cm
-   the wandering route is about half again as long) · "The wandering route
-   is 32 percent longer, so it costs 4.23 J against the 3.20 J of the
-   straight one." · none: the two faces and their two work bars are the
-   picture · 2D. Both bars are read against one fixed cap of 13.6 J, the
-   hardest rub the friction slider allows along the longest route the detour
-   slider allows, so raising the friction lengthens the bars instead of
-   raising the scale they are drawn against. Labels are on: six of them, and
-   they keep their places at every setting. Readout: $\kWfr = \kff\kd$ with the wandering path's length
-   and the work it costs. Draws force, position and energy.
-2. `sim-spring-ground` · replaces Figure 7.14 (a) and (b) (the rock dropped
-   onto a spring beside the rock dropped onto the ground) ·
-   friction-dissipates-mechanical-energy, nonconservative-force ·
-   **moves**: the same rock falls in both systems at once, the left one onto
-   a spring, which compresses and throws it back to the height it started
-   from, the right one onto the ground, where it stops dead; beside each
-   scene a stacked bar keeps the account of that system's energy, and the
-   right-hand bar loses its mechanical energy to heat, sound and the dent in
-   the ground as the rock lands · the drop height $\kh$ (0.5 to 3.0 m,
-   default 1.5, position), the mass $m$ of the rock (0.5 to 5.0 kg, default
-   2.0, ink) and the force constant $\kk$ of the spring (200 to 3,000 N/m,
-   default 900, stiffness) · "The rock falls with 29.4 J on both sides, and
-   both systems still hold all of it." · none: the two energy accounts are
-   the picture · 2D. The two accounts share one fixed outline of 147 J, the
-   most the sliders can bring down, with a dashed rule across each for what
-   this drop brings, so a heavier rock fills more of the outline instead of
-   rescaling it. The spring is a body and is drawn in ink: the stiffness hue
-   stays on its slider and in the readout (rule 7). Labels are on: six of
-   them. Readout: $\kPEg = m\kg\kh$ with the numbers; small line
-   on what the spring returns and what the ground keeps. The spring's
-   fullest squeeze is taken as $\sqrt{2\kPEg/\kk}$, which is the
-   idealisation the book's own sentence implies, that the spring can propel
-   the rock back to its original height. Draws energy, position, stiffness
-   and acceleration.
-3. `sim-ramp` · replaces Figure 7.15 (the person pushing a crate up a ramp) ·
-   work-by-nonconservative-forces · **moves**: the crate is pushed 4.00 m up
-   the ramp while the four amounts of work are drawn as they accumulate,
-   the push and the friction as the two nonconservative contributions and
-   gravity as the conservative one, and the mechanical energy of the crate
-   rises or falls by exactly $\kWnc$ · the push $\kFa$ (0 to 800 N, default
-   400, force), the friction $\kff$ (0 to 400 N, default 120, force), the
-   angle $\theta$ of the ramp (0 to 30$^\circ$, default 25, ink) and the mass
-   $m$ of the crate (10 to 120 kg, default 50, ink) · "The person has done
-   261 J, friction has taken 78 J, and the mechanical energy has changed by
-   +182 J." · none: the four accumulating bars are the picture, and they
-   stand beside the ramp rather than below it, since the ramp scene is short
-   and the width would otherwise go to waste. They are drawn on one fixed
-   scale, a tenth of a unit to the joule, taken from the longest bar the
-   sliders allow, 800 N through 4.00 m · 2D. The crate starts at 1.00 m/s
-   and the net force along the ramp decides the rest: while the push beats
-   friction and the pull of gravity it speeds up over the whole 4.00 m, and
-   when it does not it slows and stops where its kinetic energy runs out, so
-   a push of nothing leaves the crate standing where it began instead of
-   climbing at a steady pace. Labels are on: five of them, the speed among
-   them. Readout:
-   $\kWnc = \kdKE + \kdPE$ with the numbers. Set the angle to zero and the
-   push equal to the friction and the figure gives the third case the text
-   names, the lawn mower pushed at a constant speed on level ground, where
-   $\kWnc$ is zero and the mechanical energy does not change. Draws force,
-   energy and position.
-4. `sim-slide` · **folds Figure 7.16 and Figure 7.17** (the baseball player
-   sliding to a stop on the level and the same player sliding up a
-   $5.00^\circ$ slope), eyebrow "Figure 7.16 + 7.17", both images under
-   `originals` · solve-with-friction, work-by-nonconservative-forces ·
-   **moves**: the player slides from his starting speed to rest while the
-   distance $\kd$ he has covered is bracketed under him; the idea has a time
-   in it, so it loops once per slide and gets the scrubber · the starting
-   speed $\kvi$ (2.00 to 10.00 m/s, default 6.00, velocity), the friction
-   $\kff$ (200 to 800 N, default 450, force), the angle $\theta$ of the slope
-   (0 to 15$^\circ$, default 0, ink, with soft detents at the section's own
-   two slopes, level ground and 5.00$^\circ$) and the mass $m$ of the player
-   (40 to 110 kg, default 65.0, ink) · "He has slid 0.92 m of the 2.60 m it
-   takes him to stop, and 414 J of his 1,170 J have gone into friction." ·
-   graph below the strip: the kinetic energy, the energy taken by friction
-   and the gravitational potential energy against the distance slid on fixed
-   axes of 0 to 4 m by 0 to 2,000 J, the first falling to zero where the
-   other two meet it · 2D. The drawn track carries the same four meters the
-   graph does, so the scene keeps one scale whatever the sliders make of the
-   slide; a longer slide runs off the end of the track and the graph's
-   pinned markers carry the numbers past it. Labels are on: five of them.
-   Readout: $\kd = \frac{\tfrac{1}{2}m{\kvi}^2}{\kff + m\kg\sin\theta}$
-   with the numbers; small line comparing the level slide with the slide up
-   the slope. Draws velocity, force, position, energy and acceleration.
-5. `sim-cup` · replaces Figure 7.18 (the marble rolled down a ruler into a
-   foam cup) · friction-dissipates-mechanical-energy, solve-with-friction ·
-   **moves**: the marble is released at the position the reader chooses on
-   the ruler, rolls to the bottom and pushes the cup, which slides a distance
-   $\kd$ and stops; the idea has a time in it, so it loops once per run and
-   gets the scrubber · the release position on the ruler (5 to 30 cm,
-   default 10, position), the mass of the marble (2 to 30 g, default 5, ink;
-   30 g is the steel ball the investigation asks about) and the coefficient
-   of kinetic friction $\mu_{\text{k}}$ of the cup on the table (0.10 to
-   0.60, default 0.30, ink) · "The marble arrived with 2.45 mJ and has
-   pushed the cup 5.2 cm of the 10.4 cm friction allows." · graph below the run,
-   not beside it, since the ruler and the table make a horizontal scene:
-   the distance the cup moves against the release position, which is the
-   plot the investigation asks for and which is a straight line through the
-   origin, on axes fixed from the default run at 0 to 30 cm of ruler by 0 to
-   50 cm of table, since the slider maxima would leave the default run at a
-   fourteenth of the box; a longer run is clipped and pinned. The drawn
-   table carries that same half meter, so the scene does not rescale either.
-   A bar beside the scene holds the energy the marble brought and empties as
-   the cup slides, read against a fixed cap of 44.1 mJ, so that the figure
-   states an energy as well as a distance · 2D. Labels are on: five of them.
-   Readout: $\kKE = m\kg\kh = \mu_{\text{k}}\kN\kd$ with
-   the numbers. Draws position, energy, force and acceleration.
-6. `fig-skier` · the unnumbered figure the first problem refers to, copied
-   faithfully with the book's numbers, no sliders and nothing moving; eyebrow
-   "Figure", no number, since the book numbers no figure inside an exercise ·
-   the skier coasting at $\kvi$ toward a $35^\circ$ rise 2.50 m high, with
-   $\kKEi$ at the bottom and $\kvf$ at the top · **still**: it answers
-   nothing and shows the reader what the problem is about (rule 14) · no
-   sliders · "The skier meets the rise at 12.0 m/s and coasts to the top,
-   2.50 m up a slope of 35$^\circ$." · none · 2D. Labels are on: seven of
-   them on a still drawing, none of which moves or collides. Draws velocity,
-   position and energy.
+Re-examined 2026-11-30 (Claude Fable 5.2) with each of the book's images open. The five drawn figures were
+rebuilt and the skier went back to the book's image. As a set: `sim-erasure` is path dependence, `sim-spring-ground`
+is what a nonconservative force does to mechanical energy, `sim-ramp` is $\kWnc = \kdKE + \kdPE$ with work put in
+and taken out, `sim-slide` is the two worked examples, and `sim-cup` is the investigation's plot. No two teach the
+same thing, so none was merged or dropped.
 
-Every book figure of the section is a sketch, so every one is replaced;
-there is no photograph to keep or drop. Figures 7.16 and 7.17 are one scene
-drawn twice, once level and once on a slope, and fold into `sim-slide` under
-rule 14; the section's other runs of parts, Figure 7.13 (a) and (b) and
-Figure 7.14 (a) and (b), are sub-figures under one number and are not folds.
-`widths` is empty on `sim-slide`, `sim-cup` and `fig-skier`, since the CNXML
-gives those images a height only or no size at all; the other three rows
-carry the book's widths of 350, 450 and 275.
+1. `sim-erasure` · replaces Figure 7.13 · nonconservative-force · variation by slider: the two paths' lengths and
+   the work along each, live · arrows: none · **still**, the work depends on the path's length and on no clock ·
+   friction $\kff$ (2 to 10 N, default 8, force) and the detour (0 to 12 cm, default 8, position; dashed circle at
+   0, "same path") · "Both erasers go from A to B, but the wandering one rubs 1.6 times as far and does 1.6 times
+   the work." · none: two bars of work on one fixed scale, 0 to 10 J (10 N along the longest path, 0.85 m, is
+   8.5 J) · 2D. Readout: $\kWfr = \kff\kd$ for each path, one line apiece.
+   works: parts · two filled faces, each with a rubbed strip from A (lower left) to B (upper right); (a) straight,
+   (b) swinging to each side of the straight line as the book's does · flow · nothing moves · must hold · both
+   strips start at A and end at B; the strip takes the face away where it crosses it; with no detour the two
+   panels and the two bars are the same; each bar is $\kff$ times that path's length · read off the image ·
+   labels A, B, (a), (b); the book gives no numbers, so the straight path is taken as 40 cm and the eraser as 4 cm wide.
+2. `sim-spring-ground` · replaces Figure 7.14 (a) and (b) · friction-dissipates-mechanical-energy,
+   nonconservative-force · motion the reader would imagine, with each system's energy account kept beside it ·
+   arrows: none in the book's image · **moves**: the same 2.00-kg rock falls from the same height above the ground
+   in both systems, as the book draws them; the spring (0.80 m long) throws it back to that height and the ground
+   stops it · height $\kh$ above the ground (1.5 to 3.0 m, default 2.0, position) and the force constant $\kk$
+   (400 to 3,000 N/m, default 900, stiffness) · "The spring is storing 16.8 J and will give it back; the other
+   rock is still falling." · none: a stacked bar per system on a fixed 0 to 60 J (2.00 kg at 3.00 m is 58.8 J) · 2D.
+   Readout: $\kPEg = \km\kg\kh$ with the numbers.
+   works: parts · (a) ground, spring with a plate, rock; (b) ground, rock; a bar per system stacked from $\text{PE}_\text{g}$,
+   $\text{PE}_\text{s}$ and KE, and in (b) what is no longer mechanical · flow · both rocks fall together; (a) meets the
+   plate first, compresses the spring and is thrown back to the dashed line; (b) lands, dents the ground and stays ·
+   must hold · both start on one dashed line; on the spring the rock moves about the point where $\kk x = \km\kg$
+   (compression $x_0(1-\cos\omega t) + (v_0/\omega)\sin\omega t$), so the three energies of (a) add up to
+   $\km\kg\kh$ at every instant with heights taken from the ground; (a) returns exactly to the line; bar (b) is
+   all grey once the rock has landed · read off the image · "System" twice, $\text{PE}_\text{g}$, $\text{PE}_\text{s}$,
+   KE + $\text{PE}_\text{g}'$, "Heat, sound, and deformation of ground", "Thud"; no numbers.
+3. `sim-ramp` · replaces Figure 7.15 · work-by-nonconservative-forces · both sides of $\kWnc = \kdKE + \kdPE$ as
+   bars that end on one line, live as the crate travels · arrows: symbolic (two forces) · **moves**: the 50.0-kg
+   crate is pushed 4.00 m up the ramp from 1.00 m/s; it speeds up, or slows and stops where its kinetic energy runs
+   out · push $\kFa$ (0 to 600 N, default 400, force), friction $\kff$ (0 to 300 N, default 120, force), angle
+   $\ktheta$ (0 to 30°, default 25, angle); dashed circles at level ground and, there, at the push that equals the
+   friction (the text's lawn mower) · "After 4.00 m the crate has gained 1,120 J of mechanical energy: 1,600 J from
+   the person less 480 J to friction." · none: four bars beside the scene, 450 units to the 2,400 J the hardest
+   push does · 2D. The mass slider went: it changed nothing the angle does not. Readout, two lines: $\kWnc =
+   \kWapp + \kWfr$ and $\kdKE + \kdPE$, in whole joules that add up as shown.
+   works: parts · ramp, crate on it, person behind with both hands on its back face; $F_\text{app}$ up the slope
+   onto the back face, $f$ ahead of the crate pointing back down at it, as the book places them · flow · the crate
+   and the person climb · must hold · the two force arrows share one scale (0.3 units to the newton); the person's
+   bar runs from zero and friction's runs back from its end; the ΔPE bar runs from zero and the ΔKE bar on from its
+   end; both pairs end on the dashed line at $\kWnc$ in every state, also when ΔKE is negative · read off the image ·
+   labels $F_\text{p}$ and $f$ only (the section's variable is $F_\text{app}$); gravity is "not shown" in the book
+   and is not drawn here either.
+4. `sim-slide` · **folds Figure 7.16 and Figure 7.17**, eyebrow "Figure 7.16 + 7.17", both images under
+   `originals` · solve-with-friction, work-by-nonconservative-forces · the comparison the two examples make, seen
+   at once: the same slide on level ground and up the slope, on one distance scale with the graph · arrows:
+   symbolic ($f$) and the book's displacement $d$ · **moves**: both players start at $\kvi$ and slide to rest ·
+   $\kvi$ (3 to 7 m/s, default 6.00, velocity), $\kff$ (400 to 800 N, default 450, force), $\ktheta$ (0 to 8°,
+   default 5.00, angle, dashed circle at 5.00° "Example 7.10"); the mass stays the book's 65.0 kg · "Up the 5.00°
+   slope he stops 0.29 m sooner: 128 J of his 1,170 J becomes potential energy, so friction has less to take." ·
+   graph below, on the lanes' scale: kinetic energy against distance slid, 0 to 4 m (the longest slide is 3.98 m)
+   by 0 to 2,000 J, level solid and slope dashed, each reaching zero under its lane's stop mark · 2D. Readout, two
+   lines: $\kd$ on the level and $\kd$ on the slope. Opens on 2.60 m and 2.31 m, the book's two answers.
+   works: parts · per lane the ground, the player prone and head first with his arms out ahead, friction along the
+   ground behind him pointing back, his velocity; on the slope the book's triangle: baseline, angle and
+   $h = d\sin\theta$ · flow · both slide to the right and stop · must hold · each hip stops on its lane's mark,
+   which is over the graph's intercept; the two players start together and the one on the slope stops first; the
+   friction arrows are equal · read off the image · $d$, $f$ = 450 N, 5°, $h = d \sin 5°$; the book's player
+   slides to the left and head first, and the earlier drawing had him feet first.
+5. `sim-cup` · replaces Figure 7.18 · friction-dissipates-mechanical-energy, solve-with-friction · the run the
+   reader would otherwise have to imagine, and the investigation's plot with the steel marble's line beside the
+   glass one's · arrows: kinematic (the marble's) · **moves**: the marble rolls down the ruler, in through the
+   hole, and the cup slides to rest · release position (5 to 30 cm, default 10, soft stops at 10, 20, 30;
+   position), marble (choice: glass 5 g, steel 16 g), $\mu_\text{k}$ (0.25 to 0.60, default 0.30) · "From the 10 cm
+   mark the glass marble pushes the cup 4.2 cm. The steel one has 3.2 times the mass but pushes it only 1.3 times
+   as far." · graph below: distance the cup moves against release position, 0 to 30 cm by 0 to 25 cm (the most
+   is 20.2 cm) · 2D, 18 units to the centimeter in the whole scene. Readout: $\kd = \km\kg\kh / \mu_\text{k}\kN$,
+   with a note that $\kN$ is the weight of the 3-g cup and the marble together. The energy bar went: the readout
+   says it.
+   works: parts · table; a book; the ruler with its upper end on the book's edge and its lower end on the table at
+   the cup's hole; the foam cup upside down on its lip with a hole cut in the side facing the ruler; the marble ·
+   flow · marble down the ruler, through the hole, against the far wall; then cup and marble slide together · must
+   hold · the hole faces the ruler and the marble passes through it; the cup stands on its lip, wide end down; the
+   cup stops at the end of the bracket $d$; $\km\kg\kh = \mu_\text{k}(\km + \km_\text{cup})\kg\kd$, the
+   investigation's own assumptions; the plotted lines are straight through the origin · read off the image · no
+   labels or numbers; the book props the ruler on a block and rolls the marble to the left, the text names a book,
+   and the earlier drawing had the cup lying on its side. The ruler is taken to rise 6.0 cm at its 30-cm mark.
+6. `fig-skier` · the unnumbered image the first problem refers to · **reverted to the book's image** (kept image,
+   eyebrow "Figure"). The still redraw showed nothing the image does not, and its caption walked through the
+   problem's solution. The `skier` referent went with it.
 
-What changed between this plan as it was first written and the section as it
-was built, all of it recorded here rather than silently: `sim-erasure` is a
-still picture rather than a moving one, since the work against friction
-depends on the length of the path and not on any clock, which is the test
-rule 14 sets and the reading the chapter's `config.md` already took; its
-second slider is the depth of the detour in centimetres rather than a
-percentage added, because the percentage follows from the shape and is
-reported in the headline instead; `sim-cup` takes its graph below the scene
-rather than beside it, since the ruler and the table run across the page;
-`sim-ramp` takes its bars beside the scene rather than below it for the
-opposite reason, that the ramp is short; `sim-ramp`'s angle stops at
-$30^\circ$ rather than $40^\circ$, which is as far as the ramp can be tilted
-before the crate and its arrows reach the headline; and `sim-ramp` draws no
-acceleration, since nothing in it states $\kg$, while `sim-cup` draws force
-as well, since it states the normal force.
+`widths` is empty on `sim-slide`, `sim-cup` and `fig-skier`, since the CNXML gives those images a height only or
+no size at all; the other three rows carry the book's widths of 350, 450 and 275.
 
-Extra simulations (rule 15), considered and left:
-
-- A ledger of the three signs of $\kWnc$, with the applied force swept from
-  less than the friction to more than it on level ground so that the
-  mechanical energy falls, holds and rises. `sim-ramp` already gives all
-  three: drop its angle to zero and set the push against the friction and it
-  is the lawn mower the text names. Left; the caption says so.
-- A round trip that comes back to where it started, so that the
-  conservative force has returned everything and the nonconservative one has
-  not. `sim-erasure` makes the same point with two paths between the same two
-  points, and `sim-spring-ground` makes it with the rock that comes back up.
-  Left.
-- One energy account that runs any scene of the chapter. The chapter's
-  exploration puts this at chapter level, since it belongs to no one section.
-  Left.
-
-None built.
-
-- 2026-09-15, figure pass (Claude Fable 5.1): `sim-ramp` puts the person on the ramp behind the crate with both hands on its back face (`F.silhouette` push pose, `F.crate`), the push headed where the hands are, friction at the crate's front edge, the angle with `F.angleArc`, labels by `F.labeller`. `sim-slide` draws the player as a silhouette laid flat and sliding feet first, friction anchored where he meets the ground. `sim-cup` lays the foam cup on its side, mouth to the ruler, marble inside, friction at the table. `fig-skier` uses the crouched silhouette on skis with poles. `sim-erasure` and `sim-spring-ground` unchanged.
+Extra simulations (rule 15), considered and left: a ledger of the three signs of $\kWnc$ (`sim-ramp` gives all
+three), a round trip (`sim-erasure` and `sim-spring-ground` make the point), and one energy account for the whole
+chapter (chapter level). None built.
 
 ## Exercises
 

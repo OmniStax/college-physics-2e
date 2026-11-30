@@ -46,7 +46,7 @@ function slidingPlayer(ctx, x, y, a, color, s) {
 ===================================================================== */
 (function () {
   const d = sim('sim-erasure', 650);
-  const ff = ctl(d.controls, { label: '\\kff', cls: 'force', min: 2, max: 12, step: 0.5, value: 8, unit: 'N', dec: 1, aria: 'force of friction on the eraser' });
+  const ff = ctl(d.controls, { label: '\\kff', cls: 'force', min: 2, max: 10, step: 0.5, value: 8, unit: 'N', dec: 1, aria: 'force of friction on the eraser' });
   const bow = ctl(d.controls, { label: '\\text{detour}', cls: 'position', key: 'detour', min: 0, max: 12, step: 0.5, value: 8, unit: 'cm', dec: 1, specials: [{ at: 0, label: 'same path' }], aria: 'how far the eraser wanders from the straight line' });
   const CY = 270, R = 118, DX = 190, DY = 110, DIRECT = 0.40;         /* the straight path is 0.40 m of board */
   const CHORD = Math.hypot(2 * DX, 2 * DY), PPM = CHORD / DIRECT;     /* logical units to the meter */
@@ -62,7 +62,7 @@ function slidingPlayer(ctx, x, y, a, color, s) {
     for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
     return { A, B, pts, m: L / PPM };
   }
-  const WMAX = 10;                                                    /* 12 N along the longest path the slider allows, 0.80 m, is 9.6 J, so the bars run 0 to 10 J */
+  const WMAX = 10;                                                    /* 10 N along the longest path the slider allows, 0.85 m, is 8.5 J, so the bars run 0 to 10 J */
   const trace = (ctx, r) => { ctx.beginPath(); r.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); };
   function panel(ctx, cx, r, name) {
     happyFace(ctx, cx, CY, R);
@@ -320,22 +320,22 @@ function slidingPlayer(ctx, x, y, a, color, s) {
     const d1 = stop(0), d2 = stop(a), PE = M * G * d2 * Math.sin(a);
     hits.length = 0;
     lanes.forEach(({ name, a: an, y }, i) => {
-      const ta = Math.tan(an), gy = (x) => y - (x - X(0)) * ta, x0 = 170, x1 = X(XM) + 30, yf = gy(x0), ds = stop(an);
+      const ta = Math.tan(an), gy = (x) => y - (x - X(0)) * ta, x0 = 170, x1 = 1380, yf = gy(x0), ds = stop(an);
       /* the ground, and under the slope the triangle the book draws: the baseline, the angle and the height gained */
-      ctx.save(); ctx.fillStyle = PAL.soft; ctx.beginPath(); ctx.moveTo(x0, yf); ctx.lineTo(x1, gy(x1)); ctx.lineTo(x1, yf + 26); ctx.lineTo(x0, yf + 26); ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.fillStyle = PAL.soft; ctx.beginPath(); ctx.moveTo(x0, yf); ctx.lineTo(x1, gy(x1)); ctx.lineTo(x1, yf + 34); ctx.lineTo(x0, yf + 34); ctx.closePath(); ctx.fill(); ctx.restore();
       line(ctx, x0, yf, x1, gy(x1), PAL.muted, 4);
       text(ctx, name, 24, y - 84, PAL.ink, { size: 22, weight: 600 });
       if (an > 0) {
         line(ctx, x0, yf, x1, yf, PAL.muted, 2, [8, 8]);
         ctx.save(); ctx.strokeStyle = C('angle'); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x0, yf, 90, -an, 0); ctx.stroke(); ctx.restore();
-        text(ctx, fmt(th.v, 2) + '°', x0 + 8, yf + 17, C('angle'), { size: 18, weight: 600 });
+        text(ctx, fmt(th.v, 2) + '°', x0 + 8, yf + 20, C('angle'), { size: 18, weight: 600 });
         vbracket(ctx, X(ds), yf, gy(X(ds)), C('position'));
         const far = X(ds) + 250 > 1380;
-        text(ctx, 'h = d sin \u03b8 = ' + fmt(ds * Math.sin(an), 2) + ' m', X(ds) + (far ? -16 : 16), yf + 17, C('position'), { size: 18, weight: 600, align: far ? 'right' : 'left' });
+        text(ctx, 'h = d sin \u03b8 = ' + fmt(ds * Math.sin(an), 2) + ' m', X(ds) + (far ? -16 : 16), yf + 20, C('position'), { size: 18, weight: 600, align: far ? 'right' : 'left' });
       }
       dot(ctx, X(0), y, C('position'), false, 9);
       line(ctx, X(ds), gy(X(ds)) - 12, X(ds), gy(X(ds)) + 12, C('position'), 4);
-      hbracket(ctx, X(0), X(ds), yf + 46, C('position'), 'd = ' + fmt(ds, 2) + ' m', { side: 'below', size: 20 });
+      hbracket(ctx, X(0), X(ds), yf + 52, C('position'), 'd = ' + fmt(ds, 2) + ' m', { side: 'below', size: 20 });
       /* the player, the friction on him along the ground and his velocity */
       const m = at(an, t), px = X(m.s), py = gy(px), ca = Math.cos(an), sa = Math.sin(an);
       slidingPlayer(ctx, px, py, an, col, PSC);
@@ -419,11 +419,10 @@ function slidingPlayer(ctx, x, y, a, color, s) {
     F.book(ctx, bx - 60, (bt + TABLE) / 2, 120, TABLE - bt, PAL.ink);
     const r0 = P(0, 4), r1 = P(31, 4);
     ctx.save(); ctx.strokeStyle = F.ref('ruler'); ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(r0.x, r0.y); ctx.lineTo(r1.x, r1.y); ctx.stroke(); ctx.restore();
-    for (let c = 5; c <= 30; c += 5) { const p1 = P(c, 8), p2 = P(c, c % 10 ? 16 : 22), p3 = P(c, 66); line(ctx, p1.x, p1.y, p2.x, p2.y, PAL.muted, 2); if (c % 10 === 0 && Math.abs(c - rel.v) > 2) text(ctx, c + ' cm', p3.x, p3.y, PAL.muted, { size: 17, align: 'center' }); }
+    for (let c = 5; c <= 30; c += 5) { const p1 = P(c, 8), p2 = P(c, c % 10 ? 16 : 22), p3 = P(c, 60); line(ctx, p1.x, p1.y, p2.x, p2.y, PAL.muted, 2); if (c % 10 === 0) text(ctx, c + ' cm', p3.x, p3.y, PAL.muted, { size: 17, align: 'center' }); }
     /* the release point and its height above the table */
     const pr = P(rel.v, 8 + MR), pb = P(rel.v, 0);
     dot(ctx, pr.x, pr.y, pc, false, MR + 2);
-    rich(ctx, ['released at ', [fmt(rel.v, 0) + ' cm', pc]], pr.x + 4, pr.y - 44, { size: 19, align: 'center' });
     vbracket(ctx, pb.x, TABLE, pb.y, pc);
     text(ctx, 'h = ' + fmt(hgt(rel.v) * 100, 1) + ' cm', pb.x, TABLE + 54, pc, { size: 19, weight: 600, align: 'center' });
     /* the cup, the marble, and the distance the cup is pushed */
@@ -437,7 +436,8 @@ function slidingPlayer(ctx, x, y, a, color, s) {
     if (sliding) {
       const N = (MC + m) * G, fl = mu.v * N * 1000 * 1.5, fy = TABLE - 12;
       arrow(ctx, cx + CWD + 14 + fl, fy, cx + CWD + 14, fy, C('force'), 5);
-      F.label(ctx, 'f = \u03bc\u2096N = ' + fmt(mu.v * N * 1000, 1) + ' mN', cx + CWD + 14 + fl / 2, fy, { side: 'above', color: C('force'), size: 18, gap: 26, H: 740 });
+      text(ctx, 'f = \u03bc\u2096N', cx + CWD + 24 + fl, fy - 2, C('force'), { size: 19, weight: 600 });
+      hits.push({ x: cx + CWD + 14 + fl / 2, y: fy, r: 24, name: 'friction on the cup, ' + fmt(mu.v * N * 1000, 1) + ' mN' });
     }
     /* the plot the investigation asks for: fixed axes, the ruler's 0 to 30 cm by 0 to 25 cm of table;
        the steel marble on the most slippery table goes 20.2 cm */
