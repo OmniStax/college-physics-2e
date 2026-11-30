@@ -224,7 +224,7 @@ const tri = (ctx, pts, fill, stroke) => {
       }
       ts.push(ts[i - 1] + len / speedAt(E, (hOf(a) + hOf(b)) / 2));
     }
-    return { pts, ts, stall, T: ts[ts.length - 1] };
+    return { pts, all, ts, stall, T: ts[ts.length - 1] };
   }
   let memo = null;
   function tracks() {
@@ -282,8 +282,8 @@ const tri = (ctx, pts, fill, stroke) => {
     fixed(ctx, 40, GY - 80, 36, 80);
     line(ctx, 40, GY, X0, GY, PAL.ink, 4);
     line(ctx, X0, GY, X1 + 70, GY, PAL.muted, 2, [10, 10]);
-    trace(ctx, T.B.pts, PAL.muted, 3);
-    trace(ctx, T.A.pts, PAL.ink, 4);
+    trace(ctx, T.B.all, PAL.muted, 3);
+    trace(ctx, T.A.all, PAL.ink, 4);
     if (hf.v > 0.005) vbracket(ctx, X1 + 44, GY, GY - hf.v * SC, C('position'), 'h_f = ' + fmt(hf.v, 2) + ' m', 1);
     text(ctx, 'path of the car', 300, GY - 84, F.ref('toy-car'), { size: 19, weight: 600 });
     text(ctx, 'alternate path', 385, GY + 86, F.ref('loop-car'), { size: 19, weight: 600, align: 'right' });

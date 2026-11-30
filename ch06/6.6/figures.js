@@ -354,7 +354,7 @@ function ring(ctx, x, y, r, color, w, dash) {
     planet(ctx, CX1, CY, 12, cE); planet(ctx, G.x, G.y, 11, cO);
     L.block(CX1 - 16, CY - 16, CX1 + 16, CY + 16); L.block(G.x - 15, G.y - 15, G.x + 15, G.y + 15); L.block(sunG.x - 24, sunG.y - 24, sunG.x + 24, sunG.y + 24);
     const un = (x, y) => { const n = Math.hypot(x, y) || 1; return [x / n, y / n]; };
-    { const u = un(sunG.x - CX1, sunG.y - CY), w = un(G.x - D.x, G.y - D.y), q = un(D.x - CX1, D.y - CY);
+    { const u = un(sunG.x - CX1, sunG.y - CY);
       L.add('Earth', CX1, CY, -u[0], -u[1], cE, 19, 30);
       L.add('Sun', sunG.x, sunG.y, u[0], u[1], cS, 19, 36);
       { const nx = -(G.y - CY), ny = G.x - CX1, k = un(nx, ny), sgn = (D.x - G.x) * k[0] + (D.y - G.y) * k[1] > 0 ? -1 : 1; L.add(name, G.x, G.y, k[0] * sgn, k[1] * sgn, cO, 19, 28); }

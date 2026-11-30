@@ -160,13 +160,13 @@ function holdingHand(ctx, x, y, c) {
       const lowered = ang >= 179.5, cb = F.ref('briefcase');
       /* stairs under the path where it is no steeper than stairs are: six steps, each tread below the line of the path */
       const still = D < 0.02;
-      if (still) { ctx.save(); ctx.fillStyle = PAL.soft; ctx.fillRect(40, cyc + BC_H + 14, 1140, 720); ctx.restore(); line(ctx, 40, cyc + BC_H + 14, 1180, cyc + BC_H + 14, PAL.muted, 2.5); }
+      if (still) { ctx.save(); ctx.fillStyle = PAL.soft; ctx.fillRect(40, cyc + BC_H + 14, 1040, 720); ctx.restore(); line(ctx, 40, cyc + BC_H + 14, 1080, cyc + BC_H + 14, PAL.muted, 2.5); }
       else if (ang >= 45 && ang <= 135) {
         const off = BC_H + 14 + (BC_W / 4) * Math.abs(cs / sn), n = 6, run = (320 * sn) / n, rise = (320 * cs) / n;
         let x = CX - 160 * u.x, y = cyc - 160 * u.y + off;
         ctx.save(); ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(x, y);
         for (let i = 0; i < n; i++) { if (rise >= 0) { x += run; ctx.lineTo(x, y); y -= rise; ctx.lineTo(x, y); } else { y -= rise; ctx.lineTo(x, y); x += run; ctx.lineTo(x, y); } }
-        ctx.lineTo(1180, y); ctx.lineTo(1180, 720); ctx.lineTo(40, 720); ctx.closePath();
+        ctx.lineTo(1080, y); ctx.lineTo(1080, 720); ctx.lineTo(40, 720); ctx.closePath();
         ctx.fillStyle = PAL.soft; ctx.fill(); ctx.strokeStyle = PAL.muted; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
       }
       briefcase(ctx, h.x, h.y, cb);

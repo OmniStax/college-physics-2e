@@ -137,8 +137,8 @@ function bar(ctx, x, w, y1, y2, color, a) {
       arrow(ctx, xr + fl, py + 12, xr, py + 12, cF, 5);
       text(ctx, 'f = ' + fmt(fr.v, 2) + ' N', xr + fl + 10, py + 12, cF, { size: 20, weight: 600 });
     }
-    arrow(ctx, px, 168, px + Math.max(20, v * 40), 168, cV, 5);
-    text(ctx, 'v = ' + fmt(v, 2) + ' m/s', px + Math.max(20, v * 40) + 12, 168, cV, { size: 20, weight: 600 });
+    arrow(ctx, px, 168, px + Math.max(12, v * 40), 168, cV, 5);
+    text(ctx, 'v = ' + fmt(v, 2) + ' m/s', px + Math.max(12, v * 40) + 12, 168, cV, { size: 20, weight: 600 });
     /* the weight and the normal force under the belt, equal and opposite, doing no work */
     arrow(ctx, px - 30, yB + 2, px - 30, yB + 2 + wl, cF, 5); text(ctx, 'w = 294 N', px - 44, yB + 2 + wl - 22, cF, { size: 20, weight: 600, align: 'right' });
     arrow(ctx, px + 30, yB + 2 + wl, px + 30, yB + 2, cF, 5); text(ctx, 'N = 294 N', px + 44, yB + 2 + wl - 22, cF, { size: 20, weight: 600 });
@@ -151,13 +151,14 @@ function bar(ctx, x, w, y1, y2, color, a) {
     line(ctx, g.X(0), g.Y(0), g.X(1), g.Y(0), PAL.muted, 2);
     line(ctx, g.X(0), g.Y(fa.v), g.X(p.D), g.Y(fa.v), cF, 5);
     line(ctx, g.X(p.D), g.Y(fa.v), g.X(p.D), g.Y(-fr.v), cF, 2, [4, 8]);
-    text(ctx, 'F_app', g.X(p.D) + 12, g.Y(fa.v), cF, { size: 18, weight: 600, bg: PAL.panel });
-    if (fr.v > 0.01) { line(ctx, g.X(0), g.Y(-fr.v), g.X(p.D), g.Y(-fr.v), cF, 3); text(ctx, '−f', g.X(p.D) + 12, g.Y(-fr.v) + 16, cF, { size: 18, weight: 600, bg: PAL.panel }); }
-    /* the package's place on the graph, straight under it */
-    line(ctx, px, yB + 38, px, gbox.b, cD, 2, [4, 8]);
-    const lx = Math.max(g.X(p.D / 2), gbox.l + 130);
-    text(ctx, 'W_app = ' + J(Wapp) + ' J', lx, g.Y(fa.v / 2), cE, { size: 20, weight: 600, align: 'center', bg: PAL.panel });
-    if (fr.v > 0.01) text(ctx, 'W_fr = ' + J(Wfr) + ' J', lx, g.Y(-fr.v) + 22, cE, { size: 20, weight: 600, align: 'center', bg: PAL.panel });
+    text(ctx, 'F_app', g.X(p.D) + 12, g.Y(fa.v) - 12, cF, { size: 18, weight: 600 });
+    if (fr.v > 0.01) { line(ctx, g.X(0), g.Y(-fr.v), g.X(p.D), g.Y(-fr.v), cF, 3); text(ctx, '−f', g.X(p.D) + 12, g.Y(-fr.v) + 18, cF, { size: 18, weight: 600 }); }
+    /* the package's place on the graph, straight under it, broken where the axis title stands */
+    line(ctx, px, yB + 38, px, gbox.t - 40, cD, 2, [4, 8]); line(ctx, px, gbox.t, px, gbox.b, cD, 2, [4, 8]);
+    /* each work named inside its area, or beside it where a short push leaves the area too narrow */
+    const wide = g.X(p.D) - g.X(0) >= 280, lx = wide ? g.X(p.D / 2) : g.X(p.D) + 56, la = wide ? 'center' : 'left';
+    text(ctx, 'W_app = ' + J(Wapp) + ' J', lx, g.Y(fa.v / 2) + (wide ? 0 : 8), cE, { size: 20, weight: 600, align: la, bg: PAL.panel });
+    if (fr.v > 0.01) text(ctx, 'W_fr = ' + J(Wfr) + ' J', lx, g.Y(-fr.v) + (wide ? 22 : 18), cE, { size: 20, weight: 600, align: la, bg: PAL.panel });
     /* the account: the starting kinetic energy, plus the work of the push, less the work of friction.
        Fixed axis 0 to 200 J: ½ × 30 kg × (1.5 m/s)² + 160 N × 1.0 m = 193.75 J is the most the sliders reach. */
     const ebox = { l: 1060, r: 1370, t: 590, b: 850 };
@@ -181,7 +182,7 @@ function bar(ctx, x, w, y1, y2, color, a) {
       `\\kWnet = \\kFnet\\kd = (${sig3(fa.v)}\\ \\text{N} - ${fmt(fr.v, 2)}\\ \\text{N})(${fmt(xq, 2)}\\ \\text{m}) = ${J(Wnet)}\\ \\text{J}`
       + `\\\\ \\kWnet = \\tfrac{1}{2}\\km\\kv^2 - \\tfrac{1}{2}\\km\\kvo^2 = ${J(KE)}\\ \\text{J} - ${J(KE0)}\\ \\text{J} = ${J(Wnet)}\\ \\text{J}`,
       fr.v > 0.01
-        ? 'After the push, friction alone takes the ' + J(KEf) + ' J away over ' + J(KEf) + ' J ÷ ' + fmt(fr.v, 2) + ' N = ' + fmt(Math.round((KEf / fr.v) * 10 + 1e-6) / 10, 1) + ' m.'
+        ? 'After the push, friction alone takes the ' + J(KEf) + ' J away over ' + J(KEf) + ' J ÷ ' + fmt(fr.v, 2) + ' N = ' + (KEf / fr.v >= 10 ? fmt(Math.round((KEf / fr.v) * 10 + 1e-6) / 10, 1) : fmt(KEf / fr.v, 2)) + ' m.'
         : 'With no friction nothing takes the kinetic energy away after the push, and the package keeps its speed.');
   }
   register(d.fig, { update: (dt) => cy.step(dt, () => push().T / 5), draw, arrive: false });
@@ -222,7 +223,7 @@ function bar(ctx, x, w, y1, y2, color, a) {
     line(ctx, bx[0] - bw / 2 - 20, box.b, bx[1] + bw / 2 + 20, box.b, PAL.muted, 2);
     topline(ctx, v < 0.05
       ? 'A car at rest has no kinetic energy, whatever its mass.'
-      : 'At ' + fmt(v, 1) + ' m/s (' + kmh(v) + ') the ' + sig3(m) + '-kg car carries ' + sig3(ke(v)) + ' kJ, four times the ' + sig3(ke(half)) + ' kJ it carries at ' + kmh(half) + '.');
+      : 'At ' + fmt(v, 1) + ' m/s (' + kmh(v) + ') the ' + fmt(m, 0) + '-kg car carries ' + sig3(ke(v)) + ' kJ, four times the ' + sig3(ke(half)) + ' kJ it carries at ' + kmh(half) + '.');
     readout(d.readout, `\\kKE = \\tfrac{1}{2}\\km\\kv^2 = \\tfrac{1}{2}(${fmt(m, 0)}\\ \\text{kg})(${fmt(v, 1)}\\ \\text{m/s})^2 = ${sig3(ke(v))}\\ \\text{kJ}`);
   }
   register(d.fig, { update: () => {}, draw, arrive: false });
