@@ -297,7 +297,7 @@ function square(ctx, p, a, b, color) {
    tipped towards the larger torque.
 ===================================================================== */
 (function () {
-  const H = 724;
+  const H = 768;
   const d = sim('sim-seesaw', H);
   const m1 = ctl(d.controls, { label: '\\kmone', cls: 'mass', min: 10, max: 50, step: 0.5, value: 26, unit: 'kg', dec: 1, aria: 'the mass of the first child',
     specials: [{ at: () => (m2.v * r2.v) / r1.v, label: 'balanced' }] });
@@ -309,7 +309,7 @@ function square(ctx, p, a, b, color) {
     specials: [{ at: () => (m1.v * r1.v) / m2.v, label: 'balanced' }] });
   m1.refresh(); r1.refresh(); m2.refresh();
   /* 228 units a metre; forces at 0.25 units a newton in the scene, 0.36 in the rectangles */
-  const FX = 700, FY = 340, S = 228, HALF = 2.6, KW = 0.25, KA = 0.36, TOP = 492;
+  const FX = 700, FY = 340, S = 228, HALF = 2.6, KW = 0.25, KA = 0.36, TOP = 544;
   function draw() {
     const { ctx } = begin(d.c);
     const fc = C('force'), pc = C('position'), tc = C('torque'), mc = C('mass');
@@ -325,12 +325,13 @@ function square(ctx, p, a, b, color) {
     ctx.beginPath(); ctx.moveTo(L.x, L.y); ctx.lineTo(R.x, R.y); ctx.stroke(); ctx.restore();
     /* the two children and their weights, drawn from the middle of each child as the book draws them */
     for (const [u, w, m, nm, face] of [[-r1.v, w1, m1.v, '1', 1], [r2.v, w2, m2.v, '2', -1]]) {
-      const s = on(u), y0 = s.y - 44, tip = y0 + w * KW;
+      const s = on(u), y0 = s.y - 20, tip = y0 + w * KW;
       child(ctx, s.x, s.y - 7, F.ref('child-' + nm), 1.3, face);
-      line(ctx, s.x, y0, s.x, tip - 6, PAL.panel, 11);
+      line(ctx, s.x, y0, s.x, tip - 6, PAL.panel, 10);
       arrow(ctx, s.x, y0, s.x, tip, fc, 5);
-      label(ctx, 'w_' + nm + ' = ' + fmt(w, 0) + ' N', s.x, Math.max(tip - 4, s.y + 28), { side: face > 0 ? 'left' : 'right', color: fc, gap: 18, size: 20 });
-      label(ctx, 'm_' + nm + ' = ' + fmt(m, 1) + ' kg', s.x - face * 8, s.y - 148, { side: 'above', color: mc, gap: 12, size: 20 });
+      label(ctx, 'w_' + nm + ' = ' + fmt(w, 0) + ' N', s.x, Math.max(tip - 4, s.y + 30), { side: face > 0 ? 'left' : 'right', color: fc, gap: 18, size: 20 });
+      const ms = 'm_' + nm + ' = ' + fmt(m, 1) + ' kg', half = F.measure(ctx, ms, { size: 20, weight: 600 }) / 2 + 14;
+      label(ctx, ms, face > 0 ? Math.min(s.x - 8, FX - half) : Math.max(s.x + 8, FX + half), s.y - 148, { side: 'above', color: mc, gap: 12, size: 20, leader: false });
     }
     /* the supporting force at the pivot, which has no lever arm of its own */
     arrow(ctx, FX, FY - 8, FX, FY - 8 - Fp * KW, fc, 5);
@@ -387,20 +388,20 @@ function square(ctx, p, a, b, color) {
     fulcrum(ctx, FX, FY, 70, F.ref('pivot'));
     line(ctx, X(-HALF), FY, X(HALF), FY, F.ref('seesaw'), 14);
     for (const [u, w, nm, face] of [[-R1, w1, '1', 1], [R2, w2, '2', -1]]) {
-      const y0 = FY - 44, tip = y0 + w * KW;
+      const y0 = FY - 20, tip = y0 + w * KW;
       child(ctx, X(u), FY - 7, F.ref('child-' + nm), 1.3, face);
-      line(ctx, X(u), y0, X(u), tip - 6, PAL.panel, 11);
+      line(ctx, X(u), y0, X(u), tip - 6, PAL.panel, 10);
       arrow(ctx, X(u), y0, X(u), tip, fc, 5);
-      label(ctx, 'w_' + nm + ' = ' + fmt(w, 1) + ' N', X(u), FY + 30, { side: face > 0 ? 'left' : 'right', color: fc, gap: 18, size: 20 });
+      label(ctx, 'w_' + nm + ' = ' + fmt(w, 1) + ' N', X(u), FY + 50, { side: face > 0 ? 'left' : 'right', color: fc, gap: 18, size: 20 });
     }
     arrow(ctx, FX, FY - 8, FX, FY - 8 - Fp * KW, fc, 5);
     text(ctx, 'F_p = ' + fmt(Fp, 1) + ' N', FX + 16, FY - 8 - Fp * KW + 14, fc, { size: 21, weight: 600 });
     /* the point the torques are taken about, and the lever arm of each force from it */
     line(ctx, X(p), FY + 9, X(p), 482, pc, 3, [10, 10]);
-    const rowsY = [396, 434, 472], arms = [[X(-R1), Math.abs(R1 + p)], [X(R2), Math.abs(R2 - p)], [FX, Math.abs(p)]];
+    const rowsY = [396, 434, 472], arms = [[FX, Math.abs(p)], [X(-R1), Math.abs(R1 + p)], [X(R2), Math.abs(R2 - p)]];
     arms.forEach(([x, v], i) => {
       if (v < 0.001) return;
-      line(ctx, x, i === 2 ? FY + 76 : FY + 12, x, rowsY[i], alpha(PAL.ink, 0.35), 2, [4, 8]);
+      line(ctx, x, i === 0 ? FY + 76 : FY + 84, x, rowsY[i], alpha(PAL.ink, 0.35), 2, [4, 8]);
       hbracket(ctx, Math.min(x, X(p)), Math.max(x, X(p)), rowsY[i], pc, fmt(v, 2) + ' m');
     });
     dot(ctx, X(p), FY, pc, true, 10);
@@ -422,7 +423,7 @@ function square(ctx, p, a, b, color) {
     dot(ctx, FX, Y0 + 2 * DY + 30, PAL.ink, true, 6);
     text(ctx, 'net τ = 0', FX + 16, Y0 + 2 * DY + 34, PAL.ink, { size: 20, weight: 600 });
     const term = (t, arm, f, first) => `${t < 0 ? '-' : first ? '' : '+'} (${fmt(arm, 2)}\\ \\text{m})(${fmt(f, 1)}\\ \\text{N})`;
-    tex(d.readout, `\\text{net }\\ktau = ${term(t1, Math.abs(R1 + p), w1, true)} ${term(t2, Math.abs(R2 - p), w2)} ${term(tp, Math.abs(p), Fp)} = ${num(t1 + t2 + tp, 1)}\\ \\text{N}\\cdot\\text{m}`);
+    tex(d.readout, `\\text{net }\\ktau = ${term(t1, Math.abs(R1 + p), w1, true)} ${term(t2, Math.abs(R2 - p), w2)} ${term(tp, Math.abs(p), Fp)} \\\\ = ${num(t1 + t2 + tp, 1)}\\ \\text{N}\\cdot\\text{m}`);
   }
   register(d.fig, { update: () => {}, draw });
 })();

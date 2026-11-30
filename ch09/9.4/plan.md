@@ -100,7 +100,7 @@ were judged against the book's three images and rebuilt.
    $\kFR$ = 32.7 N and $\kFL$ = 16.3 N with w = 49.0 N (Example 9.2); (2)
    halfway between the hands each is 24.5 N (Figure 9.18); (3) $\kFR + \kFL$ = w
    at every setting, signs included; (4) all three arrows to one scale,
-   1.55 units to the newton, never capped (largest 141 N at 2.30 m and
+   1.8 units to the newton, never capped (largest 141 N at 2.30 m and
    0.80 m); (5) cg over a hand: that hand carries 49.0 N and the other arrow
    vanishes; (6) cg beyond the left hand: $\kFR$ points down and $\kFL$ is
    longer than w (Figure 9.20); (7) no down arrow passes the ground line; (8)

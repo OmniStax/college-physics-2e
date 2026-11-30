@@ -53,11 +53,11 @@ function pole(ctx, x1, x2, y, open) {
 }
 /* A force on the pole at x, up when positive and down when negative, K canvas units to the newton,
    never capped. Its name and value stand beside the head, on the side given, and the hand it
-   belongs to is named on the line above. A force of nothing keeps its label. */
-function force(ctx, x, yP, f, K, label, side, who, whoColor) {
+   belongs to is named on the line above; `low` sets a downward force's label below a fulcrum standing there. A force of nothing keeps its label. */
+function force(ctx, x, yP, f, K, label, side, who, whoColor, low) {
   const col = C('force'), len = Math.abs(f) * K, up = f >= 0, tip = up ? yP - len : yP + len;
   if (len >= 2) arrow(ctx, x, yP, x, tip, col, 5);
-  const yl = up ? Math.min(tip + 12, yP - 30) : Math.max(tip - 12, yP + 60), al = side > 0 ? 'left' : 'right';
+  const yl = up ? Math.min(tip + 12, yP - 30) : Math.max(tip - 12, yP + (low ? 90 : 60)), al = side > 0 ? 'left' : 'right';
   text(ctx, label, x + side * 16, yl, col, { size: 22, weight: 600, align: al, bg: PAL.panel });
   if (who) text(ctx, who, x + side * 16, yl - 25, whoColor, { size: 18, align: al, bg: PAL.panel });
 }
@@ -79,7 +79,7 @@ function cgName(ctx, x, yP, hands) {
   const d = sim('sim-pole', H);
   const P = ctl(d.controls, { label: '\\text{cg}', cls: 'position', min: 0, max: 2.3, step: 0.05, value: 0.3, unit: 'm', dec: 3, aria: 'distance from the right hand to the center of gravity of the pole',
     specials: [{ at: () => (Math.abs(D.v - 0.9) < 1e-9 ? 0.3 : NaN), label: 'Figure 9.19 and Example 9.2' }, { at: () => D.v / 2, label: 'halfway between the hands, Figure 9.18' }, { at: () => D.v, label: 'over the left hand' }] });
-  const D = ctl(d.controls, { label: '\\text{hands apart}', cls: 'position', min: 0.8, max: 1.2, step: 0.05, value: 0.9, unit: 'm', dec: 3, aria: 'distance between the hands' });
+  const D = ctl(d.controls, { label: '\\text{hands}', cls: 'position', min: 0.8, max: 1.2, step: 0.05, value: 0.9, unit: 'm', dec: 3, aria: 'distance between the hands' });
   P.refresh();
   /* One fixed scale. The pole is drawn 5.4 m long, which is what the book's three images scale to
      with the hands 0.900 m apart (the book gives no length), so with the cg anywhere from 0 to
@@ -189,10 +189,10 @@ function cgName(ctx, x, yP, hands) {
     const xq = X(q), downs = [X(p)].concat(FR < 0 ? [X(0)] : []);
     ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 3; ctx.lineJoin = 'round';
     ctx.beginPath(); ctx.moveTo(xq, YP + 9); ctx.lineTo(xq - 24, YP + 52); ctx.lineTo(xq + 24, YP + 52); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-    const right = downs.some((x) => x > xq - 100 && x < xq - 8);
+    const right = downs.some((x) => x > xq - 100 && x < xq - 8) || (FR < 0 && q < 0.15);   /* the second: a right hand pushing down is named where the pivot's name would stand */
     text(ctx, 'pivot', xq + (right ? 30 : -30), YP + 40, PAL.ink, { size: 20, weight: 600, align: right ? 'left' : 'right', bg: PAL.panel });
     arrow(ctx, X(p), YP, X(p), YP + w * K, col, 5);
-    force(ctx, X(0), YP, FR, K, 'F_R = ' + neg(FR, 1) + ' N', -1, 'right hand', PAL.muted);
+    force(ctx, X(0), YP, FR, K, 'F_R = ' + neg(FR, 1) + ' N', -1, 'right hand', PAL.muted, q < 0.15);
     force(ctx, X(S), YP, FL, K, 'F_L = ' + neg(FL, 1) + ' N', 1, 'left hand', PAL.muted);
     text(ctx, 'w = ' + fmt(w, 1) + ' N', X(p) + 16, YP + w * K - 10, col, { size: 22, weight: 600, bg: PAL.panel });
     dot(ctx, X(p), YP, PAL.ink, true, 10);
@@ -224,11 +224,9 @@ function cgName(ctx, x, yP, hands) {
         const rich = [b.name + ' ', [fmt(Math.abs(b.t), 1) + ' N·m', tq]];
         labs.push({ rich, c: (a + e) / 2, w: richW(ctx, rich, 18), edge: e });
       });
-      /* each part's name outside its bar, the two of a bar kept apart about their join */
-      if (labs.length === 2 && labs[0].c + labs[0].w / 2 + 16 > labs[1].c - labs[1].w / 2) {
-        labs[0].c = labs[0].edge - 8 - labs[0].w / 2; labs[1].c = labs[0].edge + 8 + labs[1].w / 2;
-        const lo = 24 + labs[0].w / 2; if (labs[0].c < lo) { labs[1].c += lo - labs[0].c; labs[0].c = lo; }
-      }
+      /* each part's name outside its bar, kept right of the axis and clear of the other */
+      if (labs.length) labs[0].c = Math.max(labs[0].c, BX + 6 + labs[0].w / 2);
+      if (labs.length === 2) labs[1].c = Math.max(labs[1].c, labs[0].c + labs[0].w / 2 + 18 + labs[1].w / 2);
       labs.forEach((l) => F.rich(ctx, l.rich, l.c, row.y + row.sign * -36, { size: 18, align: 'center' }));
       if (labs.length === 2) text(ctx, '= ' + fmt(total, 1) + ' N·m', TX(total) + 12, row.y, tq, { size: 18, weight: 600, align: 'left' });
     });

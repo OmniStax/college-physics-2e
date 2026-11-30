@@ -6,7 +6,7 @@ const sim = (id, H) => F.sim(root, id, H);
 const G = 9.80;                        /* the acceleration due to gravity, as the chapter takes it */
 const RAD = Math.PI / 180;
 /* a force to three significant figures, as the book's examples state theirs */
-const sig = (x) => { const v = Number(x.toPrecision(3)); return fmt(v, Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2); };
+const sig = (x) => { if (Math.abs(x) < 0.005) return '0'; const v = Number(x.toPrecision(3)); return fmt(v, Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2); };
 
 /* A body part drawn as rounded limbs: each [x1, y1, x2, y2, width]. The outlines go down first and
    the fills over them, so limbs that meet at a joint read as one shape. */
@@ -107,7 +107,7 @@ function sweep(ctx, cx, cy, r, a0, a1, color, w = 4) {
     /* the lever arms, each measured from the elbow, under faint drop lines */
     const rows = [[x1, 'r_1 = ' + fmt(R1.v, 1) + ' cm'], [x2, 'r_2 = 16.0 cm']].concat(has ? [[x3, 'r_3 = ' + fmt(R3.v, 1) + ' cm']] : []);
     const top = 760;
-    line(ctx, EX, FY, EX, top, alpha(PAL.ink, 0.3), 2, [4, 8]);
+    line(ctx, EX, FY, EX, FY + 92 + 32 * (rows.length - 1), alpha(PAL.ink, 0.3), 2, [4, 8]);
     rows.forEach(([x, s], i) => {
       const y = FY + 92 + 32 * i;
       line(ctx, x, FY + 44, x, y, alpha(PAL.ink, 0.3), 2, [4, 8]);
@@ -152,7 +152,7 @@ function sweep(ctx, cx, cy, r, a0, a1, color, w = 4) {
     const py = ax.Y(Math.min(FB, 1000));
     line(ctx, x1, FY + 92 + 12, x1, py, alpha(PAL.ink, 0.45), 2, [4, 8]);
     pinned(ctx, box, ax.X, ax.Y, R1.v, FB, cf);
-    text(ctx, sig(FB) + ' N', x1 + 18, py - 4, cf, { size: 19, weight: 600, align: 'left', bg: PAL.panel });
+    text(ctx, sig(FB) + ' N', x1 + 16, py - 24, cf, { size: 19, weight: 600, align: 'left' });
     F.legend(ctx, ax, [{ s: 'where the slider reaches', color: cf, w: 5 }, { s: 'an attachment nearer or farther', color: cf, w: 3, dash: [10, 10] }], { corner: 'tr' });
 
     hits = [
@@ -164,8 +164,8 @@ function sweep(ctx, cx, cy, r, a0, a1, color, w = 4) {
       ...(has ? [{ x: x3, y: FY - 142, r: 14, name: 'the center of gravity of the book' }, { x: x3, y: FY - 142, r: 100, name: 'the book' }] : []),
     ];
     tex(d.readout,
-      `\\kFB = \\frac{\\krtwo\\kwarm + \\krthree\\kwbook}{\\krone} = \\frac{(${fmt(R2, 3)}\\ \\text{m})(${fmt(wa, 1)}\\ \\text{N}) + (${fmt(r3, 3)}\\ \\text{m})(${fmt(wb, 1)}\\ \\text{N})}{${fmt(r1, 4)}\\ \\text{m}} = ${sig(FB)}\\ \\text{N} \\\\ `
-      + `\\kFE = \\kFB - \\kwarm - \\kwbook = ${sig(FB)}\\ \\text{N} - ${fmt(wa, 1)}\\ \\text{N} - ${fmt(wb, 1)}\\ \\text{N} = ${sig(FE)}\\ \\text{N}`);
+      `\\kFB = \\frac{\\krtwo\\kwarm${has ? ' + \\krthree\\kwbook' : ''}}{\\krone} = \\frac{(${fmt(R2, 3)}\\ \\text{m})(${fmt(wa, 1)}\\ \\text{N})${has ? ` + (${fmt(r3, 3)}\\ \\text{m})(${fmt(wb, 1)}\\ \\text{N})` : ''}}{${fmt(r1, 4)}\\ \\text{m}} = ${sig(FB)}\\ \\text{N} \\\\ `
+      + `\\kFE = \\kFB - \\kwarm${has ? ' - \\kwbook' : ''} = ${sig(FB)}\\ \\text{N} - ${fmt(wa, 1)}\\ \\text{N}${has ? ` - ${fmt(wb, 1)}\\ \\text{N}` : ''} = ${sig(FE)}\\ \\text{N}`);
   }
   register(d.fig, { update: () => {}, draw });
 })();
@@ -284,13 +284,12 @@ const ALPHA = Math.atan((RM / 0.350 + Math.sin(MUS)) / Math.cos(MUS)), DCG = 0.3
   const d = sim('sim-lift', 790);
   const MBX = ctl(d.controls, { label: '\\km_{\\htmlData{ref=box}{\\text{box}}}', cls: 'mass', min: 0, max: 40, step: 1, value: 30, unit: 'kg', dec: 1, aria: 'mass of the box' });
   const RBX = ctl(d.controls, { label: 'r_{\\text{box}}', cls: 'position', min: 30, max: 60, step: 1, value: 50, unit: 'cm', dec: 1, aria: 'distance from the hips to the box' });
-  const MUB = ctl(d.controls, { label: '\\km_{\\text{ub}}', cls: 'mass', min: 40, max: 80, step: 1, value: 55, unit: 'kg', dec: 1, aria: 'mass of the upper body' });
-  const RUB = 0.350;
-  const SC = 400, HX = 410, HY = 345, GY = HY + 0.80 * SC;     /* units to the metre; the pivot in the hips; the ground */
-  /* One scale for every arrow, in the scene and in the polygon: 0.07 units to the newton. The
-     heaviest box at the longest reach under the heaviest upper body asks 6370 N of the muscles,
-     which is 446 units. */
-  const K = 0.07;
+  const RUB = 0.350, MUB = 55.0;     /* Example 9.5's upper body */
+  const SC = 400, HX = 440, HY = 345, GY = HY + 0.80 * SC;     /* units to the metre; the pivot in the hips; the ground */
+  /* One scale for every arrow, in the scene and in the polygon: 0.085 units to the newton. With
+     no box the muscles pull 2360 N, 200 units; the heaviest box at the longest reach asks 5300 N,
+     450 units. */
+  const K = 0.085;
   const P = (x, y) => [HX + x * SC, HY - y * SC];
   const ua = [Math.cos(ALPHA), Math.sin(ALPHA)];
   let hits = [];
@@ -299,7 +298,7 @@ const ALPHA = Math.atan((RM / 0.350 + Math.sin(MUS)) / Math.cos(MUS)), DCG = 0.3
   function draw() {
     const { ctx } = begin(d.c);
     const cf = C('force'), cp = C('position'), ca = C('angle'), cl = F.ref('lifter'), cb = F.ref('box'), cm = F.ref('back-muscles');
-    const wub = MUB.v * G, wbox = MBX.v * G, rbox = RBX.v / 100, has = MBX.v > 0;
+    const wub = MUB * G, wbox = MBX.v * G, rbox = RBX.v / 100, has = MBX.v > 0;
     const FB = (RUB * wub + rbox * wbox) / RM;
     const FVy = wub + wbox + FB * Math.sin(MUS), FVx = FB * Math.cos(MUS), FV = Math.hypot(FVx, FVy), th = Math.atan2(FVy, FVx);
     headline(ctx, (has ? 'Lifting ' + fmt(MBX.v, 1) + '\u00a0kg with the back, the' : 'Bent over with no box, the') + ' muscles pull ' + sig(FB) + '\u00a0N and the vertebrae carry '
@@ -349,8 +348,8 @@ const ALPHA = Math.atan((RM / 0.350 + Math.sin(MUS)) / Math.cos(MUS)), DCG = 0.3
     const tl = [HX - K * FV * Math.cos(th), HY + K * FV * Math.sin(th)];
     arrow(ctx, tl[0], tl[1], HX, HY, cf, 5);
     F.angleArc(ctx, { x: tl[0], y: tl[1] }, 64, 0, th, undefined, undefined, ca);
-    text(ctx, 'θ = ' + fmt(th / RAD, 1) + '°', tl[0] + 96, tl[1] - 16, ca, { size: 17, weight: 600, align: 'left', bg: PAL.panel });
-    label(ctx, 'F_V = ' + sig(FV) + ' N', tl[0], tl[1], { side: 'below', gap: 22, color: cf, size: 21 });
+    text(ctx, 'θ = ' + fmt(th / RAD, 1) + '°', tl[0] + 70, tl[1] + 18, ca, { size: 17, weight: 600, align: 'left' });
+    text(ctx, 'F_V = ' + sig(FV) + ' N', (tl[0] + HX) / 2 + 20, (tl[1] + HY) / 2 + 26, cf, { size: 21, weight: 600, align: 'left', bg: PAL.panel });
     /* the two weights, from their centres of gravity */
     arrow(ctx, cg[0], cg[1], cg[0], cg[1] + K * wub, cf, 5); dot(ctx, cg[0], cg[1], PAL.ink, true, 6);
     text(ctx, 'CG_ub', cg[0] - 14, cg[1] - 20, PAL.ink, { size: 17, align: 'right', bg: PAL.panel });
@@ -358,7 +357,7 @@ const ALPHA = Math.atan((RM / 0.350 + Math.sin(MUS)) / Math.cos(MUS)), DCG = 0.3
     if (has) {
       arrow(ctx, bx[0], bx[1], bx[0], bx[1] + K * wbox, cf, 5); dot(ctx, bx[0], bx[1], PAL.ink, true, 6);
       text(ctx, 'CG_box', bx[0] + 4, bx[1] - 22, PAL.ink, { size: 17, align: 'center', bg: PAL.panel });
-      text(ctx, 'w_box = ' + fmt(wbox, 0) + ' N', bx[0] + 16, bx[1] + K * wbox + 6, cf, { size: 19, weight: 600, align: 'left', bg: PAL.panel });
+      text(ctx, 'w_box = ' + fmt(wbox, 0) + ' N', bx[0] + 16, bx[1] + K * wbox + 10, cf, { size: 19, weight: 600, align: 'left', bg: PAL.panel });
     }
     dot(ctx, HX, HY, PAL.ink, true, 9);
     text(ctx, 'pivot', HX + 16, HY + 26, PAL.ink, { size: 17, align: 'left', bg: PAL.panel });
@@ -373,10 +372,10 @@ const ALPHA = Math.atan((RM / 0.350 + Math.sin(MUS)) / Math.cos(MUS)), DCG = 0.3
     if (has) arrow(ctx, p2[0], p2[1], p3[0], p3[1], cf, 5);
     arrow(ctx, p3[0], p3[1], A0[0], A0[1], cf, 5);
     ctx.save(); ctx.strokeStyle = alpha(ca, 0.9); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(p3[0], p3[1], 70, 0, -th, true); ctx.stroke(); ctx.restore();
-    text(ctx, 'θ = ' + fmt(th / RAD, 1) + '°', p3[0] + 82, p3[1] - 22, ca, { size: 17, weight: 600, align: 'left', bg: PAL.panel });
-    const mB = [(A0[0] + p1[0]) / 2, (A0[1] + p1[1]) / 2], mV = [(A0[0] + p3[0]) / 2, (A0[1] + p3[1]) / 2];
+    text(ctx, 'θ = ' + fmt(th / RAD, 1) + '°', p3[0] + 78, p3[1] + 18, ca, { size: 17, weight: 600, align: 'left' });
+    const mB = [(A0[0] + p1[0]) / 2, (A0[1] + p1[1]) / 2];
     text(ctx, 'F_B = ' + sig(FB) + ' N', mB[0] - 12, mB[1] - 24, cf, { size: 20, weight: 600, align: 'right', bg: PAL.panel });
-    text(ctx, 'F_V = ' + sig(FV) + ' N', A0[0], mV[1] + 44, cf, { size: 20, weight: 600, align: 'right', bg: PAL.panel });
+    text(ctx, 'F_V = ' + sig(FV) + ' N', A0[0], p3[1] + 48, cf, { size: 20, weight: 600, align: 'right' });
     const yu = (p1[1] + p2[1]) / 2 - (has ? Math.max(0, 13 - K * (wub + wbox) / 4) : 0);
     text(ctx, 'w_ub = ' + fmt(wub, 0) + ' N', p1[0] - 14, yu, cf, { size: 18, weight: 600, align: 'right' });
     if (has) text(ctx, 'w_box = ' + fmt(wbox, 0) + ' N', p1[0] - 14, Math.max((p2[1] + p3[1]) / 2, yu + 25), cf, { size: 18, weight: 600, align: 'right' });
@@ -441,7 +440,7 @@ const ALPHA = Math.atan((RM / 0.350 + Math.sin(MUS)) / Math.cos(MUS)), DCG = 0.3
     const wr = along(now, HAND + 0.03);
     limbs(ctx, [[EX, EY, wr[0], wr[1], 66]], cfa);
     /* the biceps, fatter as it shortens */
-    spindle(ctx, org, ins, 24 * (L0 / L) * (L0 / L), cbi, 0.38, 0.4);
+    spindle(ctx, org, ins, Math.min(24 * L0 / L, 40), cbi, 0.38, 0.4);
     dot(ctx, EX, EY, cel, true, 11);
     dot(ctx, ins[0], ins[1], cp, true, 8);
     dot(ctx, hand0[0], hand0[1], PAL.ink, false, 10);
@@ -457,13 +456,13 @@ const ALPHA = Math.atan((RM / 0.350 + Math.sin(MUS)) / Math.cos(MUS)), DCG = 0.3
     ctx.save(); ctx.strokeStyle = alpha(ca, 0.9); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(EX, EY, 52, -Math.PI / 2, -Math.PI / 2 + ph * RAD); ctx.stroke(); ctx.restore();
 
     /* what the attachment buys and what it costs. The two lengths share one scale, 35 cm across
-       440 units (the hand at most moves 33.2 cm and the biceps 15.9 cm); the force has its own,
-       1000 N across 440 units (941 N at 2.0 cm). */
+       400 units (the hand at most moves 33.2 cm and the biceps 15.9 cm); the force has its own,
+       1000 N across 400 units (941 N at 2.0 cm). */
     const BL = 900, FBv = hold(r1);
     const bars = [
-      ['the hand moves', ds * 100 / 35 * 0.88, fmt(ds * 100, 1) + ' cm', cp],
-      ['the biceps ' + (dL > 0 ? 'lengthens' : 'shortens') + ' by', Math.abs(dL) * 100 / 35 * 0.88, fmt(Math.abs(dL) * 100, 2) + ' cm', cp],
-      ['holding Example 9.4’s book level, it pulls', FBv / 1000 * 0.88, sig(FBv) + ' N', cf],
+      ['the hand moves', ds * 100 / 35 * 0.8, fmt(ds * 100, 1) + ' cm', cp],
+      ['the biceps ' + (dL > 0 ? 'lengthens' : 'shortens') + ' by', Math.abs(dL) * 100 / 35 * 0.8, fmt(Math.abs(dL) * 100, 2) + ' cm', cp],
+      ['holding Example 9.4’s book level, it pulls', FBv / 1000 * 0.8, sig(FBv) + ' N', cf],
     ];
     bars.forEach(([name, k, val, col], i) => {
       const y = 250 + i * 150, w = Math.max(k * 500, 3);

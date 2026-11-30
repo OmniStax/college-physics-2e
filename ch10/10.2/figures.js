@@ -124,8 +124,8 @@ function fly(ctx, x, y, heading, color, halo) {
       F.legend(ctx, g, [{ s: areaText, color: cArea, kind: 'swatch' }], { corner: 'tl' });
       return g;
     }
-    graph({ l: 100, r: 650, t: 580, b: 770 }, [0, 500], 5, m.om, 'ω (rad/s), the reel', cw, anc, 'θ = ' + sig3(th) + ' rad', sig3(om) + ' rad/s');
-    graph({ l: 790, r: 1340, t: 580, b: 770 }, [0, 30], 3, (s) => r * m.om(s), 'v = rω (m/s), the line', cv, cp, 'x = ' + sig3(x) + ' m', sig3(v) + ' m/s');
+    graph({ l: 100, r: 640, t: 580, b: 770 }, [0, 500], 5, m.om, 'ω (rad/s), the reel', cw, anc, 'θ = ' + sig3(th) + ' rad', sig3(om) + ' rad/s');
+    graph({ l: 780, r: 1320, t: 580, b: 770 }, [0, 30], 3, (s) => r * m.om(s), 'v = rω (m/s), the line', cv, cp, 'x = ' + sig3(x) + ' m', sig3(v) + ' m/s');
     /* the headline */
     const stopped = m.braked && !m.idle && tau >= m.ts;
     topline(ctx, m.idle ? 'A reel at rest stays at rest unless α is positive.'
@@ -158,7 +158,7 @@ function fly(ctx, x, y, heading, color, halo) {
 ===================================================================== */
 (function () {
   const d = sim('sim-fly', 640);
-  const rr = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.05, max: 0.2, step: 0.01, value: 0.15, unit: 'm', dec: 2, onInput: reset, aria: 'radius of the plate' });
+  const rr = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.08, max: 0.2, step: 0.01, value: 0.15, unit: 'm', dec: 2, onInput: reset, aria: 'radius of the plate' });
   const wb = ctl(d.controls, { label: '\\kwb', cls: 'angular-rate', min: 1, max: 8, step: 0.5, value: 6, unit: 'rpm', dec: 1, onInput: reset, aria: 'angular velocity of the plate' });
   const tt = ctl(d.controls, { label: '\\kt', cls: 'time', min: 0.5, max: 2.5, step: 0.1, value: 2, unit: 'min', dec: 1, onInput: reset, aria: 'cooking time' });
   const cy = cycle(() => tt.v, 2);
@@ -198,12 +198,12 @@ function fly(ctx, x, y, heading, color, halo) {
     const g1 = axes(ctx, top, [0, 2.5], [0, 16], { yl: 'distance travelled x (m)', yc: cp, nx: 5, ny: 4, fx: () => '', fy: (v) => fmt(v, 0) });
     const g2 = axes(ctx, bot, [0, 2.5], [0, 0.4], { xl: 't (min)', xc: C('time'), yl: 'displacement (m)', yc: cp, nx: 5, ny: 2, fx: (v) => fmt(v, 1), fy: (v) => fmt(v, 1) });
     /* the end of each turn: a dot on the distance line above a zero of the displacement */
-    for (let k = 1; k <= turns; k++) { const tk = k / wb.v; if (xOf(tk) <= 16) line(ctx, g1.X(tk), g1.Y(xOf(tk)), g1.X(tk), bot.b, alpha(PAL.ink, 0.22), 1.5, [4, 7]); }
+    for (let k = 1; k <= turns; k++) { const tk = k / wb.v; if (xOf(tk) <= 16) line(ctx, g1.X(tk), g1.Y(xOf(tk)), g1.X(tk), top.b, alpha(PAL.ink, 0.22), 1.5, [4, 7]); line(ctx, g1.X(tk), bot.t, g1.X(tk), bot.b, alpha(PAL.ink, 0.22), 1.5, [4, 7]); }
     plot(ctx, g1, xOf, cp, { x: [0, T] });
     for (let k = 1; k <= turns; k++) { const tk = k / wb.v; if (xOf(tk) <= 16) dot(ctx, g1.X(tk), g1.Y(xOf(tk)), cp, tk <= s.tau + 1e-9, 6); }
     const pieces = []; for (let k = 0; k < wb.v * T; k++) pieces.push({ f: dispAt, x: [k / wb.v, Math.min((k + 1) / wb.v, T)] });
     plot(ctx, g2, pieces, cp, { w: 4 });
-    line(ctx, g1.X(s.tau), bot.b, g1.X(s.tau), Math.max(g1.Y(s.x), top.t), C('time'), 2, [4, 8]);
+    line(ctx, g1.X(s.tau), top.b, g1.X(s.tau), Math.max(g1.Y(s.x), top.t), C('time'), 2, [4, 8]); line(ctx, g1.X(s.tau), bot.b, g1.X(s.tau), g2.Y(s.disp), C('time'), 2, [4, 8]);
     const p1 = pinned(ctx, top, g1.X, g1.Y, s.tau, s.x, cp, sig2(s.x) + ' m');
     if (!p1.out) { const left = p1.x - top.l > 110; text(ctx, sig2(s.x) + ' m', p1.x + (left ? -14 : 14), p1.y - 24, cp, { size: 18, weight: 600, align: left ? 'right' : 'left', bg: PAL.panel }); }
     dot(ctx, g2.X(s.tau), g2.Y(s.disp), cp, true, 9);

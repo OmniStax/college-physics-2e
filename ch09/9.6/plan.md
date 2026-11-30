@@ -189,8 +189,9 @@ id · replaces or Sim · concepts · what moves · sliders · headline · graph 
    `sim-lift` · replaces Figure 9.28 · posture-and-back-strain, joint-force, muscle-force-from-torque · value
    add: the four forces of Example 9.5 drawn head to tail on one scale close into a polygon, which shows why
    the vertebrae carry even more than the muscles pull and at what angle; a heavier or farther box stretches
-   it · arrows: symbolic · still · sliders: mass of the box (0 to 50 kg, default 30.0), distance of the box
-   from the hips (30 to 70 cm, default 50.0), mass of the upper body (40 to 80 kg, default 55.0) · headline
+   it · arrows: symbolic · still · sliders: mass of the box (0 to 40 kg, default 30.0), distance of the box
+   from the hips (30 to 60 cm, default 50.0); the upper body stays Example 9.5's 55.0 kg, since Figure 9.26
+   already varies it and a third slider only widened the range the one scale has to hold · headline
    "Lifting 30.0 kg with the back, the muscles pull 4200 N and the vertebrae carry 4660 N, 5.59 times the
    weight supported." · force polygon beside the scene, no graph · 2D.
    works: parts: legs bent at the knee from the feet to the hips; pivot at the hips; upper body on a line
@@ -198,7 +199,7 @@ id · replaces or Sim · concepts · what moves · sliders · headline · graph 
    box held with its CG r_box in front of the pivot, a little below it; F_B from CG_ub back and down at
    29.0° below the horizontal, its line passing 8.00 cm from the pivot; F_V into the pivot from below and
    behind at θ above the horizontal · flow: none · must hold: every arrow, in the scene and in the polygon,
-   on one scale (0.055 units per newton); the polygon F_B, w_ub, w_box, F_V closes; F_B (0.0800 m) =
+   on one scale (0.085 units per newton); the polygon F_B, w_ub, w_box, F_V closes; F_B (0.0800 m) =
    w_ub (0.350 m) + w_box r_box; opens on 4200 N, 3670 N, 2870 N, 4660 N, 38.0°; the hands are on the box at
    every r_box and the box is gone at 0 kg · read off the image: 29°, 61°, 10°, 39°, 8 cm, 35 cm, 50 cm,
    θ, labels CG_ub, w_ub, CG_box, w_box, F_B, F_V, Pivot point. The alt text gives none of the geometry: the
@@ -223,9 +224,10 @@ id · replaces or Sim · concepts · what moves · sliders · headline · graph 
    `sim-lever-arm-trade` · Sim · benefits-of-short-lever-arms, muscle-lever-system · value add: the other side
    of the forearm figure's bargain, the hand's travel beside the muscle's, on one scale, and what an
    attachment farther out would cost in travel · arrows: none · still (slider) · sliders: elbow angle (40° to
-   130°, default 70°, angle, dashed circle at the 90° of Example 9.4), $\krone$ (2.0 to 20.0 cm, default 4.0,
+   120°, default 70°, angle, dashed circle at the 90° of Example 9.4), $\krone$ (2.0 to 20.0 cm, default 4.0,
    position) · headline "Closing the elbow to 70° shortens the biceps by 1.39 cm while the hand moves 13.3 cm,
-   9.5 times as far." · two bars to one scale beside the arm · 2D. It replaces no image, so it has no
+   9.5 times as far." · three bars beside the arm: the hand's travel and the muscle's on one scale, and the force the biceps
+   needs to hold Example 9.4's book level at that attachment · 2D. It replaces no image, so it has no
    `works:` block; its lengths are Example 9.4's (hand 38.0 cm out) and a biceps origin 25.0 cm up the humerus.
 
 Every diagram of the section is replaced; the one photograph is kept, and
@@ -324,6 +326,9 @@ position hue ($\krone$, $\krtwo$, $\krthree$, $\krperp$); and the first
 three draw the two turning arcs at the pivot in the torque hue and state
 the torque they balance. The masses, the angles and the ratios stay in ink,
 as the chapter config says.
+
+Re-examination, 2026-11-30: the turning arcs are gone from all three figures (the readouts state the
+balance), so no figure of the section draws the torque hue now; `sim-lever-arm-trade` draws a force bar.
 
 ## Wanted at chapter level
 

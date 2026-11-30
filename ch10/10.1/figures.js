@@ -173,20 +173,20 @@ function trace(ctx, f, t0, t1, tNow, X, Y, color) {
    time, run once and held.
 ===================================================================== */
 (function () {
-  const d = sim('sim-accelerations', 800);
-  const rs = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.3, max: 0.8, step: 0.05, value: 0.6, unit: 'm', dec: 2, onInput: reset, aria: 'the radius' });
-  const w0 = ctl(d.controls, { label: '\\kwo', cls: 'angular-rate', min: 0, max: 1.2, step: 0.1, value: 0.5, unit: 'rad/s', dec: 1, onInput: reset, aria: 'the starting angular velocity' });
+  const d = sim('sim-accelerations', 820);
+  const rs = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.3, max: 0.7, step: 0.05, value: 0.6, unit: 'm', dec: 2, onInput: reset, aria: 'the radius' });
+  const w0 = ctl(d.controls, { label: '\\kwo', cls: 'angular-rate', min: 0, max: 1, step: 0.1, value: 0.5, unit: 'rad/s', dec: 1, onInput: reset, aria: 'the starting angular velocity' });
   const as = ctl(d.controls, { label: '\\kalpha', cls: 'angular-acceleration', min: -1, max: 1, step: 0.05, value: 0.8, unit: 'rad/s²', dec: 2, onInput: reset, aria: 'the angular acceleration',
     specials: [{ at: 0, label: 'uniform motion' }] });
   const T = 2, STAMP = 0.5;
   const cy = cycle(() => T, 1.4);
   function reset() { cy.reset(); }
-  /* the scales are fixed from the slider maxima: 1 m is 400 units (the largest circle, 0.80 m, clears the headline and
-     the graph), 1 m/s of velocity 120 units (the fastest point, 2.56 m/s, stays on the canvas wherever it points) and
+  /* the scales are fixed from the slider maxima: 1 m is 400 units (the largest circle, 0.70 m, clears the headline and
+     the graph), 1 m/s of velocity 100 units (the fastest point, 2.10 m/s, stays on the canvas wherever it points) and
      1 m/s² of either acceleration 80 units, so a_t and a_c compare by eye. On the default run a_c grows from 0.15 to
      2.65 m/s² and its arrow stays short of the centre; a longer one is drawn to the centre and labelled shortened
      (root rule 28.4) */
-  const CX = 430, CY = 440, S = 400, KV = 120, KA = 80;
+  const CX = 430, CY = 450, S = 400, KV = 100, KA = 80;
   /* the graph's axes: 2 s, and 0 to 3 m/s for the fastest point */
   const box = { l: 960, r: 1340, t: 190, b: 640 };
   function draw() {

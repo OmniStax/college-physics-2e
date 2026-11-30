@@ -205,7 +205,7 @@ function sideName(ctx, lab, seg, apex, s, color, lo, hi) {
   t1 = ctl(d.controls, { label: '\\kthetaone', cls: 'angle', min: 30, max: 80, step: 0.5, value: 45, unit: '°', dec: 1, aria: 'angle object 1 comes out at' });
   m2 = ctl(d.controls, { label: '\\kmtwo', cls: 'mass', min: 0.2, max: 0.8, step: 0.005, value: 0.4, unit: 'kg', dec: 3, aria: 'mass of the unseen object' });
   /* the room, the scales (120 units per meter, arrows 32 units per m/s) and where things stand */
-  const RL = 330, RR = 770, RT = 260, RB = 700, O = { x: 500, y: 460 }, r1 = 22, S = 120, K = 32;
+  const RL = 330, RR = 830, RT = 260, RB = 700, O = { x: 500, y: 460 }, r1 = 22, S = 120, K = 32;
   const geom = () => {
     const s = solve(v1p.v, t1.v, m2.v), r2 = 22 * Math.cbrt(m2.v / M1);
     const u1 = { x: Math.cos(s.a1), y: -Math.sin(s.a1) }, u2 = { x: Math.cos(s.a2), y: -Math.sin(s.a2) };
@@ -274,17 +274,17 @@ function sideName(ctx, lab, seg, apex, s, color, lo, hi) {
     hits = [{ x: p1.x, y: p1.y, r: r1 + 8, name: 'object 1, ' + fmt(M1, 3) + ' kg, at ' + fmt(sp, 2) + ' m/s' },
       { x: p2.x, y: p2.y, r: r2 + 8, name: 'the unseen object, ' + fmt(m2.v, 3) + ' kg, ' + (hit ? 'at ' + sig3(s.v2p) + ' m/s' : 'at rest') }];
     /* what is measured outside, named on the tracks; what is worked out, named inside */
-    lab.add('v₁ = ' + fmt(V1, 2) + ' m/s', 180, Cp.y, 0, -1, cv, 21, 30);
-    lab.beside({ x1: E.x, y1: E.y, x2: E.x + 124 * u1.x, y2: E.y + 124 * u1.y }, 'left', 'v′₁ = ' + fmt(v1p.v, 2) + ' m/s', cv, 21, { gap: 34 });
+    lab.add('v₁ = ' + fmt(V1, 2) + ' m/s', 180, Cp.y, 0, -1, cv, 21, 46);
+    lab.beside({ x1: E.x, y1: E.y, x2: E.x + 124 * u1.x, y2: E.y + 124 * u1.y }, 'left', 'v′₁ = ' + fmt(v1p.v, 2) + ' m/s', cv, 21, { gap: 54 });
     const far = Math.min(d2 + 20, 250);
     lab.add('v′₂ = ' + sig3(s.v2p) + ' m/s', O.x + far * u2.x, O.y + far * u2.y, -u2.y, u2.x, cv, 21, 30);
-    F.legend(ctx, { l: 30, r: 860, t: H - 70, b: H - 6 }, [
+    F.legend(ctx, { l: 30, r: 900, t: H - 70, b: H - 6 }, [
       { s: 'object 1, ' + fmt(M1, 3) + ' kg', draw: (c, x, y) => disc(c, x, y, 9, c1, 0.9) },
       { s: 'unseen in the room', draw: (c, x, y) => disc(c, x, y, 9, PAL.ink, 0.1, 1, [5, 4]) },
       { s: 'velocity', draw: arrowSample(cv) }], { corner: 'bottom', row: true, panel: false, size: 19 });
 
     /* ---- the internal kinetic energy, before and after: 640 units per joule ---- */
-    const base = 660, U = 640, cap = 380, bw = 84, xb = 900, xa = 1036;
+    const base = 660, U = 640, cap = 380, bw = 84, xb = 950, xa = 1080;
     const hB = KE * U, h1 = Math.min(cap, s.k1 * U), h2 = Math.min(cap - h1, s.k2 * U), top = base - h1 - h2;
     const seg = (x, y, h, color, a) => { ctx.save(); ctx.fillStyle = alpha(color, a); ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.fillRect(x, y - h, bw, h); ctx.strokeRect(x, y - h, bw, h); ctx.restore(); };
     text(ctx, 'internal kinetic energy', (xb + xa + bw) / 2 + 40, base - cap - 34, ce, { size: 22, weight: 600, align: 'center' });
@@ -299,7 +299,7 @@ function sideName(ctx, lab, seg, apex, s, color, lo, hi) {
     text(ctx, 'after', xa + bw / 2, base + 26, PAL.ink, { size: 20, align: 'center' });
     text(ctx, fmt(sum, 3) + ' J', xa + bw / 2, base + 54, ce, { size: 21, weight: 600, align: 'center' });
     /* the parts of the bar after, named beside it and kept a line apart where a part is thin */
-    const notes = [{ y: base - h1 / 2, parts: ['object 1, ', [fmt(sk1, 3) + ' J', ce]] }, { y: base - h1 - h2 / 2, parts: ['unseen object, ', [fmt(sk2, 3) + ' J', ce]] }];
+    const notes = [{ y: base - h1 / 2, parts: ['object 1, ', [fmt(sk1, 3) + ' J', ce]] }, { y: base - h1 - h2 / 2, parts: ['object 2, ', [fmt(sk2, 3) + ' J', ce]] }];
     if (over < -0.0005) {
       ctx.save(); ctx.strokeStyle = alpha(PAL.ink, 0.55); ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.strokeRect(xa, base - hB, bw, top - (base - hB)); ctx.restore();
       notes.push({ y: (top + base - hB) / 2, parts: ['gone, ', [fmt(KE - sum, 3) + ' J', ce]] });

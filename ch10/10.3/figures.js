@@ -68,7 +68,7 @@ function gauge(ctx, x, y, w, frac, tick, color) {
     text(ctx, 'fork', CX + 124, 738, PAL.muted, { size: 20 });
     /* the distance from the axle up to the hand, the hand with its forearm reaching up, and its pull to the left */
     line(ctx, CX, CY - 22, px, py, pc, 3, [6, 8]);
-    text(ctx, 'r = ' + fmt(rs.v, 2) + ' m', CX + 16, CY - Math.max(64, rs.v * S * 0.5), pc, { size: 22, weight: 600, bg: alpha(PAL.panel, 0.9) });
+    text(ctx, 'r = ' + fmt(rs.v, 2) + ' m', CX + 16, rs.v * S > 170 ? CY - rs.v * S * 0.5 : CY + 48, pc, { size: 22, weight: 600, bg: alpha(PAL.panel, 0.9) });   /* beside the dashed line, or under the axle's name when the hand is close in */
     F.fist(ctx, px, py, 0.3, -0.95, 0.92, hr);
     text(ctx, 'hand', px + 62, py - 84, hr, { size: 22, bg: alpha(PAL.panel, 0.9) });
     if (Fs.v > 0) {
@@ -84,7 +84,7 @@ function gauge(ctx, x, y, w, frac, tick, color) {
     block(268, 'moment of inertia of the wheel, a hoop', 'I = MR² = ' + fmt(I, 3) + ' kg·m²', ic, I / TOP.I, OPEN.I / TOP.I);
     block(398, 'angular acceleration', 'α = τ/I = ' + fmt(al, 1) + ' rad/s²', ac, al / TOP.al, OPEN.al / TOP.al);
     line(ctx, PX + 6, 516, PX + 6, 544, PAL.ink, 3);
-    text(ctx, '10.0 N at the tire of a 2.0 kg wheel', PX + 22, 537, PAL.muted, { size: 19 });
+    text(ctx, 'a 10.0 N pull at the tire of a 2.0 kg wheel', PX + 22, 537, PAL.muted, { size: 19 });
     F.rich(ctx, ['after ', ['t = ' + fmt(t, 2) + ' s', tc], ' of pulling'], PX, 624, { size: 21 });
     text(ctx, 'ω = αt = ' + fmt(w, 1) + ' rad/s', PX, 662, wc, { size: 26, weight: 600 });
     topline(ctx, Fs.v === 0 ? 'With no pull there is no torque, and the wheel stays at rest.'
@@ -207,7 +207,7 @@ function gauge(ctx, x, y, w, frac, tick, color) {
   function hold() { const u = cur().uses; Rs.disable(!u.R); ls.disable(!u.l); R1s.disable(!u.R1); }
   hold();
   /* the locked view: one viewpoint above and to the right of the body, as the book draws each shape */
-  const M = 50, YAW = 0.62, PITCH = 0.42, DIST = 3400, CX = 350, CY = 410, S = 105;      /* 1 m of body is 105 canvas units; the mass is the merry-go-round's 50.0 kg */
+  const M = 50, YAW = 0.62, PITCH = 0.42, DIST = 3400, CX = 350, CY = 410, S = 130;      /* 1 m of body is 130 canvas units; the mass is the merry-go-round's 50.0 kg */
   const fI = (v) => fmt(v, v < 100 ? 2 : 1);
   const V = view({ yaw: YAW, pitch: PITCH, dist: DIST, cx: CX, cy: CY });
   const EYE = [DIST * Math.sin(YAW) * Math.cos(PITCH), DIST * Math.sin(PITCH), DIST * Math.cos(YAW) * Math.cos(PITCH)];
@@ -398,8 +398,11 @@ function gauge(ctx, x, y, w, frac, tick, color) {
     if (t > 1e-3) F.plot(ctx, g, (s) => al * s, wc, { w: 5, x: [0, t] });
     F.legend(ctx, g, loaded ? [{ s: 'with the child', color: wc, w: 5 }, { s: 'empty platform', color: alpha(wc, 0.6), w: 3, dash: [10, 10] }] : [{ s: 'empty platform', color: wc, w: 5 }], { corner: 'tl', size: 19 });
     if (loaded && (AL0 - al) * T > 2.4) text(ctx, '13.3 rad/s', BOX.r, g.Y(AL0 * T) - 14, alpha(wc, 0.75), { size: 20, align: 'right' });
-    const p = pinned(ctx, BOX, g.X, g.Y, t, w, wc, 'ω = ' + fmt(w, w < 9.995 ? 2 : 1) + ' rad/s');
-    if (!p.out && t > 0.05) line(ctx, p.x, p.y, p.x, BOX.b, tc, 2, [4, 8]);
+    const p = pinned(ctx, BOX, g.X, g.Y, t, w, wc);
+    if (t > 0.05) line(ctx, p.x, p.y, p.x, BOX.b, tc, 2, [4, 8]);
+    const wl = 'ω = ' + fmt(w, w < 9.995 ? 2 : 1) + ' rad/s';
+    if (p.x > BOX.r - 190) text(ctx, wl, p.x - 14, p.y - 16, wc, { size: 21, weight: 600, align: 'right', bg: alpha(PAL.panel, 0.85) });
+    else text(ctx, wl, p.x + 16, p.y + 30, wc, { size: 21, weight: 600, bg: alpha(PAL.panel, 0.85) });
     /* the moment of inertia as a sum: the platform's part, then the child's */
     const bx = (v) => BAR.l + ((BAR.r - BAR.l) * v) / BAR.top;
     F.rich(ctx, ['moment of inertia about the center, ', ['I = ' + fmt(I, 2) + ' kg·m²', ic]], BAR.l, BAR.y - 16, { size: 21 });

@@ -57,19 +57,35 @@ function pencilStub(ctx, w, L, sc, color) {
   ctx.beginPath(); ctx.moveTo(w / 2 - (w / 2) * k, L - cone * k); ctx.lineTo(w / 2, L); ctx.lineTo(w / 2 + (w / 2) * k, L - cone * k); ctx.closePath(); ctx.fillStyle = color; ctx.fill(); ctx.stroke();
   ctx.restore();
 }
-/* A person seen from the front, the middle of the base on the ground at the origin. Lengths arrive
-   in centimeters and sc scales them. The base of support runs from the outside of one shoe to the
-   outside of the other, d apart; the hips sit at the height the center of gravity asks, and the
-   library's silhouette bends the knees outward as the hips come down. arms is how far each hand
-   hangs out from the body. The joints are given in the silhouette's own 150-unit frame. */
-function person(ctx, d, h, sc, color, arms) {
-  const HT = 170, s = (HT * sc) / 150, k = 150 / HT, SHOE = 9;         /* a 170 cm adult in shoes 9 cm across */
-  const hip = Math.min(93, h * 0.95), fx = Math.max(0, d / 2 - SHOE / 2), sy = -(hip + 50) * k;
-  silhouette(ctx, { x: 0, y: -3 * sc, s, color, pose: 'stand',
-    feet: [{ x: fx * k, y: 0 }, { x: -fx * k, y: 0 }], hip: { x: 0, y: -hip * k }, shoulder: { x: 0, y: sy }, head: { x: 0, y: -(hip + 68) * k },
-    hands: [{ x: arms, y: sy + Math.sqrt(3600 - arms * arms) - 0.5 }, { x: -arms, y: sy + Math.sqrt(3600 - arms * arms) - 0.5 }], kneeSide: [-1, 1], front: true });
-  ctx.save(); ctx.fillStyle = color;
-  for (const sg of [-1, 1]) { ctx.beginPath(); ctx.roundRect((sg * fx - SHOE / 2) * sc, -4.5 * sc, SHOE * sc, 4.5 * sc, 2 * sc); ctx.fill(); }
+/* A limb as an outlined, tinted band through its joints, in the body's own units. */
+function band(ctx, pts, w, color, u) {
+  const path = () => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); };
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  path(); ctx.strokeStyle = color; ctx.lineWidth = w + 5 * u; ctx.stroke();
+  path(); ctx.strokeStyle = PAL.panel; ctx.lineWidth = w; ctx.stroke();
+  path(); ctx.strokeStyle = alpha(color, 0.22); ctx.stroke();
+}
+/* A 170 cm adult seen from the front, the middle of the base on the ground at the origin, every
+   length in centimeters, y up, scaled by sc here. The base of support runs from the outside of one
+   shoe to the outside of the other, d apart. The hips sit just under the center of gravity, h up,
+   or as high as the legs reach, and the knees bend outward as the hips come down, as the book's
+   (b) does. out sets the arms: hands on the hips as the book's (a), or held out as its (b). */
+function person(ctx, d, h, sc, color, out) {
+  const u = 1 / sc, LEG = 42, SHOE = 9, ANK = 8, HX = 8, fx = Math.max(0.5, d / 2 - SHOE / 2);
+  const hy = Math.min(h * 0.93, ANK + Math.sqrt(Math.max(1, (2 * LEG - 0.6) ** 2 - (fx - HX) ** 2))), sh = hy + 50;
+  ctx.save(); ctx.scale(sc, -sc);
+  for (const s of [-1, 1]) {
+    const vx = fx - HX, vy = ANK - hy, L = Math.hypot(vx, vy), k = Math.sqrt(Math.max(0, LEG * LEG - (L / 2) ** 2));
+    band(ctx, [[s * HX, hy], [s * (HX + vx / 2 - (vy / L) * k), hy + vy / 2 + (vx / L) * k], [s * fx, ANK]], 11, color, u);
+  }
+  ctx.lineJoin = 'round'; ctx.strokeStyle = color; ctx.lineWidth = 2.5 * u;
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.roundRect(s * fx - SHOE / 2, 0, SHOE, 6.5, 2.5); ctx.fillStyle = PAL.panel; ctx.fill(); ctx.fillStyle = alpha(color, 0.6); ctx.fill(); ctx.stroke(); }
+  band(ctx, [[0, sh - 2], [0, sh + 8]], 7, color, u);
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5 * u; ctx.beginPath();
+  ctx.moveTo(-19, sh); ctx.lineTo(19, sh); ctx.lineTo(14.5, hy + 16); ctx.lineTo(16.5, hy - 3); ctx.lineTo(-16.5, hy - 3); ctx.lineTo(-14.5, hy + 16); ctx.closePath();
+  ctx.fillStyle = PAL.panel; ctx.fill(); ctx.fillStyle = alpha(color, 0.22); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, sh + 17.5, 10, 0, Math.PI * 2); ctx.fillStyle = PAL.panel; ctx.fill(); ctx.fillStyle = alpha(color, 0.22); ctx.fill(); ctx.stroke();
+  for (const s of [-1, 1]) band(ctx, out ? [[s * 18, sh - 4], [s * 33, sh - 21], [s * 49, sh - 11]] : [[s * 18, sh - 4], [s * 31, sh - 27], [s * 16, hy + 6]], 7, color, u);
   ctx.restore();
 }
 /* A chicken seen from the front, as the book draws it, the middle of its base on the ground at the
@@ -80,11 +96,11 @@ function person(ctx, d, h, sc, color, arms) {
    figlib as F.chicken: the library has no bird. */
 const HEN = { hipX: 7, hipUp: 3, half: 12.5 };
 function chicken(ctx, h, a, sc, color) {
-  const c = color, u = 1 / sc, ax = a - 3.4, hy = h + HEN.hipUp;
+  const c = color, u = 1 / sc, ax = a - 4, hy = h + HEN.hipUp;
   const fill = (t) => { ctx.fillStyle = PAL.panel; ctx.fill(); ctx.fillStyle = alpha(c, t); ctx.fill(); ctx.stroke(); };
   ctx.save(); ctx.scale(sc, -sc); ctx.strokeStyle = c; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 3 * u;
-  ctx.beginPath(); ctx.moveTo(-7, h + 7); ctx.quadraticCurveTo(-7.6, h + 14, -3.6, h + 15.4); ctx.quadraticCurveTo(-2, h + 17.6, 0, h + 16.8);        /* the tail */
-  ctx.quadraticCurveTo(2, h + 17.6, 3.6, h + 15.4); ctx.quadraticCurveTo(7.6, h + 14, 7, h + 7); ctx.closePath(); fill(0.12);
+  ctx.beginPath(); ctx.moveTo(-7, h + 7); ctx.quadraticCurveTo(-7.6, h + 13, -3.6, h + 14); ctx.quadraticCurveTo(-2, h + 16, 0, h + 15.2);        /* the tail */
+  ctx.quadraticCurveTo(2, h + 16, 3.6, h + 14); ctx.quadraticCurveTo(7.6, h + 13, 7, h + 7); ctx.closePath(); fill(0.12);
   ctx.beginPath(); ctx.moveTo(0, h + 11.5); ctx.bezierCurveTo(7, h + 11.5, HEN.half, h + 7, HEN.half, h + 1); ctx.bezierCurveTo(HEN.half, h - 6, 6, h - 9.5, 0, h - 9.5);   /* the body */
   ctx.bezierCurveTo(-6, h - 9.5, -HEN.half, h - 6, -HEN.half, h + 1); ctx.bezierCurveTo(-HEN.half, h + 7, -7, h + 11.5, 0, h + 11.5); ctx.closePath(); fill(0.2);
   ctx.save(); ctx.strokeStyle = alpha(c, 0.5); ctx.lineWidth = 2.5 * u; ctx.beginPath();                                    /* the folded wings */
@@ -96,17 +112,18 @@ function chicken(ctx, h, a, sc, color) {
   ctx.lineWidth = 1.1; ctx.beginPath();                                                                                     /* the legs below the body, and the toes */
   for (const s of [-1, 1]) {
     ctx.moveTo(s * (HEN.hipX + (ax - HEN.hipX) * (HEN.hipUp + 7.4) / (hy - 1)), h - 7.4); ctx.lineTo(s * ax, 1);
-    ctx.moveTo(s * ax, 1); ctx.lineTo(s * (a - 0.4), 0.4); ctx.moveTo(s * ax, 1); ctx.lineTo(s * (ax - 3.2), 0.4);
+    ctx.moveTo(s * ax, 1); ctx.lineTo(s * (a - 0.4), 0.4); ctx.moveTo(s * ax, 1); ctx.lineTo(s * (ax - 3.8), 0.4);
   }
   ctx.stroke(); ctx.lineWidth = 0.8; ctx.beginPath();
   for (const s of [-1, 1]) { ctx.moveTo(s * ax, 1); ctx.lineTo(s * (ax + 0.3), 0.4); }
   ctx.stroke();
-  ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.arc(4.2, h - 4.6, 3.3, 0, Math.PI * 2); fill(0.1);                             /* the head, low in front */
-  ctx.fillStyle = c; ctx.beginPath();                                                                                       /* the comb, the beak and the wattle */
-  ctx.moveTo(5.6, h - 1.7); ctx.quadraticCurveTo(6.4, h + 0.9, 7.2, h - 1.2); ctx.quadraticCurveTo(8.9, h + 0.2, 8.5, h - 2.3); ctx.quadraticCurveTo(10.2, h - 2.6, 8.9, h - 4.4); ctx.lineTo(7.3, h - 3.6); ctx.closePath();
-  ctx.moveTo(4.4, h - 5.6); ctx.lineTo(6.6, h - 6.2); ctx.lineTo(5, h - 8.2); ctx.closePath();
-  ctx.moveTo(3.8, h - 8); ctx.quadraticCurveTo(1.9, h - 9, 3, h - 10.6); ctx.quadraticCurveTo(4.6, h - 10, 3.8, h - 8); ctx.fill();
-  ctx.fillStyle = PAL.ink; ctx.beginPath(); ctx.arc(5, h - 4, 0.5, 0, Math.PI * 2); ctx.fill();                               /* the eye */
+  const ex = 4.4, ey = h - 4.4;                                                                                               /* the head, low in front */
+  ctx.fillStyle = c; ctx.beginPath();                                                                                       /* the comb behind it, then the wattle */
+  for (const [qx, qy] of [[0.4, 3.9], [2.5, 3.1], [3.9, 1.3]]) { ctx.moveTo(ex + qx + 1.5, ey + qy); ctx.arc(ex + qx, ey + qy, 1.5, 0, Math.PI * 2); }
+  ctx.moveTo(ex + 0.6, ey - 3); ctx.quadraticCurveTo(ex - 1.3, ey - 5, ex + 0.2, ey - 6.3); ctx.quadraticCurveTo(ex + 2, ey - 5.2, ex + 0.6, ey - 3); ctx.fill();
+  ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.arc(ex, ey, 3.5, 0, Math.PI * 2); fill(0.08);
+  ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(ex + 1.2, ey - 0.4); ctx.lineTo(ex + 4.9, ey - 2); ctx.lineTo(ex + 1, ey - 2.9); ctx.closePath(); ctx.fill();   /* the beak */
+  ctx.fillStyle = PAL.ink; ctx.beginPath(); ctx.arc(ex + 0.2, ey + 1, 0.5, 0, Math.PI * 2); ctx.fill();                               /* the eye */
   for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * HEN.hipX, hy, 0.75, 0, Math.PI * 2); ctx.fill(); }                 /* the hip joints */
   ctx.restore();
 }
@@ -121,7 +138,7 @@ function chicken(ctx, h, a, sc, color) {
 ===================================================================== */
 (function () {
   const d = sim('sim-eraser', 640);
-  const LEN = 60, HC = 24, WT = 0.050, SC = 5.5, GY = 480, BX = 470, FL = 64;   /* mm; a 0.050 N stub; both force arrows FL long */
+  const LEN = 60, HC = 24, WT = 0.050, SC = 6, GY = 480, BX = 480, FL = 70;   /* mm; a 0.050 N stub; both force arrows FL long */
   const TH = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 45, step: 0.5, value: 8, unit: '°', dec: 1, aria: 'the lean of the pencil',
     specials: [{ at: () => Math.atan2(WD.v / 2, HC) / RAD, label: 'critical lean' }] });
   const WD = ctl(d.controls, { label: '\\text{width}', cls: 'position', min: 2, max: 30, step: 1, value: 20, unit: 'mm', dec: 0, aria: 'width of the flat end' });
@@ -184,9 +201,9 @@ function chicken(ctx, h, a, sc, color) {
    Moving: the motion is the idea here, not an illustration of it.
 ===================================================================== */
 (function () {
-  const d = sim('sim-marble', 720);
+  const d = sim('sim-marble', 750);
   const R = 100, G = 980, TMAX = 3, HALF = 50, DT = 0.004;     /* cm and cm/s²: the surface is y = ±x²/2R with R = 1.0 m, drawn 50 cm either side */
-  const SC = 10, CX = 700, CY = 235, RB = 24, WT = 1.96, FSC = 160, DY = 412;   /* a 0.200 kg ball; 160 units of arrow per newton */
+  const SC = 10, CX = 700, CY = 262, RB = 24, WT = 1.96, FSC = 160, DY = 442;   /* a 0.200 kg ball; 160 units of arrow per newton */
   const SGN = { bowl: 1, flat: 0, hill: -1 };
   const reset = () => cy.reset();
   const SURF = choice(d.controls, { label: '\\text{surface}', options: [{ value: 'bowl', label: 'a bowl' }, { value: 'flat', label: 'flat' }, { value: 'hill', label: 'a hill' }], value: 'bowl', aria: 'shape of the surface', onInput: reset });
@@ -210,7 +227,7 @@ function chicken(ctx, h, a, sc, color) {
   const now = () => motion(SGN[SURF.value], X0.v);
   const cy = cycle(() => now().tEnd, 1.2);
   const px = (x) => CX + x * SC, yOf = (s, x) => (s * x * x) / (2 * R), py = (y) => CY - y * SC;
-  const box = { l: 170, r: 1240, t: 500, b: 650 };
+  const box = { l: 170, r: 1240, t: 530, b: 680 };
   let hits = [];
   function draw() {
     const { ctx } = begin(d.c);
@@ -232,7 +249,7 @@ function chicken(ctx, h, a, sc, color) {
     }
     /* the displacement, measured along the level from the place where the ball would rest */
     line(ctx, px(0), DY - 12, px(0), DY + 12, PAL.muted, 3);
-    text(ctx, 'equilibrium', px(0), DY - 26, PAL.muted, { size: 17, align: 'center', bg: PAL.panel });
+    text(ctx, 'equilibrium', px(0), DY - 25, PAL.muted, { size: 17, align: 'center' });
     if (Math.abs(x) * SC > 24) {
       line(ctx, tx, ty, tx, DY, alpha(PAL.ink, 0.4), 2, [4, 8]);
       arrow(ctx, px(0), DY, tx, DY, cp, 4);
@@ -291,17 +308,17 @@ function chicken(ctx, h, a, sc, color) {
   TH.refresh();
   const SC = 2, GY = 470, FL = 96;
   let hits = [];
-  function one(ctx, bx, dd, h, name, arms, sub) {
+  function one(ctx, bx, dd, h, name, out, sub) {
     const a = dd / 2, g = tilt(bx, GY, SC, a, h, TH.v), topple = g.rp > 0, cf = C('force'), ct = C('torque'), cp = C('position');
-    ctx.save(); g.frame(ctx); person(ctx, dd, h, SC, F.ref('person'), arms); ctx.restore();
+    ctx.save(); g.frame(ctx); person(ctx, dd, h, SC, F.ref('person'), out); ctx.restore();
     const [cgx, cgy] = g.W(0, h);
     line(ctx, cgx, cgy, cgx, GY + 52, alpha(PAL.ink, 0.45), 2, [4, 8]);
     force(ctx, cgx, cgy, cgx, cgy + FL);
-    text(ctx, 'w', cgx + 14, cgy + 44, cf, { weight: 600, size: 24 });
+    text(ctx, 'w', cgx - 14, cgy + FL - 16, cf, { weight: 600, size: 24, align: 'right', bg: alpha(PAL.panel, 0.85) });
     if (g.up) for (const sg of [-1, 1]) { force(ctx, bx + sg * a * SC, GY, bx + sg * a * SC, GY - FL / 2); text(ctx, 'N/2', bx + sg * (a * SC + 12), GY - 24, cf, { weight: 600, size: 22, align: sg > 0 ? 'left' : 'right' }); }
-    else { force(ctx, g.px, GY, g.px, GY - FL); text(ctx, 'N', g.px + 12, GY - FL + 14, cf, { weight: 600, size: 24 }); dot(ctx, g.px, GY, PAL.ink, true, 7); }
+    else { force(ctx, g.px, GY, g.px, GY - FL); text(ctx, 'N', g.px + 14, GY - FL + 14, cf, { weight: 600, size: 24 }); dot(ctx, g.px, GY, PAL.ink, true, 7); }
     cgDot(ctx, cgx, cgy);
-    lead(ctx, cgx - 10, cgy, cgx - 96, cgy - 6, 'cg', PAL.ink, 'right');
+    lead(ctx, cgx - 10, cgy, cgx - 110, cgy - 6, 'cg', PAL.ink, 'right');
     hbracket(ctx, bx - a * SC, bx + a * SC, GY + 52, cp);
     dot(ctx, cgx, GY + 52, cf, true, 6);                  /* where the weight's line meets the ground, set on the base's own bracket */
     text(ctx, 'base of support', bx, GY + 80, cp, { size: 19, align: 'center' });
@@ -319,8 +336,8 @@ function chicken(ctx, h, a, sc, color) {
     const { ctx } = begin(d.c);
     hits = [];
     fixed(ctx, 60, GY, 1280, 26);
-    const ga = one(ctx, 290, A.d, A.h, '(a)', 20, 'feet ' + A.d + ' cm apart, cg ' + A.h + ' cm up');
-    const gb = one(ctx, 900, D.v, HG.v, '(b)', 40, 'feet ' + fmt(D.v, 0) + ' cm apart, cg ' + fmt(HG.v, 0) + ' cm up');
+    const ga = one(ctx, 290, A.d, A.h, '(a)', false, 'feet ' + A.d + ' cm apart, cg ' + A.h + ' cm up');
+    const gb = one(ctx, 900, D.v, HG.v, '(b)', true, 'feet ' + fmt(D.v, 0) + ' cm apart, cg ' + fmt(HG.v, 0) + ' cm up');
     const oa = ga.rp > 0, ob = gb.rp > 0, lean = 'Leaned ' + fmt(TH.v, 1) + '°, ';
     headline(ctx, ga.up ? 'Standing straight, each has the weight over the middle of the base of support and half the normal force on each foot.'
       : oa && ob ? lean + 'both have the weight outside the base of support, and both go over.'
@@ -342,16 +359,16 @@ function chicken(ctx, h, a, sc, color) {
    curve. Still: a lean is a displacement, not a time.
 ===================================================================== */
 (function () {
-  const d = sim('sim-chicken', 660);
+  const d = sim('sim-chicken', 680);
   const TH = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 50, step: 0.5, value: 15, unit: '°', dec: 1, aria: 'the lean of the chicken',
     specials: [{ at: () => Math.atan2(D.v / 2, HG.v) / RAD, label: 'critical lean' }] });
-  const HG = ctl(d.controls, { label: 'h', cls: 'position', min: 12, max: 30, step: 1, value: 18, unit: 'cm', dec: 0, aria: 'height of the center of gravity' });
+  const HG = ctl(d.controls, { label: 'h', cls: 'position', min: 12, max: 26, step: 1, value: 18, unit: 'cm', dec: 0, aria: 'height of the center of gravity' });
   const D = ctl(d.controls, { label: 'd', cls: 'position', min: 8, max: 28, step: 1, value: 20, unit: 'cm', dec: 0, aria: 'width of the base of support' });
   TH.refresh();
-  const SC = 7.5, GY = 480, BX = 280, FL = 70;
+  const SC = 9, GY = 500, BX = 300, FL = 78;
   const PEOPLE = [{ r: 100 / 30, name: 'person (a)' }, { r: 85 / 60, name: 'person (b)' }];   /* the two stances Figure 9.16 opens on */
   const critOf = (r) => Math.atan2(0.5, r) / RAD, CA = critOf(PEOPLE[0].r);
-  const box = { l: 870, r: 1340, t: 150, b: 470 };
+  const box = { l: 880, r: 1340, t: 160, b: 490 };
   let hits = [];
   function draw() {
     const { ctx } = begin(d.c);
@@ -361,7 +378,7 @@ function chicken(ctx, h, a, sc, color) {
     const [cgx, cgy] = g.W(0, h), [hx, hy] = g.W(-HEN.hipX, h + HEN.hipUp), [lx] = g.W(-HEN.half, h);
     line(ctx, cgx, cgy, cgx, GY + 52, alpha(PAL.ink, 0.45), 2, [4, 8]);
     force(ctx, cgx, cgy, cgx, cgy + FL);
-    text(ctx, 'w', cgx - 14, cgy + FL - 12, cf, { weight: 600, size: 24, align: 'right' });
+    text(ctx, 'w', cgx + 14, cgy + FL - 14, cf, { weight: 600, size: 24, bg: alpha(PAL.panel, 0.85) });
     if (g.up) for (const sg of [-1, 1]) { force(ctx, BX + sg * a * SC, GY, BX + sg * a * SC, GY - FL / 2); text(ctx, 'N/2', BX + sg * (a * SC + 12), GY - 22, cf, { weight: 600, size: 22, align: sg > 0 ? 'left' : 'right' }); }
     else { force(ctx, g.px, GY, g.px, GY - FL); text(ctx, 'N', g.px + 12, GY - FL + 14, cf, { weight: 600, size: 24 }); dot(ctx, g.px, GY, PAL.ink, true, 7); }
     cgDot(ctx, cgx, cgy);
@@ -377,28 +394,28 @@ function chicken(ctx, h, a, sc, color) {
       text(ctx, topple ? 'τ tips it over' : 'τ brings it back', g.px + (R + 18) * Math.cos(mid), GY + (R + 18) * Math.sin(mid), ct, { weight: 600, size: 20 });
     }
     /* the map: every body is one point, its height-to-base ratio across and its lean up. h/d runs
-       from 12/28 to 30/8 on the sliders, so the axis is fixed at 0 to 4; the lean axis at 0 to 60° */
+       from 12/28 to 26/8 on the sliders, so the axis is fixed at 0 to 4; the lean axis at 0 to 60° */
     const ax = axes(ctx, box, [0, 4], [0, 60], { xl: 'height of the cg ÷ width of the base, h/d', yl: 'lean θ (°)', yc: ca, nx: 4, ny: 4, fy: (v) => fmt(v, 0) });
     F.shade(ctx, ax, () => 60, (r) => Math.min(60, critOf(Math.max(r, 0.01))), 0, 4, PAL.ink, { alpha: 0.07 });
     F.plot(ctx, ax, critOf, ca, { w: 4, x: [0.29, 4] });
-    F.legend(ctx, ax, [{ s: 'tips over', color: alpha(PAL.ink, 0.14), kind: 'swatch' }, { s: 'the lean that tips it', color: ca, w: 4 }], { corner: 'tr' });
+    F.legend(ctx, ax, [{ s: 'tips over', color: alpha(PAL.ink, 0.14), kind: 'swatch' }, { s: 'the chicken', color: cc, kind: 'dot' }], { corner: 'above' });
     const r = h / D.v, yl = ax.Y(TH.v);
     line(ctx, box.l, yl, box.r, yl, alpha(PAL.ink, 0.4), 2, [10, 10]);
-    for (const p of PEOPLE) {
+    for (const p of PEOPLE) {                             /* the people of Figure 9.16, each marked with its letter */
       const X = ax.X(p.r), Y = ax.Y(critOf(p.r));
-      dot(ctx, X, Y, PAL.ink, false, 8);
-      text(ctx, p.name + ', ' + fmt(critOf(p.r), 1) + '°', X + 6, Y - 24, PAL.muted, { size: 17, align: 'center' });
+      dot(ctx, X, Y, PAL.ink, false, 13);
+      text(ctx, p.name.slice(8, 9), X, Y - 1, PAL.ink, { size: 17, weight: 600, align: 'center' });
     }
     line(ctx, ax.X(r), yl, ax.X(r), ax.Y(g.crit), alpha(cc, 0.6), 2, [4, 6]);
     dot(ctx, ax.X(r), ax.Y(g.crit), cc, false, 8);
     dot(ctx, ax.X(r), yl, cc, true, 9);
-    text(ctx, 'the chicken', ax.X(r) - 16, yl + (topple ? -20 : 22), cc, { size: 17, weight: 600, align: 'right', bg: alpha(PAL.panel, 0.8) });
     headline(ctx, g.up ? 'Standing straight, the chicken has its center of gravity below its hip joints and over the middle of its base of support.'
       : topple ? 'Leaned ' + fmt(TH.v, 1) + '°, the weight acts outside the base of support and the chicken goes over.'
         : TH.v > CA ? 'Leaned ' + fmt(TH.v, 1) + '°, the chicken still has its weight inside its base of support. Person (a) of Figure 9.16 went over at ' + fmt(CA, 1) + '°.'
           : 'Leaned ' + fmt(TH.v, 1) + '°, the chicken has its weight inside its base of support, so the torque brings it back.');
     tex(d.readout, `\\text{tips past } \\tan^{-1}\\frac{d/2}{h} = \\tan^{-1}\\frac{${fmt(a, 1)}\\ \\text{cm}}{${fmt(h, 0)}\\ \\text{cm}} = ${fmt(g.crit, 1)}^\\circ`);
     hits = [{ x: cgx, y: cgy, r: 100, name: 'the chicken' }, { x: cgx, y: GY + 52, r: 12, name: 'where the weight’s line meets the ground' },
+      ...PEOPLE.map((p) => ({ x: ax.X(p.r), y: ax.Y(critOf(p.r)), r: 15, name: p.name + ' of Figure 9.16 tips past ' + fmt(critOf(p.r), 1) + '°' })), { x: box.l + 60, y: yl, r: 10, name: 'this lean' },
       { x: ax.X(r), y: ax.Y(g.crit), r: 14, name: 'the lean that tips the chicken, ' + fmt(g.crit, 1) + '°' }, { x: ax.X(r), y: yl, r: 14, name: 'the chicken at this lean' }];
   }
   hover(d.stage, () => hits);

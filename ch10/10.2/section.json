@@ -42,6 +42,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -76,6 +79,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "note one sentence via macros"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: reel and line on a scale, omega and v graphs side by side"
     }
    ]
   },
@@ -107,6 +114,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "note dropped, theta typed, lunch named on hover on a small plate"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: distance against displacement on one time axis"
     }
    ]
   }

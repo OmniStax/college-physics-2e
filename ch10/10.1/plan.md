@@ -130,16 +130,16 @@ other three are rebuilt.
    arrow can be compared with the one before, longer because of $\kat$ and
    turned because of $\kac$, and at $\kalpha = 0$ the arrows only turn ·
    arrows: kinematic, $\kv$, $\kat$ and $\kac$ on the moving point · **moving**:
-   2.0 s of model time, run once and held · $\kr$ (0.30 to 0.80 m, default
-   0.60, position), $\kwo$ (0 to 1.2 rad/s, default 0.5, angular-rate),
+   2.0 s of model time, run once and held · $\kr$ (0.30 to 0.70 m, default
+   0.60, position), $\kwo$ (0 to 1.0 rad/s, default 0.5, angular-rate),
    $\kalpha$ (−1.0 to 1.0 rad/s², default 0.80, angular-acceleration; 0 is
    marked as uniform motion; a negative value slows the point until it stops,
    and it then stays at rest) · "At 1.00 s the speed is 0.78 m/s: a_t adds
    0.48 m/s to it every second, and a_c only turns it." · graph beside the
    circle: the speed against $\kt$, a straight line of slope $\kat$, a dot for
    each stamped arrow, axes fixed at 0 to 2 s and 0 to 3 m/s from the slider
-   extremes (0.80 m × 3.2 rad/s = 2.56 m/s) · 2D. Scales fixed: 1 m is 400
-   units, 1 m/s is 120 units, 1 m/s² is 80 units for both accelerations, so
+   extremes (0.70 m × 3.0 rad/s = 2.10 m/s) · 2D. Scales fixed: 1 m is 400
+   units, 1 m/s is 100 units, 1 m/s² is 80 units for both accelerations, so
    $\kat$ and $\kac$ can be compared by eye; on the default run $\kac$ grows
    from 0.15 to 2.65 m/s² and its arrow never passes the centre; beyond that
    it is drawn to the centre and its label says shortened (rule 28.4).
