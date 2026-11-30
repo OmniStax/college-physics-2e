@@ -79,95 +79,84 @@ where the text uses it.
 id · replaces or Sim · concepts · what moves, or still and why · sliders
 with their types · headline · graph or none · 3D or not
 
-1. `sim-collision` · replaces **Figure 8.3** (the two cars before and after
-   the bump) · momentum-changes-cancel, conservation-of-momentum,
-   isolated-system · **moves**: the trailing car catches the lead car,
-   the two touch for a fifth of a second, and they coast apart again; the
-   bump is an event in time, so the figure loops once per pass with the
-   scrubber, and during the contact the two forces $\kFone$ and $\kFtwo$
-   are drawn on the cars, equal in length and opposite in direction ·
-   $m_1$ (600 to 2000 kg, default 1200, ink, since a mass is untyped),
-   $\kvone$ (6 to 20 m/s, default 15.0, velocity), $\kvtwo$ (2 to 14 m/s,
-   default 8.0, velocity) and $c$, the speed the bumpers separate at divided
-   by the speed they met at (0 to 1, default 0.40, ink, a dimensionless
-   coefficient, with detents at 0 and 1 and the same name the slider of 8.5
-   carries); the lead car's mass is fixed at 1000 kg and labelled above the
-   car · "Car 1 has lost 2,730 kg·m/s and car 2 has gained the same, so the
-   total is still 26,000 kg·m/s." · the road is a fixed ninety-six meters
-   with a scale in meters along it, the farthest the lead car can be down it
-   after the four seconds of the pass, and the momentum arrows are on a
-   fixed scale of 240 units at 40,000 kg·m/s, so neither follows the sliders
-   · graph below the strip: the momentum of each car and
-   the total against time, the two curves stepping in opposite directions
-   at the bump while the total runs flat through it · no 3D. Readout:
-   $\kpone + \kptwo = \kponeprime + \kptwoprime$ with the live numbers;
-   small line on $\Delta \kpone = -\Delta \kptwo$. Draws momentum,
-   velocity, force and time.
+1. `sim-collision` · replaces **Figure 8.3** · momentum-changes-cancel,
+   conservation-of-momentum, isolated-system · value add: the bump as an
+   event, with the two momenta laid end to end so the reader sees the join
+   move and the far end stay · arrows kinematic (velocities, and the two
+   forces while the bumpers press) · **moves**: car 1 catches car 2, the
+   bumpers press for 0.20 s (played slowly), the cars coast on; the picture
+   rides with the center of mass at 48 units to the meter · $\kmone$ (600 to
+   2000 kg, default 1500, mass), $\kvone$ (6 to 18 m/s, default 15.0),
+   $\kvtwo$ (2 to 12 m/s, default 8.0), $c$ (0 to 1, default 0.25, detents
+   at 0 and 1); car 2 is 1,000 kg · headline "Car 1 lost 5,250 kg·m/s and
+   car 2 gained 5,250 kg·m/s, so the total is still 30,500 kg·m/s." · the
+   stacked bar under the road (880 units at 50,000 kg·m/s) and the graph
+   below it, $p$ against $t$ on 0 to 1.8 s by 0 to 50,000 kg·m/s, the 0.20 s
+   of contact shaded · 2D. Readout: $\kptot$ before, $\kptotprime$ after,
+   and $\Delta \kpone = \kFone \kdt = -\Delta \kptwo$, one line each.
+   works: parts (two cars on a road, car 1 behind car 2; a dashed outline
+   round both, the book's system of interest with net F = 0; a velocity
+   arrow over each car; each mass on its car, where the book sets the m
+   badges) · flow (car 1 closes, the bumpers press, both forces act for the
+   same 0.20 s, the cars part with car 2 the faster) · must hold (v′₁ < v₁
+   and v′₂ > v₂; F₁ and F₂ equal in length and opposite; the bar's whole
+   length and the thick line of the graph never change; what leaves p₁
+   equals what joins p₂; the three readout lines add up as printed) · read
+   off the image (labels m₁, m₂, v₁, v₂, v′₁, v′₂, p₁ + p₂ = p_tot, p′₁ +
+   p′₂ = p_tot, "System of interest", "net F = 0"; the book prints no
+   numbers, so the masses and speeds are the figure's own).
 2. `sim-probe` · replaces **Figure 8.4** · momentum-conserved-by-direction,
-   conservation-of-momentum · variation by slider, flow by animation: the two
-   halves visibly part while the cross keeps the parabola · **moves**, the
-   flight with the scrubber · $\kvo$ (200 to 800 m/s, default 500, velocity),
-   $\theta_0$ (30° to 80°, detent at the default 60°, angle), $\Delta \kp$
-   (0 to 100,000 kg·m/s, default 50,000, momentum) · headline "The horizontal
-   momentum $\kpx$ is still 250,000 kg·m/s; the vertical $\kpy$ has fallen to
-   −54,800 kg·m/s." · graph below, $p$ against $t$ fixed at 0 to 200 s by
-   ±800,000 kg·m/s every 400,000, its axis title clear of the ground scale ·
-   2D; the sky on one true scale fitted to the default flight with headroom
-   (35 km by 11 km), a flight past it pinned at its edge; the probe is two
-   halves of one sprite split at the middle, drawn 880 times its size, the
-   factor in the readout's note, and the gap between the halves opens at the
-   sky's scale; $\kpx$ and $\kpy$ of the system in a corner panel on a fixed
-   scale (160 units at 800,000 kg·m/s), labelled through the labeller, which
-   steps round the halves; halves, path and arrows named on hover. Readout:
-   $\kpx = 250{,}000$ before the separation and $\kpx = 175{,}000 + 75{,}000 =
-   250{,}000$ after, the halves' shares adding to the whole.
-3. `sim-scatter` · replaces **Figure 8.5** (a particle scattering straight
-   backward from a target) · subatomic-momentum, conservation-of-momentum
-   · **moves**: the electron runs in from the left, meets the target and
-   leaves again at the velocity the reader sets, while the target moves off
-   at whatever velocity conservation of momentum leaves it; the encounter
-   happens in time, so it loops with the scrubber · $\kvone$ (1.0 to 20.0
-   Mm/s, default 10.0, velocity), the fraction ${v'}_1/\kvone$ the
-   electron keeps (−1.00 to 1.00, default −0.95, ink, a ratio), and the
-   target's mass in electron masses (1 to 2000, default 1836, the proton,
-   ink) · "The electron comes straight back at 9.50 Mm/s, and the target
-   moves off at 0.0106 Mm/s." · the ground the particles cover, the velocity
-   arrows and the momentum bars are all on scales fixed from the fastest the
-   speed slider allows, so that a faster electron starts further to the left,
-   draws longer arrows and lengthens every bar · no graph; the
-   momenta are drawn as three bars beneath the scene, $\kpone$ before and
-   $\kponeprime$ and $\kptwoprime$ after, so that the two after-bars add
-   to the one before-bar · no 3D. Readout: $\kpone = \kponeprime +
-   \kptwoprime$ with the numbers; small line saying what mass the target
-   must have for its recoil to be that small. Draws momentum and velocity.
-   The outcome is read off conservation of momentum alone, which is this
-   section's own result, so the figure asks nothing of the elastic
-   collision the next section derives.
+   conservation-of-momentum · value add: the nose and the body take
+   different arcs after the push while their center of mass keeps the path
+   of the whole probe, and the graph shows the pieces trading $\kpx$ with
+   the sum flat · arrows symbolic ($\kpx$ and $\kpy$ of the system in a
+   panel, as the book sets them apart) · **moves**, one flight to the first
+   landing · $\kthetao$ (35° to 60°, default 60°, angle), the time the nose
+   is pushed off (42 to 55 s, default 52 s, after the top as the book draws
+   it, time), $\kdp$ (0 to 50,000 kg·m/s, default 30,000, momentum) ·
+   headline "The pieces pushed only on each other, so $\kpx$ of the two
+   together is still 250,000 kg·m/s." · graph below: $\kpx$ of the system,
+   of the body and of the nose, and $\kpy$ of the system until it falls
+   through zero (pinned after), on 0 to 100 s by 0 to 500,000 kg·m/s · 2D,
+   the sky at one true scale (40 km across). The book gives no numbers: a
+   1,000 kg probe at 500 m/s, the nose 250 kg, pushed along the line of
+   flight. Readout: $\kpx$ as the sum of the two pieces, and $\Delta \kpy
+   = -mgt$.
+   works: parts (a probe on a parabola; after the top its nose cone leaves
+   the body; a CM mark on the path before and after; small $p_x$ and $p_y$
+   arrows set apart from the scene) · flow (the probe climbs and turns
+   over, the nose is pushed ahead and the body back, both fall) · must hold
+   (the cross stays on the dashed parabola at every moment; the pieces'
+   $\kpx$ always add to the system's; $\kpx$ of the system is one flat
+   line; $\kpy$ falls by 9,800 kg·m/s each second; nothing is drawn under
+   the ground) · read off the image (Before, After, CM, "Systems of
+   interest", net F_x = 0, net F_y = mg ≠ 0, p_x = const, p_y ≠ const,
+   p′_x = p_x, p′_y ≠ p_y; the image shows a nose cone and a body, not two
+   equal halves as the last build drew).
+3. `sim-scatter` · **Figure 8.5**, the book's image kept (reverted in the
+   figure re-examination). The drawn version let the reader set the
+   electron's outgoing velocity and read the target's off three bars, which
+   repeats `sim-collision` and loses what the image shows: a beam through a
+   macroscopic target, most electrons passing, one coming straight back from
+   a quark inside a proton.
 4. `sim-center-of-mass` · **Sim**, replacing nothing in the book ·
-   conservation-of-momentum, momentum-changes-cancel · **moves**: two carts
-   run along a track and collide, and the center of mass, drawn as a cross
-   between them, sails through the collision at a constant velocity; the
-   motion has a time in it, so it loops with the scrubber · $m_1$ (0.2 to
-   2.0 kg, default 0.50, ink), $m_2$ (0.2 to 2.0 kg, default 0.50, ink),
-   $\kvone$ (0 to 10 m/s, default 6.0, velocity) and $\kvtwo$ (−6 to 10
-   m/s, default 0.0, velocity) · "The carts have stuck together and move at
-   3.00 m/s, which is the velocity the center of mass had all along." · graph
-   below: the position of each cart against time, solid where they stick
-   together and faint and dashed where they bounce apart instead, with the
-   straight line of the center of mass running through both outcomes, on a
-   fixed range of −4 m to 12 m over 6.4 s with a cart beyond it pinned at the
-   edge · no 3D. The strip above the graph still fits itself to the run,
-   which the figure-audit pass left as it stood, since both sliders change
-   the shape of that run and the graph beneath it carries the fixed scale. Readout: $v_{\text{cm}} = \kptot/(m_1 +
-   m_2)$ with the numbers, the symbol in plain LaTeX until the chapter has
-   a row for it. Draws position, velocity, momentum and time.
-5. `fig-cart-graph` · a **Figure** with no number, the faithful copy of the
-   position-against-time graph the fourth AP item sets its measurements on
-   (`Figure_08_M3_Graph.jpg`, which the book gives no width) · **still**:
-   it is a page of measurements and answers no slider, so it registers no
-   cycle and carries no transport · no sliders · headline: "Cart A closes on
-   cart B, and from 1.0 s the two carts are at the same place at every
-   reading." · the graph is the figure · no 3D. Draws position and time.
+   conservation-of-momentum, momentum-changes-cancel · value add: the same
+   two carts stuck or bounced, with the center of mass on one straight line
+   either way · arrows kinematic · **moves**: the carts meet at 0.6 s of a
+   1.2 s run on a fixed track (92 units to the meter); the cross under the
+   track leaves a mark every 0.1 s · $m_2$ (0.2 to 2.0 kg, default 0.50,
+   mass), $v_1$ (0 to 10 m/s, default 6.0), $v_2$ (−4 to 6 m/s, default
+   0.0), and a choice, stick together or bounce apart; cart 1 is the 0.50 kg
+   cart of the AP items, and the opening state is the fifth item's (equal
+   masses, cart 2 at rest); the sixth item's 10 m/s and 4 m/s can be set ·
+   headline "Stuck together, the carts move at 3.00 m/s, the velocity their
+   center of mass had all along." · graph below: $x$ against $t$ for each
+   cart and, dashed, the center of mass, on 0 to 1.2 s by ±6 m · 2D.
+   Readout: $\kvcm$ from the momenta before and from the momenta after.
+5. `fig-cart-graph` · a **Figure** with no number, the book's image kept
+   (`Figure_08_M3_Graph.jpg`, reverted in the figure re-examination): the
+   redraw was a faithful copy that told the reader nothing the image does
+   not.
 
 There is no photograph in the section to keep or drop; the chapter's one
 photograph outside the introduction is in 8.7.
@@ -324,6 +313,8 @@ for it to render in, so the card was laid out into nothing. The host is in, at
 the end of that section after the center-of-mass sim.
 
 Figure pass, 2026-09-15 (Claude Fable 5.1). `sim-collision`: the picture now rides with the center of mass of the pair at one fixed scale of 25 units to the meter, so the cars are full size and the road marks slide under them; the mass labels sit on two rows under the marks, the momentum arrows on 320 units at 40,000 kg·m/s, and the two forces are drawn from the point of contact while the bumpers touch. `sim-probe`: the sky is drawn at one true scale (sixty kilometers by seventeen) with kilometer marks, the momentum of the system is anchored at the center of mass rather than floating in a corner, its vertical part is held at the ground line, labels go through the labeller with the headline's rows blocked, and a flight that leaves the picture is pinned at its edge with its reading. `sim-scatter`: the target's velocity arrow is held inside the canvas and both speeds are written beside their arrows. `sim-center-of-mass`: the carts have wheels and their names, and the masses read above the arrows on two rows where the carts are close. `fig-cart-graph` looked at and left.
+
+Figure re-examination, 2026-11-30 (Claude Fable 5.2). `sim-collision` rebuilt: cars at 216 units, the book's system outline, masses on the cars, the two momenta as one stacked bar whose join moves, the 0.20 s of contact played slowly and shaded on the graph, three one-line formulas in the readout, default $c$ = 0.25 so the two lines stay apart. `sim-probe` rebuilt from the image: a nose and a body (the image's, not two equal halves) pushed apart along the line of flight after the top, each on its own arc with the center of mass on the whole probe's parabola; the launch speed slider gave way to the time of the push; the graph now carries the pieces' $\kpx$. `sim-center-of-mass` rebuilt: fixed track, bigger carts, a stick or bounce choice in place of the faint second set of lines, marks of the center of mass every 0.1 s, the graph filling its axes. `sim-scatter` and `fig-cart-graph` reverted to the book's images; their referents (`target`, `cart-a`, `cart-b`) are gone.
 
 ## Derivations
 

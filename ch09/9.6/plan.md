@@ -105,6 +105,25 @@ id · replaces or Sim · concepts · what moves · sliders · headline · graph 
    407 N the humerus pushes down with at the elbow and on the 63.7 N that
    is left. Draws force, position, torque (the two turning arcs at the
    pivot carry the torques the second condition balances).
+   **Rebuilt, 2026-11-30 (re-examination).** The line above is superseded where it differs.
+   `sim-forearm` · replaces Figure 9.25 · muscle-lever-system, muscle-force-from-torque, joint-force ·
+   value add: the reader moves the tendon and sees the force follow 1/r₁ on a graph whose axis is the
+   forearm itself, with the weight held as a level far below the curve · arrows: symbolic · still (static
+   equilibrium) · sliders $\krone$ (3.0 to 16.0 cm, default 4.0, position), mass of the book (0 to 6.0 kg,
+   default 4.00, mass), $\krthree$ (25 to 42 cm, default 38.0, position) · headline "Pulling 4.0 cm from the
+   elbow, the biceps exerts 470 N to hold 63.7 N, 7.38 times the weight it supports." · graph below, its
+   x-axis the distance from the elbow at the scene's own scale, so the tendon drops straight onto its point
+   of the curve · 2D.
+   works: parts: upper arm upright with the biceps in front of the humerus and the relaxed triceps behind;
+   the biceps tendon joins the forearm r₁ from the elbow; forearm level from the elbow (pivot) to the hand;
+   book standing on the palm with its CG r₃ out; forearm CG r₂ = 16 cm out · flow: none · must hold: all
+   four arrows on one scale (0.7 units per newton); F_B up at r₁ and F_E down onto the elbow, side by side
+   as the book draws them; an arrow past 600 N is cut with the book's own break marks and its label still
+   gives the true force; F_B r₁ = w_a r₂ + w_b r₃ and F_E = F_B − w_a − w_b at every setting, with F_E ≥ 0
+   over the whole range (r₁ never passes the combined CG); the dot on the curve stands under the tendon;
+   opens on Example 9.4 (470 N, 407 N, 7.38) · read off the image: m_a = 2.5 kg, m_b = 4.0 kg, 4.0 cm,
+   16 cm, 38 cm; labels Triceps muscle, Biceps muscle, CG twice, F_B, F_E, w_a, w_b, r₁, r₂, r₃; F_B and
+   F_E carry break marks in the book. The alt text does not mention the break marks or the triceps label.
 2. `sim-posture` · replaces Figure 9.26 (good and bad posture) ·
    posture-and-back-strain, muscle-force-from-torque · **still**: the body
    stands, and the lean is a slider rather than a fall · the lean of the
@@ -125,6 +144,24 @@ id · replaces or Sim · concepts · what moves · sliders · headline · graph 
    itself, and the plan records the choice rather than leaving it to be
    rediscovered. Draws force, position, torque.
    Manim pass, 2026-09-28: the upright position is a dashed circle (no torque, which the text names); 61° stays a detent.
+   **Rebuilt, 2026-11-30 (re-examination).** The line above is superseded where it differs.
+   `sim-posture` · replaces Figure 9.26 · posture-and-back-strain, muscle-force-from-torque · value add: the
+   lean is continuous, so the reader finds that about 10° of lean already asks the back muscles for the whole
+   weight of the upper body · arrows: symbolic · still · sliders: lean of the upper body from the vertical
+   (0° to 50°, default 15°, angle, dashed circle at upright), mass of the upper body (40 to 80 kg, default
+   55.0) · headline "Leaning 15° puts the upper body's center of gravity 11.7 cm in front of the hips, and
+   the back muscles pull 788 N, 1.46 times its weight." · graph beside: F_b against the lean with the weight
+   of the upper body as a dashed level · 2D. The muscles' lever arm is no longer a slider: it is the 8.00 cm
+   of Figure 9.28, and the forearm figure already varies a lever arm.
+   works: parts: legs from the feet (base of support) to the hips; upper body pivoted at the hips with
+   CG_ub on its axis; F_b from CG_ub down the back, its line of action passing behind the pivot; w_ub
+   straight down from CG_ub · flow: none · must hold: upright, CG_ub is exactly over the pivot, r_w⊥ = 0 and
+   no F_b is drawn; leaning, r_w⊥ = (0.452 m) sin(lean), the F_b line passes 8.00 cm behind the pivot and
+   F_b r_b⊥ = w_ub r_w⊥; both arrows on one scale (0.1 units per newton); the hips move back as the body
+   leans so the feet stay under the whole body, as the book's caption notes; the upright body stays as a
+   faint outline for comparison · read off the image: labels CG_ub, w_ub, Upper body pivot point,
+   r_w⊥ = 0 in (a); F_b, w_ub, r_b⊥, r_w⊥ in (b); no numbers. The 0.452 m and the 8.00 cm are Figure
+   9.28's geometry (35 cm lever arm on a line 39° above the horizontal; the muscle's line 10° from it).
 3. `fig-stance` · photograph, Figure 9.27, **kept**: the text points the
    reader at it ("as seen in Figure 9.27") and it shows the thing the
    passage is about, a person leaning forward, sideways and backward to
@@ -148,6 +185,24 @@ id · replaces or Sim · concepts · what moves · sliders · headline · graph 
    into the pivot with its angle $\theta$ from the horizontal; the torque arcs
    dropped, so the figure draws force, position, mass and angle. Readout: the
    torque balance solved for $\kFB$; note on $\kFVx$, $\kFVy$ and $\theta$.
+   **Rebuilt, 2026-11-30 (re-examination).** The line above is superseded where it differs.
+   `sim-lift` · replaces Figure 9.28 · posture-and-back-strain, joint-force, muscle-force-from-torque · value
+   add: the four forces of Example 9.5 drawn head to tail on one scale close into a polygon, which shows why
+   the vertebrae carry even more than the muscles pull and at what angle; a heavier or farther box stretches
+   it · arrows: symbolic · still · sliders: mass of the box (0 to 50 kg, default 30.0), distance of the box
+   from the hips (30 to 70 cm, default 50.0), mass of the upper body (40 to 80 kg, default 55.0) · headline
+   "Lifting 30.0 kg with the back, the muscles pull 4200 N and the vertebrae carry 4660 N, 5.59 times the
+   weight supported." · force polygon beside the scene, no graph · 2D.
+   works: parts: legs bent at the knee from the feet to the hips; pivot at the hips; upper body on a line
+   39° above the horizontal with CG_ub 35 cm in front of the pivot; arms from the shoulder down to the box;
+   box held with its CG r_box in front of the pivot, a little below it; F_B from CG_ub back and down at
+   29.0° below the horizontal, its line passing 8.00 cm from the pivot; F_V into the pivot from below and
+   behind at θ above the horizontal · flow: none · must hold: every arrow, in the scene and in the polygon,
+   on one scale (0.055 units per newton); the polygon F_B, w_ub, w_box, F_V closes; F_B (0.0800 m) =
+   w_ub (0.350 m) + w_box r_box; opens on 4200 N, 3670 N, 2870 N, 4660 N, 38.0°; the hands are on the box at
+   every r_box and the box is gone at 0 kg · read off the image: 29°, 61°, 10°, 39°, 8 cm, 35 cm, 50 cm,
+   θ, labels CG_ub, w_ub, CG_box, w_box, F_B, F_V, Pivot point. The alt text gives none of the geometry: the
+   image has F_B leaving CG_ub (not a cable behind the spine) and F_V drawn into the pivot.
 5. `sim-lever-arm-trade` · **Sim**, replaces nothing · benefits-of-short-lever-arms,
    muscle-lever-system · **still**: the elbow angle is a slider, not a
    clock, and the chapter draws no motion · the elbow angle (40º to 140º,
@@ -163,6 +218,15 @@ id · replaces or Sim · concepts · what moves · sliders · headline · graph 
    0.250 m up the humerus to $\krone$ along the forearm, and the hand sits
    at the 0.380 m of Example 9.4. Draws position.
    Manim pass, 2026-09-28: a dashed circle at 90°, Example 9.4's position; the readout is drawn with `F.morph`, so the ratio unfolds into $\Delta s = \Delta L = 0$ there by meaning.
+
+   **Rebuilt, 2026-11-30 (re-examination).** The line above is superseded where it differs.
+   `sim-lever-arm-trade` · Sim · benefits-of-short-lever-arms, muscle-lever-system · value add: the other side
+   of the forearm figure's bargain, the hand's travel beside the muscle's, on one scale, and what an
+   attachment farther out would cost in travel · arrows: none · still (slider) · sliders: elbow angle (40° to
+   130°, default 70°, angle, dashed circle at the 90° of Example 9.4), $\krone$ (2.0 to 20.0 cm, default 4.0,
+   position) · headline "Closing the elbow to 70° shortens the biceps by 1.39 cm while the hand moves 13.3 cm,
+   9.5 times as far." · two bars to one scale beside the arm · 2D. It replaces no image, so it has no
+   `works:` block; its lengths are Example 9.4's (hand 38.0 cm out) and a biceps origin 25.0 cm up the humerus.
 
 Every diagram of the section is replaced; the one photograph is kept, and
 there is no decoration to drop. The nine figures that sit inside problems
