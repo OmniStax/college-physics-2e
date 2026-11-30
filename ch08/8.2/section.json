@@ -40,6 +40,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -54,8 +57,7 @@
     "momentum",
     "force",
     "velocity",
-    "time",
-    "mass"
+    "time"
    ],
    "ai": [
     {
@@ -77,6 +79,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "padding gives under the passenger, arrows clear of it, clipped curve, note cut"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: dashboard against airbag to scale, two force-time rectangles"
     }
    ]
   },
@@ -110,6 +116,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "scene moved left so the momentum triangle clears the wall"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: both balls of the example, the two changes compared"
     }
    ]
   },
@@ -149,20 +159,17 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "note dropped, headline shortened, TeX commas"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: reader sets the steady force until the areas match"
     }
    ]
   },
   {
    "id": "fig-bounce",
    "kind": "figure",
-   "originals": [
-    "/media/ch08/Figure_08_M2_Bounce.jpg"
-   ],
-   "original_caption": "This is a graph showing the force exerted by a rigid wall versus time.",
-   "draws": [
-    "force",
-    "time"
-   ],
+   "draws": [],
    "ai": [
     {
      "model": "claude-opus-5",
@@ -183,20 +190,17 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "headline that repeated the caption dropped"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "reverted to the book image"
     }
    ]
   },
   {
    "id": "fig-collision",
    "kind": "figure",
-   "originals": [
-    "/media/ch08/Figure_08_M2_Collision.jpg"
-   ],
-   "original_caption": "This is a graph showing the force exerted by a rigid wall versus time.",
-   "draws": [
-    "force",
-    "time"
-   ],
+   "draws": [],
    "ai": [
     {
      "model": "claude-opus-5",
@@ -217,6 +221,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "headline that repeated the caption dropped"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "reverted to the book image"
     }
    ]
   }
@@ -1033,8 +1041,15 @@
    ]
   },
   {
-   "id": "padding",
-   "label": "the padded barrier",
+   "id": "dashboard",
+   "label": "the dashboard",
+   "figures": [
+    "sim-impulse"
+   ]
+  },
+  {
+   "id": "airbag",
+   "label": "the airbag",
    "figures": [
     "sim-impulse"
    ]

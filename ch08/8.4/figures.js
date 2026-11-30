@@ -1,208 +1,232 @@
 /* Figures for section 8.4 Elastic Collisions in One Dimension. Boots against the section's text article. */
 window.OMNISTAX_FIGURES = window.OMNISTAX_FIGURES || {};
 window.OMNISTAX_FIGURES['8.4'] = function (root, F) {
-const { el, fmt, tex, C, PAL, alpha, ctl, cycle, register, begin, line, arrow, dot, text, topline, strip, axes, nice, curve, block, pinned } = F;
+const { fmt, tex, C, PAL, alpha, ctl, cycle, register, begin, line, arrow, dot, text, strip, axes, curve, block, pinned } = F;
 const sim = (id, H) => F.sim(root, id, H);
-function readout(host, main, small) { tex(host, main); if (small) host.appendChild(el('small', null, small)); }
 
 /* ---------- what an elastic collision of two objects along a line comes to ---------- */
 const after = (m1, m2, v1, v2) => ({
   v1p: ((m1 - m2) * v1 + 2 * m2 * v2) / (m1 + m2),
   v2p: ((m2 - m1) * v2 + 2 * m1 * v1) / (m1 + m2),
 });
-/* a signed term as prose writes it, so that a sum never reads "2.00 + −1.00" */
-const term = (x, d) => (x < 0 ? '- ' : '+ ') + fmt(Math.abs(x), d);
 /* a number for the drawing, with the minus sign the book sets */
 const num = (x, d) => fmt(x, d).replace('-', '−');
-/* a velocity in words: which way it points and how fast */
-const says = (sym, v) => sym + ' = ' + fmt(v, 2) + '\\ \\text{m/s}';
+/* a line of words with the section's symbols set as TeX in their own colours */
+const sym = (ctx, s, x, y, color, o = {}) => text(ctx, s, x, y, color, { size: o.size ?? 20, weight: o.weight ?? 600, align: o.align ?? 'left', bg: o.bg, tex: true });
+/* a number with its unit, for a readout */
+const U = (x, d, u) => `${fmt(x, d)}\\ \\text{${u}}`;
+const PU = '\\ \\text{kg}\\cdot\\text{m/s}';
+/* a velocity as its label reads: nothing after the zero */
+const vlab = (s, v) => '$' + s + '$ = ' + (Math.abs(v) < 0.005 ? '0' : num(v, 2) + ' m/s');
 
-/* A pair of bars, before the collision and after it, in a panel of its own. The two
-   stand at the same height whenever the quantity between them is conserved. The panel
-   carries no scale: its height is fitted to the pair, and the value is written on each
-   bar, so nothing on it moves when the sliders do except the two numbers. */
-function pair(ctx, box, title, color, vals, labels, unit, dec) {
-  let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
-  if (hi - lo < 1e-6) { lo = -1; hi = 1; }
-  const pad = (hi - lo) * 0.22;
-  const r = nice(lo - (lo < 0 ? pad : 0), hi + (hi > 0 ? pad : 0), 3);
-  const Y = (v) => box.b - ((v - r.lo) / (r.hi - r.lo)) * (box.b - box.t);
-  const zero = Y(0);
-  line(ctx, box.l, zero, box.r, zero, PAL.muted, 2);
-  const w = 116, gap = (box.r - box.l) / vals.length;
-  vals.forEach((v, i) => {
-    const cx = box.l + gap * (i + 0.5), y = Y(v);
-    ctx.save(); ctx.fillStyle = alpha(color, 0.3); ctx.strokeStyle = color; ctx.lineWidth = 3;
-    ctx.fillRect(cx - w / 2, Math.min(zero, y), w, Math.max(2, Math.abs(y - zero)));
-    ctx.strokeRect(cx - w / 2, Math.min(zero, y), w, Math.max(2, Math.abs(y - zero)));
-    ctx.restore();
-    text(ctx, num(v, dec) + (unit ? ' ' + unit : ''), cx, v >= 0 ? y - 22 : y + 22, color, { align: 'center', weight: 600, size: 20 });
-    text(ctx, labels[i], cx, box.b + 28, PAL.muted, { size: 17, align: 'center' });
-  });
-  text(ctx, title, box.l, box.t - 28, color, { align: 'left', weight: 600, size: 20 });
+/* A velocity arrow on its own row above a block, joined to the block by a drop line.
+   k is the scale in units per m/s; the label stands past the head, or behind the tail
+   where the head runs to the edge [lo, hi] of the scene. */
+function velocity(ctx, x, top, y, v, k, s, lo, hi) {
+  const c = C('velocity'), lab = vlab(s, v);
+  line(ctx, x, y + 8, x, top - 4, alpha(PAL.ink, 0.35), 2, [4, 8]);
+  if (Math.abs(v) < 0.005) { dot(ctx, x, y, c, false, 7); sym(ctx, lab, x + 16, y, c); return; }
+  const dir = v < 0 ? -1 : 1, L = Math.abs(v) * k, hx = x + dir * L, room = 200;
+  arrow(ctx, x, y, hx, y, c, 5);
+  const past = dir > 0 ? hx + 12 + room <= hi : hx - 12 - room >= lo;
+  if (past) sym(ctx, lab, hx + dir * 12, y, c, { align: dir < 0 ? 'right' : 'left' });
+  else sym(ctx, lab, x - dir * 12, y, c, { align: dir < 0 ? 'left' : 'right' });
 }
 
 /* =====================================================================
-   FIGURE 8.6: two objects collide elastically along a line. The pair slides
-   together, touches, and separates at the velocities the two conservation
-   equations give. A collision has a time in it, so the figure moves: one run
-   per loop, with the scrubber, and a hold that leaves the reader at the moment
-   after the impact.
+   FIGURE 8.6: two objects collide elastically along a line. The blocks slide
+   together, touch and separate at the velocities the two conservation
+   equations give. Under the surface each object's momentum and kinetic energy
+   is drawn before and after: the shares change at the impact, the sums do not.
 ===================================================================== */
 (function () {
-  const d = sim('sim-elastic-collision', 700);
+  const d = sim('sim-elastic-collision', 720);
   const m1 = ctl(d.controls, { label: '\\kmone', cls: 'mass', min: 0.1, max: 5, step: 0.05, value: 0.5, unit: 'kg', dec: 2, onInput: reset, aria: 'mass of the first object',
     specials: [{ at: () => m2.v, label: 'equal masses' }] });
   const m2 = ctl(d.controls, { label: '\\kmtwo', cls: 'mass', min: 0.1, max: 5, step: 0.05, value: 3.5, unit: 'kg', dec: 2, onInput: reset, aria: 'mass of the second object',
     specials: [{ at: () => m1.v, label: 'equal masses' }] });
   const v1 = ctl(d.controls, { label: '\\kvone', cls: 'velocity', min: 1, max: 6, step: 0.25, value: 4, unit: 'm/s', dec: 2, onInput: reset, aria: 'velocity of the first object before the collision' });
-  const v2 = ctl(d.controls, { label: '\\kvtwo', cls: 'velocity', min: -6, max: 0.5, step: 0.25, value: 0, unit: 'm/s', dec: 2, onInput: reset, aria: 'velocity of the second object before the collision' });
+  const v2 = ctl(d.controls, { label: '\\kvtwo', cls: 'velocity', min: -4, max: 0.5, step: 0.25, value: 0, unit: 'm/s', dec: 2, onInput: reset, aria: 'velocity of the second object before the collision' });
   m1.refresh();
 
-  const SC = 85, TC = 1.0, GY = 308;
-  /* one row per arrow, so two arrows pointing at each other before the impact never lie on one line */
-  const ROW = { v1: 118, v2: 148, p1: 190, p2: 220 };
-  const wide = (m) => 58 + 26 * Math.sqrt(m);
+  /* SC: stage units a block covers per second for each m/s; the blocks touch at t = TC.
+     KV: 22 units of arrow per m/s, which holds the fastest outcome the sliders reach
+     (15.6 m/s) inside the stage with the 280 units a block travels after the impact. */
+  const SC = 85, TC = 1.0, GY = 300, KV = 22, RUN = 280;
+  const side = (m) => 64 + 38 * Math.sqrt(m);
   const state = () => {
     const a = after(m1.v, m2.v, v1.v, v2.v);
     const fast = Math.max(Math.abs(a.v1p), Math.abs(a.v2p), 0.5);
-    const tail = Math.min(1.4, Math.max(0.5, 460 / (SC * fast)));
-    return { v1p: a.v1p, v2p: a.v2p, T: TC + tail };
+    return { v1p: a.v1p, v2p: a.v2p, T: TC + Math.min(1.4, RUN / (SC * fast)) };
   };
   const cy = cycle(() => state().T, 1.2);
   function reset() { cy.reset(); }
 
-  /* an arrow along the surface from the object, with its symbol just past the head */
-  function along(ctx, x, y, value, k, color, label) {
-    if (Math.abs(value) < 0.02) { dot(ctx, x, y, color, false, 7); text(ctx, label, x + 16, y, color, { weight: 600, size: 20 }); return; }
-    const dir = value < 0 ? -1 : 1, L = Math.min(340, Math.abs(value) * k);
-    arrow(ctx, x, y, x + dir * L, y, color, 5);
-    text(ctx, label, x + dir * (L + 12), y, color, { align: dir < 0 ? 'right' : 'left', weight: 600, size: 20 });
+  const ROWS = [492, 618], TOP = 438, BOT = 668;
+  const PB = { l: 170, r: 640 }, EB = { l: 850, r: 1320 };
+
+  /* one row of the momentum panel: object 1's arrow from zero, object 2's from its head */
+  function momenta(ctx, X, y, a, b, la, lb) {
+    const c = C('momentum');
+    const seg = (va, vb, yy, lab, up) => {
+      const xa = X(va), xb = X(vb), zero = Math.abs(vb - va) < 0.005;
+      if (zero) dot(ctx, xa, yy, c, false, 6); else arrow(ctx, xa, yy, xb, yy, c, 5);
+      const mid = Math.min(Math.max((xa + xb) / 2, PB.l + 70), PB.r - 70);
+      sym(ctx, '$' + lab + '$ = ' + (zero ? '0' : num(vb - va, 2)), mid, yy + (up ? -24 : 24), c, { align: 'center', size: 19 });
+    };
+    seg(0, a, y - 13, la, true);
+    seg(a, a + b, y + 13, lb, false);
+  }
+  /* one row of the energy panel: the two kinetic energies end to end, the whole always one width */
+  function energies(ctx, y, a, b, la, lb) {
+    const c = C('energy'), W = EB.r - EB.l, w1 = W * a / (a + b);
+    ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = 3;
+    ctx.fillStyle = alpha(c, 0.5); ctx.fillRect(EB.l, y - 20, w1, 40);
+    ctx.fillStyle = alpha(c, 0.14); ctx.fillRect(EB.l + w1, y - 20, W - w1, 40);
+    ctx.strokeRect(EB.l, y - 20, W, 40); ctx.restore();
+    if (w1 > 1.5 && W - w1 > 1.5) line(ctx, EB.l + w1, y - 20, EB.l + w1, y + 20, c, 3);
+    const J = (x) => (x < 0.005 ? '0 J' : num(x, 2) + ' J');
+    text(ctx, la + ' = ' + J(a), EB.l, y - 38, c, { size: 19, weight: 600 });
+    text(ctx, lb + ' = ' + J(b), EB.r, y + 38, c, { size: 19, weight: 600, align: 'right' });
   }
 
   function draw() {
     const { ctx } = begin(d.c);
     const s = state(), t = cy.now(), hit = t >= TC;
     const M1 = m1.v, M2 = m2.v, V1 = v1.v, V2 = v2.v;
-    const w1 = wide(M1), w2 = wide(M2);
-    const x1 = 700 - w1 / 2 + SC * (hit ? s.v1p : V1) * (t - TC);
-    const x2 = 700 + w2 / 2 + SC * (hit ? s.v2p : V2) * (t - TC);
+    const s1 = side(M1), s2 = side(M2);
     const u1 = hit ? s.v1p : V1, u2 = hit ? s.v2p : V2;
-    const p1 = M1 * V1, p2 = M2 * V2, p1p = M1 * s.v1p, p2p = M2 * s.v2p;
-    const ptot = p1 + p2;
-    const ke = 0.5 * M1 * V1 * V1 + 0.5 * M2 * V2 * V2;
-    const kep = 0.5 * M1 * s.v1p * s.v1p + 0.5 * M2 * s.v2p * s.v2p;
-    /* one fixed scale for the momentum arrows, 12.5 units per kg·m/s, which puts the 3.50 kg·m/s
-       of the worked example at 44 units and holds everything up to 12 kg·m/s inside the canvas;
-       a heavier or faster pair than that is drawn at the arrow's full length of 340 units */
-    const kp = 12.5;
+    const x1 = 700 - s1 / 2 + SC * u1 * (t - TC), x2 = 700 + s2 / 2 + SC * u2 * (t - TC);
+    const p1 = M1 * V1, p2 = M2 * V2, p1p = M1 * s.v1p, p2p = M2 * s.v2p, ptot = p1 + p2;
+    const k1 = 0.5 * M1 * V1 * V1, k2 = 0.5 * M2 * V2 * V2, k1p = 0.5 * M1 * s.v1p * s.v1p, k2p = 0.5 * M2 * s.v2p * s.v2p;
 
-    /* the frictionless surface the two objects slide on */
-    strip(ctx, 60, 1340, GY + 24, 46);
+    /* the frictionless surface, and the two blocks on it */
+    strip(ctx, 60, 1340, GY + 20, 40);
     line(ctx, 60, GY, 1340, GY, PAL.muted, 3);
-    text(ctx, 'm₁ = ' + num(M1, 2) + ' kg', 70, 96, C('mass'), { size: 21, weight: 600 });
-    text(ctx, 'm₂ = ' + num(M2, 2) + ' kg', 1330, 96, C('mass'), { size: 21, weight: 600, align: 'right' });
-
-    /* the two objects, each with its velocity above it and its momentum below that */
+    sym(ctx, 'frictionless surface, so $\\kFnet$ = 0', 70, GY + 62, PAL.muted, { size: 18, weight: 400 });
     const c1 = F.ref('object-1'), c2 = F.ref('object-2');
-    block(ctx, x1, GY - 34, w1, 68, c1);
-    block(ctx, x2, GY - 34, w2, 68, c2);
-    text(ctx, '1', x1, GY + 62, c1, { align: 'center', size: 24, weight: 600 });
-    text(ctx, '2', x2, GY + 62, c2, { align: 'center', size: 24, weight: 600 });
-    along(ctx, x1, ROW.v1, u1, 26, C('velocity'), hit ? 'v′₁' : 'v₁');
-    along(ctx, x2, ROW.v2, u2, 26, C('velocity'), hit ? 'v′₂' : 'v₂');
-    along(ctx, x1, ROW.p1, M1 * u1, kp, C('momentum'), hit ? 'p′₁' : 'p₁');
-    along(ctx, x2, ROW.p2, M2 * u2, kp, C('momentum'), hit ? 'p′₂' : 'p₂');
+    block(ctx, x1, GY - s1 / 2 - 2, s1, s1, c1);
+    block(ctx, x2, GY - s2 / 2 - 2, s2, s2, c2);
+    sym(ctx, '$\\kmone$', x1, GY - s1 / 2 - 2, C('mass'), { align: 'center', size: 22 });
+    sym(ctx, '$\\kmtwo$', x2, GY - s2 / 2 - 2, C('mass'), { align: 'center', size: 22 });
+    /* one row per arrow, both clear of the taller block, so two arrows never lie on one line */
+    const row2 = GY - Math.max(s1, s2) - 28, row1 = row2 - 34;
+    velocity(ctx, x1, GY - s1 - 2, row1, u1, KV, hit ? '\\kvoneprime' : '\\kvone', 30, 1370);
+    velocity(ctx, x2, GY - s2 - 2, row2, u2, KV, hit ? '\\kvtwoprime' : '\\kvtwo', 30, 1370);
 
-    /* the two conserved sums, before and after */
-    pair(ctx, { l: 190, r: 620, t: 450, b: 640 }, 'total momentum (kg·m/s)', C('momentum'), [ptot, p1p + p2p], ['before', 'after'], '', 2);
-    pair(ctx, { l: 830, r: 1260, t: 450, b: 640 }, 'internal kinetic energy (J)', C('energy'), [ke, kep], ['before', 'after'], '', 2);
+    /* the after rows stand faint until the blocks touch */
+    const aft = hit ? Math.min(1, 0.3 + 0.7 * (t - TC) / 0.25) : 0.3;
+    ['before', 'after'].forEach((w, i) => F.faded(ctx, i ? aft : 1, [0, 0], () => {
+      text(ctx, w, PB.l - 18, ROWS[i], PAL.muted, { size: 19, align: 'right' });
+      text(ctx, w, EB.l - 18, ROWS[i], PAL.muted, { size: 19, align: 'right' });
+    }));
 
-    topline(ctx, hit
-      ? 'After the collision ' + says('$\\kvoneprime', s.v1p) + '$ and ' + says('$\\kvtwoprime', s.v2p) + '$.'
-      : 'Before the collision ' + says('$\\kvone', V1) + '$ and ' + says('$\\kvtwo', V2) + '$.');
-    readout(d.readout,
-      `\\kpone + \\kptwo = ${fmt(p1, 2)} ${term(p2, 2)} = ${fmt(ptot, 2)}\\ \\text{kg}\\cdot\\text{m/s} = \\kponeprime + \\kptwoprime`);
+    /* momentum: fitted to this collision, no ticks; zero and the total are the two marks */
+    const cp = C('momentum');
+    const lo = Math.min(0, p1, ptot, p1p), hi = Math.max(0, p1, ptot, p1p);
+    const X = (v) => PB.l + 30 + ((v - lo) / (hi - lo)) * (PB.r - PB.l - 60);
+    sym(ctx, 'total momentum $\\kptot$ = ' + num(ptot, 2) + ' kg·m/s', PB.l - 90, 392, cp);
+    line(ctx, X(0), TOP, X(0), BOT, PAL.muted, 2);
+    text(ctx, '0', X(0), BOT + 22, PAL.muted, { size: 17, align: 'center' });
+    line(ctx, X(ptot), TOP, X(ptot), BOT, cp, 3, [10, 10]);
+    sym(ctx, '$\\kptot$', X(ptot), TOP - 16, cp, { align: 'center', size: 19 });
+    momenta(ctx, X, ROWS[0], p1, p2, '\\kpone', '\\kptwo');
+    F.faded(ctx, aft, [0, 0], () => momenta(ctx, X, ROWS[1], p1p, p2p, '\\kponeprime', '\\kptwoprime'));
+
+    /* internal kinetic energy: the same whole, split between the two objects */
+    const ce = C('energy');
+    sym(ctx, 'internal kinetic energy $\\kKEint$ = ' + num(k1 + k2, 2) + ' J', EB.l - 90, 392, ce);
+    energies(ctx, ROWS[0], k1, k2, 'KE₁', 'KE₂');
+    F.faded(ctx, aft, [0, 0], () => energies(ctx, ROWS[1], k1p, k2p, 'KE′₁', 'KE′₂'));
+    line(ctx, EB.r, TOP, EB.r, BOT, ce, 3, [10, 10]);
+    sym(ctx, '$\\kKEint$', EB.r, TOP - 16, ce, { align: 'center', size: 19 });
+
+    const P = hit ? ['\\kvoneprime', '\\kvtwoprime'] : ['\\kvone', '\\kvtwo'];
+    tex(d.readout,
+      `\\kmone${P[0]} + \\kmtwo${P[1]} = (${U(M1, 2, 'kg')})(${U(u1, 2, 'm/s')}) + (${U(M2, 2, 'kg')})(${U(u2, 2, 'm/s')}) = ${fmt(ptot, 2)}${PU} \\\\ `
+      + `\\tfrac{1}{2}\\kmone{${P[0]}}^2 + \\tfrac{1}{2}\\kmtwo{${P[1]}}^2 = ${U(hit ? k1p : k1, 2, 'J')} + ${U(hit ? k2p : k2, 2, 'J')} = ${U(k1 + k2, 2, 'J')}`);
   }
   register(d.fig, { update: (dt) => cy.step(dt, () => state().T / 5), draw });
 })();
 
 /* =====================================================================
    SIM: the two conservation equations drawn in the plane of the final
-   velocities. The momentum equation is a straight line and the internal
-   kinetic energy equation is an ellipse, and they cross exactly twice: once
-   at the state before the collision, which the worked example discards, and
-   once at the collision itself. There is no time in this idea, so the figure
-   is a still picture that answers its sliders and carries no transport.
+   velocities. Momentum is a straight line and internal kinetic energy an
+   ellipse, and they cross exactly twice: at the state before the collision,
+   which the worked example discards, and at the collision itself. Beside the
+   plane the two blocks are drawn as each crossing has them. No time in the
+   idea, so a still picture with no transport.
 ===================================================================== */
 (function () {
-  const d = sim('sim-two-solutions', 620);
-  const m1 = ctl(d.controls, { label: '\\kmone', cls: 'mass', min: 0.1, max: 5, step: 0.05, value: 0.5, unit: 'kg', dec: 2, aria: 'mass of the first object',
+  const d = sim('sim-two-solutions', 700);
+  const m1 = ctl(d.controls, { label: '\\kmone', cls: 'mass', min: 0.5, max: 5, step: 0.05, value: 0.5, unit: 'kg', dec: 2, aria: 'mass of the first object',
     specials: [{ at: () => m2.v, label: 'equal masses' }] });
-  const m2 = ctl(d.controls, { label: '\\kmtwo', cls: 'mass', min: 0.1, max: 5, step: 0.05, value: 3.5, unit: 'kg', dec: 2, aria: 'mass of the second object',
+  const m2 = ctl(d.controls, { label: '\\kmtwo', cls: 'mass', min: 0.5, max: 5, step: 0.05, value: 3.5, unit: 'kg', dec: 2, aria: 'mass of the second object',
     specials: [{ at: () => m1.v, label: 'equal masses' }] });
-  const v1 = ctl(d.controls, { label: '\\kvone', cls: 'velocity', min: 1, max: 6, step: 0.25, value: 4, unit: 'm/s', dec: 2, aria: 'velocity of the first object before the collision' });
+  const v1 = ctl(d.controls, { label: '\\kvone', cls: 'velocity', min: 1, max: 5, step: 0.25, value: 4, unit: 'm/s', dec: 2, aria: 'velocity of the first object before the collision' });
   m1.refresh();
-  const { formula, note } = F.readout(d);
+
+  const side = (m) => 40 + 24 * Math.sqrt(m), KV = 16;
+  /* the two blocks as one crossing has them: apart and closing, or just after they touched */
+  function scene(ctx, top, gy, hollow, title, sub, M1, M2, u1, u2) {
+    dot(ctx, 792, top, C('velocity'), !hollow, hollow ? 11 : 9);
+    text(ctx, title, 816, top, PAL.ink, { size: 21, weight: 600 });
+    sym(ctx, sub, 780, top + 34, PAL.muted, { size: 18, weight: 400 });
+    line(ctx, 780, gy, 1340, gy, PAL.muted, 3);
+    const s1 = side(M1), s2 = side(M2);
+    const x1 = hollow ? 880 : 996 - s1 / 2, x2 = hollow ? 1170 : 1004 + s2 / 2;
+    block(ctx, x1, gy - s1 / 2 - 2, s1, s1, F.ref('object-1'));
+    block(ctx, x2, gy - s2 / 2 - 2, s2, s2, F.ref('object-2'));
+    sym(ctx, '$\\kmone$', x1, gy - s1 / 2 - 2, C('mass'), { align: 'center' });
+    sym(ctx, '$\\kmtwo$', x2, gy - s2 / 2 - 2, C('mass'), { align: 'center' });
+    const row2 = gy - Math.max(s1, s2) - 26, row1 = row2 - 32;
+    velocity(ctx, x1, gy - s1 - 2, row1, u1, KV, '\\kvoneprime', 770, 1390);
+    velocity(ctx, x2, gy - s2 - 2, row2, u2, KV, '\\kvtwoprime', 770, 1390);
+  }
 
   function draw() {
     const { ctx } = begin(d.c);
     const M1 = m1.v, M2 = m2.v, V = v1.v, k = M1 / M2;
     const v1p = ((M1 - M2) / (M1 + M2)) * V, v2p = ((2 * M1) / (M1 + M2)) * V;
-    const ytop = V * Math.sqrt(k);
-    const box = { l: 220, r: 1180, t: 150, b: 530 };
-    /* fixed axes. The first object never arrives faster than 6 m/s, so that is the range of v′₁,
-       ticked every 2 m/s. A very light first object could leave v′₂ near 12 m/s and the ellipse
-       near 42 m/s, but the worked example's ellipse only stands 1.5 m/s tall and would be a flat
-       line on an axis that big, so v′₂ is fixed to the same −6 to 6 m/s, which holds the default
-       state comfortably; the ellipse is clipped where it leaves the box and the state after the
-       collision is pinned at the edge. Neither range moves. */
-    const VR = 6;
-    const { X, Y } = axes(ctx, box, [-VR, VR], [-VR, VR], {
+    /* a square frame at one scale, 45 units per m/s both ways. v′₁ lies within ±5 m/s and
+       v′₂ reaches 9.09 m/s at most (m₁ = 5 kg, m₂ = 0.5 kg, v₁ = 5 m/s), so −6 to 6 and −2 to 10
+       hold every outcome; the ellipse is clipped where it leaves the frame. Neither range moves. */
+    const box = { l: 100, r: 640, t: 92, b: 632 };
+    const ax = axes(ctx, box, [-6, 6], [-2, 10], {
       xl: 'v′₁  (m/s)', yl: 'v′₂  (m/s)', xc: C('velocity'), yc: C('velocity'),
-      nx: 6, ny: 6, fx: (v) => fmt(v, 0), fy: (v) => fmt(v, 0),
+      nx: 6, ny: 6, fx: (v) => num(v, 0), fy: (v) => num(v, 0),
     });
+    const { X, Y } = ax;
+    F.legend(ctx, { l: 60, r: 700, t: 6, b: 50 }, [
+      { s: 'momentum conserved', color: C('momentum'), w: 5 },
+      { s: 'internal kinetic energy conserved', color: C('energy'), w: 5 },
+    ], { corner: 'top', row: true, panel: false, size: 18 });
 
-    /* conservation of internal kinetic energy: an ellipse through the two states */
+    /* internal kinetic energy: an ellipse through both states; momentum: a straight line */
     const up = (x) => Math.sqrt(Math.max(0, k * (V * V - x * x)));
-    ctx.save(); ctx.beginPath(); ctx.rect(box.l, box.t, box.r - box.l, box.b - box.t); ctx.clip();   /* the ellipse leaves the box rather than running flat along its edge */
-    curve(ctx, up, -V, V, X, Y, C('energy'), 5, 220);
-    curve(ctx, (x) => -up(x), -V, V, X, Y, C('energy'), 5, 220);
+    ctx.save(); ctx.beginPath(); ctx.rect(box.l, box.t, box.r - box.l, box.b - box.t); ctx.clip();
+    curve(ctx, up, -V, V, X, Y, C('energy'), 5, 240);
+    curve(ctx, (x) => -up(x), -V, V, X, Y, C('energy'), 5, 240);
+    curve(ctx, (x) => k * (V - x), -6, 6, X, Y, C('momentum'), 5, 2);
     ctx.restore();
 
-    /* conservation of momentum: a straight line, clipped to the box */
-    const ends = [V - VR / k, V + VR / k].map((x) => Math.max(-VR, Math.min(VR, x)));
-    const xa = Math.min(ends[0], ends[1]), xb = Math.max(ends[0], ends[1]);
-    const mom = (x) => k * (V - x);
-    curve(ctx, mom, xa, xb, X, Y, C('momentum'), 5, 2);
+    /* the collision read off both axes, then the two crossings */
+    const guide = alpha(PAL.ink, 0.4);
+    line(ctx, X(v1p), Y(v2p), X(v1p), Y(0), guide, 2, [4, 8]);
+    line(ctx, X(v1p), Y(v2p), X(0), Y(v2p), guide, 2, [4, 8]);
+    dot(ctx, X(V), Y(0), PAL.panel, true, 11);
+    dot(ctx, X(V), Y(0), C('velocity'), false, 11);
+    pinned(ctx, box, X, Y, v1p, v2p, C('velocity'));
 
-    /* which curve is which, above the plot where neither of them runs */
-    const key = (y, color, label) => {
-      line(ctx, 620, y, 664, y, color, 5);
-      text(ctx, label, 678, y, color, { weight: 600, size: 20 });
-    };
-    key(84, C('momentum'), 'momentum is conserved');
-    key(116, C('energy'), 'internal kinetic energy is conserved');
-
-    /* the two crossings: the initial condition, which is discarded, and the collision */
-    dot(ctx, X(V), Y(0), C('velocity'), false, 12);
-    const out = v2p > VR;
-    pinned(ctx, box, X, Y, v1p, v2p, C('velocity'), out ? 'after the collision, at ' + fmt(v2p, 2) + ' m/s' : undefined);
-    text(ctx, 'before the collision', X(V) - 20, Y(0) + 34, PAL.muted, { align: 'right', size: 19, bg: alpha(PAL.panel, 0.85) });
-    const high = v2p > VR * 0.72;
-    if (!out) text(ctx, 'after the collision', X(v1p), Y(v2p) + (high ? 34 : -32), PAL.ink, { align: 'center', size: 19, weight: 600, bg: alpha(PAL.panel, 0.85) });
-
-    topline(ctx, 'The curves meet twice, at $\\kvoneprime = ' + fmt(V, 2) + '\\ \\text{m/s}$ before the collision and at $\\kvoneprime = ' + fmt(v1p, 2) + '\\ \\text{m/s}$ after it.');
-    /* at equal masses the difference in the numerator is nothing, and the formula becomes the swap */
     const same = Math.abs(M1 - M2) < 1e-9;
-    F.morph(formula, same
-      ? `\\mk{v}{\\kvoneprime} = \\mk{n}{0}\\ \\text{m/s}`
-      : `\\mk{v}{\\kvoneprime} = \\mk{f}{\\frac{\\kmone - \\kmtwo}{\\kmone + \\kmtwo}}\\mk{u}{\\kvone} = \\mk{n}{${fmt(v1p, 2)}}\\ \\text{m/s}`,
-      { keyMap: same ? { f: 'n', u: 'n' } : {} });
-    note.textContent = same
-      ? `With equal masses the first object stops dead and the second leaves with $\\kvtwoprime = \\kvone = ${fmt(V, 2)}\\ \\text{m/s}$: the two exchange velocities.`
-      : `The second object leaves with $\\kvtwoprime = 2\\kmone\\kvone/(\\kmone + \\kmtwo) = ${fmt(v2p, 2)}\\ \\text{m/s}$.`;
-    F.renderMath(note);
+    scene(ctx, 70, 318, true, 'The initial condition, discarded', 'Both equations hold, but nothing has collided yet.', M1, M2, V, 0);
+    scene(ctx, 400, 648, false, 'After the collision',
+      same ? 'Object 1 stops and object 2 leaves at $\\kvone$.' : v1p < 0 ? 'Object 1 bounces back.' : 'Both objects move forward.', M1, M2, v1p, v2p);
+
+    const k1 = 0.5 * M1 * v1p * v1p, k2 = 0.5 * M2 * v2p * v2p;
+    tex(d.readout,
+      `\\kvtwoprime = \\frac{\\kmone}{\\kmtwo}(\\kvone - \\kvoneprime) = \\frac{${U(M1, 2, 'kg')}}{${U(M2, 2, 'kg')}}(${fmt(V, 2)} - ${v1p < 0 ? '(' + fmt(v1p, 2) + ')' : fmt(v1p, 2)})\\ \\text{m/s} = ${U(v2p, 2, 'm/s')} \\\\ `
+      + `\\tfrac{1}{2}\\kmone{\\kvoneprime}^2 + \\tfrac{1}{2}\\kmtwo{\\kvtwoprime}^2 = ${U(k1, 2, 'J')} + ${U(k2, 2, 'J')} = ${U(k1 + k2, 2, 'J')} = \\tfrac{1}{2}\\kmone{\\kvone}^2`);
   }
   register(d.fig, { update: () => {}, draw });
 })();

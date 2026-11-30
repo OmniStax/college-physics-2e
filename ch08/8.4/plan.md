@@ -75,7 +75,7 @@ id · replaces · concepts · what moves · sliders · headline · graph · 3D
    velocities the two equations give, one run per loop with a hold after the
    impact · $m_1$ (0.10 to 5.00 kg, default 0.50, mass), $m_2$ (0.10 to
    5.00 kg, default 3.50, mass), $\kvone$ (1.00 to 6.00 m/s, default 4.00,
-   velocity), $\kvtwo$ (−6.00 to 0.50 m/s, default 0, velocity): Example 8.4
+   velocity), $\kvtwo$ (−4.00 to 0.50 m/s, default 0, velocity): Example 8.4
    on load · no headline: each velocity arrow carries its value, and the two
    panels are titled with the conserved totals · graph below, two panels with a
    "before" and an "after" row each: the momenta of the two objects as arrows
@@ -95,7 +95,7 @@ id · replaces · concepts · what moves · sliders · headline · graph · 3D
    they touch at the middle of the stage at t = 1 s and leave at $v'_1$ and
    $v'_2$; at the impact the "after" rows of both panels come up from faint to
    full) · must hold (the blocks meet edge to edge and never pass through one
-   another; velocity arrows are one scale, 26 units per m/s, and reverse when
+   another; velocity arrows are one scale, 22 units per m/s, and reverse when
    the sign does; in each momentum row the second arrow starts at the head of
    the first and ends on the $\kptot$ line, before and after; each momentum
    panel is fitted to its own extent and carries no ticks, so lengths compare

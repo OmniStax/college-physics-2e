@@ -40,6 +40,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -52,6 +55,8 @@
    "draws": [
     "momentum",
     "velocity",
+    "force",
+    "time",
     "mass"
    ],
    "ai": [
@@ -74,6 +79,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "headline and note through the macros, note no longer repeats the headline"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: one force stops the player and the football, momentum against time"
     }
    ]
   },
@@ -85,7 +94,6 @@
     "velocity",
     "force",
     "time",
-    "acceleration",
     "mass"
    ],
    "ai": [
@@ -108,6 +116,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "headline and note through the macros, note cut, clipped Δp said, TeX commas"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt to scale: force arrow, slope triangle, the example's line kept"
     }
    ]
   }
