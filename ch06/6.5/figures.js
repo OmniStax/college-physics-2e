@@ -243,7 +243,7 @@ function sun(ctx, x, y, r, color) {
     const path = (from, to, color, w) => { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.beginPath(); for (let i = 0; i <= 160; i++) { const s = from + ((to - from) * i) / 160; if (i) ctx.lineTo(X(s), yOf(s)); else ctx.moveTo(X(s), yOf(s)); } ctx.stroke(); ctx.restore(); };
     path(0, TURNS, alpha(F.ref('earth'), 0.3), 3); if (t > 0.005) path(0, t, F.ref('earth'), 5);
     for (let k = 0; k <= TURNS; k++) { line(ctx, X(k), 548, X(k), 562, PAL.muted, 2); text(ctx, k === 0 ? '0' : k === 1 ? '1 month' : k + ' months', X(k), 584, PAL.muted, { size: 17, align: 'center' }); }
-    F.legend(ctx, { l: bx0, r: bx1 + 34, t: 108, b: 540 }, [{ s: 'Earth’s path', color: F.ref('earth'), w: 5 }, { s: 'path of the center of mass', color: PAL.ink, w: 2, dash: [10, 10] }], { corner: 'top', row: true });
+    F.legend(ctx, { l: bx0, r: bx1 + 34, t: 108, b: 540 }, [{ s: 'Earth’s path, its wiggle enlarged', color: F.ref('earth'), w: 5 }, { s: 'path of the center of mass', color: PAL.ink, w: 2, dash: [10, 10] }], { corner: 'top', row: true });
     dot(ctx, X(t), cyy, PAL.ink, false, 8);
     world(ctx, X(t), ey, 13, F.ref('earth'));
     /* (a): the two circles about the center of mass, the line through it, the bodies */
@@ -265,8 +265,8 @@ function sun(ctx, x, y, r, color) {
     const side = (c) => (c > 0.35 ? 'left' : c < -0.35 ? 'right' : 'center');
     text(ctx, 'Earth', ex - (RE + 16) * ux, ey - (RE + 16) * uy, F.ref('earth'), { weight: 600, align: side(-ux) });
     text(ctx, 'the Moon', mx + 34 * ux, my + 34 * uy, F.ref('moon'), { weight: 600, align: side(ux) });
-    text(ctx, 'F', ex + o * nx + 0.6 * L * ux + 20 * nx, ey + o * ny + 0.6 * L * uy + 20 * ny, C('force'), { size: 24, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.8) });
-    text(ctx, 'F', mx - o * nx - 0.6 * L * ux - 20 * nx, my - o * ny - 0.6 * L * uy - 20 * ny, C('force'), { size: 24, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.8) });
+    text(ctx, 'F', ex + (L + 6) * ux + (o + 24) * nx, ey + (L + 6) * uy + (o + 24) * ny, C('force'), { size: 24, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.8) });
+    text(ctx, 'F', mx - (L + 6) * ux - (o + 24) * nx, my - (L + 6) * uy - (o + 24) * ny, C('force'), { size: 24, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.8) });
     text(ctx, 'the Moon’s distance is not to scale', cx, 590, PAL.muted, { size: 17, align: 'center' });
     headline(ctx, 'The center of mass is ' + km2(off) + ' km from Earth’s center, ' + (off < R_EARTH ? 'inside Earth.' : 'outside Earth.'));
     hits = [
