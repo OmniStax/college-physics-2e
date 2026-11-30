@@ -72,63 +72,86 @@ place (rule 13); the node is carried by the coverage rows and by
 
 id · replaces · concepts · what moves · sliders · headline · graph · 3D
 
-1. `sim-pole` · replaces Figures 9.18 + 9.19 + 9.20 (the pole vaulter's
-   three holds of one pole; rule 14's fold, and the case the chapter config
-   names) · symmetric-support, unequal-support-forces, center-of-gravity,
-   second-condition-equilibrium · **still**: a pole held at rest has no time
-   in it, so the figure answers its sliders, registers no cycle and gets no
-   transport (rule 14, and the chapter's standing decision) · the position
-   of the center of gravity along the pole measured from the right hand
-   $\krlev$ (0 to 3.00 m, default 0.30, position), the distance between the
-   hands (0.30 to 1.50 m, default 0.90, position), the mass of the pole $m$
-   (1.00 to 10.00 kg, default 5.00, ink) · "The cg is 0.600 m
-   from the left hand, so the right hand carries 32.7 N and the left hand
-   16.3 N." · graph below the horizontal
-   scene: $\kFL$ and $\kFR$ against the position of the center of gravity,
-   two straight lines that cross where the hold is symmetric and one of
-   which passes through zero and turns negative once the center of gravity
-   goes beyond a hand · no 3D. Readout: the second condition about the left
-   hand with the numbers in it, and a small line for the first condition
-   $\kFL + \kFR = \kwgt = mg$. Draws force and position; the figure states
-   torques in words and colours none of them, so it binds no torque hue.
-   Manim pass, 2026-09-28: dashed circles on the cg slider at the symmetric hold (halfway between the hands, Figure 9.18) and over the left hand (where $\kFR$ passes through zero), recomputed from the hand spacing; the readout is one line solved for $\kFR$.
+Figure re-examination of 2026-11-30 (Claude Fable 5.2). Both drawn figures
+were judged against the book's three images and rebuilt.
 
-   The drawing is to a fixed scale, from −0.50 m to 3.30 m along the pole,
-   which holds every position the sliders reach, so that moving the center of
-   gravity no longer moves the hands. The force arrows are drawn to a fixed
-   100 N, which is the book's own pole comfortably; an arrow that would pass
-   it stops there and the labels go on printing the true forces, and the
-   scene says so.
+1. `sim-pole` · replaces Figures 9.18 + 9.19 + 9.20 (the vaulter's three
+   holds of one pole; the fold the chapter config names) · symmetric-support,
+   unequal-support-forces, center-of-gravity, second-condition-equilibrium ·
+   value add: the book's three drawings are three settings of one act, sliding
+   the pole through the hands, and their arrows are not to scale; here the
+   pole slides, the weight arrow stays one length and the two hand arrows
+   grow, shrink and reverse to the same scale, and the graph shows that both
+   are straight lines in the position of the cg · arrows: symbolic (the forces
+   on the pole) · **still**: a pole held at rest has no time in it (chapter
+   config) · the cg's distance from the right hand (0 to 2.30 m, default
+   0.300 m of Example 9.2, position), the hands' spacing (0.80 to 1.20 m,
+   default 0.900 m, position); the mass slider is gone, since it only rescaled
+   every number · headline: where the cg is and what each hand does, live ·
+   graph below: $\kFL$ (solid) and $\kFR$ (dashed) against the position of
+   the cg, the weight a dashed level · 2D.
+   works: parts: the vaulter facing the reader on a ground line, so his right
+   hand is on the left of the picture as in all three images; a finite uniform
+   pole across him at waist height, gripped by both fists, its cg the dot at
+   its middle; $\kwgt$ down from the cg, $\kFR$ and $\kFL$ at the fists; two
+   brackets under the ground for the example's two givens (hands apart, cg to
+   the left hand) · flow: nothing flows; the pole slides sideways through the
+   fists with the slider and the vaulter stays put · must hold: (1) on load
+   $\kFR$ = 32.7 N and $\kFL$ = 16.3 N with w = 49.0 N (Example 9.2); (2)
+   halfway between the hands each is 24.5 N (Figure 9.18); (3) $\kFR + \kFL$ = w
+   at every setting, signs included; (4) all three arrows to one scale,
+   1.55 units to the newton, never capped (largest 141 N at 2.30 m and
+   0.80 m); (5) cg over a hand: that hand carries 49.0 N and the other arrow
+   vanishes; (6) cg beyond the left hand: $\kFR$ points down and $\kFL$ is
+   longer than w (Figure 9.20); (7) no down arrow passes the ground line; (8)
+   the whole pole stays on the canvas at both ends of the slider; (9) the
+   graph's two dots sit on its lines, which cross halfway between the hands,
+   and the dashed line passes zero over the left hand · read off the image:
+   9.18 cg centred between the hands, equal up arrows, w down; 9.19 cg about a
+   third of the way from the right hand, $\kFR$ about twice $\kFL$; 9.20 the
+   pole's end just past the right hand, cg about 2.3 m from it (by the image's
+   scale, hands 0.900 m), $\kFL$ up and longest, $\kFR$ down, w down. The
+   pole is finite in all three, with the cg at its middle (the alt text does
+   not say so); its length is not given, and the images scale to about 5.4 m,
+   which the drawing uses without printing it. Each image carries a small
+   free-body diagram of the same three arrows, which the scene's arrows
+   already are.
+   Was: a pole running off both edges with the cg sliding along it (a uniform
+   pole's cg cannot move along it), a stick vaulter, arrows capped at 100 N
+   with a note saying so, a graph nearly flat on a ±200 N axis, and a
+   five-sentence caption.
 
-   The three holds the book draws are the three settings of the one slider:
-   0.45 m gives Figure 9.18, the center of gravity halfway between the
-   hands; 0.30 m gives Figure 9.19, the hold the worked example computes;
-   and 2.70 m with the hands 0.700 m apart gives Figure 9.20, in which the
-   right hand must push down. The scene keeps the book's own layout, in
-   which the vaulter's right hand is drawn on the left of the picture, so
-   that all three of its drawings read the same way round and the
-   clockwise and counterclockwise senses the example names are the ones the
-   reader sees.
-
-2. `sim-pivot` · replaces nothing, so it is a **Sim** · choose-pivot-to-simplify,
-   torque-depends-on-pivot, second-condition-equilibrium,
-   static-equilibrium-strategy · **still**: the pole stands in equilibrium
-   and only the choice of pivot changes, which is not a motion, so no cycle
-   and no transport · the pivot's position along the pole (0 to 3.00 m from
-   the right hand, default 0.90, position), the position of the center of
-   gravity $\krlev$ (0 to 3.00 m, default 0.30, position) · "With the pivot
-   at the left hand that hand's torque is zero, and the other two add to
-   nothing." · graph below: the three
-   torques as signed bars with their sum, which stays at zero wherever the
-   pivot is put, drawn to a fixed 60 N·m so that the book's own hold is a
-   picture and not three slivers, with a bar that would pass it stopped there
-   and its true torque still printed · no 3D. Readout: $\text{net}\;\ktau = \ktau_{\text{R}} +
-   \ktau_{\text{w}} + \ktau_{\text{L}} = 0$ with the numbers; a small line
-   naming the hand whose torque the current pivot removes. Draws torque,
-   force, position. This is the figure for step 3 of the strategy: the book
-   states that any pivot may be chosen and that the useful ones kill the
-   torque of an unknown force, and then uses the rule without drawing it.
-   Manim pass, 2026-09-28: dashed circles on the pivot slider at the right hand, the center of gravity and the left hand, where one torque drops out.
+2. `sim-pivot` · replaces nothing, so it is a **Sim** ·
+   choose-pivot-to-simplify, torque-depends-on-pivot,
+   second-condition-equilibrium, static-equilibrium-strategy · value add:
+   step 3 of the strategy says any pivot will do and the useful ones remove an
+   unknown force, and the book then uses the rule without drawing it; here the
+   reader moves the pivot, sees the clockwise and counterclockwise torques
+   stay equal, and reads the equation each pivot gives, which holds two
+   unknowns everywhere except at a hand · arrows: symbolic · **still** · the
+   pivot's position (0 to 1.40 m from the right hand, default 0.900 m, the
+   left hand of Example 9.2, position), the cg's distance from the right hand
+   (0.10 to 1.20 m, default 0.300 m, position; 0.450 m is Figure 9.18, whose
+   argument puts the pivot at the cg) · headline: what this pivot does to the
+   equation · graph below: two bars, counterclockwise and clockwise, each
+   built from the torques turning that way, always equally long · 2D.
+   works: (no book image; the hold is Example 9.2's) parts: a close view of
+   the pole between and just beyond the hands, 0.900 m apart, with $\kFR$,
+   $\kFL$ and w to scale; a fulcrum under the pole where the pivot is; one
+   lever-arm bracket from the pivot to each force with its product and its
+   sense; two bars under it · must hold: (1) on load the pivot is at the left
+   hand, the weight's torque is 0.600 m × 49.0 N = 29.4 N·m counterclockwise
+   and the right hand's 0.900 m × 32.7 N = 29.4 N·m clockwise, as the example
+   says; (2) the two bars are equally long at every setting; (3) a force at
+   the pivot has no bracket and no part of a bar; (4) the senses are right:
+   an upward force left of the pivot turns clockwise, right of it
+   counterclockwise, and the weight the other way; (5) the readout's equation
+   holds one unknown only with the pivot at a hand, and then gives 32.7 N or
+   16.3 N; (6) cg at 0.450 m with the pivot on it: the two hands' torques are
+   equal, 11.0 N·m; (7) bars on a fixed 0 to 70 N·m axis (largest total
+   63.7 N·m).
+   Was: three small signed bars and a fourth that was always zero, on a free
+   body diagram with no scale, and a six-sentence caption.
 
 `static-equilibrium-strategy` is a skill whose statement is a list of four
 steps, and a drawing of a list is not a figure; it is served by `sim-pole`,
@@ -163,7 +186,7 @@ Extra simulations (rule 15), considered and left:
 
 None built.
 
-**Figure pass (2026-09-14, Claude Fable 5.1).** `sim-pole` draws the vaulter as the library's silhouette facing the reader, shoulders at the pole and hands on the two grips, and moves the note about a capped arrow above the labels it collided with. `sim-pivot` is unchanged.
+**Figure pass (2026-09-14, Claude Fable 5.1).** Superseded by the re-examination of 2026-11-30 above.
 
 ## Exercises
 

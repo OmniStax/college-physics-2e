@@ -245,19 +245,16 @@ Extra simulations (rule 15), thought through and judged:
 
 ## Colour
 
-The page binds momentum, velocity, force, position and time. Momentum is
-the section's own quantity and every figure draws it: the two cars carry
-$\kpone$ and $\kptwo$ as arrows and the graph plots them against the total,
-the probe's readout states $\kpx$ and $\kpy$, the scatter figure's three
-bars are momenta, and the center-of-mass figure states $\kptot$. Velocity
-rides on the sliders of all four sims and on the arrows beside the cars and
-the carts. Force appears in the collision figure, where $\kFone$ and
-$\kFtwo$ are drawn during the contact, which is the step the derivation
-turns on. Position is the vertical axis of the center-of-mass graph and of
-the cart graph, and time is the horizontal axis of every graph on the page.
-The masses, the bounce of the bumpers, the launch angle, the mass ratio of
-the target and the fraction of its velocity the electron keeps are all
-untyped and stay in ink.
+The page binds momentum, velocity, force, position, time, mass and angle.
+Momentum is the section's own quantity and every drawn figure draws it: the
+two cars' $\kpone$ and $\kptwo$ are one stacked bar and three lines of a
+graph, the probe's panel and graph carry $\kpx$ and $\kpy$, and the
+center-of-mass figure states $\kptot$. Velocity rides on the sliders and
+arrows of the cars and the carts. Force appears in the collision figure,
+where $\kFone$ and $\kFtwo$ are drawn while the bumpers press. Position is
+the vertical axis of the center-of-mass graph and the hue of every center of
+mass, and time is the horizontal axis of every graph. Masses wear the mass
+hue; the bounce of the bumpers, $c$, is untyped and stays in ink.
 
 ## Wanted at chapter level
 

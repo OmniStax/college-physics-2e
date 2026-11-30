@@ -1,14 +1,10 @@
 /* Figures for section 9.2 The Second Condition for Equilibrium. Boots against the section's text article.
-   Statics has no time in it, so every figure here but the hockey stick is a
-   still picture: none of them registers a cycle or carries a transport, and a
-   slider's input alone redraws it. */
+   The door swings and the hockey stick rocks, since which way and how readily a torque turns a
+   body is their point; the two seesaws stand still and answer their sliders. */
 window.OMNISTAX_FIGURES = window.OMNISTAX_FIGURES || {};
 window.OMNISTAX_FIGURES['9.2'] = function (root, F) {
-const { el, fmt, tex, C, PAL, alpha, ctl, choice, register, begin, line, arrow, dot, text, headline, hbracket, vbracket, strip, fixed, silhouette, label, labeller } = F;
+const { fmt, tex, C, PAL, alpha, ctl, choice, register, begin, line, arrow, dot, text, headline, hbracket, vbracket, fixed, silhouette, label, labeller } = F;
 const sim = (id, H) => F.sim(root, id, H);
-function readout(host, main, small) { tex(host, main); if (small) { const n = el('small', null, small); host.appendChild(n); F.renderMath(n); } }
-/* a readout note set once per change of its words, its $…$ typeset under the macros */
-function say(note, s) { if (note.dataset.said === s) return; note.dataset.said = s; note.textContent = s; F.renderMath(note); }
 
 /* ---------- small helpers shared by the figures ---------- */
 const G = 9.80, RAD = Math.PI / 180, TAU = 2 * Math.PI;
@@ -18,29 +14,6 @@ const eps = (v, d) => (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v);
 /* a number written with the typographic minus, and one that always carries its sign */
 const num = (v, d) => { const x = eps(v, d); return (x < 0 ? '−' : '') + fmt(Math.abs(x), d); };
 const plus = (v, d) => { const x = eps(v, d); return (x === 0 ? '' : x < 0 ? '−' : '+') + fmt(Math.abs(x), d); };
-/* a signed angle difference in degrees, brought into the range −180 to 180 */
-const wrap = (deg) => ((deg + 540) % 360) - 180;
-/* the turning a torque produces, drawn as an arc about the pivot with an
-   arrowhead at the end the turn runs towards. `mid` is the canvas angle the
-   arc is centred on, so the arc goes wherever the scene leaves room. */
-function turnArc(ctx, cx, cy, R, ccw, color, mid) {
-  const a0 = mid - 0.78, a1 = mid + 0.78;
-  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.arc(cx, cy, R, a0, a1); ctx.stroke(); ctx.restore();
-  const a = ccw ? a0 : a1, t = ccw ? a - Math.PI / 2 : a + Math.PI / 2;
-  const hx = cx + R * Math.cos(a), hy = cy + R * Math.sin(a);
-  arrow(ctx, hx - 30 * Math.cos(t), hy - 30 * Math.sin(t), hx, hy, color, 5);
-}
-/* the angle between two directions at (x, y): an arc of radius R that starts
-   at the canvas angle a0 and sweeps through `deg` degrees, with its label
-   beyond the middle of the sweep */
-function betweenArc(ctx, x, y, a0, deg, R, color, label) {
-  const d = deg * RAD;
-  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.arc(x, y, R, a0, a0 + d, d < 0); ctx.stroke(); ctx.restore();
-  const m = a0 + d / 2;
-  if (label) text(ctx, label, x + (R + 34) * Math.cos(m), y + (R + 34) * Math.sin(m), color, { align: 'center', size: 20, weight: 600, bg: alpha(PAL.panel, 0.8) });
-}
 /* the foot of the perpendicular dropped from (px, py) onto the line through
    (ax, ay) along the unit direction (ux, uy) */
 function foot(px, py, ax, ay, ux, uy) {
@@ -62,218 +35,267 @@ function fulcrum(ctx, x, y, h, color) {
   line(ctx, x - h, y + h, x + h, y + h, PAL.muted, 4);
 }
 
+/* a polyline, and an arc about (cx, cy) from the page angle a0 through `sweep` radians
+   (counterclockwise positive, as the reader sees it), with an arrowhead at its end if asked */
+function poly(ctx, pts, color, w, dash, close, fill) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineJoin = 'round'; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  if (close) ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } ctx.stroke(); ctx.restore();
+}
+function arcPts(cx, cy, R, a0, sweep) {
+  const n = Math.max(2, Math.ceil(Math.abs(sweep) / 0.05)), pts = [];
+  for (let i = 0; i <= n; i++) { const a = a0 + (sweep * i) / n; pts.push({ x: cx + R * Math.cos(a), y: cy - R * Math.sin(a) }); }
+  return pts;
+}
+function sweepArrow(ctx, cx, cy, R, a0, sweep, color, w) {
+  const pts = arcPts(cx, cy, R, a0, sweep), e = pts[pts.length - 1], a = a0 + sweep, s = Math.sign(sweep) || 1;
+  poly(ctx, pts.slice(0, -1), color, w);
+  arrow(ctx, e.x + 22 * s * Math.sin(a), e.y + 22 * s * Math.cos(a), e.x, e.y, color, w);
+  return e;
+}
+/* the part of the line through (x, y) along (ux, uy) that stays inside the box */
+function clipLine(x, y, ux, uy, l, t, r, b) {
+  let lo = -3000, hi = 3000;
+  for (const [p, u, a, z] of [[x, ux, l, r], [y, uy, t, b]]) {
+    if (Math.abs(u) < 1e-9) continue;
+    const k1 = (a - p) / u, k2 = (z - p) / u;
+    lo = Math.max(lo, Math.min(k1, k2)); hi = Math.min(hi, Math.max(k1, k2));
+  }
+  return [x + lo * ux, y + lo * uy, x + hi * ux, y + hi * uy];
+}
+/* a small square in the corner at p between the unit directions a and b */
+function square(ctx, p, a, b, color) {
+  const k = 16;
+  poly(ctx, [{ x: p.x + k * a.x, y: p.y + k * a.y }, { x: p.x + k * (a.x + b.x), y: p.y + k * (a.y + b.y) }, { x: p.x + k * b.x, y: p.y + k * b.y }], color, 2);
+}
+
 /* =====================================================================
-   FIGURE 9.6: the door from overhead. The hinges are at the left, the push
-   is applied a chosen distance along the door and in a chosen direction,
-   and the line of action, the perpendicular lever arm and the turning it
-   produces are all drawn from the hinges. Still: a door held while you
-   decide how hard, where and which way to push has no time in it, so the
-   figure answers its sliders and registers no cycle.
+   FIGURE 9.6: the door from overhead, hinged at the wall. The book's six
+   panels are five changes to one push, each to be set against panel (a).
+   Here the door swings from rest under the torque of the push, and a
+   dashed door swings beside it under panel (a)'s 32.0 N·m. A constant
+   torque from rest turns the door through an angle proportional to the
+   torque in a given time, so the two angles stand in the ratio of the
+   torques at every instant of the loop.
 ===================================================================== */
 (function () {
-  const d = sim('sim-door', 600);
-  const Fs = ctl(d.controls, { label: '\\kF', cls: 'force', min: 0, max: 60, step: 1, value: 40, unit: 'N', dec: 0, aria: 'the size of the push' });
-  const rs = ctl(d.controls, { label: '\\krlev', cls: 'position', min: 0.05, max: 0.9, step: 0.025, value: 0.8, unit: 'm', dec: 3, aria: 'the distance from the hinges to the push' });
-  /* The book measures θ between the force and the vector from the point of application
-     to the pivot, so it never passes 180° and the slider stops there. Which side of the
-     door the force is applied from is a state and not a quantity, so it is a choice:
-     panel (a) of the book's figure is the push, and panel (d), the same force the other
-     way about, is the pull. */
-  const ts = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 180, step: 5, value: 90, unit: '°', dec: 0, aria: 'the angle between the push and the line back to the hinges',
-    specials: [{ at: 0, label: 'along the door' }, { at: 90, label: 'perpendicular' }, { at: 180, label: 'along the door' }] });
-  const side = choice(d.controls, { label: '\\text{the force}', options: [{ value: 'push', label: 'push' }, { value: 'pull', label: 'pull' }], value: 'push', aria: 'which way the door is acted on' });
-  const { formula, note } = F.readout(d);
-  const S = 780, KF = 4.6, HX = 250, HY = 390, LEN = 0.9;
+  const H = 740;
+  const d = sim('sim-door', H);
+  const Fs = ctl(d.controls, { label: '\\kF', cls: 'force', min: 0, max: 60, step: 1, value: 40, unit: 'N', dec: 0, onInput: reset, aria: 'the size of the push' });
+  const rs = ctl(d.controls, { label: '\\krlev', cls: 'position', min: 0.05, max: 0.9, step: 0.025, value: 0.8, unit: 'm', dec: 3, onInput: reset, aria: 'the distance from the hinges to the push' });
+  /* θ lies between the force and the line from its point of application back to the hinges, so it runs 0° to 180° */
+  const ts = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 180, step: 5, value: 90, unit: '°', dec: 0, onInput: reset, aria: 'the angle between the push and the line back to the hinges',
+    specials: [{ at: 0, label: 'along the door' }, { at: 90, label: 'square to the door' }, { at: 180, label: 'along the door' }] });
+  const way = choice(d.controls, { label: '\\text{it turns}', options: [{ value: 'ccw', label: 'counterclockwise' }, { value: 'cw', label: 'clockwise' }], value: 'ccw', onInput: reset, aria: 'which way the push turns the door' });
+  /* 760 units a metre; the largest torque, 54 N·m, swings the door 25°, which keeps its free edge on the stage both ways */
+  const HX = 230, HY = 405, S = 760, LEN = 0.9, TH = 0.017, KF = 3, T = 3, KPHI = (25 / 54) * RAD, TREF = 32;
+  const cy = F.cycle(() => T, 1.2);
+  function reset() { cy.reset(); }
   function draw() {
     const { ctx } = begin(d.c);
     const fc = C('force'), pc = C('position'), tc = C('torque'), ac = C('angle'), cd = F.ref('door'), ch = F.ref('hinges');
-    const r = rs.v, Fv = Fs.v, th = ts.v, sgn = side.value === 'push' ? 1 : -1;
-    const px = HX + r * S, py = HY;
-    /* a change between push and pull swings the force through to the other side of the door */
-    const ssw = side.mix((v) => (v === 'push' ? 1 : -1));
-    const ux = cosd(180 - th), uy = -ssw * sind(180 - th);      /* the direction of the push on the canvas */
-    const tau = ssw * r * Fv * sind(th), rp = r * Math.abs(sind(th)), fp = foot(HX, HY, px, py, ux, uy);
-    /* the wall, the hinges and the door seen from overhead */
-    fixed(ctx, 70, HY - 30, 180, 60);
-    text(ctx, 'the wall', 128, HY + 50, PAL.muted, { size: 19, align: 'center' });
-    dot(ctx, HX + 0.82 * S, HY, cd, true, 5);                                         /* the handle */
-    ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = cd; ctx.lineWidth = 4;
-    ctx.fillRect(HX, HY - 12, LEN * S, 24); ctx.strokeRect(HX, HY - 12, LEN * S, 24); ctx.restore();
-    for (let k = 0; k <= 9; k++) { const x = HX + (k / 10) * S; line(ctx, x, HY + 12, x, HY + 26, PAL.muted, 2); if (k % 2 === 0) text(ctx, fmt(k / 10, 1) + ' m', x, HY + 50, PAL.muted, { size: 17, align: 'center' }); }
-    text(ctx, 'the door, seen from overhead', HX + LEN * S, HY + 82, PAL.muted, { size: 19, align: 'right' });
-    /* the names step round the door, its ticks, the wall, the bracket and one another at every setting */
-    const lab = labeller(ctx, 600, { headline: 1 });
-    lab.block(HX, HY - 12, HX + LEN * S, HY + 12);
-    lab.block(HX - 30, HY + 36, HX + LEN * S + 30, HY + 94);
-    lab.block(70, HY - 30, 250, HY + 60);
-    lab.block(HX, HY + 96, Math.max(px, HX + 140), HY + 140);
-    if (Math.abs(tau) > 0.005) lab.block(HX - 70, HY + 20, HX + 70, HY + 100);
-    /* the line along which the force acts, and the perpendicular lever arm back to the hinges */
-    if (Fv > 0) {
-      line(ctx, px - 520 * ux, py - 520 * uy, px + 520 * ux, py + 520 * uy, alpha(PAL.ink, 0.35), 2.5, [10, 10]);
-      arrow(ctx, px, py, px + Fv * KF * ux, py + Fv * KF * uy, fc, 5);
-      /* a force along the door has its name lifted off the door, to the side it is applied from */
-      const ly = Math.abs(uy) < 0.5 ? uy - 0.9 * sgn : uy, ll = Math.hypot(ux, ly);
-      lab.add('F = ' + fmt(Fv, 0) + ' N', px + Fv * KF * ux, py + Fv * KF * uy, ux / ll, ly / ll, fc, 21, 18);
-      if (th > 12 && th < 168) {
-        betweenArc(ctx, px, py, Math.PI, sgn * th, 66, ac);
-        const m = Math.PI + sgn * th * RAD / 2;
-        lab.add('θ = ' + fmt(th, 0) + '°', px + 66 * Math.cos(m), py + 66 * Math.sin(m), Math.cos(m), Math.sin(m), ac, 20, 22);
-      } else lab.add('θ = ' + fmt(th, 0) + '°', px, py, 0, -sgn, ac, 20, 40);
-      if (rp > 0.012) {
-        line(ctx, HX, HY, fp.x, fp.y, pc, 3, [6, 8]);
-        lab.beside({ x1: HX, y1: HY, x2: fp.x, y2: fp.y }, fp.y < HY - 1 ? 'right' : 'left', 'r⊥ = ' + fmt(rp, 3) + ' m', pc, 20);
-      }
-    }
-    /* the distance from the hinges to the point of application */
-    hbracket(ctx, HX, px, HY + 130, pc, 'r = ' + fmt(r, 3) + ' m');
-    dot(ctx, px, py, PAL.ink, true, 9);
-    dot(ctx, HX, HY, ch, false, 11);
-    lab.add('the hinges', HX, HY, -0.3, -1, ch, 19, 34);
-    /* which way the door turns */
-    if (Math.abs(tau) > 0.005) { turnArc(ctx, HX, HY, 92, tau > 0, tc, Math.PI / 2); lab.add('τ', HX - 65, HY + 65, -0.7, 0.7, tc, 24, 16); }
-    lab.flush();
-    const tv = sgn * r * Fv * sind(th);
-    const act = sgn > 0 ? 'push' : 'pull';
-    headline(ctx, Fv === 0 ? 'With no force on the door there is no torque about the hinges at all.'
-      : Math.abs(tv) < 0.005 ? 'The force runs straight along the line to the hinges, so its lever arm is nothing and it makes no torque.'
-      : 'A ' + act + ' of ' + fmt(Fv, 0) + ' N at ' + fmt(r, 3) + ' m from the hinges, at $\\ktheta = ' + fmt(th, 0) + '^\\circ$, makes ' + fmt(Math.abs(tv), 1) + ' N·m ' + (tv > 0 ? 'counterclockwise' : 'clockwise') + '.');
-    const mi = sgn > 0 ? '' : '\\mk{s}{-}', mj = sgn > 0 ? '' : '\\mk{s2}{-}';
-    F.morph(formula, `\\mk{t}{\\ktau} = ${mi}\\mk{r}{\\krlev}\\mk{f}{\\kF}\\mk{a}{\\sin\\ktheta} = ${mj}(\\mk{rn}{${fmt(r, 3)}}\\ \\text{m})(\\mk{fn}{${fmt(Fv, 0)}}\\ \\text{N})\\sin \\mk{an}{${fmt(th, 0)}}^\\circ = \\mk{tn}{${num(tv, 1)}}\\ \\text{N}\\cdot\\text{m}`);
-    say(note, Math.abs(tv) < 0.005 || Fv === 0 ? ''
-        : `The perpendicular lever arm is $\\krperp = \\krlev\\sin\\ktheta = ${fmt(rp, 3)}\\ \\text{m}$, and $\\ktau = \\krperp\\kF$ gives the same ${fmt(Math.abs(tv), 1)} N·m.`);
-  }
-  register(d.fig, { update: () => {}, draw });
-})();
-
-/* =====================================================================
-   FIGURE 9.7: the hockey stick about pivot A and about pivot B, seen from
-   overhead as the book draws it. One push at the hand, and a nail that
-   slides along the shaft. The book's quarter-circle arrow says which way the
-   stick would turn, so the stick rocks a few degrees that way about the nail
-   and comes back; at rest the arrow is left faint.
-===================================================================== */
-(function () {
-  const H = 770;
-  const d = sim('sim-hockey-stick', H);
-  const ps = ctl(d.controls, { label: '\\text{the nail}', cls: 'position', min: 0.1, max: 1.3, step: 0.05, value: 0.2, unit: 'm', dec: 2, onInput: reset, aria: 'where the nail is driven, measured from the blade',
-    specials: [{ at: 1.1, label: 'at the hand' }] });
-  const Fs = ctl(d.controls, { label: '\\kF', cls: 'force', min: 0, max: 60, step: 1, value: 30, unit: 'N', dec: 0, onInput: reset, aria: 'the size of the push' });
-  const gs = ctl(d.controls, { label: '\\text{the push}', cls: 'angle', min: 0, max: 180, step: 5, value: 160, unit: '°', dec: 0, onInput: reset, aria: 'the direction of the push, measured from the horizontal',
-    specials: [{ at: 90, label: 'along the stick' }] });
-  const { formula, note } = F.readout(d);
-  /* one fixed scale: the shaft runs 1.36 m up from the blade at 300 units a metre, and the
-     longest push, 60 N straight up the shaft, ends 216 units above the hand, clear of a
-     two-line headline */
-  const X = 700, YB = 710, S = 300, HAND = 1.10, TOP = 1.36, KF = 3.6, HW = 13;
-  /* the rock: out over 45 % of the loop, a pause, back by its end; ROCK is the swing in radians */
-  const T = 4, ROCK = 6 * RAD, cy = F.cycle(() => T, 1.2);
-  function reset() { cy.reset(); }
-  const rock = () => { const k = cy.now() / T; return k < 0.45 ? F.ease.smooth(k / 0.45) : k < 0.6 ? 1 : 1 - F.ease.smooth((k - 0.6) / 0.4); };
-  const yOf = (s) => YB - s * S;
-  /* the part of the line through (x, y) along (ux, uy) that stays inside the box */
-  function clipLine(x, y, ux, uy, l, t, r, b) {
-    let lo = -2000, hi = 2000;
-    for (const [p, u, a, z] of [[x, ux, l, r], [y, uy, t, b]]) {
-      if (Math.abs(u) < 1e-9) continue;
-      const k1 = (a - p) / u, k2 = (z - p) / u;
-      lo = Math.max(lo, Math.min(k1, k2)); hi = Math.min(hi, Math.max(k1, k2));
-    }
-    return [x + lo * ux, y + lo * uy, x + hi * ux, y + hi * uy];
-  }
-  function draw() {
-    const { ctx } = begin(d.c);
-    const fc = C('force'), pc = C('position'), tc = C('torque'), ac = C('angle'), cs = F.ref('stick'), cn = F.ref('nail'), chd = F.ref('hand');
-    const p = ps.v, Fv = Fs.v, g = gs.v;
-    const hy = yOf(HAND), qy = yOf(p), ux = cosd(g), uy = -sind(g);
-    const r = Math.abs(HAND - p), up = qy > hy ? 1 : -1;         /* which way the nail lies from the hand, on the canvas */
-    const th = Math.acos(Math.max(-1, Math.min(1, uy * up))) / RAD;
-    const tau = ((hy - qy) / S) * Fv * ux;                       /* counterclockwise positive */
-    const fp = foot(X, qy, X, hy, ux, uy), rp = Math.hypot(fp.x - X, fp.y - qy) / S;
-    const side = ux > 1e-6 ? -1 : 1;                             /* the hand grips from the side the push comes from */
-    const tv = eps(tau, 1);
-    const rows = headline(ctx, Fv === 0 ? 'With no push on the stick there is no torque about the nail.'
-      : r < 0.02 ? 'The nail is driven through the very point the force is applied at, so there is no lever arm and no torque.'
-      : tv === 0 ? 'The nail lies on the line along which the force acts, so the lever arm is nothing and the stick does not turn.'
-      : 'About the nail ' + fmt(p, 2) + ' m from the blade a push of $\\kF = ' + fmt(Fv, 0) + '\\ \\text{N}$ turns the stick ' + (tau > 0 ? 'counterclockwise' : 'clockwise') + ' with $\\ktau = ' + fmt(Math.abs(tau), 1) + '\\ \\text{N}\\cdot\\text{m}$.');
-    const top = rows === 2 ? 100 : 72;
-    /* everything fixed to the stick turns with it about the nail; counterclockwise is a negative canvas angle */
-    const sw = tv === 0 ? 0 : rock();
-    ctx.save(); ctx.beginPath(); ctx.rect(0, top, 1400, H - top); ctx.clip();
-    ctx.translate(X, qy); ctx.rotate(-Math.sign(tau) * ROCK * sw); ctx.translate(-X, -qy);
+    const r = rs.v, Fv = Fs.v, th = ts.v, sg = way.value === 'ccw' ? 1 : -1;
+    const tau = sg * r * Fv * sind(th), tv = eps(tau, 1), rp = r * sind(th), same = Math.abs(Math.abs(tau) - TREF) < 0.05;
+    const k = Math.pow(Math.min(1, cy.now() / T), 2), phi = KPHI * tau * k, phiRef = KPHI * sg * TREF * k;
+    /* a point u metres along the door and v metres off it, for a door turned through a */
+    const P = (u, v, a = phi) => ({ x: HX + S * (u * Math.cos(a) - v * Math.sin(a)), y: HY - S * (u * Math.sin(a) + v * Math.cos(a)) });
+    const ratio = Math.abs(tau) / TREF;
+    const rows = headline(ctx, Fv === 0 ? 'With no force on it the door stays where it is.'
+      : tv === 0 ? 'A force along the door only ' + (th < 90 ? 'pushes' : 'pulls') + ' on the hinges, so the door does not turn.'
+      : same && th === 90 && Fv === 40 ? 'A 40 N push square to the door, 0.800 m from the hinges, makes 32.0 N·m.'
+      : fmt(Math.abs(tau), 1) + ' N·m swings the door ' + fmt(ratio, 2) + ' times as far as 32.0 N·m does in the same time.');
     const lab = labeller(ctx, H, { headline: rows });
-    /* the stick lying on the ice: the shaft up from the heel, the blade out to the left */
-    ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = cs; ctx.fillStyle = alpha(cs, 0.2);
-    ctx.beginPath(); ctx.moveTo(X - HW, yOf(TOP)); ctx.lineTo(X + HW, yOf(TOP)); ctx.lineTo(X + HW, YB + 16);
-    ctx.lineTo(X - 150, YB + 16); ctx.quadraticCurveTo(X - 176, YB + 16, X - 176, YB - 2); ctx.quadraticCurveTo(X - 176, YB - 16, X - 150, YB - 16);
-    ctx.lineTo(X - HW, YB - 16); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.restore();
-    lab.block(X - HW, yOf(TOP), X + HW, YB + 16); lab.block(X - 176, YB - 16, X, YB + 16);
-    lab.add('the stick, from overhead', X - 176, YB, -1, 0, cs, 19, 26);
-    /* the two pivots the book names */
-    const at = Math.abs(p - 0.2) < 0.03 ? 'A' : Math.abs(p - 1.25) < 0.03 ? 'B' : '';
-    for (const [s, nm] of [[0.2, 'A'], [1.25, 'B']]) { if (nm === at) continue; const y = yOf(s); line(ctx, X + side * HW, y, X + side * (HW + 14), y, PAL.muted, 2); lab.add(nm, X + side * (HW + 14), y, side, 0, PAL.muted, 20, 12); }
-    /* the line along which the force acts, clipped below the headline */
-    if (Fv > 0) { const [x1, y1, x2, y2] = clipLine(X, hy, ux, uy, 10, top, 1390, H - 10); line(ctx, x1, y1, x2, y2, alpha(PAL.ink, 0.4), 2.5, [10, 10]); }
-    /* the hand closed round the shaft, the library's hand seen from its back */
-    const wx = X + side * 50;
-    F.hand(ctx, wx, hy, { aim: [-side, 0], view: 'back', curl: 0.8, thumb: 'along', right: side > 0, s: 0.85, color: chd });
-    lab.place({ l: Math.min(X - HW - 8, wx - 14), t: hy - 30, r: Math.max(X + HW + 8, wx + 14), b: hy + 30 });
-    lab.add('the hand', wx, hy, side * 0.5, -up, chd, 19, 44);
-    /* the distance from the nail to the hand, on the hand's side of the shaft */
-    const bx = X + side * 190;
-    if (r > 0.02) {
-      vbracket(ctx, bx, Math.min(qy, hy), Math.max(qy, hy), pc);
-      lab.block(bx - 10, Math.min(qy, hy), bx + 10, Math.max(qy, hy));
-      lab.add('r = ' + fmt(r, 2) + ' m', bx, (qy + hy) / 2, side, 0, pc, 20, 26);
+    /* the wall, and where the door starts */
+    fixed(ctx, 40, HY - 28, HX - 56, 56);
+    lab.block(40, HY - 28, HX - 16, HY + 28);
+    text(ctx, 'the wall', 40 + (HX - 56) / 2, HY + 50, PAL.muted, { size: 19, align: 'center' });
+    line(ctx, HX, HY, HX + (LEN + 0.06) * S, HY, alpha(PAL.ink, 0.35), 2, [4, 8]);
+    if (Math.abs(phi) > 4 * RAD) text(ctx, 'at rest', HX + (LEN + 0.06) * S + 12, HY, PAL.muted, { size: 18, base: 'middle' });
+    /* the same door under the push of panel (a), for comparison */
+    if (!same && k > 0.02) {
+      poly(ctx, [P(0, -TH, phiRef), P(LEN, -TH, phiRef), P(LEN, TH, phiRef), P(0, TH, phiRef)], alpha(PAL.ink, 0.5), 2, [8, 7], true);
+      const e = P(LEN, 0, phiRef);
+      if (Math.abs(phi - phiRef) > 5 * RAD) lab.add('under 32.0 N·m', e.x, e.y, Math.cos(phiRef), -Math.sin(phiRef), PAL.muted, 18, 18);
     }
+    /* the door and its knob */
+    poly(ctx, [P(0, -TH), P(LEN, -TH), P(LEN, TH), P(0, TH)], cd, 3, null, true, alpha(cd, 0.2));
+    for (const v of [-1, 1]) { const q = P(0.87, v * (TH + 0.011)); dot(ctx, q.x, q.y, cd, true, 5); }
+    for (let u = 0; u <= LEN + 0.001; u += 0.045) { const q = P(u, 0); lab.block(q.x - 16, q.y - 16, q.x + 16, q.y + 16); }
+    const Q = P(r, 0);
+    /* the force in the door's own frame points at θ from the line back to the hinges, from the near side for a
+       counterclockwise turn and from the far side for a clockwise one; its head is on the door, as the book draws it */
+    const fu = -cosd(th), fv = sg * sind(th);
+    const ux = fu * Math.cos(phi) - fv * Math.sin(phi), uy = -(fu * Math.sin(phi) + fv * Math.cos(phi));
+    const bs = th < 90 ? -sg : sg;                                 /* the side of the door left free for the r bracket */
     if (Fv > 0) {
-      /* the perpendicular lever arm, from the nail to the line of action */
-      if (rp > 0.012) {
-        line(ctx, X, qy, fp.x, fp.y, pc, 3, [6, 8]);
-        lab.beside({ x1: X, y1: qy, x2: fp.x, y2: fp.y }, (fp.x - X) * up > 0 ? 'right' : 'left', 'r⊥', pc, 22);
+      const [x1, y1, x2, y2] = clipLine(Q.x, Q.y, ux, uy, 10, rows === 2 ? 100 : 72, 1390, H - 10);
+      line(ctx, x1, y1, x2, y2, alpha(PAL.ink, 0.4), 2.5, [10, 10]);
+      const tx = Q.x - Fv * KF * ux, ty = Q.y - Fv * KF * uy;
+      arrow(ctx, tx, ty, Q.x, Q.y, fc, 5);
+      for (let q = 0; q <= 1.001; q += 0.125) lab.block(Q.x + (tx - Q.x) * q - 9, Q.y + (ty - Q.y) * q - 9, Q.x + (tx - Q.x) * q + 9, Q.y + (ty - Q.y) * q + 9);
+      lab.add('F = ' + fmt(Fv, 0) + ' N', tx, ty, -ux, -uy, fc, 21, 20);
+      /* θ, at the point of application */
+      const a0 = Math.PI + phi, sw = -sg * th * RAD;
+      if (th > 12 && th < 168) {
+        poly(ctx, arcPts(Q.x, Q.y, 58, a0, sw), ac, 2.5);
+        const m = a0 + sw / 2;
+        lab.add('θ = ' + fmt(th, 0) + '°', Q.x + 58 * Math.cos(m), Q.y - 58 * Math.sin(m), Math.cos(m), -Math.sin(m), ac, 20, 20);
+      } else lab.add('θ = ' + fmt(th, 0) + '°', Q.x, Q.y, Math.sin(phi) * bs, Math.cos(phi) * bs, ac, 20, 44);
+      /* the perpendicular lever arm, from the hinges square to the line of action */
+      if (rp > 0.012 && Math.abs(th - 90) > 0.5) {
+        const fp = foot(HX, HY, Q.x, Q.y, ux, uy), L = Math.hypot(fp.x - HX, fp.y - HY);
+        line(ctx, HX, HY, fp.x, fp.y, pc, 3, [6, 8]);
+        square(ctx, fp, { x: (HX - fp.x) / L, y: (HY - fp.y) / L }, { x: Math.sign(90 - th) * -ux, y: Math.sign(90 - th) * -uy }, pc);
+        lab.beside({ x1: HX, y1: HY, x2: fp.x, y2: fp.y }, th < 90 ? (sg > 0 ? 'left' : 'right') : (sg > 0 ? 'right' : 'left'), 'r⊥ = ' + fmt(rp, 3) + ' m', pc, 20);
       }
-      /* θ, between the push and the direction from the hand to the nail */
-      if (r > 0.02) {
-        const a0 = up * Math.PI / 2, w = wrap(Math.atan2(uy, ux) / RAD - a0 / RAD), sw = Math.abs(w) > 179.5 ? 180 * side : w, m = a0 + sw * RAD / 2;
-        const R = Math.min(52, 0.7 * r * S);
-        betweenArc(ctx, X, hy, a0, sw, R, ac);
-        lab.add('θ = ' + fmt(th, 0) + '°', X + R * Math.cos(m), hy + R * Math.sin(m), Math.cos(m), Math.sin(m), ac, 20, 20);
-      }
-      const hx = X + Fv * KF * ux, hy2 = hy + Fv * KF * uy;
-      lab.halo({ x1: X, y1: hy, x2: hx, y2: hy2 }, 12);
-      arrow(ctx, X, hy, hx, hy2, fc, 5);
-      for (let k = 0; k < 0.85 * Fv * KF; k += 24) lab.block(X + k * ux - 6, hy + k * uy - 6, X + k * ux + 6, hy + k * uy + 6);
-      lab.add('F', hx, hy2, ux, uy, fc, 24, 16);
     }
-    dot(ctx, X, hy, PAL.ink, true, 6);
-    dot(ctx, X, qy, cn, true, 10);
-    lab.add(at ? 'the nail, at ' + at : 'the nail', X + side * HW, qy, side, r < 0.3 ? 0.6 * up : -0.5, cn, 19, 16);
-    /* the way the stick turns about the nail, on the side away from the hand: faint, and only while the stick is at rest */
-    const dir = r < 0.5 ? up : -1, mid = side > 0 ? Math.PI - 0.45 * dir : 0.45 * dir, tx = X + 92 * Math.cos(mid), ty = qy + 92 * Math.sin(mid);
-    if (tv !== 0) lab.place({ l: tx - 16, t: ty - 18, r: tx + 16, b: ty + 18 });
+    /* r, along the door from the hinges to the point of application, on the side the force leaves free */
+    const b0 = P(0, bs * 0.07), b1 = P(r, bs * 0.07);
+    line(ctx, b0.x, b0.y, b1.x, b1.y, pc, 3);
+    for (const u of [0, r]) { const p0 = P(u, bs * 0.055), p1 = P(u, bs * 0.085); line(ctx, p0.x, p0.y, p1.x, p1.y, pc, 3); }
+    lab.beside({ x1: b0.x, y1: b0.y, x2: b1.x, y2: b1.y }, bs > 0 ? 'left' : 'right', (th === 90 ? 'r = r⊥ = ' : 'r = ') + fmt(r, 3) + ' m', pc, 20, { gap: 24 });
+    dot(ctx, Q.x, Q.y, PAL.ink, true, 6);
+    dot(ctx, HX, HY, ch, false, 10);
+    lab.add('the hinges', HX, HY, -0.4, -1, ch, 19, 44);
+    /* which way the door turns, at its free edge */
+    if (tv !== 0) {
+      const e = sweepArrow(ctx, HX, HY, LEN * S + 40, phi + sg * 3 * RAD, sg * 11 * RAD, tc, 5);
+      lab.add('τ', e.x, e.y, Math.cos(phi), -Math.sin(phi), tc, 24, 22);
+    }
     lab.flush();
-    ctx.restore();
-    if (tv !== 0) F.faded(ctx, 1 - sw, [0, 0], () => {
-      F.faded(ctx, 0.4, [0, 0], () => turnArc(ctx, X, qy, 66, tau > 0, tc, mid));
-      text(ctx, 'τ', tx, ty, tc, { size: 24, weight: 600, align: 'center' });
-    });
-    /* r⊥ and F are both positive, so a clockwise turn takes its minus sign in the equation itself */
-    const neg = tv < 0, mi = neg ? '\\mk{s}{-}' : '', mj = neg ? '\\mk{s2}{-}' : '';
-    F.morph(formula, `\\mk{t}{\\ktau} = ${mi}\\mk{r}{\\krperp}\\mk{f}{\\kF} = ${mj}(\\mk{rn}{${fmt(rp, 2)}}\\ \\text{m})(\\mk{fn}{${fmt(Fv, 0)}}\\ \\text{N}) = \\mk{tn}{${num(tau, 1)}}\\ \\text{N}\\cdot\\text{m}`);
-    say(note, tv === 0 ? '' : 'Counterclockwise counts as positive, so a clockwise turn carries a minus sign in front of $\\krperp\\kF$.');
+    const s = sg > 0 ? '' : '-';
+    tex(d.readout, `\\ktau = ${s}\\krlev\\kF\\sin\\ktheta = ${s}(${fmt(r, 3)}\\ \\text{m})(${fmt(Fv, 0)}\\ \\text{N})\\sin ${fmt(th, 0)}^\\circ = ${num(tau, 1)}\\ \\text{N}\\cdot\\text{m} \\\\ `
+      + `\\krperp = \\krlev\\sin\\ktheta = (${fmt(r, 3)}\\ \\text{m})\\sin ${fmt(th, 0)}^\\circ = ${fmt(eps(rp, 3), 3)}\\ \\text{m}`);
   }
   register(d.fig, { update: (dt) => cy.step(dt, () => 1), draw });
 })();
 
 /* =====================================================================
-   FIGURE 9.8: the two children on the seesaw of Example 9.1. Still: a
-   balanced seesaw stands still, and an unbalanced one is drawn tipped
-   towards the larger torque, since what the reader is asked to see is
-   which way it goes, not how fast it gets there.
+   FIGURE 9.7: the hockey stick and its nail, seen from overhead and laid
+   along the stage (the book's picture turned a quarter turn, which keeps
+   both senses of rotation). One push of 30 N where the book applies it,
+   between the two wraps of tape; the nail slides the whole length of the
+   stick, from the toe of the blade (where the book's A is) to the top of
+   the shaft (its B). The stick rocks about the nail the way the torque
+   turns it, the point of application travelling along the book's arc.
 ===================================================================== */
 (function () {
-  const d = sim('sim-seesaw', 700);
+  const H = 640;
+  const d = sim('sim-hockey-stick', H);
+  /* sizes in metres: the shaft 1.40 from the heel, the blade 0.30, the force 0.70 up the shaft */
+  const SH = 1.4, BL = 0.3, PA = 0.7, FV = 30, HWS = 0.02, HWB = 0.04, SA = 0.1, SB = 1.55;
+  const place = (s) => (s < BL - 1e-9 ? { u: 0, v: BL - s } : { u: s - BL, v: 0 });
+  const ns = ctl(d.controls, { label: '\\text{the nail}', cls: 'position', min: 0.05, max: 1.65, step: 0.05, value: SA, unit: 'm', onInput: reset, aria: 'where the nail is driven, measured along the stick from the toe of the blade',
+    fmt: (s) => (Math.abs(s - SA) < 0.01 ? 'at A' : Math.abs(s - SB) < 0.01 ? 'at B' : s < BL - 1e-9 ? 'blade, ' + fmt(BL - s, 2) + ' m from the heel' : 'shaft, ' + fmt(s - BL, 2) + ' m from the heel'),
+    specials: [{ at: SA, label: 'A' }, { at: BL + PA, label: 'where the force acts' }, { at: SB, label: 'B' }] });
+  const gs = ctl(d.controls, { label: '\\text{the push}', cls: 'angle', min: 10, max: 170, step: 5, value: 90, unit: '° from the shaft', dec: 0, onInput: reset, aria: 'the direction of the push, measured from the shaft',
+    specials: [{ at: 90, label: 'square to the shaft' }, { at: () => { const n = place(ns.v); if (Math.hypot(n.u - PA, n.v) < 0.02) return null; const a = (Math.atan2(n.v, n.u - PA) / RAD + 360) % 180; return a >= 10 && a <= 170 ? a : null; }, label: 'through the nail' }] });
+  const X0 = 250, Y0 = 410, S = 600, KF = 5, T = 4, ROCK = 8 * RAD, cy = F.cycle(() => T, 1.2);
+  function reset() { cy.reset(); gs.refresh && gs.refresh(); }
+  const rock = () => { const k = cy.now() / T; return k < 0.45 ? F.ease.smooth(k / 0.45) : k < 0.6 ? 1 : 1 - F.ease.smooth((k - 0.6) / 0.4); };
+  let hits = [];
+  F.hover(d.stage, () => hits);
+  function draw() {
+    const { ctx } = begin(d.c);
+    const fc = C('force'), pc = C('position'), tc = C('torque'), ac = C('angle'), cs = F.ref('stick'), cn = F.ref('nail');
+    const n = place(ns.v), g = gs.v, fu = cosd(g), fv = sind(g);
+    const r = Math.hypot(PA - n.u, n.v), tau = FV * ((PA - n.u) * fv + n.v * fu), tv = r < 0.02 ? 0 : eps(tau, 1);
+    const th = r < 0.02 ? 0 : Math.acos(Math.max(-1, Math.min(1, (fu * (n.u - PA) + fv * n.v) / r))) / RAD, rp = Math.abs(tau) / FV;
+    const at = Math.abs(ns.v - SA) < 0.01 ? 'A' : Math.abs(ns.v - SB) < 0.01 ? 'B' : '';
+    const rows = headline(ctx, r < 0.02 ? 'A nail through the point where the force acts leaves it no lever arm, so the stick does not turn.'
+      : tv === 0 ? 'The line of the force runs through the nail, so the stick does not turn.'
+      : 'About ' + (at || 'this nail') + ' the push turns the stick ' + (tau > 0 ? 'counterclockwise' : 'clockwise') + '.');
+    const top = rows === 2 ? 100 : 72;
+    /* the stick's own coordinates on the page, turned about the nail by the rock */
+    const ang = tv === 0 ? 0 : Math.sign(tau) * ROCK * rock(), ca = Math.cos(ang), sa = Math.sin(ang);
+    const nx = X0 + S * n.u, ny = Y0 - S * n.v;
+    const P = (u, v) => { const dx = X0 + S * u - nx, dy = Y0 - S * v - ny; return { x: nx + dx * ca + dy * sa, y: ny - dx * sa + dy * ca }; };
+    const D = (u, v) => ({ x: u * ca - v * sa, y: -(u * sa + v * ca) });   /* a direction in the stick's frame, on the page */
+    ctx.save(); ctx.beginPath(); ctx.rect(0, top, 1400, H - top); ctx.clip();
+    const lab = labeller(ctx, H, { headline: rows });
+    /* the way the stick turns: the path of the point of application about the nail */
+    const A0 = { x: X0 + S * PA, y: Y0 };
+    let tip = null;
+    if (tv !== 0) {
+      const R = Math.max(r * S, 90), a0 = Math.atan2(-(A0.y - ny), A0.x - nx);
+      tip = sweepArrow(ctx, nx, ny, R, a0 + Math.sign(tau) * (r * S < 90 ? 0.2 : 0.03), Math.sign(tau) * 28 * RAD, alpha(tc, 0.85), 5);
+    }
+    /* the stick: shaft, blade, and the two wraps of tape the book draws */
+    const out = [[-HWB, -HWS], [SH, -HWS], [SH, HWS], [HWB, HWS], [HWB, BL], [-HWB, BL]].map(([u, v]) => P(u, v));
+    poly(ctx, out, cs, 3, null, true, alpha(cs, 0.2));
+    hits = [];
+    for (const [u0, u1] of [[0.5, 0.6], [0.86, 1.26]]) {
+      poly(ctx, [P(u0, -HWS - 0.004), P(u1, -HWS - 0.004), P(u1, HWS + 0.004), P(u0, HWS + 0.004)], PAL.muted, 2, null, true, alpha(PAL.muted, 0.35));
+      for (let u = u0 + 0.02; u < u1; u += 0.025) { const p0 = P(u, -HWS - 0.004), p1 = P(u, HWS + 0.004); line(ctx, p0.x, p0.y, p1.x, p1.y, alpha(PAL.muted, 0.7), 1.5); }
+      const m = P((u0 + u1) / 2, 0); hits.push({ x: m.x, y: m.y, r: 30, name: 'grip tape' });
+    }
+    for (let u = 0; u <= SH; u += 0.05) { const q = P(u, 0); lab.block(q.x - 15, q.y - 15, q.x + 15, q.y + 15); }
+    for (let v = 0; v <= BL; v += 0.05) { const q = P(0, v); lab.block(q.x - 26, q.y - 16, q.x + 26, q.y + 16); }
+    const toe = P(0, BL);
+    lab.add('the stick, from overhead', P(SH, 0).x, P(SH, 0).y, D(0.3, -1).x, D(0.3, -1).y, cs, 19, 40);
+    /* the book's two nail holes */
+    for (const [nm, s, du, dv] of [['A', SA, -1, 0], ['B', SB, 0, 1]]) {
+      if (nm === at) continue;
+      const q = place(s), p = P(q.u, q.v), dd = D(du, dv);
+      dot(ctx, p.x, p.y, PAL.muted, false, 5);
+      lab.add(nm, p.x, p.y, dd.x, dd.y, PAL.muted, 20, 34);
+    }
+    /* the push, its head on the stick, and the line along which it acts */
+    const Q = P(PA, 0), u = D(fu, fv);
+    const [x1, y1, x2, y2] = clipLine(Q.x, Q.y, u.x, u.y, 10, top, 1390, H - 10);
+    line(ctx, x1, y1, x2, y2, alpha(PAL.ink, 0.4), 2.5, [10, 10]);
+    const N = { x: nx, y: ny };
+    if (r >= 0.02) {
+      /* r, from the nail to the point of application: a solid line, to tell it from the dashed r⊥ */
+      line(ctx, N.x, N.y, Q.x, Q.y, pc, 3);
+      const fp = foot(N.x, N.y, Q.x, Q.y, u.x, u.y), L = Math.hypot(fp.x - N.x, fp.y - N.y), ahead = (fp.x - Q.x) * u.x + (fp.y - Q.y) * u.y;
+      const sideR = ((Q.x - N.x) * (fp.y - N.y) - (Q.y - N.y) * (fp.x - N.x)) > 0 ? 'left' : 'right';   /* r's name on the side away from r⊥ */
+      if (rp > 0.012 && Math.abs(th - 90) > 0.5) {
+        line(ctx, N.x, N.y, fp.x, fp.y, pc, 3, [6, 8]);
+        square(ctx, fp, { x: (N.x - fp.x) / L, y: (N.y - fp.y) / L }, { x: -Math.sign(ahead) * u.x, y: -Math.sign(ahead) * u.y }, pc);
+        lab.beside({ x1: N.x, y1: N.y, x2: fp.x, y2: fp.y }, sideR === 'left' ? 'right' : 'left', 'r⊥ = ' + fmt(rp, 2) + ' m', pc, 20);
+        lab.beside({ x1: N.x, y1: N.y, x2: Q.x, y2: Q.y }, sideR, 'r = ' + fmt(r, 2) + ' m', pc, 20, { offset: 0.42 });
+      } else {
+        const below = D(0, -1);
+        lab.add((th === 90 || Math.abs(th - 90) <= 0.5 ? 'r = r⊥ = ' : 'r = ') + fmt(r, 2) + ' m', (N.x + Q.x) / 2, (N.y + Q.y) / 2, below.x * (tau < 0 ? 1 : 1), below.y, pc, 20, 34);
+      }
+      /* θ, between the force and the line from its point of application to the nail */
+      const aF = Math.atan2(-u.y, u.x), aN = Math.atan2(-(N.y - Q.y), N.x - Q.x);
+      let sw = aN - aF; while (sw > Math.PI) sw -= TAU; while (sw < -Math.PI) sw += TAU;
+      const Ra = Math.min(54, 0.6 * r * S);
+      if (th > 10 && th < 170) poly(ctx, arcPts(Q.x, Q.y, Ra, aF, sw), ac, 2.5);
+      const m = aF + sw / 2;
+      lab.add('θ = ' + fmt(th, 0) + '°', Q.x + Ra * Math.cos(m), Q.y - Ra * Math.sin(m), Math.cos(m), -Math.sin(m), ac, 20, 22);
+    }
+    const tx = Q.x - FV * KF * u.x, ty = Q.y - FV * KF * u.y;
+    arrow(ctx, tx, ty, Q.x, Q.y, fc, 5);
+    for (let q = 0; q <= 1.001; q += 0.125) lab.block(Q.x + (tx - Q.x) * q - 9, Q.y + (ty - Q.y) * q - 9, Q.x + (tx - Q.x) * q + 9, Q.y + (ty - Q.y) * q + 9);
+    lab.add('F = 30 N', tx, ty, -u.x, -u.y, fc, 21, 20);
+    dot(ctx, Q.x, Q.y, PAL.ink, true, 6);
+    dot(ctx, N.x, N.y, cn, true, 10);
+    const nd = n.v > 0 ? { x: -1, y: 0 } : { x: 0, y: tau > 0 ? 1 : -1 };
+    lab.add(at ? 'the nail, at ' + at : 'the nail', N.x, N.y, nd.x, nd.y, cn, 19, n.v > 0 ? 34 : 30);
+    if (tip) lab.add('τ', tip.x, tip.y, (tip.x - nx) / Math.hypot(tip.x - nx, tip.y - ny), (tip.y - ny) / Math.hypot(tip.x - nx, tip.y - ny), tc, 24, 22);
+    lab.flush();
+    ctx.restore();
+    const s = tv < 0 ? '-' : '';
+    tex(d.readout, `\\ktau = ${s}\\krlev\\kF\\sin\\ktheta = ${s}(${fmt(r, 2)}\\ \\text{m})(${FV}\\ \\text{N})\\sin ${fmt(th, 0)}^\\circ = ${num(r < 0.02 ? 0 : tau, 1)}\\ \\text{N}\\cdot\\text{m} \\\\ `
+      + `\\krperp = \\krlev\\sin\\ktheta = (${fmt(r, 2)}\\ \\text{m})\\sin ${fmt(th, 0)}^\\circ = ${fmt(r < 0.02 ? 0 : eps(rp, 2), 2)}\\ \\text{m}`);
+  }
+  register(d.fig, { update: (dt) => cy.step(dt, () => 1), draw });
+})();
+
+/* =====================================================================
+   FIGURE 9.8: the two children on the seesaw of Example 9.1. Under the
+   seesaw each torque is drawn as the rectangle its lever arm and its
+   weight span, to the scene's own length scale, so the lighter child's
+   long low rectangle is seen to match the heavier child's short tall one.
+   Still: a balanced seesaw stands still, and an unbalanced one is drawn
+   tipped towards the larger torque.
+===================================================================== */
+(function () {
+  const H = 690;
+  const d = sim('sim-seesaw', H);
   const m1 = ctl(d.controls, { label: '\\kmone', cls: 'mass', min: 10, max: 50, step: 0.5, value: 26, unit: 'kg', dec: 1, aria: 'the mass of the first child',
     specials: [{ at: () => (m2.v * r2.v) / r1.v, label: 'balanced' }] });
   const r1 = ctl(d.controls, { label: '\\krone', cls: 'position', min: 0.2, max: 2.5, step: 0.05, value: 1.6, unit: 'm', dec: 2, aria: 'the distance from the pivot to the first child',
@@ -283,40 +305,50 @@ function fulcrum(ctx, x, y, h, color) {
   const r2 = ctl(d.controls, { label: '\\krtwo', cls: 'position', min: 0.2, max: 2.5, step: 0.05, value: 1.3, unit: 'm', dec: 2, aria: 'the distance from the pivot to the second child',
     specials: [{ at: () => (m1.v * r1.v) / m2.v, label: 'balanced' }] });
   m1.refresh(); r1.refresh(); m2.refresh();
-  const FX = 700, FY = 360, S = 228, HALF = 2.6, KW = 0.26;
+  /* 228 units a metre; forces at 0.2 units a newton in the scene, 0.36 in the rectangles */
+  const FX = 700, FY = 300, S = 228, HALF = 2.6, KW = 0.2, KA = 0.36, TOP = 452;
   function draw() {
     const { ctx } = begin(d.c);
-    const fc = C('force'), pc = C('position'), tc = C('torque');
-    const w1 = m1.v * G, w2 = m2.v * G, t1 = r1.v * w1, t2 = -r2.v * w2, net = t1 + t2, Fp = w1 + w2;
-    const a = (-7 * net / (Math.abs(net) + 240)) * RAD;                 /* the tilt: a positive net torque puts the first child down */
+    const fc = C('force'), pc = C('position'), tc = C('torque'), mc = C('mass');
+    const w1 = m1.v * G, w2 = m2.v * G, t1 = r1.v * w1, t2 = -r2.v * w2, net = t1 + t2, Fp = w1 + w2, bal = Math.abs(net) < 0.5;
+    headline(ctx, bal ? 'The two torques are equal, so the seesaw balances.'
+      : 'The ' + (net > 0 ? 'first' : 'second') + ' child’s torque is larger by ' + fmt(Math.abs(net), 0) + ' N·m, so that end goes down.');
+    const a = bal ? 0 : (-7 * net / (Math.abs(net) + 240)) * RAD;         /* the tilt: a positive net torque puts the first child down */
     const ca = Math.cos(a), sa = Math.sin(a);
-    const on = (u) => ({ x: FX + u * S * ca, y: FY + u * S * sa });     /* a point u meters along the plank */
-    fulcrum(ctx, FX, FY, 84, F.ref('pivot'));
+    const on = (u) => ({ x: FX + u * S * ca, y: FY + u * S * sa });       /* a point u meters along the plank */
+    fulcrum(ctx, FX, FY, 76, F.ref('pivot'));
     const L = on(-HALF), R = on(HALF);
-    ctx.save(); ctx.strokeStyle = F.ref('seesaw'); ctx.lineWidth = 16; ctx.lineCap = 'butt';
+    ctx.save(); ctx.strokeStyle = F.ref('seesaw'); ctx.lineWidth = 14; ctx.lineCap = 'butt';
     ctx.beginPath(); ctx.moveTo(L.x, L.y); ctx.lineTo(R.x, R.y); ctx.stroke(); ctx.restore();
-    /* the two children, their weights, and the torque each weight makes about the pivot */
-    for (const [u, w, t, nm, face] of [[-r1.v, w1, t1, '1', 1], [r2.v, w2, t2, '2', -1]]) {
-      const s = on(u), tip = s.y + 16 + w * KW;
-      child(ctx, s.x, s.y - 8, F.ref('child-' + nm), 1.3, face);
-      arrow(ctx, s.x, s.y + 16, s.x, tip, fc, 5);
-      label(ctx, 'w_' + nm + ' = ' + fmt(w, 0) + ' N', s.x, tip, { side: 'below', color: fc, gap: 22, size: 20 });
-      const side = s.x > 1110 ? -1 : s.x < 300 ? 1 : -face;
-      label(ctx, 'τ_' + nm + ' = ' + plus(t, 0) + ' N·m', s.x, (s.y + 16 + tip) / 2, { side: side > 0 ? 'right' : 'left', color: tc, gap: 18, size: 20 });
+    /* the two children and their weights, drawn from the middle of each child as the book draws them */
+    for (const [u, w, m, nm, face] of [[-r1.v, w1, m1.v, '1', 1], [r2.v, w2, m2.v, '2', -1]]) {
+      const s = on(u), y0 = s.y - 44, tip = y0 + w * KW;
+      child(ctx, s.x, s.y - 7, F.ref('child-' + nm), 1.3, face);
+      line(ctx, s.x, y0, s.x, tip - 6, PAL.panel, 11);
+      arrow(ctx, s.x, y0, s.x, tip, fc, 5);
+      label(ctx, 'w_' + nm + ' = ' + fmt(w, 0) + ' N', s.x, Math.max(tip - 4, s.y + 28), { side: face > 0 ? 'left' : 'right', color: fc, gap: 18, size: 20 });
+      label(ctx, 'm_' + nm + ' = ' + fmt(m, 1) + ' kg', s.x - face * 8, s.y - 148, { side: 'above', color: mc, gap: 12, size: 20 });
     }
     /* the supporting force at the pivot, which has no lever arm of its own */
-    arrow(ctx, FX, FY - 6, FX, FY - 6 - Fp * KW, fc, 5);
-    text(ctx, 'F_p = ' + fmt(Fp, 0) + ' N', FX + 16, FY - 22 - Fp * KW, fc, { size: 21, weight: 600 });
-    dot(ctx, FX, FY, F.ref('pivot'), true, 9);
-    /* the two distances, measured from the pivot */
-    hbracket(ctx, on(-r1.v).x, FX, 652, pc, 'r_1 = ' + fmt(r1.v, 2) + ' m');
-    hbracket(ctx, FX, on(r2.v).x, 652, pc, 'r_2 = ' + fmt(r2.v, 2) + ' m');
-    const bal = (r1.v * m1.v) / m2.v;
-    headline(ctx, Math.abs(net) < 1
-      ? 'Both torques come to ' + fmt(t1, 0) + ' N·m, one counterclockwise and one clockwise, so the seesaw balances.'
-      : 'The torques are ' + fmt(t1, 0) + ' and ' + fmt(-t2, 0) + ' N·m, so a net ' + fmt(Math.abs(net), 0) + ' N·m takes the ' + (net > 0 ? 'first' : 'second') + ' child down.');
-    readout(d.readout, `\\text{net}\\;\\ktau = \\ktauone + \\ktautwo = \\krone\\kwone - \\krtwo\\kwtwo = ${fmt(t1, 1)} - ${fmt(Math.abs(t2), 1)} = ${num(net, 1)}\\ \\text{N}\\cdot\\text{m}`,
-      `It balances at $\\krtwo = \\krone\\kmone/\\kmtwo = ${fmt(bal, 2)}\\ \\text{m}$, and the pivot holds up $\\kFp = \\kwone + \\kwtwo = ${fmt(Fp, 0)}\\ \\text{N}$.`);
+    arrow(ctx, FX, FY - 8, FX, FY - 8 - Fp * KW, fc, 5);
+    text(ctx, 'F_p = ' + fmt(Fp, 0) + ' N', FX + 16, FY - 8 - Fp * KW + 14, fc, { size: 21, weight: 600 });
+    dot(ctx, FX, FY, F.ref('pivot'), true, 8);
+    /* each torque as the rectangle of its lever arm and its weight */
+    const x1 = FX - r1.v * S, x2 = FX + r2.v * S;
+    hbracket(ctx, x1, FX, TOP - 14, pc, 'r_1 = ' + fmt(r1.v, 2) + ' m');
+    hbracket(ctx, FX, x2, TOP - 14, pc, 'r_2 = ' + fmt(r2.v, 2) + ' m');
+    for (const [xa, xb, w, t, nm, out] of [[x1, FX, w1, t1, '1', -1], [FX, x2, w2, t2, '2', 1]]) {
+      const h = w * KA;
+      ctx.save(); ctx.fillStyle = alpha(tc, 0.22); ctx.strokeStyle = tc; ctx.lineWidth = 3;
+      ctx.fillRect(xa, TOP, xb - xa, h); ctx.strokeRect(xa, TOP, xb - xa, h); ctx.restore();
+      const xo = out < 0 ? xa : xb;
+      vbracket(ctx, xo + out * 16, TOP, TOP + h, fc, 'w_' + nm, out);
+      const s = 'τ_' + nm + ' = ' + (out < 0 ? '' : '−') + 'r_' + nm + 'w_' + nm + ' = ' + plus(t, 0) + ' N·m', half = F.measure(ctx, s, { size: 20, weight: 600 }) / 2 + 8;
+      const cx = out < 0 ? Math.min((xa + xb) / 2, FX - 10 - half) : Math.max((xa + xb) / 2, FX + 10 + half);
+      text(ctx, s, cx, TOP + h + 24, tc, { size: 20, weight: 600, align: 'center' });
+    }
+    tex(d.readout, `\\text{net}\;\\ktau = \\krone\\kwone - \\krtwo\\kwtwo = (${fmt(r1.v, 2)}\\ \\text{m})(${fmt(w1, 1)}\\ \\text{N}) - (${fmt(r2.v, 2)}\\ \\text{m})(${fmt(w2, 1)}\\ \\text{N}) = ${num(net, 1)}\\ \\text{N}\\cdot\\text{m} \\\\ `
+      + `\\kFp = \\kwone + \\kwtwo = ${fmt(w1, 1)}\\ \\text{N} + ${fmt(w2, 1)}\\ \\text{N} = ${fmt(Fp, 0)}\\ \\text{N}`);
   }
   register(d.fig, { update: () => {}, draw });
 })();
@@ -324,90 +356,70 @@ function fulcrum(ctx, x, y, h, color) {
 /* =====================================================================
    SIM: the net torque about any point. The section says in one sentence
    that if the second condition holds about one pivot it holds about every
-   other, and never draws it. Here the torques of the balanced seesaw are
-   taken about a point the reader slides along the plank: all three change
-   and their sum stays at zero. Still: it answers its sliders and nothing
-   else.
+   other, and never draws it. The balanced seesaw of Example 9.1, with the
+   torques taken about a point the reader slides along the plank: the
+   three torques are laid head to tail on a torque axis and end on zero
+   every time. Still: it answers its slider and nothing else.
 ===================================================================== */
 (function () {
-  const d = sim('sim-any-pivot', 770);
-  const ds = ctl(d.controls, { label: '\\text{the pivot}', cls: 'position', min: -2.5, max: 2.5, step: 0.05, value: 0, unit: 'm', dec: 2, aria: 'the point the torques are taken about, measured from the fulcrum' });
-  const ms = ctl(d.controls, { label: '\\kmone', cls: 'mass', min: 20, max: 40, step: 0.5, value: 26, unit: 'kg', dec: 1, aria: 'the mass of the first child' });
-  const rs = ctl(d.controls, { label: '\\krone', cls: 'position', min: 0.6, max: 2, step: 0.05, value: 1.6, unit: 'm', dec: 2, aria: 'the distance from the fulcrum to the first child' });
-  const M2 = 32, FX = 700, FY = 300, S = 228, HALF = 2.6, KW = 0.2, KT = 0.13;
+  const H = 700;
+  const d = sim('sim-any-pivot', H);
+  const M1 = 26, M2 = 32, R1 = 1.6, R2 = 1.3;
+  const ds = ctl(d.controls, { label: '\\text{torques about}', cls: 'position', min: -2.5, max: 2.5, step: 0.05, value: 0.5, unit: 'm', aria: 'the point the torques are taken about, measured from the pivot',
+    fmt: (p) => (Math.abs(p) < 0.001 ? 'the pivot' : fmt(Math.abs(p), 2) + ' m ' + (p > 0 ? 'right' : 'left') + ' of the pivot'),
+    specials: [{ at: -R1, label: 'the first child' }, { at: 0, label: 'the pivot' }, { at: R2, label: 'the second child' }] });
+  /* 228 units a metre; forces at 0.2 units a newton; torques at 0.42 units a newton-metre, which holds the running sum of ±1421 N·m */
+  const FX = 700, FY = 250, S = 228, HALF = 2.6, KW = 0.2, KT = 0.42;
   function draw() {
     const { ctx } = begin(d.c);
     const fc = C('force'), pc = C('position'), tc = C('torque');
-    const w1 = ms.v * G, w2 = M2 * G, rr2 = (rs.v * ms.v) / M2, Fp = w1 + w2, p = ds.v;
-    const t1 = (rs.v + p) * w1, t2 = -(rr2 - p) * w2, tp = -p * Fp, net = t1 + t2 + tp;
+    const w1 = M1 * G, w2 = M2 * G, Fp = w1 + w2, p = ds.v;
+    const t1 = (R1 + p) * w1, t2 = -(R2 - p) * w2, tp = -p * Fp;
     const X = (u) => FX + u * S;
-    fulcrum(ctx, FX, FY, 76, F.ref('pivot'));
-    line(ctx, X(-HALF), FY, X(HALF), FY, F.ref('seesaw'), 16);
-    /* the three forces on a seesaw that balances by construction */
-    for (const [u, w, nm, face] of [[-rs.v, w1, '1', 1], [rr2, w2, '2', -1]]) {
-      child(ctx, X(u), FY - 8, F.ref('child-' + nm), 1.3, face);
-      arrow(ctx, X(u), FY + 14, X(u), FY + 14 + w * KW, fc, 5);
-      const side = X(u) > 1110 ? -1 : X(u) < 300 ? 1 : -face;
-      label(ctx, 'w_' + nm + ' = ' + fmt(w, 0) + ' N', X(u), FY + 14 + w * KW, { side: side > 0 ? 'right' : 'left', color: fc, gap: 16, size: 20 });
+    const here = Math.abs(p) < 0.001 ? 0 : Math.abs(p + R1) < 0.001 ? 1 : Math.abs(p - R2) < 0.001 ? 2 : -1;
+    headline(ctx, here === 0 ? 'About the pivot the supporting force has no lever arm, and the two weights cancel each other.'
+      : here === 1 ? 'About the first child’s seat that child’s weight has no lever arm, and $\\kFp$ alone holds back $\\kwtwo$.'
+      : here === 2 ? 'About the second child’s seat that child’s weight has no lever arm, and $\\kFp$ alone holds back $\\kwone$.'
+      : 'About a point ' + fmt(Math.abs(p), 2) + ' m ' + (p > 0 ? 'right' : 'left') + ' of the pivot all three forces turn the seesaw, and the torques still cancel.');
+    fulcrum(ctx, FX, FY, 70, F.ref('pivot'));
+    line(ctx, X(-HALF), FY, X(HALF), FY, F.ref('seesaw'), 14);
+    for (const [u, w, nm, face] of [[-R1, w1, '1', 1], [R2, w2, '2', -1]]) {
+      const y0 = FY - 44, tip = y0 + w * KW;
+      child(ctx, X(u), FY - 7, F.ref('child-' + nm), 1.3, face);
+      line(ctx, X(u), y0, X(u), tip - 6, PAL.panel, 11);
+      arrow(ctx, X(u), y0, X(u), tip, fc, 5);
+      label(ctx, 'w_' + nm + ' = ' + fmt(w, 1) + ' N', X(u), FY + 30, { side: face > 0 ? 'left' : 'right', color: fc, gap: 18, size: 20 });
     }
-    arrow(ctx, FX, FY - 6, FX, FY - 6 - Fp * KW, fc, 5);
-    text(ctx, 'F_p = ' + fmt(Fp, 0) + ' N', FX + 16, FY - 22 - Fp * KW, fc, { size: 21, weight: 600 });
-    /* the point the torques are taken about */
-    line(ctx, X(p), FY + 8, X(p), 560, pc, 3, [10, 10]);
-    dot(ctx, X(p), FY, pc, true, 11);
-    /* the lever arm each force has about that point */
-    const arms = [[X(-rs.v), 458, Math.abs(rs.v + p)], [X(rr2), 502, Math.abs(rr2 - p)], [FX, 546, Math.abs(p)]];
-    for (const [x, y, v] of arms) if (Math.abs(x - X(p)) > 6) hbracket(ctx, Math.min(x, X(p)), Math.max(x, X(p)), y, pc, fmt(v, 2) + ' m');
-    /* the three torques and their sum, as signed bars from a zero line */
-    const y0 = 596, bars = [['τ_1', t1], ['τ_2', t2], ['τ_p', tp], ['net τ', net]];
-    line(ctx, FX, y0 - 26, FX, y0 + 3 * 40 + 26, PAL.muted, 2);
-    bars.forEach(([nm, v], i) => {
-      const y = y0 + i * 40, w = eps(v, 1) * KT, last = i === 3;
-      ctx.save(); ctx.fillStyle = alpha(tc, last ? 0.9 : 0.6); ctx.fillRect(FX, y - 14, w, 28); ctx.restore();
-      line(ctx, FX + w, y - 14, FX + w, y + 14, tc, 3);
-      text(ctx, nm, 200, y, last ? PAL.ink : PAL.muted, { size: 20, weight: last ? 600 : 400 });
-      text(ctx, num(v, 1) + ' N·m', 290, y, tc, { size: 20, weight: 600 });
+    arrow(ctx, FX, FY - 8, FX, FY - 8 - Fp * KW, fc, 5);
+    text(ctx, 'F_p = ' + fmt(Fp, 1) + ' N', FX + 16, FY - 8 - Fp * KW + 14, fc, { size: 21, weight: 600 });
+    /* the point the torques are taken about, and the lever arm of each force from it */
+    line(ctx, X(p), FY + 9, X(p), 452, pc, 3, [10, 10]);
+    const rowsY = [366, 404, 442], arms = [[X(-R1), Math.abs(R1 + p)], [X(R2), Math.abs(R2 - p)], [FX, Math.abs(p)]];
+    arms.forEach(([x, v], i) => {
+      if (v < 0.001) return;
+      line(ctx, x, i === 2 ? FY + 76 : FY + 12, x, rowsY[i], alpha(PAL.ink, 0.35), 2, [4, 8]);
+      hbracket(ctx, Math.min(x, X(p)), Math.max(x, X(p)), rowsY[i], pc, fmt(v, 2) + ' m');
     });
-    headline(ctx, p === 0
-      ? 'About the fulcrum the supporting force has no lever arm, and the two weights make ' + num(t1, 0) + ' and ' + num(t2, 0) + ' N·m.'
-      : 'About a point ' + fmt(Math.abs(p), 2) + ' m to the ' + (p > 0 ? 'right' : 'left') + ' of the fulcrum the three torques are ' + num(t1, 0) + ', ' + num(t2, 0) + ' and ' + num(tp, 0) + ' N·m.');
-    readout(d.readout, `\\text{net}\\;\\ktau = \\ktauone + \\ktautwo + \\tau_{\\text{p}} = ${num(t1, 1)} ${t2 < 0 ? '-' : '+'} ${fmt(Math.abs(eps(t2, 1)), 1)} ${tp < 0 ? '-' : '+'} ${fmt(Math.abs(eps(tp, 1)), 1)} = ${num(net, 1)}\\ \\text{N}\\cdot\\text{m}`,
-null);
-  }
-  register(d.fig, { update: () => {}, draw });
-})();
-
-/* =====================================================================
-   FIGURE (unnumbered): the five forces of the second AP item. A faithful
-   copy of the drawing the question refers to: no sliders, and still, since
-   the object is anchored and nothing in the question moves.
-===================================================================== */
-(function () {
-  const d = sim('fig-forces', 580);
-  function draw() {
-    const { ctx } = begin(d.c);
-    const fc = C('force');
-    /* the anchored object */
-    const co = F.ref('object');
-    ctx.save(); ctx.fillStyle = alpha(co, 0.14); ctx.strokeStyle = co; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(370, 400);
-    ctx.bezierCurveTo(332, 344, 380, 300, 462, 292);
-    ctx.bezierCurveTo(560, 282, 662, 252, 760, 236);
-    ctx.bezierCurveTo(862, 220, 962, 240, 1002, 292);
-    ctx.bezierCurveTo(1034, 334, 1022, 386, 980, 400);
-    ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-    /* the point the object is anchored at */
-    dot(ctx, 760, 330, PAL.ink, true, 10);
-    text(ctx, 'P', 726, 332, PAL.ink, { size: 24, weight: 600, align: 'right' });
-    /* the five forces, all of the same magnitude */
-    const five = [['A', 690, 118, 690, 250, 690, 92], ['B', 1016, 344, 1156, 344, 1170, 312],
-      ['C', 764, 404, 764, 536, 764, 562], ['D', 902, 538, 902, 406, 902, 562],
-      ['E', 258, 512, 356, 414, 234, 534]];
-    for (const [nm, x1, y1, x2, y2, lx, ly] of five) {
-      arrow(ctx, x1, y1, x2, y2, fc, 5);
-      text(ctx, nm, lx, ly, fc, { size: 24, weight: 600, align: 'center' });
-    }
-    headline(ctx, 'Five forces of equal magnitude are applied to an object that is anchored at the point P.');
+    dot(ctx, X(p), FY, pc, true, 10);
+    /* the three torques head to tail on a torque axis: counterclockwise to the right */
+    const Y0 = 520, DY = 42, TX = (t) => FX + t * KT;
+    text(ctx, 'clockwise −', FX - 24, Y0 - 34, PAL.muted, { size: 18, align: 'right' });
+    text(ctx, '+ counterclockwise', FX + 24, Y0 - 34, PAL.muted, { size: 18 });
+    line(ctx, FX, Y0 - 48, FX, Y0 + 2 * DY + 30, PAL.muted, 2);
+    let sum = 0;
+    [['w_1', t1], ['w_2', t2], ['F_p', tp]].forEach(([nm, t], i) => {
+      const y = Y0 + i * DY, xa = TX(sum), xb = TX(sum + t), z = eps(t, 1) === 0;
+      if (z) dot(ctx, xa, y, tc, true, 6); else { ctx.save(); ctx.fillStyle = alpha(tc, 0.22); ctx.fillRect(Math.min(xa, xb), y - 13, Math.abs(xb - xa), 26); ctx.restore(); arrow(ctx, xa, y, xb, y, tc, 6); }
+      if (i < 2) line(ctx, xb, y, xb, y + DY, alpha(tc, 0.6), 2, [4, 6]);
+      const s = 'torque of ' + nm + ' = ' + (z ? '0' : plus(t, 0)) + ' N·m', hi = Math.max(xa, xb), lo = Math.min(xa, xb);
+      const right = hi < 1010 || lo < 420;
+      text(ctx, s, right ? hi + 18 : lo - 18, y, tc, { size: 20, weight: 600, align: right ? 'left' : 'right', bg: PAL.panel });
+      sum += t;
+    });
+    dot(ctx, FX, Y0 + 2 * DY + 30, PAL.ink, true, 6);
+    text(ctx, 'net τ = 0', FX + 16, Y0 + 2 * DY + 34, PAL.ink, { size: 20, weight: 600 });
+    const term = (t, arm, f, first) => `${t < 0 ? '-' : first ? '' : '+'} (${fmt(arm, 2)}\\ \\text{m})(${fmt(f, 1)}\\ \\text{N})`;
+    tex(d.readout, `\\text{net}\;\\ktau = ${term(t1, Math.abs(R1 + p), w1, true)} ${term(t2, Math.abs(R2 - p), w2)} ${term(tp, Math.abs(p), Fp)} = ${num(t1 + t2 + tp, 1)}\\ \\text{N}\\cdot\\text{m}`);
   }
   register(d.fig, { update: () => {}, draw });
 })();
