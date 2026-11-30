@@ -188,11 +188,11 @@ function plume(ctx, x, y, len, color) {
     rocket(ctx, RX, TOP, BOT, W, NOSE, cr, null);
     ctx.save(); ctx.fillStyle = alpha(PAL.muted, 0.28); ctx.fillRect(RX - W / 2 + 2, B1 + keep, W - 4, BOT - B1 - keep - 2);
     ctx.fillStyle = cr; ctx.fillRect(RX - W / 2, B1, W, Math.max(2, keep)); ctx.restore();
-    if (Rm > 1) vbracket(ctx, RX + W / 2 + 26, B1 + keep, BOT, PAL.ink, 'fuel, ' + fmt(100 - left, 1) + '%', 1);
+    if (Rm > 1) vbracket(ctx, RX + W / 2 + 52, B1 + keep, BOT, PAL.ink, 'fuel, ' + fmt(100 - left, 1) + '%', 1);
     const ly = B1 + Math.min(keep / 2, 150);
-    line(ctx, RX + W / 2 + 8, ly, RX + W / 2 + 62, ly - 50, alpha(PAL.ink, 0.4), 2);
-    text(ctx, 'left at burnout', RX + W / 2 + 70, ly - 64, cr, { size: 20, weight: 600 });
-    text(ctx, 'm_r = m_0/' + fmt(Rm, 0) + ' = ' + fmt(left, 1) + '%', RX + W / 2 + 70, ly - 38, cr, { size: 20, weight: 600 });
+    line(ctx, RX + W / 2 + 8, ly, RX + W / 2 + 82, ly - 50, alpha(PAL.ink, 0.4), 2);
+    text(ctx, 'left at burnout', RX + W / 2 + 90, ly - 64, cr, { size: 20, weight: 600 });
+    text(ctx, 'm_r = m_0/' + fmt(Rm, 0) + ' = ' + fmt(left, 1) + '%', RX + W / 2 + 90, ly - 38, cr, { size: 20, weight: 600 });
     text(ctx, 'whole body: liftoff mass m_0', RX, BOT + 62, PAL.muted, { size: 17, align: 'center' });
 
     /* the graph: the final velocity against the mass ratio */
@@ -208,8 +208,6 @@ function plume(ctx, x, y, len, color) {
     }
     line(ctx, X(Rm), Y(v), X(Rm), box.b, cv, 2, [4, 8]);
     dot(ctx, X(Rm), Y(v), cv, true, 9);
-    const lx = X(Rm) + 190 > box.r;
-    text(ctx, fmt(v, 1) + ' \u00d7 10\u00b3 m/s', X(Rm) + (lx ? -14 : 14), Y(v) + 28, cv, { size: 19, weight: 600, align: lx ? 'right' : 'left', bg: PAL.panel });
 
     topline(ctx, Rm <= 1 ? 'With no fuel the rocket gains no velocity.'
       : 'A rocket that is ' + fmt(100 - left, 1) + '% fuel at liftoff ' + (v >= ESCAPE - 0.05 ? 'reaches' : 'gains only') + ' $\\kv = ' + fmt(v, 1) + ' \\times 10^3\\ \\text{m/s}$' + (v >= ESCAPE - 0.05 ? ', enough to escape Earth.' : '.'));
