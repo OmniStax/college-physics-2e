@@ -222,6 +222,8 @@ Extra simulations (rule 15), thought through and decided:
 
 Figure pass, 2026-09-15 (Claude Fable 5.1). Both figures were screenshot in both themes at every slider extreme, every choice and three points of the cycle; the stick, nail and disk on the table and the stick beside the racquet read as what they are, and they are left as built.
 
+Figure re-examination, 2026-11-30 (Claude Fable 5.2). Both drawn figures were rebuilt, as their plan lines above record; `fig-bowling` is a kept photograph and was left alone. Checked in screenshots, light and dark: the opening state reproduces Example 10.15 (1.032 kg·m², 1.74 rad/s, 22.5 J and 1.57 J, 1.50 and 2.20 kg·m/s), 0.10 m gives the first problem's 0.156 rad/s, 0.0117 J and 0.188 kg·m/s, and the linear momentum reads unchanged at 0.80 m.
+
 ## Exercises
 
 - `cyu1` (fs-id2672292, check-understanding): is rotational kinetic energy a
