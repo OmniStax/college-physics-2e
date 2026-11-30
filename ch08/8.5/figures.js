@@ -9,6 +9,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 /* three significant figures as the book prints them (35.0, 0.150, 0.0748), a true minus, and a plain 0 */
 function f3(x, d) {
   if (!isFinite(x) || Math.abs(x) < 5e-7) return '0';
+  if (Math.abs(x) >= 1000) return String(Number(x.toPrecision(d || 3))).replace('-', '−');
   return x.toPrecision(d || 3).replace('-', '−');
 }
 /* a − b or a + b with the unit on each number, for a readout */

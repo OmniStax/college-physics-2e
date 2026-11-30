@@ -40,6 +40,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -68,9 +71,7 @@
    "draws": [
     "velocity",
     "momentum",
-    "energy",
-    "time",
-    "mass"
+    "energy"
    ],
    "ai": [
     {
@@ -92,6 +93,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "rewritten: library goalie, puck, air-track carts and spring per figure choice"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: three book cases, momentum chain and energy bars, c the one slider"
     }
    ]
   },
@@ -100,7 +105,7 @@
    "kind": "sim",
    "draws": [
     "velocity",
-    "momentum",
+    "energy",
     "mass"
    ],
    "ai": [
@@ -123,6 +128,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "note and in-figure sentence that repeated the caption dropped"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: fraction kept against catcher mass, velocity arrow and energy bar"
     }
    ]
   }
