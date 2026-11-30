@@ -28,12 +28,12 @@ function names(ctx, x, y, color, l1, l2) {
   else if (l1) text(ctx, l1, x, y, color, { size: 20, weight: 600, align: 'center' });
 }
 /* a velocity drawn to scale from (x, y): an arrow K units per m/s with its value above it, or a dot
-   where the arrow would be too short to see, the value still said */
-function velocity(ctx, x, y, v, K, name, H) {
+   where the arrow would be too short to see, the value still said; lx moves the value off the arrow's middle */
+function velocity(ctx, x, y, v, K, name, H, lx) {
   const L = v * K, c = C('velocity'), s = name + ' = ' + (Math.abs(v) < 5e-7 ? '0' : f3(v) + ' m/s');
   if (Math.abs(L) < 12) { dot(ctx, x, y, c, true, 5); F.label(ctx, s, x, y, { side: 'above', gap: 22, leader: false, color: c, size: 20, H }); return; }
   arrow(ctx, x, y, x + L, y, c, 5);
-  F.label(ctx, s, x + L / 2, y, { side: 'above', gap: 22, leader: false, color: c, size: 20, H });
+  F.label(ctx, s, lx === undefined ? x + L / 2 : lx, y, { side: 'above', gap: 22, leader: false, color: c, size: 20, H });
 }
 
 /* =====================================================================
@@ -101,9 +101,11 @@ function velocity(ctx, x, y, v, K, name, H) {
     let a1, a2, top1, top2;
     if (fig === 'goalie') {
       const gx = f2 + GLOVE.x * GS, hipx = gx - GOALIE.hip.x * GS;
+      a1 = f1 - PW / 2; a2 = hipx; top1 = GY - PH; top2 = GY - 92 * GS;
+      /* the incoming puck's arrow passes behind the goalie as it arrives, its value kept back over the puck */
+      if (!(after && stuck)) velocity(ctx, a1, top1 - 30, u1, q.KV, after ? 'v₁′' : 'v₁', H, u1 > 0 ? a1 - 60 : undefined);
       F.silhouette(ctx, { x: gx, y: GY, s: GS, face: -1, color: c2, ...GOALIE });
       puck(ctx, f1, c1);
-      a1 = f1 - PW / 2; a2 = hipx; top1 = GY - PH; top2 = GY - 92 * GS;
       F.label(ctx, 'm₁ = 0.150 kg', f1 - PW, GY - PH / 2, { side: 'left', gap: 14, leader: false, color: c1, size: 18, H });
       F.label(ctx, 'm₂ = 70.0 kg', gx + 62 * GS, GY - 40 * GS, { side: 'right', gap: 10, leader: false, color: c2, size: 18, H });
       hits.push({ x: a1, y: GY - 8, r: 34, name: 'the puck, m₁' }, { x: hipx, y: GY - 50 * GS, r: 90, name: 'the goalie, m₂' });
@@ -131,7 +133,7 @@ function velocity(ctx, x, y, v, K, name, H) {
     else {
       const y1 = top1 - 30, y2 = top2 - 30 - (fig === 'goalie' ? 0 : 66);
       if (fig !== 'goalie') line(ctx, a2, top2 - 8, a2, y2 + 12, alpha(PAL.ink, 0.35), 2, [4, 8]);
-      velocity(ctx, a1, y1, u1, q.KV, after ? 'v₁′' : 'v₁', H);
+      if (fig !== 'goalie') velocity(ctx, a1, y1, u1, q.KV, after ? 'v₁′' : 'v₁', H);
       velocity(ctx, a2, y2, u2, q.KV, after ? 'v₂′' : 'v₂', H);
     }
     hitsNow = hits;
