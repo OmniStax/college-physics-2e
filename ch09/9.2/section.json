@@ -39,6 +39,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -82,6 +85,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "labels through the labeller; headline and note through the macros"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: the door swings under the torque beside a 32.0 N·m door"
     }
    ]
   },
@@ -127,6 +134,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "animated: the stick rocks about the nail the way the torque turns it"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt from the image: nail slides blade to shaft top, r, θ, r⊥ redrawn"
     }
    ]
   },
@@ -167,6 +178,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "children enlarged; note cut to one line through the macros"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: each torque drawn as its lever-arm-by-weight rectangle"
     }
    ]
   },
@@ -176,8 +191,7 @@
    "draws": [
     "force",
     "position",
-    "torque",
-    "mass"
+    "torque"
    ],
    "ai": [
     {
@@ -199,19 +213,17 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "repeated pivot line and note cut; bracket rows spaced"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: one slider, the three torques head to tail back to zero"
     }
    ]
   },
   {
    "id": "fig-forces",
    "kind": "figure",
-   "originals": [
-    "/media/ch09/Figure_09_S2_02.jpg"
-   ],
-   "original_caption": "Five forces acting on an object.",
-   "draws": [
-    "force"
-   ],
+   "draws": [],
    "ai": [
     {
      "model": "claude-opus-5",
@@ -227,6 +239,10 @@
      "model": "claude-opus-5-5",
      "effort": "low",
      "part": "built"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "reverted to the book's image"
     }
    ]
   }
@@ -652,13 +668,6 @@
    ]
   },
   {
-   "id": "hand",
-   "label": "the hand",
-   "figures": [
-    "sim-hockey-stick"
-   ]
-  },
-  {
    "id": "child-1",
    "label": "the first child",
    "figures": [
@@ -688,13 +697,6 @@
    "figures": [
     "sim-seesaw",
     "sim-any-pivot"
-   ]
-  },
-  {
-   "id": "object",
-   "label": "the anchored object",
-   "figures": [
-    "fig-forces"
    ]
   }
  ]
