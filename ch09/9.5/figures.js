@@ -136,7 +136,7 @@ const drop = (ctx, x, y1, y2) => line(ctx, x, y1, x, y2, guide(), 2, [4, 8]);
     ctx.save(); ctx.strokeStyle = cb; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     /* a point d metres behind the axle and e metres above the ground, and the frame's height there */
     const Q = (dd, e) => [PX - SC * dd, GY - SC * e], fr = (dd) => 0.17 + dd * s / c;
-    ctx.lineWidth = 6; poly([Q(0.50, fr(0.50)), Q(0.47, fr(0.50) - 0.16), Q(0.56, 0.07)]); ctx.stroke();   /* the leg it stands on when set down */
+    ctx.lineWidth = 6; poly([Q(0.50, fr(0.50)), Q(0.53, 0.07), Q(0.62, 0.07)]); ctx.stroke();   /* the leg it stands on when set down */
     poly([Q(0.14, fr(0.14)), Q(0.14, 0.37)]); ctx.stroke();
     ctx.lineWidth = 9; poly([P(0, 0), P(li.v / c + 0.09, 0)]); ctx.stroke();       /* the frame, out past the grips */
     ctx.lineWidth = 5; ctx.fillStyle = PAL.soft;                                   /* the tray: level rim, deep at the front, over the wheel */
@@ -153,7 +153,7 @@ const drop = (ctx, x, y1, y2) => line(ctx, x, y1, x, y2, guide(), 2, [4, 8]);
     dot(ctx, xo, cg[1], PAL.ink, true, 7);
     arrow(ctx, hx, hy - 8, hx, hy - 8 - Fi * KF, cf, 5);                           /* the lift at the grips */
 
-    label(ctx, 'w = ' + sig3(w) + ' N', xo, cg[1], { side: 'above', gap: 110, color: cf, size: 22 });
+    label(ctx, 'w = ' + sig3(w) + ' N', xo, cg[1], { side: 'above', gap: 138, color: cf, size: 22 });
     text(ctx, 'CG', xo - 14, cg[1] - 4, PAL.ink, { size: 18, align: 'right', bg: PAL.soft });
     label(ctx, 'Fᵢ = ' + sig3(Fi) + ' N', hx, hy - 8 - Fi * KF / 2, { side: 'left', gap: 24, color: cf, size: 22 });
     text(ctx, 'N = ' + sig3(N) + ' N', PX + R + 16, GY - 40, cf, { size: 22, weight: 600, align: 'left' });
@@ -198,7 +198,7 @@ const drop = (ctx, x, y1, y2) => line(ctx, x, y1, x, y2, guide(), 2, [4, 8]);
     text(ctx, 'CG', xo + 14, cgy - 8, PAL.ink, { size: 18, align: 'left', bg: PAL.soft });
     label(ctx, 'Fᵢ = ' + sig3(Fi) + ' N', xi, SY - 6 - Fi * KF * 0.6, { side: 'right', gap: 20, color: cf, size: 22 });
     label(ctx, 'F_{rh} = ' + sig3(Frh) + ' N', PS, y0 + Frh * KF / 2, { side: 'left', gap: 22, color: cf, size: 22 });
-    label(ctx, 'w = ' + sig3(w) + ' N', xo, cgy + w * KF, { side: 'right', gap: 24, color: cf, size: 22 });
+    text(ctx, 'w = ' + sig3(w) + ' N', xo + 20, cgy + w * KF + 16, cf, { size: 22, weight: 600, align: 'left' });
     text(ctx, 'pivot: the rear hand', PS + 40, SY + 62, PAL.muted, { size: 19, align: 'left' });
     hbracket(ctx, PS, xi, SY + 250, cp, 'lᵢ = ' + fmt(li.v, 2) + ' m', { side: 'below' });
     hbracket(ctx, PS, xo, SY + 310, cp, 'lₒ = ' + fmt(lo.v, 2) + ' m', { side: 'below' });
@@ -291,7 +291,7 @@ const drop = (ctx, x, y1, y2) => line(ctx, x, y1, x, y2, guide(), 2, [4, 8]);
    load comes up d/n, drawn to one length scale. The load is 100 kg.
 ===================================================================== */
 (function () {
-  const d = sim('sim-pulleys', 830);
+  const d = sim('sim-pulleys', 815);
   /* The number of cables is a count of separate arrangements, so it is a choice; 2 is the book's panel (a). */
   const N = choice(d.controls, {
     label: 'n', aria: 'number of cables pulling directly on the load',
@@ -301,7 +301,7 @@ const drop = (ctx, x, y1, y2) => line(ctx, x, y1, x, y2, guide(), 2, [4, 8]);
   const D = ctl(d.controls, { label: '\\text{rope pulled}', cls: 'position', key: 'pull', min: 0, max: 1.2, step: 0.05, value: 1.0, unit: 'm', dec: 2, aria: 'length of rope pulled through' });
   /* 150 units a metre and 0.12 units a newton. The block's axle starts at 560 and the hand at 330;
      at full pull on one cable the load has come up 180 units and still hangs clear of the fixed sheave. */
-  const WT = 100 * G, U = 150, KF = 0.12, BEAM = 128, GAP = 120, r = GAP / 2, TOPY = BEAM + 18 + r, AX0 = 560, HAND0 = 330, CX = 590;
+  const WT = 100 * G, U = 150, KF = 0.12, BEAM = 128, GAP = 120, r = GAP / 2, TOPY = BEAM + 18 + r, AX0 = 560, HAND0 = 330, CX = 640;
   let hits = [];
   F.hover(d.stage, () => hits);
 
@@ -337,22 +337,22 @@ const drop = (ctx, x, y1, y2) => line(ctx, x, y1, x, y2, guide(), 2, [4, 8]);
       ? 'One cable holds the load, so the pulley only turns the pull around: you pull with all ' + sig3(WT) + ' N, and the load rises as far as the rope moves.'
       : n + ' cables hold the load, so each carries ' + sig3(T) + ' N and that is all you pull with. Taking in ' + fmt(pull, 2) + ' m of rope raises the load ' + fmt(rise, 2) + ' m.');
 
-    fixed(ctx, 200, BEAM - 34, 900, 34);                                         /* the ceiling */
+    fixed(ctx, 250, BEAM - 34, 900, 34);                                         /* the ceiling */
 
     /* where the load and the rope's end started, and how far each has come */
-    const boxT = (a) => a + r + 16, BW = 230, BH = 80;
+    const boxT = (a) => a + r + 16, BW = 180, BH = 80;
     if (pull > 0.02) {
-      line(ctx, CX - BW / 2 - 70, boxT(AX0) + BH, CX + BW / 2, boxT(AX0) + BH, guide(), 2, [6, 8]);
+      line(ctx, CX - BW / 2 - 110, boxT(AX0) + BH, CX + BW / 2, boxT(AX0) + BH, guide(), 2, [6, 8]);
       line(ctx, Xk(n) - 22, HAND0, Xk(n) + 60, HAND0, guide(), 2, [6, 8]);
       vbracket(ctx, Xk(n) + 40, HAND0, HANDY, cp, 'rope pulled ' + fmt(pull, 2) + ' m', 1);
-      vbracket(ctx, CX - BW / 2 - 40, boxT(AXY) + BH, boxT(AX0) + BH, cp, 'load raised ' + fmt(rise, 2) + ' m', -1);
+      vbracket(ctx, CX - BW / 2 - 80, boxT(AXY) + BH, boxT(AX0) + BH, cp, 'load raised ' + fmt(rise, 2) + ' m', -1);
     }
 
     /* the movable block: a bar through the lower sheaves' axles, the load hung under it */
     line(ctx, CX - half, AXY, CX + half, AXY, cb, 9);
     line(ctx, CX, AXY, CX, boxT(AXY), cb, 6);
     block(ctx, CX, boxT(AXY) + BH / 2, BW, BH, cl);
-    text(ctx, '100 kg', CX - 18, boxT(AXY) + 24, C('mass'), { size: 22, weight: 600, align: 'right' });
+    text(ctx, '100 kg', CX - 16, boxT(AXY) + 24, C('mass'), { size: 22, weight: 600, align: 'right' });
 
     /* the straight legs of the cord: a leg both counts have runs between its two lengths */
     const kq = counts.length === 1 ? 1 : N.k;
@@ -401,14 +401,14 @@ const drop = (ctx, x, y1, y2) => line(ctx, x, y1, x, y2, guide(), 2, [4, 8]);
     text(ctx, 'you pull with T = ' + sig3(T) + ' N', Xk(n) + 22, Math.max(HANDY + 36, HANDY + 12 + lt / 2), cf, { size: 22, weight: 600, align: 'left' });
     const wy = boxT(AXY) + BH / 2;
     arrow(ctx, CX, wy, CX, wy + WT * KF, cf, 6);
-    text(ctx, 'w = ' + sig3(WT) + ' N', CX + 18, wy + WT * KF - 30, cf, { size: 22, weight: 600, align: 'left', bg: PAL.panel });
+    text(ctx, 'w = ' + sig3(WT) + ' N', CX - 18, wy + WT * KF - 26, cf, { size: 22, weight: 600, align: 'right', bg: PAL.panel });
 
     hits = [
       { x: CX, y: AXY, r: 30, name: 'the movable block' },
       { x: CX + 60, y: wy, r: 40, name: 'the load, 100 kg' },
       { x: Xk(n), y: HANDY, r: 18, name: 'the end of the rope in your hand' },
       { x: Xk(n), y: HAND0, r: 14, name: 'where the end of the rope started' },
-      { x: CX - BW / 2 - 40, y: boxT(AX0) + BH, r: 14, name: 'where the bottom of the load started' },
+      { x: CX - BW / 2 - 80, y: boxT(AX0) + BH, r: 14, name: 'where the bottom of the load started' },
     ];
     tex(d.readout, `\\kFo \\approx n\\kTf = ${n}(${texN(T)}\\ \\text{N}) = ${texN(WT)}\\ \\text{N}`
       + ` \\\\ \\text{rise of the load} = \\frac{\\text{rope pulled}}{n} = \\frac{${fmt(pull, 2)}\\ \\text{m}}{${n}} = ${fmt(rise, 2)}\\ \\text{m}`);
