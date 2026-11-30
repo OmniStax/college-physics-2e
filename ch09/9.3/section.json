@@ -39,6 +39,9 @@
       {
         "model": "claude-opus-5-5",
         "effort": "low"
+      },
+      {
+        "model": "claude-fable-5-2"
       }
     ]
   },
@@ -85,21 +88,19 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "readout signed as the graph; drop line clear of the r-perp label"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: pencil drawn as the book's stub, opens on Figure 9.11"
         }
       ]
     },
     {
       "id": "sim-point",
-      "kind": "sim",
+      "kind": "photo",
       "number": "9.13",
-      "folds": ["9.14"],
-      "originals": [
-        "/media/ch09/Figure_10_03_03aa.jpg",
-        "/media/ch09/Figure_10_03_03bb.jpg"
-      ],
-      "original_caption": "(Figure 9.13) This figure shows unstable equilibrium, although both conditions for equilibrium are satisfied. (Figure 9.14) If the pencil is displaced even slightly, a torque is created by its weight that is in the same direction as the displacement, causing the displacement to increase.",
-      "widths": [200, 200],
-      "draws": ["force", "position", "torque", "angle"],
+      "widths": [200],
+      "draws": [],
       "ai": [
         {
           "model": "claude-opus-5",
@@ -120,17 +121,32 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "caption names the length slider; note cut"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "reverted to the book's image"
+        }
+      ]
+    },
+    {
+      "id": "fig-point-leaned",
+      "kind": "photo",
+      "number": "9.14",
+      "widths": [200],
+      "draws": [],
+      "ai": [
+        {
+          "model": "claude-fable-5-2",
+          "part": "un-folded from Figure 9.13: the book's image"
         }
       ]
     },
     {
       "id": "sim-neutral",
-      "kind": "sim",
+      "kind": "photo",
       "number": "9.15",
-      "originals": ["/media/ch09/Figure_10_03_04a.jpg"],
-      "original_caption": "(a) Here we see neutral equilibrium. The cg of a sphere on a flat surface lies directly above the point of support, independent of the position on the surface. The sphere is therefore in equilibrium in any location, and if displaced, it will remain put. (b) Because it has a circular cross section, the pencil is in neutral equilibrium for displacements perpendicular to its length.",
       "widths": [200],
-      "draws": ["force", "position"],
+      "draws": [],
       "ai": [
         {
           "model": "claude-opus-5",
@@ -151,13 +167,17 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "caption no longer names the removed radius; note cut"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "reverted to the book's image"
         }
       ]
     },
     {
       "id": "sim-marble",
       "kind": "sim",
-      "draws": ["force", "position", "angle"],
+      "draws": ["force", "position", "angle", "time"],
       "ai": [
         {
           "model": "claude-opus-5",
@@ -178,6 +198,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "F-parallel arrow named; helper darker; note cut"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt to move: the ball is let go, three motions on one graph"
         }
       ]
     },
@@ -209,6 +233,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "hips follow the cg in a frontal crouch; readout signed; note cut"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: the book's two stances leaned together, no torque graph"
         }
       ]
     },
@@ -240,6 +268,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "rewritten: front-view chicken sprite, labeller labels, signed readout"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: front view as the book draws it, map of lean against h/d"
         }
       ]
     }
@@ -534,16 +566,7 @@
       "id": "pencil",
       "label": "the pencil",
       "figures": [
-        "sim-eraser",
-        "sim-point",
-        "sim-neutral"
-      ]
-    },
-    {
-      "id": "sphere",
-      "label": "the sphere",
-      "figures": [
-        "sim-neutral"
+        "sim-eraser"
       ]
     },
     {

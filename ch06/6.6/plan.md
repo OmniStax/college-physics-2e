@@ -234,7 +234,7 @@ Extra simulations (rule 15), thought through and judged:
   the section's own text discusses, since the book keeps to bound orbits.
   Left.
 
-None built.
+None built at first; see the first item.
 
 Figure pass, 2026-09-14 (Claude Fable 5.1). `sim-ellipse` draws the pencil
 a quarter larger and the planet at 24 units, both named ("the pencil",

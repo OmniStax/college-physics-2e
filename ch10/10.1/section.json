@@ -43,6 +43,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -51,22 +54,12 @@
  "figures": [
   {
    "id": "sim-uniform",
-   "kind": "sim",
+   "kind": "photo",
    "number": "10.3",
-   "originals": [
-    "/media/ch10/Figure_11_01_01a.jpg"
-   ],
-   "original_caption": "This figure shows uniform circular motion and some of its defined quantities.",
    "widths": [
     200
    ],
-   "draws": [
-    "angular-rate",
-    "position",
-    "velocity",
-    "time",
-    "angle"
-   ],
+   "draws": [],
    "ai": [
     {
      "model": "claude-opus-5",
@@ -87,6 +80,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "labels step round arrow and arc; note one sentence via macros"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "reverted to the book image: 6.1 already has the moving version"
     }
    ]
   },
@@ -118,6 +115,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "note one sentence via macros"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: upturned bicycle, rpm slider, both slopes named, two-line readout"
     }
    ]
   },
@@ -161,6 +162,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "headline typeset, live readout, note via macros, labels clear arrows, caption"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: velocity stamped each 0.5 s, a_t and a_c to one scale, speed graph"
     }
    ]
   },
@@ -203,6 +208,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "a_t arrow moved ahead of the nose, off the tank; note via macros"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: machine fills the scene, road passes, graph compares wheel radii"
     }
    ]
   }
@@ -334,20 +343,6 @@
   { "exercise": "p1", "concept": "angular-velocity", "weight": 2 }
  ],
  "referents": [
-  {
-   "id": "disk",
-   "label": "the disk",
-   "figures": [
-    "sim-uniform"
-   ]
-  },
-  {
-   "id": "rim-point",
-   "label": "the point on the rim",
-   "figures": [
-    "sim-uniform"
-   ]
-  },
   {
    "id": "wheel",
    "label": "the rear wheel of the bicycle",

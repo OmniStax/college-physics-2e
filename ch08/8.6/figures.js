@@ -32,13 +32,13 @@ function square(ctx, p, u, w, n, color) {
   ctx.stroke(); ctx.restore();
 }
 
-/* a vector's name beside its shaft: outside the triangle (left of the way it points) where that
-   keeps the name between lo and hi, inside otherwise */
-function sideName(ctx, lab, seg, s, color, lo, hi) {
+/* the name of a triangle's side, outside the triangle (left of the way the side points) at its
+   middle; where that would run past lo or hi it stands over the corner `apex` instead */
+function sideName(ctx, lab, seg, apex, s, color, lo, hi) {
   const w = F.measure(ctx, s, { size: 21, weight: 600 }) + 14, mx = (seg.x1 + seg.x2) / 2, L = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1) || 1;
   const nx = (seg.y2 - seg.y1) / L, x = mx + 22 * nx;
   const fits = nx < -0.3 ? x - w >= lo : nx > 0.3 ? x + w <= hi : x - w / 2 >= lo && x + w / 2 <= hi;
-  lab.beside(seg, fits ? 'left' : 'right', s, color, 21);
+  if (fits) lab.beside(seg, 'left', s, color, 21); else lab.add(s, apex.x, apex.y, 0, -1, color, 21, 26);
 }
 
 /* =====================================================================
@@ -63,18 +63,20 @@ function sideName(ctx, lab, seg, s, color, lo, hi) {
     return { a1, a2, p1p, p2p, v1p: p1p / M1, v2p: p2p / m2v, kep: (p1p * p1p) / (2 * M1) + (p2p * p2p) / (2 * m2v) };
   };
   let t1, m2;
-  /* the θ₂ at which the kinetic energy after equals the kinetic energy before: with m₂ ≥ m₁ it is
-     the one crossing between a head-on push and the widest angle, found by halving */
+  /* the sliders keep to collisions two smooth objects can have: θ₁ from 30°, θ₂ to −60° and m₂ from
+     m₁ to twice m₁, where object 2 always leaves the contact faster than object 1 follows it.
+     The θ₂ at which the kinetic energy after equals the kinetic energy before is then the one
+     crossing between a head-on push and the widest angle, found by halving */
   const elasticAt = () => {
     let lo = -0.1, hi = -89.9;
     if (solve(t1.v, lo, m2.v).kep > KE) return null;
     for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (solve(t1.v, mid, m2.v).kep > KE) hi = mid; else lo = mid; }
     return lo;
   };
-  t1 = ctl(d.controls, { label: '\\kthetaone', cls: 'angle', min: 10, max: 65, step: 0.5, value: 45, unit: '°', dec: 1, aria: 'angle object 1 leaves at' });
-  const t2 = ctl(d.controls, { label: '\\kthetatwo', cls: 'angle', min: -65, max: -10, step: 0.5, value: -48.5, unit: '°', dec: 1, aria: 'angle object 2 leaves at',
+  t1 = ctl(d.controls, { label: '\\kthetaone', cls: 'angle', min: 30, max: 70, step: 0.5, value: 45, unit: '°', dec: 1, aria: 'angle object 1 leaves at' });
+  const t2 = ctl(d.controls, { label: '\\kthetatwo', cls: 'angle', min: -60, max: -10, step: 0.5, value: -48.5, unit: '°', dec: 1, aria: 'angle object 2 leaves at',
     specials: [{ at: elasticAt, label: 'elastic' }] });
-  m2 = ctl(d.controls, { label: '\\kmtwo', cls: 'mass', min: 0.25, max: 1, step: 0.005, value: 0.4, unit: 'kg', dec: 3, aria: 'mass of object 2' });
+  m2 = ctl(d.controls, { label: '\\kmtwo', cls: 'mass', min: 0.25, max: 0.5, step: 0.005, value: 0.4, unit: 'kg', dec: 3, aria: 'mass of object 2' });
   const cy = cycle(() => TT, 1.2);
   let hits = [];
   hover(d.stage, () => hits);
@@ -89,8 +91,10 @@ function sideName(ctx, lab, seg, s, color, lo, hi) {
         : 'Only ' + sig3(s.v1p) + ' m/s for object 1 and ' + sig3(s.v2p) + ' m/s for object 2 give momenta that add up to the ' + fmt(P1, 3) + ' kg·m/s that came in.');
     const lab = F.labeller(ctx, H, { headline: rows });
 
-    /* ---- the scene: distances on one scale, 65 units per meter, velocity arrows 45 units per m/s ---- */
-    const O = { x: 336, y: 425 }, r1 = 25, r2 = 25 * Math.cbrt(m2.v / M1), S = 65, K = 45;
+    /* ---- the scene: distances on one scale, 58 units per meter, velocity arrows 40 units per m/s;
+       it is kept below the headline at the angles no collision reaches ---- */
+    const O = { x: 330, y: 440 }, r1 = 25, r2 = 25 * Math.cbrt(m2.v / M1), S = 58, K = 40;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 104, 720, H - 104); ctx.clip();
     const u1 = { x: Math.cos(s.a1), y: -Math.sin(s.a1) }, u2 = { x: Math.cos(s.a2), y: -Math.sin(s.a2) };
     /* where object 1 stands at contact: one radius of each back along the line of centers */
     const Cp = { x: O.x - (r1 + r2) * u2.x, y: O.y - (r1 + r2) * u2.y };
@@ -126,13 +130,14 @@ function sideName(ctx, lab, seg, s, color, lo, hi) {
       hits = [{ x: A1.x, y: A1.y, r: r1 + 8, name: 'object 1, v′₁ = ' + sig3(s.v1p) + ' m/s, p′₁ = ' + fmt(s.p1p, 3) + ' kg·m/s' },
         { x: A2.x, y: A2.y, r: r2 + 8, name: 'object 2, v′₂ = ' + sig3(s.v2p) + ' m/s, p′₂ = ' + fmt(s.p2p, 3) + ' kg·m/s' }];
     }
+    ctx.restore();
     F.legend(ctx, { l: 30, r: 670, t: H - 70, b: H - 6 }, [
       { s: 'object 1, ' + fmt(M1, 3) + ' kg', draw: (c, x, y) => disc(c, x, y, 9, c1, 0.9) },
       { s: 'object 2, ' + fmt(m2.v, 3) + ' kg', draw: (c, x, y) => disc(c, x, y, 9, c2, 0.3) },
       { s: 'velocity', draw: arrowSample(cv) }], { corner: 'bottom', row: true, panel: false, size: 19 });
 
     /* ---- the momenta, tail to head, all on one scale: 800 units per kg·m/s ---- */
-    const A = { x: 760, y: 600 }, PS = 800, B = { x: A.x + P1 * PS, y: A.y };
+    const A = { x: 760, y: 545 }, PS = 800, B = { x: A.x + P1 * PS, y: A.y };
     const P = { x: A.x + s.p1p * PS * u1.x, y: A.y + s.p1p * PS * u1.y };
     const px1 = s.p1p * Math.cos(s.a1), py = s.p1p * Math.sin(s.a1);
     /* the momentum before, broad and pale under the two after it */
@@ -140,8 +145,8 @@ function sideName(ctx, lab, seg, s, color, lo, hi) {
     line(ctx, P.x, P.y, P.x, A.y, alpha(cm, 0.7), 2.5, [4, 8]);
     arrow(ctx, A.x, A.y, P.x, P.y, cm, 5);
     arrow(ctx, P.x, P.y, B.x, B.y, cm, 5);
-    sideName(ctx, lab, { x1: A.x, y1: A.y, x2: P.x, y2: P.y }, 'p′₁ = ' + fmt(s.p1p, 3), cm, 700, 1400);
-    sideName(ctx, lab, { x1: P.x, y1: P.y, x2: B.x, y2: B.y }, 'p′₂ = ' + fmt(s.p2p, 3), cm, 700, 1262);
+    sideName(ctx, lab, { x1: A.x, y1: A.y, x2: P.x, y2: P.y }, P, 'p′₁ = ' + fmt(s.p1p, 3), cm, 700, 1400);
+    sideName(ctx, lab, { x1: P.x, y1: P.y, x2: B.x, y2: B.y }, P, 'p′₂ = ' + fmt(s.p2p, 3), cm, 700, 1284);
     /* along x: the two parts end to end under the momentum they fill; the second is written as what
        the first leaves of the total, so the two numbers shown add up to it */
     const by = A.y + 30, sx1 = +px1.toFixed(3), sx2 = P1 - sx1;
@@ -152,13 +157,13 @@ function sideName(ctx, lab, seg, s, color, lo, hi) {
     lab.add('p′_{1x} = ' + fmt(sx1, 3), (A.x + P.x) / 2, by, 0, 1, cm, 20, 26);
     lab.add('p′_{2x} = ' + fmt(sx2, 3), (P.x + B.x) / 2, by, 0, 1, cm, 20, 26);
     /* along y: one part up and one part down, the same length, set off to the side */
-    const xu = 1284, xd = 1332;
+    const xu = 1302, xd = 1346;
     line(ctx, P.x, P.y, xd + 14, P.y, alpha(PAL.ink, 0.3), 2, [4, 8]);
     line(ctx, B.x, A.y, xd + 14, A.y, alpha(PAL.ink, 0.3), 2, [4, 8]);
     arrow(ctx, xu, A.y, xu, P.y, cm, 4.5);
     arrow(ctx, xd, P.y, xd, A.y, cm, 4.5);
-    text(ctx, 'p′_{1y} = +' + fmt(py, 3), 1384, P.y - 24, cm, { size: 20, weight: 600, align: 'right' });
-    text(ctx, 'p′_{2y} = −' + fmt(py, 3), 1384, A.y + 30, cm, { size: 20, weight: 600, align: 'right' });
+    text(ctx, 'p′_{1y} = +' + fmt(py, 3), 1392, P.y - 24, cm, { size: 20, weight: 600, align: 'right' });
+    text(ctx, 'p′_{2y} = −' + fmt(py, 3), 1392, A.y + 30, cm, { size: 20, weight: 600, align: 'right' });
     lab.block(xu - 18, P.y - 40, 1400, A.y + 44);
     lab.flush();
     readout(d.readout,
@@ -197,8 +202,8 @@ function sideName(ctx, lab, seg, s, color, lo, hi) {
   };
   const v1p = ctl(d.controls, { label: '\\kvoneprime', cls: 'velocity', min: 0.5, max: 2, step: 0.01, value: 1.5, unit: 'm/s', dec: 2, aria: 'speed object 1 comes out with',
     specials: [{ at: elasticAt(1), label: 'elastic' }, { at: elasticAt(-1), label: 'elastic' }] });
-  t1 = ctl(d.controls, { label: '\\kthetaone', cls: 'angle', min: 10, max: 80, step: 0.5, value: 45, unit: '°', dec: 1, aria: 'angle object 1 comes out at' });
-  m2 = ctl(d.controls, { label: '\\kmtwo', cls: 'mass', min: 0.1, max: 1, step: 0.005, value: 0.4, unit: 'kg', dec: 3, aria: 'mass of the unseen object' });
+  t1 = ctl(d.controls, { label: '\\kthetaone', cls: 'angle', min: 30, max: 80, step: 0.5, value: 45, unit: '°', dec: 1, aria: 'angle object 1 comes out at' });
+  m2 = ctl(d.controls, { label: '\\kmtwo', cls: 'mass', min: 0.2, max: 0.8, step: 0.005, value: 0.4, unit: 'kg', dec: 3, aria: 'mass of the unseen object' });
   /* the room, the scales (120 units per meter, arrows 32 units per m/s) and where things stand */
   const RL = 330, RR = 770, RT = 260, RB = 700, O = { x: 500, y: 460 }, r1 = 22, S = 120, K = 32;
   const geom = () => {
@@ -353,8 +358,8 @@ function sideName(ctx, lab, seg, s, color, lo, hi) {
             : 'With kinetic energy lost the cue ball leaves at ' + fmt(s.v1p, 2) + ' m/s and the struck ball at ' + fmt(s.v2p, 2) + ' m/s, ' + fmt(s.sep, 0) + '° apart.');
     const lab = F.labeller(ctx, H, { headline: rows });
 
-    /* ---- the table: rails, felt and six pockets; 25 units per meter, arrows 14 units per m/s ---- */
-    const T = { l: 30, r: 790, t: 120, b: 660 }, rail = 24, S = 25, K = 14;
+    /* ---- the table: rails, felt and six pockets; 22 units per meter, arrows 12 units per m/s ---- */
+    const T = { l: 30, r: 700, t: 120, b: 660 }, rail = 24, S = 22, K = 12;
     const felt = { l: T.l + rail, r: T.r - rail, t: T.t + rail, b: T.b - rail };
     ctx.save(); ctx.fillStyle = alpha(PAL.ink, 0.42); ctx.beginPath(); ctx.roundRect(T.l, T.t, T.r - T.l, T.b - T.t, 22); ctx.fill();
     ctx.fillStyle = PAL.soft; ctx.fillRect(felt.l, felt.t, felt.r - felt.l, felt.b - felt.t);
@@ -362,7 +367,7 @@ function sideName(ctx, lab, seg, s, color, lo, hi) {
     [[felt.l, felt.t], [(felt.l + felt.r) / 2, felt.t - 6], [felt.r, felt.t], [felt.l, felt.b], [(felt.l + felt.r) / 2, felt.b + 6], [felt.r, felt.b]]
       .forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 19, 0, TAU); ctx.fill(); });
     ctx.restore();
-    const O = { x: 430, y: 400 };
+    const O = { x: 380, y: 400 };
     const u1 = { x: Math.cos(s.a1), y: -Math.sin(s.a1) }, u2 = { x: Math.cos(s.a2), y: -Math.sin(s.a2) };
     /* where the cue ball stands at contact: one diameter back along the line of centers */
     const Cp = { x: O.x - 2 * RB * u2.x, y: O.y - 2 * RB * u2.y };
@@ -394,13 +399,13 @@ function sideName(ctx, lab, seg, s, color, lo, hi) {
     if (hit) arrow(ctx, A2.x + RB * u2.x, A2.y + RB * u2.y, A2.x + (RB + s.v2p * K) * u2.x, A2.y + (RB + s.v2p * K) * u2.y, cv, 5);
     hits = [{ x: A1.x, y: A1.y, r: RB + 6, name: 'the cue ball, ' + fmt(sp1, 2) + ' m/s' },
       { x: A2.x, y: A2.y, r: RB + 6, name: 'the struck ball, ' + (hit ? fmt(s.v2p, 2) + ' m/s' : 'at rest') }];
-    F.legend(ctx, { l: 30, r: 790, t: H - 96, b: H - 6 }, [
+    F.legend(ctx, { l: 30, r: 700, t: H - 96, b: H - 6 }, [
       { s: 'cue ball', draw: (c, x, y) => disc(c, x, y, 9, c1, 0.9) },
       { s: 'struck ball, the same mass', draw: (c, x, y) => disc(c, x, y, 9, c2, 0.9) },
       { s: 'velocity', draw: arrowSample(cv) }], { corner: 'bottom', row: true, panel: false, size: 19 });
 
-    /* ---- the three velocities, tail to head, 66 units per m/s, under the half circle on v₁ ---- */
-    const A = { x: 880, y: 590 }, PS = 66, B = { x: A.x + V1 * PS, y: A.y }, M = { x: (A.x + B.x) / 2, y: A.y }, RR = (V1 * PS) / 2;
+    /* ---- the three velocities, tail to head, 60 units per m/s, under the half circle on v₁ ---- */
+    const A = { x: 840, y: 590 }, PS = 60, B = { x: A.x + V1 * PS, y: A.y }, M = { x: (A.x + B.x) / 2, y: A.y }, RR = (V1 * PS) / 2;
     const P = { x: A.x + s.v1p * PS * u1.x, y: A.y + s.v1p * PS * u1.y };
     ctx.save(); ctx.strokeStyle = PAL.muted; ctx.lineWidth = 2.5; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.arc(M.x, M.y, RR, Math.PI, TAU); ctx.stroke(); ctx.restore();
     text(ctx, 'kinetic energy kept: the corner is on this half circle', M.x, M.y - RR - 30, PAL.muted, { size: 19, align: 'center' });
@@ -410,8 +415,8 @@ function sideName(ctx, lab, seg, s, color, lo, hi) {
     arrow(ctx, P.x, P.y, B.x, B.y, cv, 5);
     if (right) square(ctx, P, { x: -u1.x, y: -u1.y }, u2, 24, ca);
     text(ctx, 'v₁ = ' + fmt(V1, 2) + ' m/s', M.x, A.y + 34, cv, { size: 22, weight: 600, align: 'center' });
-    if (s.v1p * PS > 40) sideName(ctx, lab, { x1: A.x, y1: A.y, x2: P.x, y2: P.y }, 'v′₁ = ' + fmt(s.v1p, 2) + ' m/s', cv, 806, 1384);
-    if (s.v2p * PS > 40) sideName(ctx, lab, { x1: P.x, y1: P.y, x2: B.x, y2: B.y }, 'v′₂ = ' + fmt(s.v2p, 2) + ' m/s', cv, 806, 1384);
+    if (s.v1p * PS > 40) sideName(ctx, lab, { x1: A.x, y1: A.y, x2: P.x, y2: P.y }, P, 'v′₁ = ' + fmt(s.v1p, 2) + ' m/s', cv, 706, 1392);
+    if (s.v2p * PS > 40) sideName(ctx, lab, { x1: P.x, y1: P.y, x2: B.x, y2: B.y }, P, 'v′₂ = ' + fmt(s.v2p, 2) + ' m/s', cv, 706, 1392);
     lab.flush();
     /* the section's identity over ½m; the last term is written as what the first two leave of v₁², so the
        numbers shown add up, and it is what the kinetic energy fell by */

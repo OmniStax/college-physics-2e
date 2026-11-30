@@ -79,7 +79,7 @@ function square(ctx, p, a, b, color) {
    torques at every instant of the loop.
 ===================================================================== */
 (function () {
-  const H = 740;
+  const H = 790;
   const d = sim('sim-door', H);
   const Fs = ctl(d.controls, { label: '\\kF', cls: 'force', min: 0, max: 60, step: 1, value: 40, unit: 'N', dec: 0, onInput: reset, aria: 'the size of the push' });
   const rs = ctl(d.controls, { label: '\\krlev', cls: 'position', min: 0.05, max: 0.9, step: 0.025, value: 0.8, unit: 'm', dec: 3, onInput: reset, aria: 'the distance from the hinges to the push' });
@@ -87,10 +87,12 @@ function square(ctx, p, a, b, color) {
   const ts = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 180, step: 5, value: 90, unit: '°', dec: 0, onInput: reset, aria: 'the angle between the push and the line back to the hinges',
     specials: [{ at: 0, label: 'along the door' }, { at: 90, label: 'square to the door' }, { at: 180, label: 'along the door' }] });
   const way = choice(d.controls, { label: '\\text{it turns}', options: [{ value: 'ccw', label: 'counterclockwise' }, { value: 'cw', label: 'clockwise' }], value: 'ccw', onInput: reset, aria: 'which way the push turns the door' });
-  /* 760 units a metre; the largest torque, 54 N·m, swings the door 25°, which keeps its free edge on the stage both ways */
-  const HX = 230, HY = 405, S = 760, LEN = 0.9, TH = 0.017, KF = 3, T = 3, KPHI = (25 / 54) * RAD, TREF = 32;
+  /* 640 units a metre, which keeps the longest perpendicular lever arm on the stage both ways; the largest torque, 54 N·m, swings the door 18° */
+  const HX = 320, HY = 420, S = 640, LEN = 0.9, TH = 0.02, KF = 3, T = 3, KPHI = (18 / 54) * RAD, TREF = 32;
   const cy = F.cycle(() => T, 1.2);
   function reset() { cy.reset(); }
+  let hits = [];
+  F.hover(d.stage, () => hits);
   function draw() {
     const { ctx } = begin(d.c);
     const fc = C('force'), pc = C('position'), tc = C('torque'), ac = C('angle'), cd = F.ref('door'), ch = F.ref('hinges');
@@ -109,8 +111,8 @@ function square(ctx, p, a, b, color) {
     fixed(ctx, 40, HY - 28, HX - 56, 56);
     lab.block(40, HY - 28, HX - 16, HY + 28);
     text(ctx, 'the wall', 40 + (HX - 56) / 2, HY + 50, PAL.muted, { size: 19, align: 'center' });
-    line(ctx, HX, HY, HX + (LEN + 0.06) * S, HY, alpha(PAL.ink, 0.35), 2, [4, 8]);
-    if (Math.abs(phi) > 4 * RAD) text(ctx, 'at rest', HX + (LEN + 0.06) * S + 12, HY, PAL.muted, { size: 18, base: 'middle' });
+    line(ctx, HX, HY, HX + LEN * S + 60, HY, alpha(PAL.ink, 0.35), 2, [4, 8]);
+    if (Math.abs(phi) > 4 * RAD) lab.add('at rest', HX + LEN * S + 60, HY, 1, 0, PAL.muted, 18, 14);
     /* the same door under the push of panel (a), for comparison */
     if (!same && k > 0.02) {
       poly(ctx, [P(0, -TH, phiRef), P(LEN, -TH, phiRef), P(LEN, TH, phiRef), P(0, TH, phiRef)], alpha(PAL.ink, 0.5), 2, [8, 7], true);
@@ -119,7 +121,8 @@ function square(ctx, p, a, b, color) {
     }
     /* the door and its knob */
     poly(ctx, [P(0, -TH), P(LEN, -TH), P(LEN, TH), P(0, TH)], cd, 3, null, true, alpha(cd, 0.2));
-    for (const v of [-1, 1]) { const q = P(0.87, v * (TH + 0.011)); dot(ctx, q.x, q.y, cd, true, 5); }
+    hits = [];
+    for (const v of [-1, 1]) { const q = P(0.87, v * (TH + 0.007)); dot(ctx, q.x, q.y, cd, true, 6); hits.push({ x: q.x, y: q.y, r: 16, name: 'the knob' }); }
     for (let u = 0; u <= LEN + 0.001; u += 0.045) { const q = P(u, 0); lab.block(q.x - 16, q.y - 16, q.x + 16, q.y + 16); }
     const Q = P(r, 0);
     /* the force in the door's own frame points at θ from the line back to the hinges, from the near side for a
@@ -150,17 +153,17 @@ function square(ctx, p, a, b, color) {
       }
     }
     /* r, along the door from the hinges to the point of application, on the side the force leaves free */
-    const b0 = P(0, bs * 0.07), b1 = P(r, bs * 0.07);
+    const b0 = P(0, bs * 0.06), b1 = P(r, bs * 0.06);
     line(ctx, b0.x, b0.y, b1.x, b1.y, pc, 3);
-    for (const u of [0, r]) { const p0 = P(u, bs * 0.055), p1 = P(u, bs * 0.085); line(ctx, p0.x, p0.y, p1.x, p1.y, pc, 3); }
+    for (const u of [0, r]) { const p0 = P(u, bs * 0.048), p1 = P(u, bs * 0.072); line(ctx, p0.x, p0.y, p1.x, p1.y, pc, 3); }
     lab.beside({ x1: b0.x, y1: b0.y, x2: b1.x, y2: b1.y }, bs > 0 ? 'left' : 'right', (th === 90 ? 'r = r⊥ = ' : 'r = ') + fmt(r, 3) + ' m', pc, 20, { gap: 24 });
     dot(ctx, Q.x, Q.y, PAL.ink, true, 6);
     dot(ctx, HX, HY, ch, false, 10);
     lab.add('the hinges', HX, HY, -0.4, -1, ch, 19, 44);
     /* which way the door turns, at its free edge */
     if (tv !== 0) {
-      const e = sweepArrow(ctx, HX, HY, LEN * S + 40, phi + sg * 3 * RAD, sg * 11 * RAD, tc, 5);
-      lab.add('τ', e.x, e.y, Math.cos(phi), -Math.sin(phi), tc, 24, 22);
+      const sw = sg * Math.max(Math.abs(phi), 3 * RAD), e = sweepArrow(ctx, HX, HY, LEN * S + 30, 0, sw, tc, 5);
+      lab.add('τ', e.x, e.y, Math.cos(sw), -Math.sin(sw), tc, 24, 24);
     }
     lab.flush();
     const s = sg > 0 ? '' : '-';
@@ -180,17 +183,17 @@ function square(ctx, p, a, b, color) {
    turns it, the point of application travelling along the book's arc.
 ===================================================================== */
 (function () {
-  const H = 640;
+  const H = 620;
   const d = sim('sim-hockey-stick', H);
   /* sizes in metres: the shaft 1.40 from the heel, the blade 0.30, the force 0.70 up the shaft */
   const SH = 1.4, BL = 0.3, PA = 0.7, FV = 30, HWS = 0.02, HWB = 0.04, SA = 0.1, SB = 1.55;
   const place = (s) => (s < BL - 1e-9 ? { u: 0, v: BL - s } : { u: s - BL, v: 0 });
   const ns = ctl(d.controls, { label: '\\text{the nail}', cls: 'position', min: 0.05, max: 1.65, step: 0.05, value: SA, unit: 'm', onInput: reset, aria: 'where the nail is driven, measured along the stick from the toe of the blade',
-    fmt: (s) => (Math.abs(s - SA) < 0.01 ? 'at A' : Math.abs(s - SB) < 0.01 ? 'at B' : s < BL - 1e-9 ? 'blade, ' + fmt(BL - s, 2) + ' m from the heel' : 'shaft, ' + fmt(s - BL, 2) + ' m from the heel'),
+    fmt: (s) => (Math.abs(s - SA) < 0.01 ? 'at A' : Math.abs(s - SB) < 0.01 ? 'at B' : s < BL - 1e-9 ? 'blade ' + fmt(BL - s, 2) + ' m' : 'shaft ' + fmt(s - BL, 2) + ' m'),
     specials: [{ at: SA, label: 'A' }, { at: BL + PA, label: 'where the force acts' }, { at: SB, label: 'B' }] });
-  const gs = ctl(d.controls, { label: '\\text{the push}', cls: 'angle', min: 10, max: 170, step: 5, value: 90, unit: '° from the shaft', dec: 0, onInput: reset, aria: 'the direction of the push, measured from the shaft',
+  const gs = ctl(d.controls, { label: '\\text{the push}', cls: 'angle', min: 10, max: 170, step: 5, value: 90, unit: '°', dec: 0, onInput: reset, aria: 'the direction of the push, measured from the shaft',
     specials: [{ at: 90, label: 'square to the shaft' }, { at: () => { const n = place(ns.v); if (Math.hypot(n.u - PA, n.v) < 0.02) return null; const a = (Math.atan2(n.v, n.u - PA) / RAD + 360) % 180; return a >= 10 && a <= 170 ? a : null; }, label: 'through the nail' }] });
-  const X0 = 250, Y0 = 410, S = 600, KF = 5, T = 4, ROCK = 8 * RAD, cy = F.cycle(() => T, 1.2);
+  const X0 = 300, Y0 = 400, S = 600, KF = 5, T = 4, ROCK = 8 * RAD, cy = F.cycle(() => T, 1.2);
   function reset() { cy.reset(); gs.refresh && gs.refresh(); }
   const rock = () => { const k = cy.now() / T; return k < 0.45 ? F.ease.smooth(k / 0.45) : k < 0.6 ? 1 : 1 - F.ease.smooth((k - 0.6) / 0.4); };
   let hits = [];
@@ -218,7 +221,7 @@ function square(ctx, p, a, b, color) {
     let tip = null;
     if (tv !== 0) {
       const R = Math.max(r * S, 90), a0 = Math.atan2(-(A0.y - ny), A0.x - nx);
-      tip = sweepArrow(ctx, nx, ny, R, a0 + Math.sign(tau) * (r * S < 90 ? 0.2 : 0.03), Math.sign(tau) * 28 * RAD, alpha(tc, 0.85), 5);
+      tip = sweepArrow(ctx, nx, ny, R, a0 + Math.sign(tau) * 11 * RAD, Math.sign(tau) * 24 * RAD, alpha(tc, 0.85), 5);
     }
     /* the stick: shaft, blade, and the two wraps of tape the book draws */
     const out = [[-HWB, -HWS], [SH, -HWS], [SH, HWS], [HWB, HWS], [HWB, BL], [-HWB, BL]].map(([u, v]) => P(u, v));
@@ -294,7 +297,7 @@ function square(ctx, p, a, b, color) {
    tipped towards the larger torque.
 ===================================================================== */
 (function () {
-  const H = 690;
+  const H = 724;
   const d = sim('sim-seesaw', H);
   const m1 = ctl(d.controls, { label: '\\kmone', cls: 'mass', min: 10, max: 50, step: 0.5, value: 26, unit: 'kg', dec: 1, aria: 'the mass of the first child',
     specials: [{ at: () => (m2.v * r2.v) / r1.v, label: 'balanced' }] });
@@ -305,8 +308,8 @@ function square(ctx, p, a, b, color) {
   const r2 = ctl(d.controls, { label: '\\krtwo', cls: 'position', min: 0.2, max: 2.5, step: 0.05, value: 1.3, unit: 'm', dec: 2, aria: 'the distance from the pivot to the second child',
     specials: [{ at: () => (m1.v * r1.v) / m2.v, label: 'balanced' }] });
   m1.refresh(); r1.refresh(); m2.refresh();
-  /* 228 units a metre; forces at 0.2 units a newton in the scene, 0.36 in the rectangles */
-  const FX = 700, FY = 300, S = 228, HALF = 2.6, KW = 0.2, KA = 0.36, TOP = 452;
+  /* 228 units a metre; forces at 0.25 units a newton in the scene, 0.36 in the rectangles */
+  const FX = 700, FY = 340, S = 228, HALF = 2.6, KW = 0.25, KA = 0.36, TOP = 492;
   function draw() {
     const { ctx } = begin(d.c);
     const fc = C('force'), pc = C('position'), tc = C('torque'), mc = C('mass');
@@ -347,7 +350,7 @@ function square(ctx, p, a, b, color) {
       const cx = out < 0 ? Math.min((xa + xb) / 2, FX - 10 - half) : Math.max((xa + xb) / 2, FX + 10 + half);
       text(ctx, s, cx, TOP + h + 24, tc, { size: 20, weight: 600, align: 'center' });
     }
-    tex(d.readout, `\\text{net}\;\\ktau = \\krone\\kwone - \\krtwo\\kwtwo = (${fmt(r1.v, 2)}\\ \\text{m})(${fmt(w1, 1)}\\ \\text{N}) - (${fmt(r2.v, 2)}\\ \\text{m})(${fmt(w2, 1)}\\ \\text{N}) = ${num(net, 1)}\\ \\text{N}\\cdot\\text{m} \\\\ `
+    tex(d.readout, `\\text{net }\\ktau = \\krone\\kwone - \\krtwo\\kwtwo = (${fmt(r1.v, 2)}\\ \\text{m})(${fmt(w1, 1)}\\ \\text{N}) - (${fmt(r2.v, 2)}\\ \\text{m})(${fmt(w2, 1)}\\ \\text{N}) = ${num(net, 1)}\\ \\text{N}\\cdot\\text{m} \\\\ `
       + `\\kFp = \\kwone + \\kwtwo = ${fmt(w1, 1)}\\ \\text{N} + ${fmt(w2, 1)}\\ \\text{N} = ${fmt(Fp, 0)}\\ \\text{N}`);
   }
   register(d.fig, { update: () => {}, draw });
@@ -362,14 +365,14 @@ function square(ctx, p, a, b, color) {
    every time. Still: it answers its slider and nothing else.
 ===================================================================== */
 (function () {
-  const H = 700;
+  const H = 730;
   const d = sim('sim-any-pivot', H);
   const M1 = 26, M2 = 32, R1 = 1.6, R2 = 1.3;
   const ds = ctl(d.controls, { label: '\\text{torques about}', cls: 'position', min: -2.5, max: 2.5, step: 0.05, value: 0.5, unit: 'm', aria: 'the point the torques are taken about, measured from the pivot',
     fmt: (p) => (Math.abs(p) < 0.001 ? 'the pivot' : fmt(Math.abs(p), 2) + ' m ' + (p > 0 ? 'right' : 'left') + ' of the pivot'),
     specials: [{ at: -R1, label: 'the first child' }, { at: 0, label: 'the pivot' }, { at: R2, label: 'the second child' }] });
-  /* 228 units a metre; forces at 0.2 units a newton; torques at 0.42 units a newton-metre, which holds the running sum of ±1421 N·m */
-  const FX = 700, FY = 250, S = 228, HALF = 2.6, KW = 0.2, KT = 0.42;
+  /* 228 units a metre; forces at 0.25 units a newton; torques at 0.42 units a newton-metre, which holds the running sum of ±1421 N·m */
+  const FX = 700, FY = 276, S = 228, HALF = 2.6, KW = 0.25, KT = 0.42;
   function draw() {
     const { ctx } = begin(d.c);
     const fc = C('force'), pc = C('position'), tc = C('torque');
@@ -393,8 +396,8 @@ function square(ctx, p, a, b, color) {
     arrow(ctx, FX, FY - 8, FX, FY - 8 - Fp * KW, fc, 5);
     text(ctx, 'F_p = ' + fmt(Fp, 1) + ' N', FX + 16, FY - 8 - Fp * KW + 14, fc, { size: 21, weight: 600 });
     /* the point the torques are taken about, and the lever arm of each force from it */
-    line(ctx, X(p), FY + 9, X(p), 452, pc, 3, [10, 10]);
-    const rowsY = [366, 404, 442], arms = [[X(-R1), Math.abs(R1 + p)], [X(R2), Math.abs(R2 - p)], [FX, Math.abs(p)]];
+    line(ctx, X(p), FY + 9, X(p), 482, pc, 3, [10, 10]);
+    const rowsY = [396, 434, 472], arms = [[X(-R1), Math.abs(R1 + p)], [X(R2), Math.abs(R2 - p)], [FX, Math.abs(p)]];
     arms.forEach(([x, v], i) => {
       if (v < 0.001) return;
       line(ctx, x, i === 2 ? FY + 76 : FY + 12, x, rowsY[i], alpha(PAL.ink, 0.35), 2, [4, 8]);
@@ -402,14 +405,14 @@ function square(ctx, p, a, b, color) {
     });
     dot(ctx, X(p), FY, pc, true, 10);
     /* the three torques head to tail on a torque axis: counterclockwise to the right */
-    const Y0 = 520, DY = 42, TX = (t) => FX + t * KT;
+    const Y0 = 552, DY = 44, TX = (t) => FX + t * KT;
     text(ctx, 'clockwise −', FX - 24, Y0 - 34, PAL.muted, { size: 18, align: 'right' });
     text(ctx, '+ counterclockwise', FX + 24, Y0 - 34, PAL.muted, { size: 18 });
     line(ctx, FX, Y0 - 48, FX, Y0 + 2 * DY + 30, PAL.muted, 2);
     let sum = 0;
     [['w_1', t1], ['w_2', t2], ['F_p', tp]].forEach(([nm, t], i) => {
       const y = Y0 + i * DY, xa = TX(sum), xb = TX(sum + t), z = eps(t, 1) === 0;
-      if (z) dot(ctx, xa, y, tc, true, 6); else { ctx.save(); ctx.fillStyle = alpha(tc, 0.22); ctx.fillRect(Math.min(xa, xb), y - 13, Math.abs(xb - xa), 26); ctx.restore(); arrow(ctx, xa, y, xb, y, tc, 6); }
+      if (z) dot(ctx, xa, y, tc, true, 6); else { ctx.save(); ctx.fillStyle = alpha(tc, 0.22); ctx.fillRect(Math.min(xa, xb), y - 15, Math.abs(xb - xa), 30); ctx.restore(); arrow(ctx, xa, y, xb, y, tc, 7); }
       if (i < 2) line(ctx, xb, y, xb, y + DY, alpha(tc, 0.6), 2, [4, 6]);
       const s = 'torque of ' + nm + ' = ' + (z ? '0' : plus(t, 0)) + ' N·m', hi = Math.max(xa, xb), lo = Math.min(xa, xb);
       const right = hi < 1010 || lo < 420;
@@ -419,7 +422,7 @@ function square(ctx, p, a, b, color) {
     dot(ctx, FX, Y0 + 2 * DY + 30, PAL.ink, true, 6);
     text(ctx, 'net τ = 0', FX + 16, Y0 + 2 * DY + 34, PAL.ink, { size: 20, weight: 600 });
     const term = (t, arm, f, first) => `${t < 0 ? '-' : first ? '' : '+'} (${fmt(arm, 2)}\\ \\text{m})(${fmt(f, 1)}\\ \\text{N})`;
-    tex(d.readout, `\\text{net}\;\\ktau = ${term(t1, Math.abs(R1 + p), w1, true)} ${term(t2, Math.abs(R2 - p), w2)} ${term(tp, Math.abs(p), Fp)} = ${num(t1 + t2 + tp, 1)}\\ \\text{N}\\cdot\\text{m}`);
+    tex(d.readout, `\\text{net }\\ktau = ${term(t1, Math.abs(R1 + p), w1, true)} ${term(t2, Math.abs(R2 - p), w2)} ${term(tp, Math.abs(p), Fp)} = ${num(t1 + t2 + tp, 1)}\\ \\text{N}\\cdot\\text{m}`);
   }
   register(d.fig, { update: () => {}, draw });
 })();

@@ -281,7 +281,7 @@ function ring(ctx, x, y, r, color, w, dash) {
     const ax = axes(ctx, box, [3, 10], [0, 8], { xl: 'r (km)', yl: 'T (d)', xc: cp, yc: ct, nx: 7, ny: 8, fx: (x) => '10^{' + x + '}', fy: decade });
     const hit = FAM.find((f) => Math.abs(f.lm - lm) < 0.012);
     plot(ctx, ax, (x) => LT(orbitT(Math.pow(10, x), mE)), ct, { w: 5 });
-    F.legend(ctx, ax, [{ s: 'T against r for a parent of ' + sig3(mE) + ' Earth masses', color: ct, w: 5 }, { s: 'the satellite, on that line', kind: 'dot', color: F.ref('satellite') }, ...FAM.map((f, i) => ({ s: f.key + ', from Table 6.2', kind: 'dot', hollow: true, color: i ? F.cat(i) : F.ref('moon') }))], { corner: 'tl' });
+    F.legend(ctx, ax, [{ s: 'T against r for a parent of ' + sig3(mE) + ' Earth masses', color: ct, w: 5 }, { s: 'the satellite, on that line', kind: 'dot', color: F.ref('satellite') }, ...FAM.map((f, i) => ({ s: f.key + ', from Table 6.2', kind: 'dot', hollow: true, color: i ? F.cat(i) : F.ref('moon') }))], { corner: 'br' });
     /* the satellite on the line, dropped to both axes */
     const sx = ax.X(lr), sy = ax.Y(LT(T));
     if (sy >= box.t && sy <= box.b) { line(ctx, sx, sy, sx, box.b, cp, 2, [4, 8]); line(ctx, box.l, sy, sx, sy, ct, 2, [4, 8]); }
@@ -311,7 +311,7 @@ function ring(ctx, x, y, r, color, w, dash) {
    and runs from one conjunction through two loops.
 ===================================================================== */
 (function () {
-  const H = 700, CY = 392, CX1 = 380, CX2 = 1040, RMAX = 245;
+  const H = 700, CY = 386, CX1 = 380, CX2 = 1040, RMAX = 232;
   const d = sim('sim-frames', H);
   const R_MARS = 1.523, R_JUP = 5.203;                     /* AU, from Table 6.2's radii */
   const rad = ctl(d.controls, { label: '\\kr', cls: 'position', min: 1.203, max: 5.403, step: 0.01, value: R_MARS, unit: 'AU', dec: 3, onInput: reset, aria: 'orbital radius of the outer planet',
@@ -377,7 +377,7 @@ function ring(ctx, x, y, r, color, w, dash) {
     { const u = un(eH.x - CX2, eH.y - CY), w = un(oH.x - CX2, oH.y - CY);
       L.add('Earth', eH.x, eH.y, u[1], -u[0], cE, 19, 28);
       L.add(name, oH.x, oH.y, w[0], w[1], cO, 19, 28);
-      L.beside({ x1: CX2, y1: CY, x2: oH.x, y2: oH.y }, (oH.x - CX2) * (eH.y - CY) - (oH.y - CY) * (eH.x - CX2) > 0 ? 'left' : 'right', 'r', cp, 22, { offset: 0.6 }); }
+      L.beside({ x1: CX2, y1: CY, x2: oH.x, y2: oH.y }, (oH.x - CX2) * (eH.y - CY) - (oH.y - CY) * (eH.x - CX2) > 0 ? 'left' : 'right', 'r', cp, 22, { offset: 0.42 }); }
     F.legend(ctx, { l: 40, r: 1360, t: H - 64, b: H - 8 }, [{ s: 'from Earth to ' + name + ', the same arrow in both', color: sight, w: 3 }, { s: 'track seen from Earth', color: alpha(cO, 0.55), w: 3 }, { s: 'moving backward', color: cO, w: 7 }], { corner: 'bottom', row: true, panel: false });
     L.flush();
     headline(ctx, 'Year ' + fmt(t, 1) + ': ' + (retro ? 'Earth is overtaking ' + name + ', which slips backward in Earth’s sky.' : 'seen from Earth, ' + name + ' is moving forward.'));

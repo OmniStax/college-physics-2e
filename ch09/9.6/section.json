@@ -40,6 +40,9 @@
       {
         "model": "claude-opus-5-5",
         "effort": "low"
+      },
+      {
+        "model": "claude-fable-5-2"
       }
     ]
   },
@@ -60,7 +63,6 @@
       "draws": [
         "force",
         "position",
-        "torque",
         "mass"
       ],
       "ai": [
@@ -83,6 +85,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "note cut to F_E through the macros; no book at 0 kg"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: arm drawn, arrows on one scale, graph on the forearm's own axis"
         }
       ]
     },
@@ -100,7 +106,6 @@
       "draws": [
         "force",
         "position",
-        "torque",
         "angle",
         "mass"
       ],
@@ -124,6 +129,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "labels off the body, lever arm below the ground; notes cut"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: body drawn, book's geometry, forces to scale, weight level on graph"
         }
       ]
     },
@@ -178,6 +187,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "rewritten: silhouette holding the box by its handles, labeller labels"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt on the image's geometry; force polygon to scale replaces the bars"
         }
       ]
     },
@@ -186,7 +199,8 @@
       "kind": "sim",
       "draws": [
         "position",
-        "angle"
+        "angle",
+        "force"
       ],
       "ai": [
         {
@@ -208,6 +222,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "scene raised clear of the bars; phi label off the forearm; note cut"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt: arm drawn large, travel bars beside it, force bar added"
         }
       ]
     }

@@ -94,94 +94,97 @@ matter, and the pulleys hang. Each figure answers its sliders and nothing
 else, registers no cycle and carries no transport (rule 14, and the
 chapter config's reading of it).
 
-1. `sim-nail-puller` · replaces Figure 9.21 (the nail puller and its
-   free-body diagram) · lever, lever-mechanical-advantage,
-   mechanical-advantage · **still**: the nail is not moving, so the two
-   torques about the pivot are equal and there is nothing to play through
-   · the input lever arm $\kli$ (0.20 to 0.80 m, position, default 0.50),
-   the output lever arm $\klo$ (0.010 to 0.080 m, position, default
-   0.025), the input force $\kFi$ (10 to 120 N, force, default 50) ·
-   "A pull of 50 N at 0.50 m from the pivot draws the nail with
-   1000 N, so the mechanical advantage is 20.0." · a pair of bars below the
-   scene, $\kFi$ and $\kFo$ on one scale, since two arrows twenty times
-   apart cannot be drawn to one scale in the scene itself; the scene's
-   arrows show which way each force acts and the bars carry the sizes. The
-   bars run to a fixed 1,200 N and a fixed 100 N·m, both a little over what
-   the book's own puller asks, so a heavier pull lengthens them; a bar that
-   would pass the end stops there and its label gives the true value ·
-   no. Readout: $\text{MA} = \kFo/\kFi = \kli/\klo$ with the numbers;
-   small line on the torque each force makes about the pivot and on the
-   normal force $\kN = \kFi + \kFnail$. Draws force, position, torque.
-   The book puts no numbers on this figure, so the defaults are round
-   ones of the same size; problem 1's 45 cm and 1.8 cm are both on the
-   sliders.
-2. `sim-wheelbarrow` · replaces Figure 9.22 · mechanical-advantage, lever · variation by slider: slide the load's lever arm past the hands and the wheelbarrow becomes a shovel with MA below one · still, the barrow is held and nothing travels · l_o (position, detent at l_i, MA = 1), l_i (position), m (mass) · headline 'A lift of 32.4 N at 1.02 m from the axle holds 441 N acting at 0.075 m, so the mechanical advantage is 13.6' · no graph · 2D side view as the book draws it; one F.silhouette holds the shovel with both hands, the rear hand at the pivot and the front hand lifting (no hand of the figure's own), the barrow keeps its wheel; every label through the labeller with the tray, wheel, person and brackets blocked; thousands commas in the readout as {,}; no fold or split. Rebuilt 2026-10-05: one scale of 260 units a metre for barrow, shovel and a 1.75 m person; the rear hand presses down with $\kFi - \kwgt$, drawn and written in the readout's note.
-3. `sim-incline` · replaces nothing: a **Sim** · simple-machine,
-   mechanical-advantage · **still**: the cart is pushed at constant
-   velocity and the figure is about the force and the distance, not about
-   when the cart arrives · the angle of the ramp $\theta$ (5º to 60º, ink,
-   default 20), the weight of the cart $\kwgt$ (100 to 1200 N, force,
-   default 500), the height to be climbed $h$ (0.5 to 3.0 m, ink, default
-   1.5) · "A ramp at 20° needs a push of 171 N over 4.39 m, where lifting
-   the cart straight up needs 500 N over 1.50 m." · none; the ramp and
-   the vertical lift are drawn side by side with their two path lengths
-   bracketed and their two forces arrowed to one scale, the forces to a
-   fixed 1,200 N and the distances to a fixed 8.00 m, so that the weight
-   slider lengthens the arrows and the bars instead of leaving the drawing
-   as it was · no. Readout:
-   $\text{MA} = \kFo/\kFi = \kwgt/(\kwgt\sin\theta) = 1/\sin\theta$ with
-   the numbers; small line on the two products being equal. Draws force.
-4. `sim-crank` · replaces Figure 9.23 (a), (b) and (c) (the crank, the
-   simplified car axle and the ordinary pulley, three panels under one
-   number) · crank-and-wheel, mechanical-advantage · **still**: the crank
-   is turned but the angle it is turned through does not enter the
-   mechanical advantage, which is the point of the paragraph · the input
-   radius $r_\text{i}$ (0.02 to 0.50 m, position, default 0.24), the
-   output radius $r_\text{o}$ (0.02 to 0.50 m, position, default 0.02),
-   the input force $\kFi$ (100 to 12,000 N, force, default 1000) · "A
-   handle at 0.240 m turning a shaft at 0.020 m has a mechanical advantage
-   of 12.0, and the same two radii the other way round, as an axle driving
-   a wheel, give 0.083." · none; three panels, the crank with its
-   input at the larger radius, the car axle with its input at the smaller,
-   and the pulley, where the two radii are the same one and the
-   mechanical advantage is one whatever the radius. The two radii change
-   places between panel (a) and panel (b), as the book's sentence about the
-   car axle does, so panel (b) names the small circle $r_\text{i}$, the
-   axle, and the large one $r_\text{o}$, the wheel · no. Readout:
-   $\text{MA} = r_\text{i}/r_\text{o}$ with the numbers; small line on
-   the output force each panel gives. Draws force, position. The book's
-   own axle numbers, 2.0 cm and 24.0 cm, are the defaults, so the panel
-   loads on $\text{MA} = 0.083$ and the reader can set $\kFi$ to 12,000 N
-   and read 1000 N on the ground.
-5. `sim-pulleys` · replaces Figure 9.24 (a), (b) and (c) (the three
-   combinations of pulleys, three panels under one number) ·
-   pulley-mechanical-advantage, mechanical-advantage · **still**: the load
-   hangs and the system is in equilibrium · the number of cables pulling
-   directly on the load $n$, a choice of 1, 2, 3 or 4 with 2 the default,
-   because a count of separate arrangements is a state and not a quantity
-   that slides (rule 26.1), and the mass of the load
-   $m$ (20 to 200 kg, ink, default 115) · "2 cables pull up on the load,
-   so 564 N of tension holds 1130 N and the mechanical
-   advantage is about 2." · none; the ceiling, the fixed and movable
-   pulleys, the load and every cable segment with its tension are the
-   picture, and the count of cables on the load is what changes. One cord
-   runs through the whole tackle: its $n + 1$ straight legs stand a
-   sheave's diameter apart so that every one of them is vertical and
-   tangent to the sheave it runs onto, the movable and the fixed sheaves
-   alternate along it, and the dead end is tied to the ceiling when $n$ is
-   even and to the movable block when $n$ is odd, which is what makes the
-   count come out at $n$. At $n = 2$ the drawing is the book's own panel
-   (a) · no.
-   Readout: $\kFo \approx n\kTf$ with the numbers; small line on the force
-   the ceiling must supply. Draws force. At $n = 1$ the system is the
-   ordinary pulley of Figure 9.23(c), which only turns the direction of
-   the pull.
-   Manim pass, 2026-09-28: a change of count no longer cuts: the legs, the movable block and the cables slide to their new places, and the sheaves (which swap top for bottom with the count and so have no counterparts), the extra leg, cable and the dead end fade with a slight shift.
+Re-examined 2026-11-30 (Claude Fable 5.2), with the book's images open. As a set the five
+drawings were small, three of them leaned on bar charts because their arrows were not to scale,
+and the crank's three circles said less than the book's own drawing. Now each machine has one
+picture with every force to one scale: the lever shows its torque balance as two equal areas,
+the wheelbarrow opens on Example 9.3 and has the shovel as its second state, the ramp shows work
+as two equal areas, the pulleys show the rope taken in against the rise of the load, and Figure
+9.23 is the book's image again.
 
-Photographs: the section has none. Every one of its four images is a
-sketch or a free-body diagram over a drawing, so all four are replaced and
-kept as `originals` with the widths the CNXML gives them (250, 250, 200,
-350).
+1. `sim-nail-puller` · replaces Figure 9.21 · lever, lever-mechanical-advantage,
+   mechanical-advantage · value add: the three forces to one scale, laid along the lever under
+   the puller, with each torque as a rectangle (lever arm wide, force tall) so the balance is two
+   equal areas · arrows: symbolic (forces at rest) · still · sliders $\kli$ (0.20 to 0.60 m,
+   position, default 0.45) and $\klo$ (0.020 to 0.060 m, position, default 0.050); the nail's
+   pull is fixed at 1,000 N, since a force slider only rescales the picture · headline: the push
+   that balances the nail's 1,000 N from that far out · no graph · 2D.
+   works: parts: a plank; a nail in it, head just proud; a curved bar whose heel rests on the
+   plank (the pivot) and whose claw reaches under the nail head; a hand gripping the handle;
+   below, the same lever as a straight line with its forces · flow: none · must hold: heel on the
+   plank and claw under the nail head at every setting; the hand, pivot and nail of the scene
+   stand directly over the three forces of the diagram (dashed drops); $F_\text{i}$ and
+   $F_\text{n}$ point down and $N$ up, all at 0.2 units per newton, $N = F_\text{i} +
+   F_\text{n}$; the two rectangles have equal area at every setting; the horizontal scale is one
+   scale (1,500 units a metre) for both lever arms · read off the image: no numbers; labels
+   $F_\text{i}$, $F_\text{n}$, $N$, $F_\text{o}$, $l_\text{i} = r_{\text{i}\perp}$,
+   $l_\text{o} = r_{\text{o}\perp}$; the image's arms are about 9 to 1, which is the opening
+   ratio; $F_\text{o}$ acts on the nail and is left off the puller's diagram, as the caption
+   says. The alt text does not mention $F_\text{o}$ or the lever arms.
+2. `sim-wheelbarrow` · replaces Figure 9.22 (a) and (b) · lever, mechanical-advantage · value
+   add: the worked example's forces to scale, and what moving the load or the lifting hand does
+   to them; the shovel as the case with MA below one · arrows: symbolic · still · choice
+   wheelbarrow / shovel; $\klo$ and $\kli$ (position), their ranges set by the machine: barrow
+   $\klo$ 0.05 to 0.60 m (default 0.075), $\kli$ 0.80 to 1.30 m (default 1.02), mass fixed at
+   the example's 45.0 kg; shovel $\kli$ 0.30 to 0.90 m (default 0.60), $\klo$ 0.90 to 1.30 m
+   (default 1.10), load fixed at 5.00 kg (the book gives the shovel no numbers; its picture's
+   arms are about 0.55 to 1) · headline: the lift against the weight and the MA · no graph · 2D.
+   works: parts: (a) a wheel on the ground, its axle the pivot; a frame from the axle up to the
+   grips; a tray on the frame over and behind the wheel; a leg; the center of gravity inside the
+   tray. (b) a shaft with a D-handle held by the rear hand (the pivot), the front hand part-way
+   along, the blade and its heap at the far end with the center of gravity in the heap · flow:
+   none · must hold: barrow: $w$ down at the CG, $F_\text{i}$ up at the grips, $N$ up from the
+   ground through the axle, nothing drawn under the ground but dimension lines; $F_\text{i} + N
+   = w$; opens on 441 N, 32.4 N and 409 N. Shovel: $F_\text{i}$ up at the front hand,
+   $F_\text{rh}$ down at the rear hand, $w$ down at the CG, $F_\text{i} = F_\text{rh} + w$,
+   $F_\text{i} > w$. Arrows of one machine share one scale (0.45 units per newton on the barrow,
+   0.9 on the shovel, whose forces are a tenth the size) · read off the image: (a) $w$,
+   $F_\text{o}$, $F_\text{i}$, $N$, CG, $l_\text{i}$, $l_\text{o}$; (b) $F_\text{rh}$,
+   $F_\text{i}$, $F_\text{o}$, $w$, CG, $l_\text{i}$ (rear hand to front hand), $l_\text{o}$
+   (rear hand to CG). $F_\text{o}$ is the lever's force on the load and is left off, as in 9.21.
+   Example 9.3: 7.50 cm, 1.02 m, 45.0 kg, 32.4 N, 409 N.
+3. `sim-incline` · replaces nothing: a **Sim** · simple-machine, mechanical-advantage · value
+   add: the book says the force is less and the work the same and draws neither; the push and
+   the lift are drawn to scale on the ramp, and below it the two paths are laid flat at the
+   scene's own scale with the force standing on each, so the two works are two equal areas ·
+   arrows: symbolic · still · sliders $\theta$ (15° to 60°, angle, default 20°) and $h$ (0.5 to
+   1.5 m, position, default 1.5); the cart weighs a fixed 500 N · headline: push against weight,
+   path against height, one work · graph below, force against distance, 0 to 6 m and 0 to 600 N,
+   its metre the scene's metre (180 units) · 2D.
+   works: parts: a ramp on the ground; a cart on it pushed along the slope; the same cart beside
+   the ramp's vertical face, lifted · flow: none · must hold: push $= w\sin\theta$ along the
+   slope and lift $= w$ straight up, both at 0.3 units per newton; ramp length $h/\sin\theta$;
+   each rectangle as wide as its path is long in the scene; both areas $wh$ at every setting.
+4. `sim-crank` · Figure 9.23 · **reverted to the book's image (2026-11-30)**: the drawing was
+   three pairs of circles with $r_\text{i}$ and $r_\text{o}$ on sliders, and the only thing the
+   sliders showed was the ratio the text already prints; the book's hand on a crank, axle
+   behind a wheel and pulley on its bracket say what the three machines are, which the circles
+   did not. Now a `photo` row; its four referents are gone.
+5. `sim-pulleys` · replaces Figure 9.24 (a), (b) and (c) · pulley-mechanical-advantage,
+   mechanical-advantage · value add: the count of cables against the pull, to scale, and what
+   the book's picture cannot show: the rope taken in is $n$ times the rise of the load ·
+   arrows: symbolic; the rope moves only as the reader drags · still · choice $n$ = 1, 2, 3, 4
+   cables (default 2, the book's panel (a)); slider: rope pulled $d$ (0 to 1.5 m, position,
+   default 1.0); load fixed at 100 kg, 980 N (problems 6 and 7 use the 115 kg engine, so the
+   figure does not) · headline: the share each cable carries and how far the load has risen ·
+   no graph · 2D.
+   works: parts: a ceiling; fixed sheaves hung from it; a movable block (a bar carrying the
+   lower sheaves) with the load hung under it; one cord: tied to the ceiling when $n$ is even
+   and to the block when $n$ is odd, then down and up round the sheaves in turn, its last leg
+   coming down off a fixed sheave to the hand · flow: the hand goes down by $d$, the block and
+   load come up by $d/n$, the cord keeps its length · must hold: exactly $n$ legs end on the
+   block, each with an arrow $T = w/n$; the hand's arrow is the same $T$; $w$ on the load, all
+   at 0.12 units per newton; every leg vertical and tangent to its sheave; legs side by side so
+   they can be counted; the two brackets read $d$ and $d/n$ on one length scale (150 units a
+   metre); block and sheaves never touch at full pull · read off the image: T on every leg and
+   on the free end, w, MA ≈ 2, 3, 4. The book stacks its sheaves on one axis and in (c) pulls the
+   free end upward off a movable sheave (one fixed, two movable); here the legs are spread side
+   by side and the free end always comes down off a fixed sheave, so $n = 4$ has two fixed
+   sheaves. The count on the load is the same.
+
+Photographs: the section has none. Three of its four images are replaced
+and kept as `originals` with the widths the CNXML gives them (250, 250,
+350); Figure 9.23 is kept as the book draws it (width 200).
 
 No figure exists only to serve exercises. Problems 1 and 5 refer to Figure
 9.21, problem 3 and the second AP item to Figure 9.22, problem 4 to Figure

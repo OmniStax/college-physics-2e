@@ -1,11 +1,11 @@
 /* Figures for section 9.3 Stability. Boots against the section's text article.
-   Statics has no time in it, so every figure here is a still picture that
-   answers its sliders: none registers a cycle and none carries a transport. */
+   The three figures of a leaned body are still pictures that answer their
+   sliders. The ball on a surface moves, because what a displaced body does
+   next is what the three kinds of equilibrium are defined by. */
 window.OMNISTAX_FIGURES = window.OMNISTAX_FIGURES || {};
 window.OMNISTAX_FIGURES['9.3'] = function (root, F) {
-const { el, fmt, tex, C, PAL, alpha, ctl, register, begin, line, arrow, dot, text, headline, hbracket, axes, nice, curve, fixed, pinned, silhouette } = F;
+const { fmt, tex, C, PAL, alpha, ctl, choice, cycle, register, begin, line, arrow, dot, text, headline, hbracket, axes, fixed, hover, silhouette } = F;
 const sim = (id, H) => F.sim(root, id, H);
-function readout(host, main, small) { tex(host, main); if (small) { const n = el('small', null, small); host.appendChild(n); F.renderMath(n); } }
 const RAD = Math.PI / 180;
 
 /* ---------- shared drawing ---------- */
@@ -17,426 +17,391 @@ function turn(ctx, cx, cy, r, from, to, color) {
   const ax = cx + r * Math.cos(to), ay = cy + r * Math.sin(to), tg = to + (ccw ? -Math.PI / 2 : Math.PI / 2);
   arrow(ctx, ax - 20 * Math.cos(tg), ay - 20 * Math.sin(tg), ax, ay, color, 4);
 }
-
-/* A body of weight w standing on a base of half-width a with its center of
-   gravity h above the ground, leaned by thDeg about the downhill edge of the
-   base. Lengths are in whatever unit the caller uses. Standing exactly
-   upright the whole base is in contact, so the pivot is taken at its middle
-   and the weight has no lever arm; leaned by any amount at all, the contact
-   is the edge alone. The lever arm is positive where the weight acts outside
-   the pivot, which is where the torque carries the body over. */
-function lean(h, a, thDeg) {
-  const th = thDeg * RAD, up = thDeg < 0.05;
-  return {
-    th, up,
-    rp: up ? 0 : h * Math.sin(th) - a * Math.cos(th),
-    px: up ? 0 : a,
-    cx: a - a * Math.cos(th) + h * Math.sin(th),
-    cy: a * Math.sin(th) + h * Math.cos(th),
-    crit: Math.atan2(a, h) / RAD,
-  };
+/* A label set away from its point, joined to it by a thin leader. */
+function lead(ctx, x, y, lx, ly, s, color, align, size = 18) {
+  line(ctx, x, y, lx + (align === 'right' ? 6 : -6), ly, alpha(PAL.ink, 0.4), 2);
+  text(ctx, s, lx, ly, color, { size, align });
 }
-
-/* The weight at the center of gravity, the normal force at the pivot, the
-   line the weight acts along, the lever arm on the ground and the turning
-   arc about the pivot. Everything arrives in scene units. */
-function leanForces(ctx, o) {
-  const { px, cgx, cgy, gy, rpU, topple, rLabel, side, arcR, arc, nSide = 1 } = o;
-  line(ctx, cgx, cgy, cgx, gy + 52, PAL.muted, 2, [4, 8]);
-  arrow(ctx, cgx, cgy, cgx, cgy + 104, C('force'), 5);
-  text(ctx, 'w', cgx + 14, cgy + 76, C('force'), { weight: 600, size: 24 });
-  arrow(ctx, px, gy, px, gy - 104, C('force'), 5);
-  text(ctx, 'N', px + nSide * 14, gy - 80, C('force'), { weight: 600, size: 24, align: nSide > 0 ? 'left' : 'right' });
-  dot(ctx, cgx, cgy, PAL.ink, true, 9);
-  text(ctx, 'cg', cgx + 15, cgy - 22, PAL.ink, { size: 17 });
-  dot(ctx, px, gy, PAL.ink, true, 7);
-  if (Math.abs(rpU) > 3) hbracket(ctx, Math.min(px, cgx), Math.max(px, cgx), gy + 96, C('position'), rLabel);
-  if (!arc) return;
-  const mid = (side > 0 ? -40 : -140) * RAD, half = 20 * RAD;
-  if (topple) turn(ctx, px, gy, arcR, mid - half, mid + half, C('torque'));
-  else turn(ctx, px, gy, arcR, mid + half, mid - half, C('torque'));
-  text(ctx, 'τ', px + (arcR + 34) * Math.cos(mid), gy + (arcR + 34) * Math.sin(mid), C('torque'), { weight: 600, size: 26, align: 'center' });
+/* A force arrow with a strip of the page under it, so it reads where it crosses a body. */
+function force(ctx, x1, y1, x2, y2) {
+  line(ctx, x1, y1, x2, y2, alpha(PAL.panel, 0.85), 11);
+  arrow(ctx, x1, y1, x2, y2, C('force'), 5);
 }
+/* The center of gravity: an ink dot ringed in the page colour, so it shows on a filled body. */
+function cgDot(ctx, x, y) { dot(ctx, x, y, PAL.panel, true, 11); dot(ctx, x, y, PAL.ink, true, 7); }
 
-/* The torque about the pivot against the lean, beside a vertical scene. The
-   curve crosses zero at the lean that carries the weight over the edge. */
-/* The torque range is fixed by the caller from the sliders' own limits, never from the curve as
-   it stands, so the axis never rescales under a slider; the curve is clipped where it leaves the
-   box and the current lean is drawn through pinned(). */
-function tauGraph(ctx, box, thMax, f, thNow, crit, yLabel, lo, hi, ny, dec, key, yNow = null) {
-  const { X, Y } = axes(ctx, box, [0, thMax], [lo, hi], { xl: 'lean θ (°)', xc: C('angle'), yl: yLabel, yc: C('torque'), nx: 5, ny, fy: (v) => fmt(v, dec) });
-  /* The readout prints the size of the torque and the axis prints its sign, so the axis says
-     which sign means which turn (rule 26.5). */
-  if (key) text(ctx, key, box.l, box.b + 92, PAL.muted, { size: 17 });
-  curve(ctx, (t) => Math.min(Math.max(f(t), lo), hi), 0, thMax, X, Y, C('torque'), 5, 140);
-  if (crit > 0.05 && crit < thMax) {
-    line(ctx, X(crit), box.t, X(crit), box.b, PAL.muted, 2, [10, 10]);
-    dot(ctx, X(crit), Y(0), C('torque'), false, 10);
-    text(ctx, fmt(crit, 1) + '°', X(crit) + 10, box.t + 20, PAL.muted, { size: 17 });
-  }
-  const yv = yNow ?? f(thNow);   /* standing exactly upright the whole base carries the weight and the torque is zero */
-  pinned(ctx, box, X, Y, thNow, yv, C('torque'), fmt(yv, dec));
+/* A body leaned clockwise by th about the right-hand edge of its base, the base 2a wide and its
+   middle at bx on the ground gy; sc is canvas units per unit of length. W carries a point of the
+   body's own frame (x from the middle of the base, y up) onto the canvas, and frame() puts the
+   canvas into that frame for drawing. Upright, the whole base is in contact and the pivot is its
+   middle; leaned at all, the contact is the edge. rp is how far the weight acts outside the edge. */
+function tilt(bx, gy, sc, a, h, thDeg) {
+  const th = thDeg * RAD, up = thDeg < 0.05, cs = Math.cos(th), sn = Math.sin(th), ex = bx + a * sc;
+  const W = (x, y) => [ex + sc * ((x - a) * cs + y * sn), gy + sc * ((x - a) * sn - y * cs)];
+  return { th, up, W, ex, px: up ? bx : ex, rp: up ? -a : h * sn - a * cs, crit: Math.atan2(a, h) / RAD,
+    frame(ctx) { ctx.translate(ex, gy); ctx.rotate(th); ctx.translate(-a * sc, 0); } };
 }
 
 /* ---------- sprites, drawn here because the layer has none of them ---------- */
 
-/* A pencil standing on its flat end, the middle of that end at the origin. */
-function pencilFlat(ctx, L, W, color) {
-  const t = Math.min(64, L * 0.2), e = Math.min(30, L * 0.1);
-  ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = color; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(-W / 2, 0); ctx.lineTo(-W / 2, -(L - t)); ctx.lineTo(0, -L); ctx.lineTo(W / 2, -(L - t)); ctx.lineTo(W / 2, 0); ctx.closePath();
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = alpha(color, 0.22); ctx.fillRect(-W / 2, -e, W, e);
+/* A stub of pencil standing on its cut end, the left corner of that end at the origin: a painted
+   shaft with two facet lines, the bare cone and the graphite. Lengths in millimeters, sc canvas
+   units to the millimeter. */
+function pencilStub(ctx, w, L, sc, color) {
+  const cone = Math.min(0.34 * L, 1.15 * w), sh = L - cone, k = 0.32, u = 1 / sc;
+  ctx.save(); ctx.scale(sc, -sc); ctx.lineJoin = 'round'; ctx.strokeStyle = color; ctx.lineWidth = 3 * u;
+  ctx.beginPath(); ctx.rect(0, 0, w, sh); ctx.fillStyle = PAL.panel; ctx.fill(); ctx.fillStyle = alpha(color, 0.24); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.strokeStyle = alpha(color, 0.45); ctx.lineWidth = 2 * u; ctx.beginPath();
+  ctx.moveTo(w * 0.3, 0); ctx.lineTo(w * 0.3, sh); ctx.moveTo(w * 0.7, 0); ctx.lineTo(w * 0.7, sh); ctx.stroke(); ctx.restore();
+  ctx.beginPath(); ctx.moveTo(0, sh); ctx.lineTo(w / 2, L); ctx.lineTo(w, sh); ctx.closePath(); ctx.fillStyle = PAL.panel; ctx.fill(); ctx.fillStyle = alpha(color, 0.07); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(w / 2 - (w / 2) * k, L - cone * k); ctx.lineTo(w / 2, L); ctx.lineTo(w / 2 + (w / 2) * k, L - cone * k); ctx.closePath(); ctx.fillStyle = color; ctx.fill(); ctx.stroke();
   ctx.restore();
 }
-/* The same pencil balanced on its point, the point at the origin. */
-function pencilPoint(ctx, L, W, color) {
-  const t = Math.min(72, L * 0.24), e = Math.min(30, L * 0.1);
-  ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = color; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-W / 2, -t); ctx.lineTo(-W / 2, -L); ctx.lineTo(W / 2, -L); ctx.lineTo(W / 2, -t); ctx.closePath();
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = alpha(color, 0.22); ctx.fillRect(-W / 2, -L, W, e);
+/* A person seen from the front, the middle of the base on the ground at the origin. Lengths arrive
+   in centimeters and sc scales them. The base of support runs from the outside of one shoe to the
+   outside of the other, d apart; the hips sit at the height the center of gravity asks, and the
+   library's silhouette bends the knees outward as the hips come down. arms is how far each hand
+   hangs out from the body. The joints are given in the silhouette's own 150-unit frame. */
+function person(ctx, d, h, sc, color, arms) {
+  const HT = 170, s = (HT * sc) / 150, k = 150 / HT, SHOE = 9;         /* a 170 cm adult in shoes 9 cm across */
+  const hip = Math.min(93, h * 0.95), fx = Math.max(0, d / 2 - SHOE / 2), sy = -(hip + 50) * k;
+  silhouette(ctx, { x: 0, y: -3 * sc, s, color, pose: 'stand',
+    feet: [{ x: fx * k, y: 0 }, { x: -fx * k, y: 0 }], hip: { x: 0, y: -hip * k }, shoulder: { x: 0, y: sy }, head: { x: 0, y: -(hip + 68) * k },
+    hands: [{ x: arms, y: sy + Math.sqrt(3600 - arms * arms) - 0.5 }, { x: -arms, y: sy + Math.sqrt(3600 - arms * arms) - 0.5 }], kneeSide: [-1, 1], front: true });
+  ctx.save(); ctx.fillStyle = color;
+  for (const sg of [-1, 1]) { ctx.beginPath(); ctx.roundRect((sg * fx - SHOE / 2) * sc, -4.5 * sc, SHOE * sc, 4.5 * sc, 2 * sc); ctx.fill(); }
   ctx.restore();
-}
-/* A pencil lying on its side, its blunt end at (x, y) on the surface. */
-function pencilLying(ctx, x, y, L, W, color) {
-  ctx.save(); ctx.translate(x, y); ctx.fillStyle = PAL.panel; ctx.strokeStyle = color; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -W); ctx.lineTo(L - W, -W); ctx.lineTo(L, -W / 2); ctx.lineTo(L - W, 0); ctx.closePath();
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = alpha(color, 0.22); ctx.fillRect(0, -W, Math.min(26, L * 0.14), W);
-  ctx.restore();
-}
-/* A person standing, the middle of the base on the ground at the origin, seen from the front.
-   Lengths arrive in centimeters and SC scales them: the feet are d apart, the hips sit at the
-   height the center of gravity asks, and the library's silhouette bends the knees outward as
-   the hips are lowered. The joints are given in the silhouette's own 150-unit frame. */
-function person(ctx, d, h, SC, color) {
-  const HT = 170, s = (HT * SC) / 150, k = 150 / HT;                    /* a 170 cm adult */
-  const hip = Math.min(93, h * 0.95), foot = (d / 2) * k;   /* the hips follow the cg down and the knees bend outward to let them */
-  silhouette(ctx, { x: 0, y: 0, s, color, pose: 'stand',
-    feet: [{ x: foot, y: 0 }, { x: -foot, y: 0 }], hip: { x: 0, y: -hip * k }, shoulder: { x: 0, y: -(hip + 50) * k }, head: { x: 0, y: -(hip + 68) * k },
-    hands: [{ x: 24, y: -(hip - 22) * k }, { x: -24, y: -(hip - 22) * k }], kneeSide: [-1, 1], front: true, elbowSide: -1 });
 }
 /* A chicken seen from the front, as the book draws it, the middle of its base on the ground at the
-   origin and every length in centimeters, scaled by SC here. The body hangs below the two hip
-   joints with its center of gravity h up; the legs splay down to two broad feet whose outer toes
-   are a either side of the middle, so the base of support is 2a; the head is turned to show the
-   comb, beak and wattle, and the tail rises behind. Ten paths. A candidate for figlib as F.chicken:
-   the library has no bird, and this one is drawn only from its own paths and the referent colour. */
-const CHICKEN = { rx: 10.5, ry: 8.5, hipX: 4.5, hipUp: 4 };
-function chicken(ctx, h, a, SC, color) {
-  const c = color, cy = -h, hy = cy - CHICKEN.hipUp, hx = CHICKEN.hipX, fx = a - 2.6, u = (n) => n / SC;
-  const fillBody = () => { ctx.fillStyle = PAL.panel; ctx.fill(); ctx.fillStyle = alpha(c, 0.2); ctx.fill(); ctx.stroke(); };
-  ctx.save(); ctx.scale(SC, SC); ctx.strokeStyle = c; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = u(3);
-  ctx.beginPath(); ctx.moveTo(-7.5, cy - 4); ctx.quadraticCurveTo(-10, cy - 12, -5.5, cy - 17.5); ctx.quadraticCurveTo(-4.5, cy - 11, 0, cy - 6.5); ctx.closePath(); fillBody();   /* the tail */
-  ctx.lineWidth = u(5); ctx.beginPath();                                                     /* the legs and the toes */
-  for (const s of [-1, 1]) {
-    ctx.moveTo(s * hx, hy); ctx.lineTo(s * fx, -1.4);
-    ctx.moveTo(s * fx, -1.4); ctx.lineTo(s * a, 0); ctx.moveTo(s * fx, -1.4); ctx.lineTo(s * (fx - 3.4), 0); ctx.moveTo(s * fx, -1.4); ctx.lineTo(s * (fx - 0.8), 0);
-  }
+   origin and every length in centimeters, y up, scaled by sc here. The tail rises behind a broad
+   round body; the two hip joints sit high in the body and the center of gravity, h up, lies below
+   them; a leg runs from each hip down inside the body (drawn faint there) and out of its underside
+   to a foot whose outer toe ends a from the middle, so the base of support is 2a. A candidate for
+   figlib as F.chicken: the library has no bird. */
+const HEN = { hipX: 7, hipUp: 3, half: 12.5 };
+function chicken(ctx, h, a, sc, color) {
+  const c = color, u = 1 / sc, ax = a - 3.4, hy = h + HEN.hipUp;
+  const fill = (t) => { ctx.fillStyle = PAL.panel; ctx.fill(); ctx.fillStyle = alpha(c, t); ctx.fill(); ctx.stroke(); };
+  ctx.save(); ctx.scale(sc, -sc); ctx.strokeStyle = c; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 3 * u;
+  ctx.beginPath(); ctx.moveTo(-7, h + 7); ctx.quadraticCurveTo(-7.6, h + 14, -3.6, h + 15.4); ctx.quadraticCurveTo(-2, h + 17.6, 0, h + 16.8);        /* the tail */
+  ctx.quadraticCurveTo(2, h + 17.6, 3.6, h + 15.4); ctx.quadraticCurveTo(7.6, h + 14, 7, h + 7); ctx.closePath(); fill(0.12);
+  ctx.beginPath(); ctx.moveTo(0, h + 11.5); ctx.bezierCurveTo(7, h + 11.5, HEN.half, h + 7, HEN.half, h + 1); ctx.bezierCurveTo(HEN.half, h - 6, 6, h - 9.5, 0, h - 9.5);   /* the body */
+  ctx.bezierCurveTo(-6, h - 9.5, -HEN.half, h - 6, -HEN.half, h + 1); ctx.bezierCurveTo(-HEN.half, h + 7, -7, h + 11.5, 0, h + 11.5); ctx.closePath(); fill(0.2);
+  ctx.save(); ctx.strokeStyle = alpha(c, 0.5); ctx.lineWidth = 2.5 * u; ctx.beginPath();                                    /* the folded wings */
+  for (const s of [-1, 1]) { ctx.moveTo(s * 11.2, h + 5); ctx.quadraticCurveTo(s * 8.6, h, s * 10.2, h - 5); }
   ctx.stroke();
-  ctx.lineWidth = u(3.5); ctx.beginPath(); ctx.ellipse(0, cy, CHICKEN.rx, CHICKEN.ry, 0, 0, Math.PI * 2); fillBody();          /* the body */
-  ctx.save(); ctx.strokeStyle = alpha(c, 0.55); ctx.lineWidth = u(2.5); ctx.beginPath();                                     /* the folded wings */
-  for (const s of [-1, 1]) { ctx.moveTo(s * 8.6, cy - 4.5); ctx.quadraticCurveTo(s * 6.2, cy + 1, s * 7.6, cy + 5.6); }
-  ctx.stroke();
-  ctx.strokeStyle = alpha(c, 0.45); ctx.lineWidth = u(4); ctx.beginPath();                                                   /* the thighs, inside the body */
-  for (const s of [-1, 1]) { ctx.moveTo(s * hx, hy); ctx.lineTo(s * (hx + (fx - hx) * (CHICKEN.ry + CHICKEN.hipUp) / (h + CHICKEN.hipUp - 1.4)), cy + CHICKEN.ry); }
+  ctx.strokeStyle = alpha(c, 0.3); ctx.lineWidth = 1.9; ctx.lineCap = 'butt'; ctx.beginPath();                               /* each leg inside the body, hip to underside */
+  for (const s of [-1, 1]) { ctx.moveTo(s * HEN.hipX, hy); ctx.lineTo(s * (HEN.hipX + (ax - HEN.hipX) * (HEN.hipUp + 8) / (hy - 1)), h - 8); }
   ctx.stroke(); ctx.restore();
-  ctx.lineWidth = u(3); ctx.beginPath();                                                     /* the neck, then the head over it */
-  ctx.moveTo(-3.4, cy - 6.4); ctx.quadraticCurveTo(-1.4, cy - 9, -1.6, cy - 12.6); ctx.lineTo(3.4, cy - 12.6); ctx.quadraticCurveTo(3, cy - 9, 4.4, cy - 6.4); ctx.closePath(); fillBody();
-  ctx.beginPath(); ctx.arc(1.2, cy - 14, 3.3, 0, Math.PI * 2); fillBody();
-  ctx.fillStyle = c; ctx.beginPath();                                                        /* the comb, the beak and the wattle */
-  ctx.moveTo(-1.6, cy - 16.4); ctx.quadraticCurveTo(-1.8, cy - 19.8, 0.3, cy - 17.6); ctx.quadraticCurveTo(1, cy - 20.6, 2.2, cy - 17.4); ctx.quadraticCurveTo(3.8, cy - 19.8, 3.9, cy - 16); ctx.closePath();
-  ctx.moveTo(4.3, cy - 14.9); ctx.lineTo(7.4, cy - 13.7); ctx.lineTo(4.3, cy - 12.6); ctx.closePath();
-  ctx.moveTo(4.6, cy - 11.2); ctx.arc(3.5, cy - 11.2, 1.1, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = PAL.ink; ctx.beginPath(); ctx.arc(2.3, cy - 14.8, 0.6, 0, Math.PI * 2); ctx.fill();                       /* the eye */
-  for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * hx, hy, 0.9, 0, Math.PI * 2); ctx.fill(); }                        /* the hip joints */
+  ctx.lineWidth = 1.1; ctx.beginPath();                                                                                     /* the legs below the body, and the toes */
+  for (const s of [-1, 1]) {
+    ctx.moveTo(s * (HEN.hipX + (ax - HEN.hipX) * (HEN.hipUp + 7.4) / (hy - 1)), h - 7.4); ctx.lineTo(s * ax, 1);
+    ctx.moveTo(s * ax, 1); ctx.lineTo(s * (a - 0.4), 0.4); ctx.moveTo(s * ax, 1); ctx.lineTo(s * (ax - 3.2), 0.4);
+  }
+  ctx.stroke(); ctx.lineWidth = 0.8; ctx.beginPath();
+  for (const s of [-1, 1]) { ctx.moveTo(s * ax, 1); ctx.lineTo(s * (ax + 0.3), 0.4); }
+  ctx.stroke();
+  ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.arc(4.2, h - 4.6, 3.3, 0, Math.PI * 2); fill(0.1);                             /* the head, low in front */
+  ctx.fillStyle = c; ctx.beginPath();                                                                                       /* the comb, the beak and the wattle */
+  ctx.moveTo(5.6, h - 1.7); ctx.quadraticCurveTo(6.4, h + 0.9, 7.2, h - 1.2); ctx.quadraticCurveTo(8.9, h + 0.2, 8.5, h - 2.3); ctx.quadraticCurveTo(10.2, h - 2.6, 8.9, h - 4.4); ctx.lineTo(7.3, h - 3.6); ctx.closePath();
+  ctx.moveTo(4.4, h - 5.6); ctx.lineTo(6.6, h - 6.2); ctx.lineTo(5, h - 8.2); ctx.closePath();
+  ctx.moveTo(3.8, h - 8); ctx.quadraticCurveTo(1.9, h - 9, 3, h - 10.6); ctx.quadraticCurveTo(4.6, h - 10, 3.8, h - 8); ctx.fill();
+  ctx.fillStyle = PAL.ink; ctx.beginPath(); ctx.arc(5, h - 4, 0.5, 0, Math.PI * 2); ctx.fill();                               /* the eye */
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * HEN.hipX, hy, 0.75, 0, Math.PI * 2); ctx.fill(); }                 /* the hip joints */
   ctx.restore();
 }
 
 /* =====================================================================
-   FIGURE 9.10 + 9.11 + 9.12: the pencil standing on its flat end, upright,
-   leaned a little and leaned too far. Lean it and the pivot moves to the
-   edge of the flat end, so the weight gains a lever arm; the sign of that
-   lever arm is the whole of stable equilibrium. Still: the book's three
-   drawings differ by a displacement, not by a time.
+   FIGURE 9.10 + 9.11 + 9.12: a stub of pencil standing on its flat end,
+   upright, leaned a little and leaned too far, in the proportions the book
+   draws (center of gravity 0.4 of the way up, the flat end a third as wide
+   as the pencil is long). It leans counterclockwise about its left edge, as
+   the book leans it, so a torque that brings it back is clockwise and
+   negative. Still: the three drawings differ by a displacement, not a time.
 ===================================================================== */
 (function () {
   const d = sim('sim-eraser', 640);
-  const TH = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 25, step: 0.5, value: 3, unit: '°', dec: 1, aria: 'the lean of the pencil',
-    specials: [{ at: () => Math.atan2(A.v, 90) / RAD, label: 'critical lean' }] });
-  const A = ctl(d.controls, { label: 'a', cls: 'position', min: 2, max: 40, step: 1, value: 16, unit: 'mm', dec: 0, aria: 'half-width of the flat end' });
+  const LEN = 60, HC = 24, WT = 0.050, SC = 5.5, GY = 480, BX = 470, FL = 64;   /* mm; a 0.050 N stub; both force arrows FL long */
+  const TH = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 45, step: 0.5, value: 8, unit: '°', dec: 1, aria: 'the lean of the pencil',
+    specials: [{ at: () => Math.atan2(WD.v / 2, HC) / RAD, label: 'critical lean' }] });
+  const WD = ctl(d.controls, { label: '\\text{width}', cls: 'position', min: 2, max: 30, step: 1, value: 20, unit: 'mm', dec: 0, aria: 'width of the flat end' });
   TH.refresh();
-  const H = 90, W = 0.060, SC = 2.2, GY = 500, BX = 300;          /* the cg 90 mm up, a 0.060 N pencil */
+  const box = { l: 850, r: 1340, t: 150, b: 470 };
+  let hits = [];
   function draw() {
     const { ctx } = begin(d.c);
-    const g = lean(H, A.v, TH.v), topple = g.rp > 0;
-    const px = BX + g.px * SC, cgx = BX + g.cx * SC, cgy = GY - g.cy * SC, tau = W * Math.abs(g.rp);
-    fixed(ctx, 80, GY, 540, 28);
-    ctx.save(); ctx.translate(px, GY); ctx.rotate(g.th); ctx.translate(-A.v * SC, 0);
-    pencilFlat(ctx, 2 * H * SC, 2 * A.v * SC, F.ref('pencil')); ctx.restore();
-    leanForces(ctx, { px, cgx, cgy, gy: GY, rpU: (g.cx - g.px) * SC, topple, rLabel: 'r⊥ = ' + fmt(Math.abs(g.rp), 1) + ' mm', side: -1, arcR: 200, arc: !g.up });
-    /* the sliders reach τ = 0.060 × 90 sin 25° = 2.17 mN·m one way and 0.060 × 40 = 2.4 mN·m the
-       other, so the torque axis is fixed at −3 to 3 mN·m, ticked every 1, and never rescales */
-    tauGraph(ctx, { l: 820, r: 1340, t: 130, b: 450 }, 25, (t) => W * (H * Math.sin(t * RAD) - A.v * Math.cos(t * RAD)), TH.v, g.crit, 'τ (mN·m)', -3, 3, 6, 1,
-      'τ > 0 carries the pencil over, τ < 0 brings it back');
-    headline(ctx, g.up ? 'Standing upright, the weight acts over the middle of the base, so the torque about any point is zero.'
-      : topple ? 'Leaned ' + fmt(TH.v, 1) + '°, the weight acts ' + fmt(g.rp, 1) + ' mm outside the pivot and its torque carries the pencil over.'
-        : 'Leaned ' + fmt(TH.v, 1) + '°, the weight acts ' + fmt(-g.rp, 1) + ' mm inside the pivot and its torque brings the pencil back upright.');
-    const sg = g.rp < -0.05 ? '-' : '';     /* the axis counts a turn back upright as negative, and so does the readout */
-    readout(d.readout, `\\ktau = ${sg}\\krperp\\kwgt = ${sg}(${fmt(Math.abs(g.rp), 1)}\\ \\text{mm})(${fmt(W, 3)}\\ \\text{N}) = ${sg}${fmt(tau, 2)}\\ \\text{mN·m}`,
-      'The turn reverses at the lean that puts the weight straight over the edge of the base, which is ' + fmt(g.crit, 1) + '° for a flat end ' + fmt(2 * A.v, 0) + ' mm across and a center of gravity ' + fmt(H, 0) + ' mm up.');
-  }
-  register(d.fig, { update: () => {}, draw });
-})();
-
-/* =====================================================================
-   FIGURE 9.13 + 9.14: the same pencil balanced on its point. Upright it
-   satisfies both conditions for equilibrium, and any lean at all puts the
-   weight outside the pivot, so the torque drives the lean further. Still.
-===================================================================== */
-(function () {
-  const d = sim('sim-point', 640);
-  const TH = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 20, step: 0.5, value: 3, unit: '°', dec: 1, aria: 'the lean of the pencil' });
-  const L = ctl(d.controls, { label: 'L', cls: 'position', min: 60, max: 200, step: 5, value: 180, unit: 'mm', dec: 0, aria: 'length of the pencil' });
-  const SC = 2.1, GY = 520, BX = 300;
-  function draw() {
-    const { ctx } = begin(d.c);
-    const h = L.v / 2, W = (0.060 * L.v) / 180, g = lean(h, 0, TH.v);     /* a 180 mm pencil weighs 0.060 N */
-    const cgx = BX + g.cx * SC, cgy = GY - g.cy * SC, tau = W * g.rp;
-    fixed(ctx, 80, GY, 540, 28);
-    ctx.save(); ctx.translate(BX, GY); ctx.rotate(g.th);
-    pencilPoint(ctx, L.v * SC, 18, F.ref('pencil')); ctx.restore();
-    leanForces(ctx, { px: BX, cgx, cgy, gy: GY, rpU: g.cx * SC, topple: true, rLabel: 'r⊥ = ' + fmt(g.rp, 1) + ' mm', side: -1, arcR: 200, arc: !g.up, nSide: -1 });
-    /* the longest pencil the slider allows gives 0.060 × (200/180) × 100 mm × sin 20° = 2.28 mN·m,
-       so the torque axis is fixed at 0 to 2.5 mN·m, ticked every 0.5, and never rescales */
-    tauGraph(ctx, { l: 820, r: 1340, t: 130, b: 450 }, 20, (t) => W * h * Math.sin(t * RAD), TH.v, 0, 'τ (mN·m)', 0, 2.5, 5, 1,
-      'every τ here is positive, and each one leans the pencil further');
-    headline(ctx, g.up ? 'Balanced exactly upright, the weight and the normal force lie along one line and both conditions hold.'
-      : 'Leaned ' + fmt(TH.v, 1) + '°, the weight already acts ' + fmt(g.rp, 1) + ' mm outside the point and its torque leans the pencil further.');
-    readout(d.readout, `\\ktau = \\krperp\\kwgt = (${fmt(g.rp, 1)}\\ \\text{mm})(${fmt(W, 3)}\\ \\text{N}) = ${fmt(tau, 2)}\\ \\text{mN·m}`,
-null);
-  }
-  register(d.fig, { update: () => {}, draw });
-})();
-
-/* =====================================================================
-   FIGURE 9.15: the sphere on a flat surface and the round pencil lying on
-   its side. Wherever the body is put, the center of gravity stays directly
-   above the point of support, so the weight has no lever arm about it and
-   the equilibrium does not depend on the position. Still.
-===================================================================== */
-(function () {
-  const d = sim('sim-neutral', 510);
-  const X = ctl(d.controls, { label: 'x', cls: 'position', min: -18, max: 18, step: 1, value: 12, unit: 'cm', dec: 0, aria: 'displacement along the surface' });
-  /* The radius of the sphere was a slider once and is now fixed at 5 cm: changing it
-     moved nothing the figure is about, since the center of gravity of a sphere of any
-     size sits straight above the point of support (rule 24.6). */
-  const RAD_CM = 5, SC = 15, GY = 350, AX = 370, BX = 1050;
-  function support(ctx, cx, cy, lx, ly) {
-    line(ctx, cx, cy - 46, cx, GY + 64, alpha(PAL.ink, 0.4), 2, [4, 8]);
-    arrow(ctx, cx + 22, cy, cx + 22, cy + 112, C('force'), 5);
-    text(ctx, 'w', cx + 38, cy + 90, C('force'), { weight: 600, size: 24, bg: PAL.panel });
-    arrow(ctx, cx - 22, GY, cx - 22, GY - 112, C('force'), 5);
-    text(ctx, 'N', cx - 38, GY - 94, C('force'), { weight: 600, size: 24, align: 'right', bg: PAL.panel });
-    dot(ctx, cx, cy, PAL.ink, true, 9);
-    text(ctx, 'cg', cx + lx, cy + ly, PAL.ink, { size: 17 });
-    dot(ctx, cx, GY, PAL.ink, true, 7);
-    text(ctx, 'point of support', cx, GY + 116, PAL.muted, { size: 17, align: 'center' });
-  }
-  function draw() {
-    const { ctx } = begin(d.c);
-    const dx = X.v * SC, r = RAD_CM * SC, roll = X.v / RAD_CM;
-    fixed(ctx, 60, GY, 620, 26); fixed(ctx, 730, GY, 630, 26);
-    const sx = AX + dx;
-    ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = F.ref('sphere'); ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(sx, GY - r, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
-    line(ctx, sx, GY - r, sx + r * 0.78 * Math.sin(roll), GY - r - r * 0.78 * Math.cos(roll), PAL.muted, 3);
-    support(ctx, sx, GY - r, r + 12, 0);
-    text(ctx, '(a) a sphere on a flat surface', AX, 118, PAL.ink, { size: 20, weight: 600, align: 'center' });
-    const pl = 260, pw = 36;
-    pencilLying(ctx, BX + dx - pl / 2, GY, pl, pw, F.ref('pencil'));
-    support(ctx, BX + dx, GY - pw / 2, 16, -30);
-    text(ctx, '(b) a round pencil lying on its side', BX, 118, PAL.ink, { size: 20, weight: 600, align: 'center' });
-    headline(ctx, X.v === 0 ? 'Each body rests with its center of gravity straight above the point of support, so the torque about that point is zero.'
-      : 'Moved ' + fmt(Math.abs(X.v), 0) + ' cm along the surface, each body still has its center of gravity straight above the point of support.');
-    readout(d.readout, '\\ktau = \\krperp\\kwgt = (0)\\,\\kwgt = 0', 'Displaced, either body simply stays where it is left.');
-  }
-  register(d.fig, { update: () => {}, draw });
-})();
-
-/* =====================================================================
-   SIM: a ball on a surface the reader shapes, from a bowl through flat to a
-   hill. The three kinds of equilibrium the section defines are the three
-   shapes, and the force along the surface is what tells them apart. Still.
-===================================================================== */
-(function () {
-  const d = sim('sim-marble', 540);
-  const S = ctl(d.controls, { label: '\\text{shape}', cls: '', min: -1, max: 1, step: 0.05, value: 1, unit: '', dec: 2, aria: 'shape of the surface, a hill at minus one and a bowl at plus one',
-    specials: [{ at: -1, label: 'a hill' }, { at: 0, label: 'flat' }, { at: 1, label: 'a bowl' }] });
-  const X = ctl(d.controls, { label: 'x', cls: 'position', min: -40, max: 40, step: 1, value: 30, unit: 'cm', dec: 0, aria: 'displacement of the ball' });
-  const SC = 11, CX = 700, CY = 330, W = 1.96, RB = 30, FSC = 70;   /* a 0.200 kg ball; 70 units of arrow per newton */
-  const yOf = (s, x) => (s * x * x) / 160;                          /* centimeters above the level place */
-  const px = (x) => CX + x * SC, py = (y) => CY - y * SC;
-  function draw() {
-    const { ctx } = begin(d.c);
-    const s = S.v, x = X.v, slope = (s * x) / 80, phi = Math.atan(slope), along = -W * Math.sin(phi);
-    for (const gsh of [1, 0, -1]) if (Math.abs(gsh - s) > 0.02) curve(ctx, (t) => yOf(gsh, t), -48, 48, px, py, PAL.rule, 2, 80);
-    curve(ctx, (t) => yOf(s, t), -48, 48, px, py, PAL.ink, 5, 140);
-    text(ctx, 'a bowl', px(-48) - 12, py(yOf(1, -48)), PAL.muted, { size: 17, align: 'right' });
-    text(ctx, 'flat', px(-48) - 12, py(0), PAL.muted, { size: 17, align: 'right' });
-    text(ctx, 'a hill', px(-48) - 12, py(yOf(-1, -48)), PAL.muted, { size: 17, align: 'right' });
-    dot(ctx, px(0), py(0), PAL.muted, false, 8);
-    text(ctx, 'the level place', px(0), py(0) + (s >= 0 ? 42 : -36), PAL.muted, { size: 17, align: 'center' });
-    const bx = px(x) - RB * Math.sin(phi), by = py(yOf(s, x)) - RB * Math.cos(phi);
-    const cb = F.ref('ball'), ca = C('angle');
-    ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = cb; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(bx, by, RB, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
-    dot(ctx, bx, by, cb, true, 6);
-    arrow(ctx, bx, by, bx, by + W * FSC, C('force'), 5);
-    text(ctx, 'w', bx + 14, by + W * FSC - 26, C('force'), { weight: 600, size: 24 });
-    const nl = W * FSC * Math.cos(phi);
-    arrow(ctx, bx, by, bx - nl * Math.sin(phi), by - nl * Math.cos(phi), C('force'), 5);
-    text(ctx, 'N', bx - nl * Math.sin(phi) - 16, by - nl * Math.cos(phi) - 12, C('force'), { weight: 600, size: 24, align: 'right' });
-    /* the angle the readout takes the sine of, marked where the ball touches the surface */
-    const tx = px(x), ty = py(yOf(s, x));
-    if (Math.abs(phi) > 0.02) {
-      line(ctx, tx, ty, tx + 104, ty, alpha(PAL.ink, 0.35), 2.5, [6, 8]);
-      ctx.save(); ctx.strokeStyle = ca; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(tx, ty, 64, 0, -phi, phi > 0); ctx.stroke(); ctx.restore();
-      text(ctx, 'θ = ' + fmt(Math.abs(phi) / RAD, 1) + '°', tx + 104 * Math.cos(-phi / 2), ty + 104 * Math.sin(-phi / 2), ca, { size: 19, weight: 600, bg: alpha(PAL.panel, 0.85) });
-    } else {
-      text(ctx, 'θ = 0°', tx + 46, ty + 30, ca, { size: 19, weight: 600, bg: alpha(PAL.panel, 0.85) });
-    }
-    const len = Math.abs(along) * FSC, dir = along > 0 ? 1 : -1;
-    if (len > 14) {
-      arrow(ctx, bx, by, bx + dir * len * Math.cos(phi), by - dir * len * Math.sin(phi), C('force'), 5);
-      text(ctx, 'F_{∥} = ' + fmt(Math.abs(along), 2) + ' N', bx + dir * (len + 16) * Math.cos(phi), by - dir * (len + 16) * Math.sin(phi) - 22,
-        C('force'), { weight: 600, size: 20, align: dir > 0 ? 'left' : 'right' });
-    }
-    const kind = s > 0.03 ? 'stable' : s < -0.03 ? 'unstable' : 'neutral';
-    headline(ctx, kind === 'neutral' ? 'The surface is flat, so there is no force along it wherever the ball is put and the equilibrium is neutral.'
-      : kind === 'stable' ? 'The force along the surface, ' + fmt(Math.abs(along), 2) + ' N, points back toward the bottom, so the equilibrium is stable.'
-        : 'The force along the surface, ' + fmt(Math.abs(along), 2) + ' N, points away from the crest, so the equilibrium is unstable.');
-    readout(d.readout, `\\kF_{\\parallel} = \\kwgt\\sin\\ktheta = (${fmt(W, 2)}\\ \\text{N})\\sin(${fmt(Math.abs(phi) / RAD, 1)}^\\circ) = ${fmt(Math.abs(along), 2)}\\ \\text{N}`,
-null);
-  }
-  register(d.fig, { update: () => {}, draw });
-})();
-
-/* =====================================================================
-   FIGURE 9.16: the standing person. The base of support is the distance
-   between the feet, and the person is stable only while the weight acts
-   inside it. Spreading the feet widens the base and bending the knees
-   lowers the center of gravity; the graph reads off what each buys. Still.
-===================================================================== */
-(function () {
-  const d = sim('sim-stance', 660);
-  const D = ctl(d.controls, { label: 'd', cls: 'position', min: 10, max: 90, step: 1, value: 25, unit: 'cm', dec: 0, aria: 'distance between the feet' });
-  const HG = ctl(d.controls, { label: 'h', cls: 'position', min: 60, max: 110, step: 1, value: 100, unit: 'cm', dec: 0, aria: 'height of the center of gravity' });
-  const TH = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 30, step: 0.5, value: 4, unit: '°', dec: 1, aria: 'the lean of the person',
-    specials: [{ at: () => Math.atan2(D.v / 2, HG.v) / RAD, label: 'critical lean' }] });
-  const SC = 2.2, GY = 480, BX = 320, W = 700;                     /* a 700 N adult */
-  function draw() {
-    const { ctx } = begin(d.c);
-    const a = D.v / 2, g = lean(HG.v, a, TH.v), topple = g.rp > 0;
-    const px = BX + g.px * SC, cgx = BX + g.cx * SC, cgy = GY - g.cy * SC, tau = (W * g.rp) / 100;
-    fixed(ctx, 70, GY, 560, 28);
-    ctx.save(); ctx.translate(px, GY); ctx.rotate(g.th); ctx.translate(-a * SC, 0);
-    person(ctx, D.v, HG.v, SC, F.ref('person')); ctx.restore();
-    leanForces(ctx, { px, cgx, cgy, gy: GY, rpU: (g.cx - g.px) * SC, topple, rLabel: 'r⊥ = ' + fmt(Math.abs(g.rp), 1) + ' cm', side: 1, arcR: 190, arc: !g.up });
-    hbracket(ctx, BX - a * SC, BX + a * SC, GY + 152, C('position'), 'base of support, ' + fmt(D.v, 0) + ' cm');
-    /* the sliders reach 7.00 × (110 sin 30° − 5 cos 30°) = 355 N·m one way and 7.00 × 45 = 315 N·m
-       the other, so the torque axis is fixed at −400 to 400 N·m, ticked every 100, and never moves */
-    tauGraph(ctx, { l: 820, r: 1340, t: 130, b: 460 }, 30, (t) => (W * (HG.v * Math.sin(t * RAD) - a * Math.cos(t * RAD))) / 100, TH.v, g.crit, 'τ (N·m)', -400, 400, 8, 0,
-      'τ > 0 takes the person over, τ < 0 brings them back');
-    headline(ctx, g.up ? 'Standing straight, the weight acts through the middle of the base of support and neither foot carries more than the other.'
-      : topple ? 'Leaned ' + fmt(TH.v, 1) + '°, the weight falls outside the base of support and the person goes over.'
-        : 'Leaned ' + fmt(TH.v, 1) + '°, the weight still falls ' + fmt(-g.rp, 1) + ' cm inside the edge of the base, so the torque brings the person back.');
-    const sg = g.rp < -0.05 ? '-' : '';     /* the axis counts a turn back upright as negative, and so does the readout */
-    readout(d.readout, `\\ktau = ${sg}\\krperp\\kwgt = ${sg}(${fmt(Math.abs(g.rp) / 100, 3)}\\ \\text{m})(${fmt(W, 0)}\\ \\text{N}) = ${sg}${fmt(Math.abs(tau), 1)}\\ \\text{N·m}`,
-      'The weight leaves the base of support at a lean of ' + fmt(g.crit, 1) + '°.');
-  }
-  register(d.fig, { update: () => {}, draw });
-})();
-
-/* =====================================================================
-   FIGURE 9.17: the chicken seen from the front, its center of gravity hung
-   below the hips and between two broad feet 18 cm apart. Lean it and it
-   pivots on the outer toes of one foot; the weight stays inside that edge
-   for far longer than a person's does, whose 7.1° is marked on the graph.
-   Still: a lean is a displacement, not a time.
-===================================================================== */
-(function () {
-  const d = sim('sim-chicken', 680);
-  const TH = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 45, step: 0.5, value: 10, unit: '°', dec: 1, aria: 'the lean of the chicken',
-    specials: [{ at: () => Math.atan2(9, HG.v) / RAD, label: 'critical lean' }] });
-  const HG = ctl(d.controls, { label: 'h', cls: 'position', min: 12, max: 28, step: 1, value: 15, unit: 'cm', dec: 0, aria: 'height of the center of gravity' });
-  TH.refresh();
-  const SC = 8, GY = 510, BX = 340, W = 24.5, D = 18, FN = 3.6;   /* a 2.50 kg chicken on feet 18 cm apart; 3.6 units of arrow per newton keeps w off the ground at h = 12 cm */
-  const box = { l: 830, r: 1340, t: 130, b: 470 };
-  function draw() {
-    const { ctx } = begin(d.c);
-    const a = D / 2, g = lean(HG.v, a, TH.v), topple = g.rp > 0.05, h = HG.v;
-    const cs = Math.cos(g.th), sn = Math.sin(g.th), ox = BX + a * SC;
-    const P = (x, y) => [ox + (x - a) * SC * cs - y * SC * sn, GY + (x - a) * SC * sn + y * SC * cs];   /* the chicken's own frame, in cm, onto the canvas */
-    const rectOf = (l, t, r, b) => { const q = [P(l, t), P(r, t), P(l, b), P(r, b)], xs = q.map((p) => p[0]), ys = q.map((p) => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
-    const lines = headline(ctx, g.up ? 'Standing straight, the chicken has its weight through the middle of a base of support two broad feet wide.'
-      : topple ? 'Leaned ' + fmt(TH.v, 1) + '°, the chicken has its weight ' + fmt(g.rp, 1) + ' cm outside the edge of its base, so the torque carries it over.'
-        : 'Leaned ' + fmt(TH.v, 1) + '°, the chicken still has its weight ' + fmt(-g.rp, 1) + ' cm inside the edge of its base, so the torque returns it.');
-    const lab = F.labeller(ctx, 680, { headline: lines });
-    const [bcx, bcy] = P(0, -h), ex = Math.hypot(CHICKEN.rx * cs, CHICKEN.ry * sn) * SC, ey = Math.hypot(CHICKEN.rx * sn, CHICKEN.ry * cs) * SC;
-    lab.block(bcx - ex, bcy - ey, bcx + ex, bcy + ey);
-    lab.block(...rectOf(-3, -h - 21, 7.6, -h - 6.6));
-    lab.block(box.l - 70, box.t - 30, F.LW, box.b + 110);
-    fixed(ctx, 70, GY, 640, 28);
-    ctx.save(); ctx.translate(...P(0, 0)); ctx.rotate(g.th); chicken(ctx, h, a, SC, F.ref('chicken')); ctx.restore();
-    const [cgx, cgy] = P(0, -h), fc = C('force'), px = g.up ? BX : ox;
-    line(ctx, cgx, cgy, cgx, GY + 34, alpha(PAL.ink, 0.4), 2, [4, 8]);
-    const wSeg = { x1: cgx, y1: cgy, x2: cgx, y2: cgy + W * FN };
-    lab.halo(wSeg); arrow(ctx, wSeg.x1, wSeg.y1, wSeg.x2, wSeg.y2, fc, 5); lab.block(cgx - 4, cgy, cgx + 4, wSeg.y2);
-    for (const sx of [-1, 1]) {                    /* each leg in four short pieces, so a slanted leg blocks only the strip it covers */
-      const [ax, ay] = P(sx * CHICKEN.hipX, -h - CHICKEN.hipUp), [bx, by] = P(sx * (a - 2.6), -1.4);
-      for (let k = 0; k < 4; k++) { const x1 = ax + (bx - ax) * k / 4, y1 = ay + (by - ay) * k / 4, x2 = ax + (bx - ax) * (k + 1) / 4, y2 = ay + (by - ay) * (k + 1) / 4; lab.block(Math.min(x1, x2) - 3, Math.min(y1, y2) - 3, Math.max(x1, x2) + 3, Math.max(y1, y2) + 3); }
-      lab.block(...rectOf(sx * (a - 6), -2, sx * a, 0));
-    }
-    const feet = g.up ? [[BX - (a - 2.6) * SC, W / 2, 'N/2', 'left'], [BX + (a - 2.6) * SC, W / 2, 'N/2', 'right']] : [[ox, W, 'N', topple ? 'left' : 'right']];
-    for (const [x, n, s, side] of feet) {
-      const seg = { x1: x, y1: GY, x2: x, y2: GY - n * FN };
-      arrow(ctx, seg.x1, seg.y1, seg.x2, seg.y2, fc, 5); lab.block(x - 4, seg.y2, x + 4, GY);
-      lab.add(s, x, GY - n * FN * 0.4, side === 'left' ? -1 : 1, 0, fc, 24, 18);   /* the side away from the weight's label */
-    }
-    lab.add('w', cgx, wSeg.y2 - 24, topple ? 1 : -1, 0, fc, 24, 18);
-    dot(ctx, cgx, cgy, PAL.ink, true, 9);
-    const [hx, hy] = P(-CHICKEN.hipX, -h - CHICKEN.hipUp);
-    lab.add('hip joint', hx, hy, -1, -0.2, PAL.muted, 17, 58);
-    lab.add('cg', cgx, cgy, -1, 0.1, PAL.ink, 18, 58);
+    const a = WD.v / 2, th = TH.v * RAD, up = TH.v < 0.05, cs = Math.cos(th), sn = Math.sin(th);
+    const ex = BX - a * SC, px = up ? BX : ex, rp = up ? 0 : HC * sn - a * cs, topple = rp > 0, crit = Math.atan2(a, HC) / RAD;
+    const cgx = ex + SC * (a * cs - HC * sn), cgy = GY - SC * (a * sn + HC * cs), cf = C('force'), cp = C('position'), ct = C('torque');
+    fixed(ctx, 80, GY, 640, 28);
+    ctx.save(); ctx.translate(ex, GY); ctx.rotate(-th); pencilStub(ctx, WD.v, LEN, SC, F.ref('pencil')); ctx.restore();
+    line(ctx, cgx, cgy, cgx, GY + 96, alpha(PAL.ink, 0.4), 2, [4, 8]);
+    const out = topple ? -1 : 1;                           /* the side of the pivot the weight acts on */
+    force(ctx, cgx, cgy, cgx, cgy + FL); text(ctx, 'w', cgx + out * 14, cgy + FL - 20, cf, { weight: 600, size: 24, align: out > 0 ? 'left' : 'right' });
+    force(ctx, px, GY, px, GY - FL); text(ctx, 'N', px - out * 14, GY - FL + 16, cf, { weight: 600, size: 24, align: out > 0 ? 'right' : 'left' });
+    cgDot(ctx, cgx, cgy); text(ctx, 'cg', cgx + out * 16, cgy - 14, PAL.ink, { size: 18, align: out > 0 ? 'left' : 'right' });
     dot(ctx, px, GY, PAL.ink, true, 7);
-    if (!g.up) {
-      const mid = -22 * RAD, half = 18 * RAD, R = 290;   /* wide enough to pass outside the weight's label at the steepest lean */
-      turn(ctx, ox, GY, R, topple ? mid - half : mid + half, topple ? mid + half : mid - half, C('torque'));
-      lab.add('τ', ox + R * Math.cos(mid), GY + R * Math.sin(mid), Math.cos(mid), Math.sin(mid), C('torque'), 26, 22);
-      if (Math.abs(g.rp) > 0.4) {
-        const x1 = Math.min(ox, cgx), x2 = Math.max(ox, cgx), yb = GY + 54;
-        hbracket(ctx, x1, x2, yb, C('position'));
-        lab.add('r_{⊥} = ' + fmt(Math.abs(g.rp), 1) + ' cm', (x1 + x2) / 2, yb, 0, 1, C('position'), 20, 22);
-      }
+    text(ctx, 'pivot', px - out * 8, GY + 50, PAL.muted, { size: 18, align: up ? 'center' : out > 0 ? 'right' : 'left' });
+    if (Math.abs(rp) * SC > 3) hbracket(ctx, Math.min(px, cgx), Math.max(px, cgx), GY + 96, cp, 'r_{⊥} = ' + fmt(Math.abs(rp), 1) + ' mm', { side: 'below' });
+    if (!up) {
+      const mid = -38 * RAD, half = 17 * RAD, R = 200;
+      turn(ctx, px, GY, R, topple ? mid + half : mid - half, topple ? mid - half : mid + half, ct);
+      text(ctx, 'τ', px + (R + 30) * Math.cos(mid), GY + (R + 30) * Math.sin(mid), ct, { weight: 600, size: 26, align: 'center' });
     }
-    hbracket(ctx, BX - a * SC, BX + a * SC, GY + 112, C('position'));
-    lab.add('base of support, ' + fmt(D, 0) + ' cm', BX, GY + 112, 0, 1, C('position'), 20, 22);
-    /* with feet 18 cm apart the sliders reach 0.245 × (28 sin 45° − 9 cos 45°) = 3.29 N·m one way and
-       0.245 × 9 = 2.21 N·m the other, so the torque axis is fixed at −4 to 4 N·m, ticked every 1 */
-    const f = (t) => (W * (h * Math.sin(t * RAD) - a * Math.cos(t * RAD))) / 100;
-    tauGraph(ctx, box, 45, f, TH.v, g.crit, 'τ (N·m)', -4, 4, 8, 1, 'τ > 0 takes the chicken over, τ < 0 brings it back', g.up ? 0 : null);
-    const xp = box.l + ((box.r - box.l) * 7.1) / 45;
-    line(ctx, xp, box.t, xp, box.b, alpha(PAL.ink, 0.35), 2.5, [6, 8]);
-    text(ctx, 'a person, 7.1°', xp + 10, box.b - 22, PAL.muted, { size: 17, bg: PAL.panel });
-    const missed = lab.flush();
-    if (missed.length) d.fig.dataset.missed = missed.join(' | '); else delete d.fig.dataset.missed;
-    const sg = g.rp < -0.05 ? '-' : '';     /* the axis counts a turn back upright as negative, and so does the readout */
-    readout(d.readout, `\\ktau = ${sg}\\krperp\\kwgt = ${sg}(${fmt(Math.abs(g.rp) / 100, 3)}\\ \\text{m})(${fmt(W, 1)}\\ \\text{N}) = ${sg}${fmt(Math.abs(g.rp) * W / 100, 2)}\\ \\text{N·m}`,
-      'The weight leaves the base of support at a lean of ' + fmt(g.crit, 1) + '°.');
+    /* the sliders reach 0.050 × (24 sin 45° − 1 cos 45°) = 0.81 mN·m one way and 0.050 × 15 = 0.75 mN·m
+       the other, so the torque axis is fixed at −1 to 1 mN·m and never rescales */
+    const f = (t) => WT * (HC * Math.sin(t * RAD) - a * Math.cos(t * RAD));
+    const ax = axes(ctx, box, [0, 45], [-1, 1], { xl: 'lean θ (°)', xc: C('angle'), yl: 'τ (mN·m)', yc: ct, nx: 9, ny: 4, fy: (v) => fmt(v, 1) });
+    F.plot(ctx, ax, f, ct, { w: 5 });
+    const xc = ax.X(crit);
+    line(ctx, xc, box.t, xc, box.b, PAL.muted, 2, [10, 10]);
+    dot(ctx, xc, ax.Y(0), ct, false, 9);
+    text(ctx, fmt(crit, 1) + '°', xc, box.t - 16, PAL.muted, { size: 17, align: 'center' });
+    if (xc - box.l > 120) text(ctx, 'turns back', (box.l + xc) / 2, box.t + 22, PAL.muted, { size: 17, align: 'center' });
+    if (box.r - xc > 120) text(ctx, 'tips over', (box.r + xc) / 2, box.t + 22, PAL.muted, { size: 17, align: 'center' });
+    dot(ctx, ax.X(0), ax.Y(f(0)), ct, false, 6);          /* exactly upright the whole base carries the weight and the torque is zero */
+    const tau = up ? 0 : f(TH.v);
+    dot(ctx, ax.X(TH.v), ax.Y(tau), ct, true, 9);
+    headline(ctx, up ? 'Upright, the weight and the normal force lie along one line, so the torque about any pivot is zero.'
+      : topple ? 'Leaned ' + fmt(TH.v, 1) + '°, the weight acts ' + fmt(rp, 1) + ' mm outside the edge, so its torque tips the pencil over.'
+        : 'Leaned ' + fmt(TH.v, 1) + '°, the weight still acts ' + fmt(-rp, 1) + ' mm inside the edge, so its torque turns the pencil back upright.');
+    const sg = rp < -0.05 ? '-' : '';     /* counterclockwise is positive (9.2), so a turn back upright is negative here and on the graph */
+    tex(d.readout, `\\ktau = ${sg}\\krperp\\kwgt = ${sg}(${fmt(Math.abs(rp), 1)}\\ \\text{mm})(${fmt(WT, 3)}\\ \\text{N}) = ${sg}${fmt(Math.abs(tau), 2)}\\ \\text{mN·m}`
+      + ` \\\\ \\text{tips past } \\tan^{-1}\\frac{\\text{half the width}}{\\text{height of the cg}} = \\tan^{-1}\\frac{${fmt(a, 1)}\\ \\text{mm}}{${fmt(HC, 0)}\\ \\text{mm}} = ${fmt(crit, 1)}^\\circ`);
+    hits = [{ x: cgx, y: cgy - 60, r: 70, name: 'the pencil' }, { x: px, y: GY, r: 16, name: 'the pivot' }, { x: 400, y: GY + 14, r: 20, name: 'the table' },
+      { x: xc, y: ax.Y(0), r: 16, name: 'the critical lean, where the torque changes sign' }];
   }
+  hover(d.stage, () => hits);
+  register(d.fig, { update: () => {}, draw });
+})();
+
+/* =====================================================================
+   SIM: a ball let go on a bowl, a flat surface or a hill. The three kinds
+   of equilibrium are defined by what a displaced body does next, so the
+   ball is released from rest and slides without friction: in the bowl it
+   comes back, on the flat it stays, on the hill it runs away. The graph
+   below lays the three displacements over one another from the same start.
+   Moving: the motion is the idea here, not an illustration of it.
+===================================================================== */
+(function () {
+  const d = sim('sim-marble', 720);
+  const R = 100, G = 980, TMAX = 3, HALF = 50, DT = 0.004;     /* cm and cm/s²: the surface is y = ±x²/2R with R = 1.0 m, drawn 50 cm either side */
+  const SC = 10, CX = 700, CY = 235, RB = 24, WT = 1.96, FSC = 160, DY = 412;   /* a 0.200 kg ball; 160 units of arrow per newton */
+  const SGN = { bowl: 1, flat: 0, hill: -1 };
+  const reset = () => cy.reset();
+  const SURF = choice(d.controls, { label: '\\text{surface}', options: [{ value: 'bowl', label: 'a bowl' }, { value: 'flat', label: 'flat' }, { value: 'hill', label: 'a hill' }], value: 'bowl', aria: 'shape of the surface', onInput: reset });
+  const X0 = ctl(d.controls, { label: 'x_0', cls: 'position', min: -40, max: 40, step: 1, value: 20, unit: 'cm', dec: 0, onInput: reset, aria: 'where the ball is let go' });
+  /* The motion of a body sliding without friction on y(x), from rest at x0, by Runge-Kutta:
+     (1 + y′²) x″ + y′ y″ x′² + g y′ = 0. It stops where the ball leaves the surface drawn. */
+  const cache = new Map();
+  function motion(s, x0) {
+    const key = s + ':' + x0; if (cache.has(key)) return cache.get(key);
+    const n = Math.round(TMAX / DT), xs = new Float32Array(n + 1).fill(NaN); let x = x0, v = 0, tEnd = TMAX; xs[0] = x0;
+    const acc = (q, w) => { const yp = (s * q) / R, ypp = s / R; return -(G * yp + yp * ypp * w * w) / (1 + yp * yp); };
+    for (let i = 1; i <= n; i++) {
+      const k1x = v, k1v = acc(x, v), k2x = v + k1v * DT / 2, k2v = acc(x + k1x * DT / 2, k2x), k3x = v + k2v * DT / 2, k3v = acc(x + k2x * DT / 2, k3x), k4x = v + k3v * DT, k4v = acc(x + k3x * DT, k4x);
+      x += (DT / 6) * (k1x + 2 * k2x + 2 * k3x + k4x); v += (DT / 6) * (k1v + 2 * k2v + 2 * k3v + k4v); xs[i] = x;
+      if (Math.abs(x) >= HALF) { tEnd = i * DT; break; }
+    }
+    const m = { tEnd, at: (t) => { if (!(t <= tEnd)) return NaN; const q = t / DT, i = Math.min(n - 1, Math.floor(q)), b = xs[i + 1]; return Number.isNaN(b) ? xs[i] : xs[i] + (b - xs[i]) * (q - i); } };
+    if (cache.size > 400) cache.clear();
+    cache.set(key, m); return m;
+  }
+  const now = () => motion(SGN[SURF.value], X0.v);
+  const cy = cycle(() => now().tEnd, 1.2);
+  const px = (x) => CX + x * SC, yOf = (s, x) => (s * x * x) / (2 * R), py = (y) => CY - y * SC;
+  const box = { l: 170, r: 1240, t: 500, b: 650 };
+  let hits = [];
+  function draw() {
+    const { ctx } = begin(d.c);
+    const kind = SURF.value, s = SGN[kind], m = now(), t = Math.min(cy.now(), m.tEnd), x = m.at(t);
+    const phi = Math.atan((s * x) / R), along = -WT * Math.sin(phi), cf = C('force'), cp = C('position'), ca = C('angle');
+    ctx.save(); ctx.beginPath(); ctx.moveTo(px(-HALF), CY + 140);                                    /* the ground under the surface */
+    for (let q = -HALF; q <= HALF; q += 1) ctx.lineTo(px(q), py(yOf(s, q)));
+    ctx.lineTo(px(HALF), CY + 140); ctx.closePath(); ctx.fillStyle = PAL.soft; ctx.fill(); ctx.restore();
+    F.curve(ctx, (q) => yOf(s, q), -HALF, HALF, px, py, PAL.ink, 4, 120);
+    const tx = px(x), ty = py(yOf(s, x)), bx = tx - RB * Math.sin(phi), by = ty - RB * Math.cos(phi), cb = F.ref('ball');
+    /* the angle the readout takes the sine of: the slope under the ball, marked on the uphill side, away from the force */
+    if (Math.abs(phi) > 0.02) {
+      const u = Math.sign(s * x), ab = Math.abs(phi);
+      line(ctx, tx, ty, tx + u * 96, ty, alpha(PAL.ink, 0.45), 2.5, [6, 8]);
+      ctx.save(); ctx.strokeStyle = ca; ctx.lineWidth = 2.5; ctx.beginPath();
+      if (u > 0) ctx.arc(tx, ty, 62, 0, -ab, true); else ctx.arc(tx, ty, 62, Math.PI, Math.PI + ab, false);
+      ctx.stroke(); ctx.restore();
+      text(ctx, 'θ = ' + fmt(ab / RAD, 1) + '°', tx + u * 30, ty + 22, ca, { size: 19, weight: 600, align: u > 0 ? 'left' : 'right' });
+    }
+    /* the displacement, measured along the level from the place where the ball would rest */
+    line(ctx, px(0), DY - 12, px(0), DY + 12, PAL.muted, 3);
+    text(ctx, 'equilibrium', px(0), DY - 26, PAL.muted, { size: 17, align: 'center', bg: PAL.panel });
+    if (Math.abs(x) * SC > 24) {
+      line(ctx, tx, ty, tx, DY, alpha(PAL.ink, 0.4), 2, [4, 8]);
+      arrow(ctx, px(0), DY, tx, DY, cp, 4);
+    }
+    text(ctx, 'x = ' + fmt(x, 0).replace('-', '−') + ' cm', px(x / 2), DY + 28, cp, { size: 20, weight: 600, align: 'center' });
+    const sx = px(X0.v), sph = Math.atan((s * X0.v) / R), sbx = sx - RB * Math.sin(sph), sby = py(yOf(s, X0.v)) - RB * Math.cos(sph);
+    if (Math.hypot(sbx - bx, sby - by) > RB) { ctx.save(); ctx.strokeStyle = alpha(PAL.ink, 0.4); ctx.lineWidth = 2; ctx.setLineDash([5, 6]); ctx.beginPath(); ctx.arc(sbx, sby, RB, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = cb; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(bx, by, RB, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = alpha(cb, 0.25); ctx.fill(); ctx.stroke(); ctx.restore();
+    const len = Math.abs(along) * FSC, dir = along > 0 ? 1 : -1;
+    if (len > 12) {
+      arrow(ctx, bx, by, bx + dir * len * Math.cos(phi), by - dir * len * Math.sin(phi), cf, 5);
+      text(ctx, 'F_{∥}', bx + dir * (len + 12) * Math.cos(phi), by - dir * (len + 12) * Math.sin(phi) - 4, cf, { weight: 600, size: 22, align: dir > 0 ? 'left' : 'right' });
+    }
+    dot(ctx, bx, by, cb, true, 5);
+    /* the displacement against time for the three surfaces from this one start; the range is the
+       surface drawn, ±50 cm, and the three seconds the bowl takes for a swing and a half */
+    const ax = axes(ctx, box, [0, TMAX], [-HALF, HALF], { xl: 'time (s)', xc: C('time'), yl: 'x (cm)', yc: cp, nx: 6, ny: 4, fy: (v) => fmt(v, 0).replace('-', '−') });
+    const dash = { bowl: undefined, flat: [12, 8], hill: [3, 7] }, entries = [];
+    for (const k of ['flat', 'hill', 'bowl']) {
+      const mk = motion(SGN[k], X0.v), on = k === kind, col = on ? cp : alpha(PAL.ink, 0.45);
+      if (!on) F.plot(ctx, ax, mk.at, col, { w: 3, dash: dash[k], x: [0, mk.tEnd] });
+    }
+    F.plot(ctx, ax, m.at, cp, { w: 5, dash: dash[kind], x: [0, m.tEnd] });
+    for (const k of ['bowl', 'flat', 'hill']) entries.push({ s: { bowl: 'a bowl', flat: 'flat', hill: 'a hill' }[k], color: k === kind ? cp : alpha(PAL.ink, 0.45), w: k === kind ? 5 : 3, dash: dash[k] });
+    F.legend(ctx, ax, entries, { corner: 'above' });
+    line(ctx, ax.X(t), box.t, ax.X(t), box.b, alpha(PAL.ink, 0.4), 2, [4, 8]);
+    dot(ctx, ax.X(t), ax.Y(Math.max(-HALF, Math.min(HALF, x))), cp, true, 9);
+    const still = X0.v === 0;
+    headline(ctx, kind === 'bowl' ? (still ? 'At the bottom of the bowl no force acts along the surface. Displaced, the ball would be pushed back, so the equilibrium is stable.'
+        : 'In a bowl the force along the surface points back toward the bottom wherever the ball is, so the equilibrium is stable.')
+      : kind === 'flat' ? 'On a flat surface no force acts along it wherever the ball is put, so the ball stays there and the equilibrium is neutral.'
+        : still ? 'Exactly on the crest no force acts along the surface, but the least displacement would be pushed further, so the equilibrium is unstable.'
+          : 'On a hill the force along the surface points away from the crest wherever the ball is, so the equilibrium is unstable.');
+    tex(d.readout, `\\kF_{\\parallel} = \\kwgt\\sin\\ktheta = (${fmt(WT, 2)}\\ \\text{N})\\sin ${fmt(Math.abs(phi) / RAD, 1)}^\\circ = ${fmt(Math.abs(along), 2)}\\ \\text{N}`);
+    hits = [{ x: bx, y: by, r: RB + 4, name: 'the ball' }, { x: sbx, y: sby, r: RB, name: 'where the ball was let go' }, { x: px(0), y: py(0), r: 18, name: 'the place where the ball can rest' }];
+  }
+  hover(d.stage, () => hits);
+  register(d.fig, { update: (dt) => cy.step(dt, () => 0.5), draw });      /* shown at half speed: three seconds of motion in six */
+})();
+
+/* =====================================================================
+   FIGURE 9.16: the book's two people side by side, (a) standing straight
+   with the feet close and (b) with the feet apart and the knees bent, both
+   leaned sideways by the same angle about the outside of one foot. A body
+   comes back while its weight still acts inside its base of support, and
+   the reader sets the stance of (b). Still.
+===================================================================== */
+(function () {
+  const d = sim('sim-stance', 640);
+  const A = { d: 30, h: 100 };                                    /* (a): feet 30 cm apart outside to outside, center of gravity 100 cm up */
+  const TH = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 30, step: 0.5, value: 12, unit: '°', dec: 1, aria: 'the lean of both people',
+    specials: [{ at: Math.atan2(A.d / 2, A.h) / RAD, label: '(a) tips' }, { at: () => Math.atan2(D.v / 2, HG.v) / RAD, label: '(b) tips' }] });
+  const D = ctl(d.controls, { label: 'd', cls: 'position', min: 10, max: 90, step: 1, value: 60, unit: 'cm', dec: 0, aria: 'distance between the feet of person b' });
+  const HG = ctl(d.controls, { label: 'h', cls: 'position', min: 60, max: 105, step: 1, value: 85, unit: 'cm', dec: 0, aria: 'height of the center of gravity of person b' });
+  TH.refresh();
+  const SC = 2, GY = 470, FL = 96;
+  let hits = [];
+  function one(ctx, bx, dd, h, name, arms, sub) {
+    const a = dd / 2, g = tilt(bx, GY, SC, a, h, TH.v), topple = g.rp > 0, cf = C('force'), ct = C('torque'), cp = C('position');
+    ctx.save(); g.frame(ctx); person(ctx, dd, h, SC, F.ref('person'), arms); ctx.restore();
+    const [cgx, cgy] = g.W(0, h);
+    line(ctx, cgx, cgy, cgx, GY + 52, alpha(PAL.ink, 0.45), 2, [4, 8]);
+    force(ctx, cgx, cgy, cgx, cgy + FL);
+    text(ctx, 'w', cgx + 14, cgy + 44, cf, { weight: 600, size: 24 });
+    if (g.up) for (const sg of [-1, 1]) { force(ctx, bx + sg * a * SC, GY, bx + sg * a * SC, GY - FL / 2); text(ctx, 'N/2', bx + sg * (a * SC + 12), GY - 24, cf, { weight: 600, size: 22, align: sg > 0 ? 'left' : 'right' }); }
+    else { force(ctx, g.px, GY, g.px, GY - FL); text(ctx, 'N', g.px + 12, GY - FL + 14, cf, { weight: 600, size: 24 }); dot(ctx, g.px, GY, PAL.ink, true, 7); }
+    cgDot(ctx, cgx, cgy);
+    lead(ctx, cgx - 10, cgy, cgx - 96, cgy - 6, 'cg', PAL.ink, 'right');
+    hbracket(ctx, bx - a * SC, bx + a * SC, GY + 52, cp);
+    dot(ctx, cgx, GY + 52, cf, true, 6);                  /* where the weight's line meets the ground, set on the base's own bracket */
+    text(ctx, 'base of support', bx, GY + 80, cp, { size: 19, align: 'center' });
+    if (!g.up) {
+      const mid = -22 * RAD, half = 14 * RAD, R = 170;
+      turn(ctx, g.px, GY, R, topple ? mid - half : mid + half, topple ? mid + half : mid - half, ct);
+      text(ctx, topple ? 'τ tips it over' : 'τ brings it back', g.px + (R + 18) * Math.cos(mid), GY + (R + 18) * Math.sin(mid), ct, { weight: 600, size: 20 });
+    }
+    text(ctx, name + ' ' + sub, bx, GY + 116, PAL.ink, { size: 19, align: 'center' });
+    F.rich(ctx, ['tips past ', [fmt(g.crit, 1) + '°', C('angle')]], bx, GY + 146, { size: 20, align: 'center' });
+    hits.push({ x: g.W(0, h * 0.8)[0], y: g.W(0, h * 0.8)[1], r: 90, name: 'person ' + name }, { x: cgx, y: GY + 52, r: 12, name: 'where the weight’s line meets the ground' });
+    return g;
+  }
+  function draw() {
+    const { ctx } = begin(d.c);
+    hits = [];
+    fixed(ctx, 60, GY, 1280, 26);
+    const ga = one(ctx, 290, A.d, A.h, '(a)', 20, 'feet ' + A.d + ' cm apart, cg ' + A.h + ' cm up');
+    const gb = one(ctx, 900, D.v, HG.v, '(b)', 40, 'feet ' + fmt(D.v, 0) + ' cm apart, cg ' + fmt(HG.v, 0) + ' cm up');
+    const oa = ga.rp > 0, ob = gb.rp > 0, lean = 'Leaned ' + fmt(TH.v, 1) + '°, ';
+    headline(ctx, ga.up ? 'Standing straight, each has the weight over the middle of the base of support and half the normal force on each foot.'
+      : oa && ob ? lean + 'both have the weight outside the base of support, and both go over.'
+        : !oa && !ob ? lean + 'both still have the weight inside the base of support, and both come back.'
+          : lean + 'the weight of ' + (oa ? '(a)' : '(b)') + ' acts outside its base of support and it goes over, while ' + (oa ? '(b)' : '(a)') + ' still comes back.');
+    const row = (n, a, h, c) => `\\text{${n} tips past } \\tan^{-1}\\frac{d/2}{h} = \\tan^{-1}\\frac{${fmt(a, 1)}\\ \\text{cm}}{${fmt(h, 0)}\\ \\text{cm}} = ${fmt(c, 1)}^\\circ`;
+    tex(d.readout, row('(a)', A.d / 2, A.h, ga.crit) + ' \\\\ ' + row('(b)', D.v / 2, HG.v, gb.crit));
+  }
+  hover(d.stage, () => hits);
+  register(d.fig, { update: () => {}, draw });
+})();
+
+/* =====================================================================
+   FIGURE 9.17: the chicken seen from the front, its center of gravity
+   below the hip joints and between two broad feet. Leaned about the outer
+   toe of one foot it keeps its weight inside the base far longer than a
+   person does. The map beside it plots the lean that tips a body against
+   its height-to-base ratio, with the two people of Figure 9.16 on the
+   curve. Still: a lean is a displacement, not a time.
+===================================================================== */
+(function () {
+  const d = sim('sim-chicken', 660);
+  const TH = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 50, step: 0.5, value: 15, unit: '°', dec: 1, aria: 'the lean of the chicken',
+    specials: [{ at: () => Math.atan2(D.v / 2, HG.v) / RAD, label: 'critical lean' }] });
+  const HG = ctl(d.controls, { label: 'h', cls: 'position', min: 12, max: 30, step: 1, value: 18, unit: 'cm', dec: 0, aria: 'height of the center of gravity' });
+  const D = ctl(d.controls, { label: 'd', cls: 'position', min: 8, max: 28, step: 1, value: 20, unit: 'cm', dec: 0, aria: 'width of the base of support' });
+  TH.refresh();
+  const SC = 7.5, GY = 480, BX = 280, FL = 70;
+  const PEOPLE = [{ r: 100 / 30, name: 'person (a)' }, { r: 85 / 60, name: 'person (b)' }];   /* the two stances Figure 9.16 opens on */
+  const critOf = (r) => Math.atan2(0.5, r) / RAD, CA = critOf(PEOPLE[0].r);
+  const box = { l: 870, r: 1340, t: 150, b: 470 };
+  let hits = [];
+  function draw() {
+    const { ctx } = begin(d.c);
+    const a = D.v / 2, h = HG.v, g = tilt(BX, GY, SC, a, h, TH.v), topple = g.rp > 0, cf = C('force'), ct = C('torque'), cp = C('position'), ca = C('angle'), cc = F.ref('chicken');
+    fixed(ctx, 60, GY, 680, 26);
+    ctx.save(); g.frame(ctx); chicken(ctx, h, a, SC, cc); ctx.restore();
+    const [cgx, cgy] = g.W(0, h), [hx, hy] = g.W(-HEN.hipX, h + HEN.hipUp), [lx] = g.W(-HEN.half, h);
+    line(ctx, cgx, cgy, cgx, GY + 52, alpha(PAL.ink, 0.45), 2, [4, 8]);
+    force(ctx, cgx, cgy, cgx, cgy + FL);
+    text(ctx, 'w', cgx - 14, cgy + FL - 12, cf, { weight: 600, size: 24, align: 'right' });
+    if (g.up) for (const sg of [-1, 1]) { force(ctx, BX + sg * a * SC, GY, BX + sg * a * SC, GY - FL / 2); text(ctx, 'N/2', BX + sg * (a * SC + 12), GY - 22, cf, { weight: 600, size: 22, align: sg > 0 ? 'left' : 'right' }); }
+    else { force(ctx, g.px, GY, g.px, GY - FL); text(ctx, 'N', g.px + 12, GY - FL + 14, cf, { weight: 600, size: 24 }); dot(ctx, g.px, GY, PAL.ink, true, 7); }
+    cgDot(ctx, cgx, cgy);
+    const tx = Math.min(lx, hx, cgx - 60) - 34;
+    lead(ctx, hx - 8, hy, tx, hy - 22, 'hip joint', PAL.muted, 'right');
+    lead(ctx, cgx - 10, cgy, tx, cgy + 14, 'cg', PAL.ink, 'right');
+    hbracket(ctx, BX - a * SC, BX + a * SC, GY + 52, cp);
+    dot(ctx, cgx, GY + 52, cf, true, 6);
+    text(ctx, 'base of support', BX, GY + 80, cp, { size: 19, align: 'center' });
+    if (!g.up) {
+      const mid = -20 * RAD, half = 13 * RAD, R = 190;
+      turn(ctx, g.px, GY, R, topple ? mid - half : mid + half, topple ? mid + half : mid - half, ct);
+      text(ctx, topple ? 'τ tips it over' : 'τ brings it back', g.px + (R + 18) * Math.cos(mid), GY + (R + 18) * Math.sin(mid), ct, { weight: 600, size: 20 });
+    }
+    /* the map: every body is one point, its height-to-base ratio across and its lean up. h/d runs
+       from 12/28 to 30/8 on the sliders, so the axis is fixed at 0 to 4; the lean axis at 0 to 60° */
+    const ax = axes(ctx, box, [0, 4], [0, 60], { xl: 'height of the cg ÷ width of the base, h/d', yl: 'lean θ (°)', yc: ca, nx: 4, ny: 4, fy: (v) => fmt(v, 0) });
+    F.shade(ctx, ax, () => 60, (r) => Math.min(60, critOf(Math.max(r, 0.01))), 0, 4, PAL.ink, { alpha: 0.07 });
+    F.plot(ctx, ax, critOf, ca, { w: 4, x: [0.29, 4] });
+    F.legend(ctx, ax, [{ s: 'tips over', color: alpha(PAL.ink, 0.14), kind: 'swatch' }, { s: 'the lean that tips it', color: ca, w: 4 }], { corner: 'tr' });
+    const r = h / D.v, yl = ax.Y(TH.v);
+    line(ctx, box.l, yl, box.r, yl, alpha(PAL.ink, 0.4), 2, [10, 10]);
+    for (const p of PEOPLE) {
+      const X = ax.X(p.r), Y = ax.Y(critOf(p.r));
+      dot(ctx, X, Y, PAL.ink, false, 8);
+      text(ctx, p.name + ', ' + fmt(critOf(p.r), 1) + '°', X + 6, Y - 24, PAL.muted, { size: 17, align: 'center' });
+    }
+    line(ctx, ax.X(r), yl, ax.X(r), ax.Y(g.crit), alpha(cc, 0.6), 2, [4, 6]);
+    dot(ctx, ax.X(r), ax.Y(g.crit), cc, false, 8);
+    dot(ctx, ax.X(r), yl, cc, true, 9);
+    text(ctx, 'the chicken', ax.X(r) - 16, yl + (topple ? -20 : 22), cc, { size: 17, weight: 600, align: 'right', bg: alpha(PAL.panel, 0.8) });
+    headline(ctx, g.up ? 'Standing straight, the chicken has its center of gravity below its hip joints and over the middle of its base of support.'
+      : topple ? 'Leaned ' + fmt(TH.v, 1) + '°, the weight acts outside the base of support and the chicken goes over.'
+        : TH.v > CA ? 'Leaned ' + fmt(TH.v, 1) + '°, the chicken still has its weight inside its base of support. Person (a) of Figure 9.16 went over at ' + fmt(CA, 1) + '°.'
+          : 'Leaned ' + fmt(TH.v, 1) + '°, the chicken has its weight inside its base of support, so the torque brings it back.');
+    tex(d.readout, `\\text{tips past } \\tan^{-1}\\frac{d/2}{h} = \\tan^{-1}\\frac{${fmt(a, 1)}\\ \\text{cm}}{${fmt(h, 0)}\\ \\text{cm}} = ${fmt(g.crit, 1)}^\\circ`);
+    hits = [{ x: cgx, y: cgy, r: 100, name: 'the chicken' }, { x: cgx, y: GY + 52, r: 12, name: 'where the weight’s line meets the ground' },
+      { x: ax.X(r), y: ax.Y(g.crit), r: 14, name: 'the lean that tips the chicken, ' + fmt(g.crit, 1) + '°' }, { x: ax.X(r), y: yl, r: 14, name: 'the chicken at this lean' }];
+  }
+  hover(d.stage, () => hits);
   register(d.fig, { update: () => {}, draw });
 })();
 };

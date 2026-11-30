@@ -1,9 +1,8 @@
 /* Figures for section 10.3 Dynamics of Rotational Motion: Rotational Inertia. Boots against the section's text article.
    Three of the four figures have a clock in them: a force changes an angular velocity, and the change
-   takes time, so the bike wheel, the point mass and the merry-go-round start from rest and spin up
-   while the push lasts, register a cycle and get the app's transport. The table of moments of inertia
-   is a relation between quantities, so it answers its sliders, registers no cycle and carries no
-   transport. */
+   takes time, so the bike wheel, the point mass and the merry-go-round start from rest and turn while
+   the push lasts, register a cycle and get the app's transport. The table of moments of inertia is a
+   relation between quantities, so it answers its sliders, registers no cycle and carries no transport. */
 window.OMNISTAX_FIGURES = window.OMNISTAX_FIGURES || {};
 window.OMNISTAX_FIGURES['10.3'] = function (root, F) {
 const { el, fmt, tex, C, PAL, alpha, ctl, select, hover, cycle, register, begin, line, arrow, dot, text, headline, topline, hbracket, axes, curve, pinned, view, face, labeller } = F;
@@ -21,171 +20,185 @@ function turnArc(ctx, cx, cy, R, color, mid, w = 5) {
   const hx = cx + R * Math.cos(a0), hy = cy + R * Math.sin(a0), t = a0 - Math.PI / 2;
   arrow(ctx, hx - 30 * Math.cos(t), hy - 30 * Math.sin(t), hx, hy, color, w);
 }
-/* a clock and a reading, stacked in a panel at (x, y): the label in muted ink and the value in its type colour */
+/* a reading at (x, y): what it is in muted ink, and under it the value in its type colour */
 function reading(ctx, x, y, label, value, color) {
-  text(ctx, label, x, y, PAL.muted, { size: 18 });
-  text(ctx, value, x, y + 30, color, { size: 22, weight: 600 });
+  text(ctx, label, x, y, PAL.muted, { size: 19 });
+  text(ctx, value, x, y + 32, color, { size: 24, weight: 600 });
+}
+/* a bar at (x, y), w wide: filled to frac, with an ink tick at the value it is set against */
+function gauge(ctx, x, y, w, frac, tick, color) {
+  ctx.save(); ctx.fillStyle = alpha(PAL.ink, 0.08); ctx.fillRect(x, y, w, 22); ctx.fillStyle = alpha(color, 0.75); ctx.fillRect(x, y, w * Math.min(1, Math.max(0, frac)), 22); ctx.restore();
+  line(ctx, x + w * tick, y - 7, x + w * tick, y + 29, PAL.ink, 3);
 }
 
 /* =====================================================================
-   FIGURE 10.10: the bike wheel pulled by a hand. A hoop of the book's
-   radius on an axle, a hand on the tire or on a spoke, and a pull that
-   lasts 2.00 s. Moving: the sentence the figure illustrates is that force
-   is needed to change angular velocity, and the change happens in time,
-   so the wheel spins up from rest while the pull lasts and then holds.
+   FIGURE 10.10: the bike wheel pulled by a hand. A hoop on an axle, a
+   hand on the tire or on a spoke, and a pull that lasts 2.00 s. The
+   caption's three claims are the three sliders, and the bars beside the
+   wheel say which of the two, the torque or the moment of inertia, a
+   slider moved, each against a tick at the opening pull. Moving: a change
+   of angular velocity happens in time, so the wheel spins up from rest.
 ===================================================================== */
 (function () {
-  const d = sim('sim-bike-wheel', 700);
+  const d = sim('sim-bike-wheel', 760);
   const Fs = ctl(d.controls, { label: '\\kF', cls: 'force', min: 0, max: 20, step: 0.5, value: 10, unit: 'N', dec: 1, onInput: reset, aria: 'the size of the pull' });
-  const rs = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.05, max: 0.33, step: 0.01, value: 0.33, unit: 'm', dec: 2, onInput: reset, aria: 'the distance from the axle to the pull' });
-  const Ms = ctl(d.controls, { label: '\\kM', cls: 'mass', min: 0.5, max: 5, step: 0.1, value: 2, unit: 'kg', dec: 1, onInput: reset, aria: 'the mass of the wheel' });
-  const R = 0.33, T = 2, CX = 470, CY = 430, S = 640, KF = 14, PX = 940;   /* 1 m is 640 units; the hand's forearm above the rim clears the headline's second line and the arc under the wheel the canvas foot */
+  const rs = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.1, max: 0.33, step: 0.01, value: 0.33, unit: 'm', dec: 2, onInput: reset, aria: 'the distance from the axle to the hand' });
+  const Ms = ctl(d.controls, { label: '\\kM', cls: 'mass', min: 1, max: 5, step: 0.1, value: 2, unit: 'kg', dec: 1, onInput: reset, aria: 'the mass of the wheel' });
+  /* the wheel is 245 units in radius, so 1 m is 742 units; the bars run to 7 N·m, 0.6 kg·m² and 65 rad/s², just past the most the sliders reach */
+  const R = 0.33, T = 2, CX = 370, CY = 468, RP = 245, S = RP / R, KF = 11, PX = 900, BW = 440;
+  const OPEN = { tau: 3.3, I: 2 * R * R, al: 3.3 / (2 * R * R) }, TOP = { tau: 7, I: 0.6, al: 65 };
   const cy = cycle(() => T, 1.2);
   function reset() { cy.reset(); }
-  const model = () => { const tau = rs.v * Fs.v, I = Ms.v * R * R; return { tau, I, al: tau / I }; };
   function draw() {
     const { ctx } = begin(d.c);
     const fc = C('force'), pc = C('position'), ic = C('rotational-inertia'), ac = C('angular-acceleration'), wc = C('angular-rate'), tc = C('time'), qc = C('torque');
-    const m = model(), t = cy.now(), th = 0.5 * m.al * t * t, w = m.al * t, done = t >= T - 1e-9;
-    const Rp = R * S, px = CX, py = CY - rs.v * S;               /* the pull is applied above the axle, on the tire or on a spoke, as the book draws it */
-    /* the tire, the spokes turning counterclockwise, the hub and the axle */
-    const wr = F.ref('wheel'), hr = F.ref('hand');
-    ctx.save(); ctx.strokeStyle = wr; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(CX, CY, Rp, 0, TAU); ctx.stroke();
-    ctx.lineWidth = 3; ctx.strokeStyle = PAL.muted;
-    for (let k = 0; k < 16; k++) { const a = -th + (k / 16) * TAU; ctx.beginPath(); ctx.moveTo(CX + 22 * Math.cos(a), CY + 22 * Math.sin(a)); ctx.lineTo(CX + (Rp - 8) * Math.cos(a), CY + (Rp - 8) * Math.sin(a)); ctx.stroke(); }
+    const tau = rs.v * Fs.v, I = Ms.v * R * R, al = tau / I, t = cy.now(), th = 0.5 * al * t * t, w = al * t, done = t >= T - 1e-9;
+    const px = CX, py = CY - rs.v * S, wr = F.ref('wheel'), hr = F.ref('hand');
+    /* the fork that holds the axle, running down out of the picture behind the wheel */
+    ctx.save(); ctx.strokeStyle = alpha(PAL.ink, 0.28); ctx.lineWidth = 18; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(CX + 96, 790); ctx.stroke(); ctx.restore();
+    /* the tire, the rim inside it, the spokes turning counterclockwise and the hub */
+    ctx.save(); ctx.strokeStyle = wr; ctx.lineWidth = 18; ctx.beginPath(); ctx.arc(CX, CY, RP, 0, TAU); ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = PAL.muted; ctx.beginPath(); ctx.arc(CX, CY, RP - 15, 0, TAU); ctx.stroke();
+    for (let k = 0; k < 16; k++) { const a = -th + (k / 16) * TAU; ctx.beginPath(); ctx.moveTo(CX + 22 * Math.cos(a), CY + 22 * Math.sin(a)); ctx.lineTo(CX + (RP - 16) * Math.cos(a), CY + (RP - 16) * Math.sin(a)); ctx.stroke(); }
     ctx.restore();
-    /* one spoke marked so the turn can be followed */
-    const a0 = -th + Math.PI / 2; line(ctx, CX + 22 * Math.cos(a0), CY + 22 * Math.sin(a0), CX + (Rp - 8) * Math.cos(a0), CY + (Rp - 8) * Math.sin(a0), wr, 5);
+    const a0 = -th + 0.9; line(ctx, CX + 22 * Math.cos(a0), CY + 22 * Math.sin(a0), CX + (RP - 16) * Math.cos(a0), CY + (RP - 16) * Math.sin(a0), wr, 6);   /* one spoke marked so the turn can be followed */
     ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = wr; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(CX, CY, 22, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
     dot(ctx, CX, CY, PAL.ink, true, 6);
-    text(ctx, 'axle', CX + 34, CY - 2, PAL.ink, { size: 19, bg: alpha(PAL.panel, 0.9) });
-    /* the distance from the axle to the pull, then the hand, its forearm reaching up and back, and its pull along the tire to the left,
-       which turns the wheel counterclockwise */
-    line(ctx, CX, CY, px, py, pc, 3, [6, 8]);
-    F.fist(ctx, px, py, 0.6, -0.8, 1, hr);
-    text(ctx, 'the hand', px + 92, py - 80, hr, { size: 19, bg: alpha(PAL.panel, 0.9) });
-    /* the distance label sits beside the dashed line, or under the axle when the pull is close to it */
-    if (rs.v * S > 90) text(ctx, 'r = ' + fmt(rs.v, 2) + ' m', CX - 14, (CY + py) / 2 + 20, pc, { size: 20, weight: 600, align: 'right', bg: alpha(PAL.panel, 0.9) });
-    else text(ctx, 'r = ' + fmt(rs.v, 2) + ' m', CX - 30, CY + 44, pc, { size: 20, weight: 600, align: 'right', bg: alpha(PAL.panel, 0.9) });
+    text(ctx, 'axle', CX + 36, CY + 8, PAL.ink, { size: 22, bg: alpha(PAL.panel, 0.9) });
+    text(ctx, 'fork', CX + 124, 738, PAL.muted, { size: 20 });
+    /* the distance from the axle up to the hand, the hand with its forearm reaching up, and its pull to the left */
+    line(ctx, CX, CY - 22, px, py, pc, 3, [6, 8]);
+    text(ctx, 'r = ' + fmt(rs.v, 2) + ' m', CX + 16, CY - Math.max(64, rs.v * S * 0.5), pc, { size: 22, weight: 600, bg: alpha(PAL.panel, 0.9) });
+    F.fist(ctx, px, py, 0.3, -0.95, 0.92, hr);
+    text(ctx, 'hand', px + 62, py - 84, hr, { size: 22, bg: alpha(PAL.panel, 0.9) });
     if (Fs.v > 0) {
-      arrow(ctx, px, py, px - Fs.v * KF, py, fc, 5);
-      text(ctx, 'F = ' + fmt(Fs.v, 1) + ' N', px - Fs.v * KF - 14, py - 26, fc, { size: 21, weight: 600, align: 'right', bg: alpha(PAL.panel, 0.9) });
-      turnArc(ctx, CX, CY, Rp + 28, ac, Math.PI / 2);
-      text(ctx, 'α = ' + fmt(m.al, 1) + ' rad/s²', CX + (Rp + 28) * Math.cos(0.87) + 18, CY + (Rp + 28) * Math.sin(0.87) - 4, ac, { size: 21, weight: 600, bg: alpha(PAL.panel, 0.9) });
+      const L = Fs.v * KF;
+      arrow(ctx, px, py, px - L, py, fc, 6);
+      text(ctx, 'F = ' + fmt(Fs.v, 1) + ' N', px - Math.max(L / 2, 100), py - 26, fc, { size: 23, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.9) });
+      turnArc(ctx, CX, CY, RP + 38, ac, 0);                                /* the turn, up the right-hand side: counterclockwise */
+      text(ctx, 'α = ' + fmt(al, 1) + ' rad/s²', CX + RP + 60, CY + 8, ac, { size: 23, weight: 600 });
     }
-    /* the readings beside the wheel */
-    text(ctx, 'the wheel is a hoop of radius R = 0.330 m', PX, 130, PAL.muted, { size: 18 });
-    reading(ctx, PX, 176, 'torque of the pull', 'τ = rF = ' + fmt(m.tau, 2) + ' N·m', qc);
-    reading(ctx, PX, 250, 'moment of inertia', 'I = MR² = ' + fmt(m.I, 3) + ' kg·m²', ic);
-    reading(ctx, PX, 324, 'angular acceleration', 'α = τ/I = ' + fmt(m.al, 1) + ' rad/s²', ac);
-    reading(ctx, PX, 398, 'time the pull has lasted', 't = ' + fmt(t, 2) + ' s', tc);
-    reading(ctx, PX, 472, 'angular velocity', 'ω = αt = ' + fmt(w, 1) + ' rad/s', wc);
-    topline(ctx, Fs.v === 0 ? 'With no pull on the wheel there is no torque, and the wheel stays as it is.'
-      : t < 1e-9 ? 'The wheel is at rest, and a pull of ' + fmt(Fs.v, 1) + ' N at ' + fmt(rs.v, 2) + ' m from the axle is about to start it turning.'
-      : done ? 'A pull of ' + fmt(Fs.v, 1) + ' N at ' + fmt(rs.v, 2) + ' m from the axle of a ' + fmt(Ms.v, 1) + ' kg wheel gives it ' + fmt(m.al, 1) + ' rad/s², and after 2.00 s it turns at ' + fmt(w, 1) + ' rad/s.'
-      : 'After ' + fmt(t, 2) + ' s of pulling at ' + fmt(Fs.v, 1) + ' N the wheel turns at ' + fmt(w, 1) + ' rad/s and is still gaining ' + fmt(m.al, 1) + ' rad/s every second.');
-    readout(d.readout, `\\kalpha = \\frac{\\text{net}\\;\\ktau}{\\kI} = \\frac{\\kr\\kF}{\\kM\\kR^2} = \\frac{(${fmt(rs.v, 2)}\\ \\text{m})(${fmt(Fs.v, 1)}\\ \\text{N})}{(${fmt(Ms.v, 1)}\\ \\text{kg})(0.330\\ \\text{m})^2} = ${fmt(m.al, 1)}\\ \\text{rad/s}^2`,
-      Fs.v === 0 ? 'Without a torque the angular velocity does not change.' : '');
+    /* the two things a slider can move, their quotient, and what the pull has done so far */
+    const block = (y, label, value, color, frac, tick) => { reading(ctx, PX, y, label, value, color); gauge(ctx, PX, y + 50, BW, frac, tick, color); };
+    block(138, 'torque of the pull', 'τ = rF = ' + fmt(tau, 2) + ' N·m', qc, tau / TOP.tau, OPEN.tau / TOP.tau);
+    block(268, 'moment of inertia of the wheel, a hoop', 'I = MR² = ' + fmt(I, 3) + ' kg·m²', ic, I / TOP.I, OPEN.I / TOP.I);
+    block(398, 'angular acceleration', 'α = τ/I = ' + fmt(al, 1) + ' rad/s²', ac, al / TOP.al, OPEN.al / TOP.al);
+    line(ctx, PX + 6, 516, PX + 6, 544, PAL.ink, 3);
+    text(ctx, '10.0 N at the tire of a 2.0 kg wheel', PX + 22, 537, PAL.muted, { size: 19 });
+    F.rich(ctx, ['after ', ['t = ' + fmt(t, 2) + ' s', tc], ' of pulling'], PX, 624, { size: 21 });
+    text(ctx, 'ω = αt = ' + fmt(w, 1) + ' rad/s', PX, 662, wc, { size: 26, weight: 600 });
+    topline(ctx, Fs.v === 0 ? 'With no pull there is no torque, and the wheel stays at rest.'
+      : t < 1e-9 ? 'The wheel is at rest, and the pull is about to start it turning.'
+      : done ? 'After 2.00 s of pulling the wheel turns at ' + fmt(w, 1) + ' rad/s.'
+      : 'After ' + fmt(t, 2) + ' s of pulling the wheel turns at ' + fmt(w, 1) + ' rad/s.');
+    tex(d.readout, `\\kalpha = \\frac{\\text{net}\\;\\ktau}{\\kI} = \\frac{\\kr\\kF}{\\kM\\kR^2} = \\frac{(${fmt(rs.v, 2)}\\ \\text{m})(${fmt(Fs.v, 1)}\\ \\text{N})}{(${fmt(Ms.v, 1)}\\ \\text{kg})(0.330\\ \\text{m})^2} = ${fmt(al, 1)}\\ \\text{rad/s}^2`);
   }
   register(d.fig, { update: (dt) => cy.step(dt, () => T / 5), draw });
 })();
 
 /* =====================================================================
    FIGURE 10.11: the point mass on a frictionless table, tethered to a
-   pivot and pushed perpendicular to the cord. Moving: the book's arrows on
-   the circular path say the mass goes round, so it starts from rest and
-   goes round faster and faster for 1.00 s, the force and its acceleration
-   turning with it, then holds. The cord sweeps the disc and the arrows the
-   ring round it, so a label there would sit on things that move: hover
-   names carry the mass, the pivot, the cord and the arrows (rule 26.7).
+   pivot and pushed perpendicular to the cord. The force gives the mass
+   a = F/m along its path whatever the cord, so in a given time it covers
+   the same distance; the cord's length decides what angle that distance
+   is. The thick trail is the distance, drawn to the scale of the cord,
+   and the wedge at the pivot is the angle. Moving: from rest the mass
+   goes round for 0.60 s, the force turning with it, then holds. The cord,
+   the mass and the arrows move, so the key beside the table names them
+   and hover names carry the rest (rule 26.7).
 ===================================================================== */
 (function () {
-  const d = sim('sim-point-mass', 620);
-  const Fs = ctl(d.controls, { label: '\\kF', cls: 'force', min: 0, max: 10, step: 0.1, value: 4, unit: 'N', dec: 1, onInput: reset, aria: 'the force on the mass' });
-  const ms = ctl(d.controls, { label: '\\km', cls: 'mass', min: 0.1, max: 2, step: 0.05, value: 0.5, unit: 'kg', dec: 2, onInput: reset, aria: 'the mass' });
-  const rs = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.2, max: 1, step: 0.05, value: 0.6, unit: 'm', dec: 2, onInput: reset, aria: 'the length of the cord, the distance from the pivot to the mass' });
-  const PXV = 440, PY = 350, S = 190, KF = 22, KA = 10, AMAX = 200, ANG = 0.75, PX = 980, T = 1;   /* the mass starts at the lower right with the force running up and to the right */
+  const d = sim('sim-point-mass', 720);
+  const Fs = ctl(d.controls, { label: '\\kF', cls: 'force', min: 0, max: 8, step: 0.1, value: 4, unit: 'N', dec: 1, onInput: reset, aria: 'the force on the mass' });
+  const ms = ctl(d.controls, { label: '\\km', cls: 'mass', min: 0.25, max: 1.5, step: 0.05, value: 0.5, unit: 'kg', dec: 2, onInput: reset, aria: 'the mass' });
+  const rs = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.3, max: 0.9, step: 0.05, value: 0.6, unit: 'm', dec: 2, onInput: reset, aria: 'the length of the cord, the distance from the pivot to the mass' });
+  /* 1 m is 280 units, so the longest cord is 252; the mass starts up and to the right of the pivot, as the book draws it, and
+     the force starts up and to the left; force arrows run 16 units to the newton and acceleration arrows 10 to the m/s², held at 130 */
+  const PVX = 430, PY = 402, S = 280, KF = 16, KA = 10, AMAX = 130, A0 = -0.35, T = 0.6, PX = 936, TB = { l: 50, t: 86, w: 760, h: 626 };
   const cy = cycle(() => T, 1.2);
   function reset() { cy.reset(); }
   let hits = [];
   hover(d.stage, () => hits);
   function draw() {
     const { ctx } = begin(d.c);
-    const fc = C('force'), ac = C('acceleration'), gc = C('angular-acceleration'), qc = C('torque');
-    const Fv = Fs.v, m = ms.v, r = rs.v, a = Fv / m, al = a / r, tau = r * Fv, t = cy.now(), w = al * t;
-    const th = ANG - 0.5 * al * t * t;                                   /* counterclockwise on the screen is the canvas angle falling */
-    const rp = r * S, mx = PXV + rp * Math.cos(th), my = PY + rp * Math.sin(th);
-    const ux = Math.sin(th), uy = -Math.cos(th);                         /* the tangent, counterclockwise on the screen */
-    const rx = Math.cos(th), ry = Math.sin(th);                          /* outward along the cord */
-    const mid = (x1, y1, x2, y2) => [(x1 + x2) / 2, (y1 + y2) / 2];
-    hits = [{ x: mx, y: my, r: 22, name: 'the point mass, m = ' + fmt(m, 2) + ' kg' }, { x: PXV, y: PY, r: 16, name: 'the pivot' },
-      { x: (PXV + mx) / 2, y: (PY + my) / 2, r: 18, name: 'the cord, r = ' + fmt(r, 2) + ' m' }];
-    /* the table top seen from above, the circular path and the cord */
-    ctx.save(); ctx.fillStyle = PAL.soft; ctx.strokeStyle = PAL.muted; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.roundRect(120, 92, 700, 516, 26); ctx.fill(); ctx.stroke(); ctx.restore();
-    text(ctx, 'frictionless tabletop', 150, 128, PAL.muted, { size: 18 });
-    ctx.save(); ctx.strokeStyle = PAL.muted; ctx.lineWidth = 2; ctx.setLineDash([8, 10]); ctx.beginPath(); ctx.arc(PXV, PY, rp, 0, TAU); ctx.stroke(); ctx.restore();
+    const fc = C('force'), ac = C('acceleration'), gc = C('angular-acceleration'), pc = C('position');
+    const Fv = Fs.v, m = ms.v, r = rs.v, a = Fv / m, al = a / r, tau = r * Fv, t = cy.now(), dist = 0.5 * a * t * t, ang = dist / r;
+    const th = A0 - ang;                                                   /* counterclockwise on the screen is the canvas angle falling */
+    const rp = r * S, mx = PVX + rp * Math.cos(th), my = PY + rp * Math.sin(th), sx = PVX + rp * Math.cos(A0), sy = PY + rp * Math.sin(A0);
+    const ux = Math.sin(th), uy = -Math.cos(th), rx = Math.cos(th), ry = Math.sin(th);   /* the tangent, counterclockwise, and outward along the cord */
     const pmr = F.ref('point-mass'), pvr = F.ref('pivot'), cdr = F.ref('cord');
-    line(ctx, PXV, PY, mx, my, cdr, 3);
-    dot(ctx, PXV, PY, pvr, false, 10);
-    /* the force on the mass and the acceleration it produces, both along the tangent */
-    if (Fv > 0) {
-      const LF = Fv * KF;
-      arrow(ctx, mx, my, mx + LF * ux, my + LF * uy, fc, 5);
-      const La = Math.min(a * KA, AMAX), ox = rx * 34, oy = ry * 34;     /* the acceleration arrow sits just outside the path, parallel to the force */
-      if (a * KA > AMAX) line(ctx, mx + ox, my + oy, mx + ox + La * ux, my + oy + La * uy, ac, 3, [8, 8]);
-      arrow(ctx, mx + ox, my + oy, mx + ox + La * ux, my + oy + La * uy, ac, a * KA > AMAX ? 2 : 4);
-      turnArc(ctx, PXV, PY, 62, gc, 4.0, 4);                                    /* the turn about the pivot, drawn above and to its left */
-      const fm = mid(mx, my, mx + LF * ux, my + LF * uy), am = mid(mx + ox, my + oy, mx + ox + La * ux, my + oy + La * uy);
-      hits.unshift({ x: fm[0], y: fm[1], r: 20, name: 'the force, F = ' + fmt(Fv, 1) + ' N' }, { x: am[0], y: am[1], r: 20, name: 'the acceleration along the force, a = ' + fmt(a, 1) + ' m/s²' },
-        { x: PXV + 62 * Math.cos(4), y: PY + 62 * Math.sin(4), r: 22, name: 'the angular acceleration about the pivot, α = ' + fmt(al, 1) + ' rad/s²' });
+    hits = [{ x: mx, y: my, r: 24, name: 'the point mass, m = ' + fmt(m, 2) + ' kg' }, { x: PVX, y: PY, r: 18, name: 'the pivot' },
+      { x: (PVX + mx) / 2, y: (PY + my) / 2, r: 20, name: 'the cord, r = ' + fmt(r, 2) + ' m' }];
+    /* the tabletop seen from above and the circular path */
+    ctx.save(); ctx.fillStyle = PAL.soft; ctx.strokeStyle = PAL.muted; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(TB.l, TB.t, TB.w, TB.h, 26); ctx.fill(); ctx.stroke(); ctx.restore();
+    text(ctx, 'frictionless tabletop', TB.l + 26, TB.t + 40, PAL.muted, { size: 21 });
+    text(ctx, 'circular path of radius r', TB.l + TB.w - 26, TB.t + TB.h - 22, PAL.muted, { size: 21, align: 'right' });
+    ctx.save(); ctx.strokeStyle = PAL.muted; ctx.lineWidth = 2; ctx.setLineDash([8, 10]); ctx.beginPath(); ctx.arc(PVX, PY, rp, 0, TAU); ctx.stroke(); ctx.restore();
+    /* the angle turned, a wedge at the pivot from where the cord started, and the distance gone, a trail along the path */
+    if (ang > 1e-6) {
+      const wr = Math.min(84, rp * 0.5), full = ang >= TAU;
+      ctx.save(); ctx.fillStyle = alpha(PAL.ink, 0.16); ctx.strokeStyle = alpha(PAL.ink, 0.7); ctx.lineWidth = 2;
+      ctx.beginPath(); if (full) ctx.arc(PVX, PY, wr, 0, TAU); else { ctx.moveTo(PVX, PY); ctx.arc(PVX, PY, wr, A0, th, true); ctx.closePath(); } ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = pc; ctx.lineWidth = 9; ctx.lineCap = 'butt'; ctx.beginPath(); if (full) ctx.arc(PVX, PY, rp, 0, TAU); else ctx.arc(PVX, PY, rp, A0, th, true); ctx.stroke(); ctx.restore();
+      line(ctx, PVX, PY, sx, sy, PAL.muted, 2, [6, 8]);
     }
-    ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = pmr; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(mx, my, 16, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
-    /* the path is named in the table's corner, where neither the mass nor its arrows reach at any one slider's extreme */
-    line(ctx, 520, 590, 564, 590, PAL.muted, 2, [8, 10]);
-    text(ctx, 'circular path of radius r', 576, 590, PAL.muted, { size: 17, base: 'middle' });
-    /* the three equalities of the derivation, with the live numbers */
-    text(ctx, 'the same force, read three ways', PX, 124, PAL.muted, { size: 18 });
-    reading(ctx, PX, 160, 'Newton’s second law along the force', 'a = F/m = ' + fmt(a, 1) + ' m/s²', ac);
-    reading(ctx, PX, 224, 'the tangential acceleration is rα', 'α = a/r = ' + fmt(al, 1) + ' rad/s²', gc);
-    reading(ctx, PX, 288, 'the torque about the pivot', 'τ = rF = ' + fmt(tau, 2) + ' N·m', qc);
-    reading(ctx, PX, 352, 'and the same torque as mr²α', 'mr²α = ' + fmt(m * r * r * al, 2) + ' N·m', qc);
-    reading(ctx, PX, 416, 'moment of inertia of the mass', 'mr² = ' + fmt(m * r * r, 3) + ' kg·m²', C('rotational-inertia'));
-    reading(ctx, PX, 480, 'time the force has acted', 't = ' + fmt(t, 2) + ' s', C('time'));
-    reading(ctx, PX, 544, 'angular velocity from rest', 'ω = αt = ' + fmt(w, 1) + ' rad/s', C('angular-rate'));
-    topline(ctx, Fv === 0 ? 'With no force on the mass there is no acceleration, no angular acceleration and no torque, so it stays where it is.'
-      : 'A force of ' + fmt(Fv, 1) + ' N on a ' + fmt(m, 2) + ' kg mass ' + fmt(r, 2) + ' m from the pivot gives it ' + fmt(a, 1) + ' m/s² along the force and ' + fmt(al, 1) + ' rad/s² about the pivot, so from rest it goes round faster and faster.');
-    readout(d.readout, `\\ktau = \\kr\\kF = \\km\\kr^2\\kalpha = (${fmt(m, 2)}\\ \\text{kg})(${fmt(r, 2)}\\ \\text{m})^2(${fmt(al, 1)}\\ \\text{rad/s}^2) = ${fmt(tau, 2)}\\ \\text{N}\\cdot\\text{m}`,
-      Fv === 0 ? '' : `$\\km\\kr^2 = ${fmt(m * r * r, 3)}\\ \\text{kg}\\cdot\\text{m}^2$ stands where $\\km$ stands in $\\kF = \\km\\ka$.`);
+    text(ctx, 'start', sx + 22 * Math.cos(A0) + 4, sy + 22 * Math.sin(A0) + 6, PAL.muted, { size: 20 });
+    line(ctx, PVX, PY, mx, my, cdr, 4);
+    ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = pvr; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(PVX, PY, 10, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+    /* the force along the tangent with the book's right-angle mark against the cord, and the acceleration it gives, parallel and just outside the path */
+    if (Fv > 0) {
+      const q = 18;
+      ctx.save(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(mx - rx * (16 + q), my - ry * (16 + q)); ctx.lineTo(mx - rx * (16 + q) + ux * q, my - ry * (16 + q) + uy * q); ctx.lineTo(mx - rx * 16 + ux * q, my - ry * 16 + uy * q); ctx.stroke(); ctx.restore();
+      const LF = Fv * KF, La = Math.min(a * KA, AMAX), ox = rx * 32, oy = ry * 32;
+      arrow(ctx, mx, my, mx + LF * ux, my + LF * uy, fc, 6);
+      arrow(ctx, mx + ox, my + oy, mx + ox + La * ux, my + oy + La * uy, ac, 4);
+      hits.unshift({ x: mx + LF * ux / 2, y: my + LF * uy / 2, r: 22, name: 'the force, F = ' + fmt(Fv, 1) + ' N, square to the cord' },
+        { x: mx + ox + La * ux / 2, y: my + oy + La * uy / 2, r: 22, name: 'the acceleration along the path, a = ' + fmt(a, 1) + ' m/s²' + (a * KA > AMAX ? ' (arrow held short)' : '') });
+    }
+    ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = pmr; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(mx, my, 16, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+    /* the key and the steps of the derivation, one row each: a sample of what is drawn, what it is, and its value */
+    const row = (y, sample, label, value, color) => { sample(PX - 60, y + 16); reading(ctx, PX, y, label, value, color); };
+    row(128, (x, y) => arrow(ctx, x, y, x + 44, y, fc, 6), 'the force, kept square to the cord', 'F = ' + fmt(Fv, 1) + ' N', fc);
+    row(236, (x, y) => arrow(ctx, x, y, x + 44, y, ac, 4), 'the acceleration along the path', 'a = F/m = ' + fmt(a, 1) + ' m/s²', ac);
+    row(344, (x, y) => line(ctx, x, y, x + 44, y, pc, 9), 'distance gone in ' + fmt(t, 2) + ' s, the same on any cord', 's = ½at² = ' + fmt(dist, 2) + ' m', pc);
+    row(452, (x, y) => { ctx.save(); ctx.fillStyle = alpha(PAL.ink, 0.16); ctx.strokeStyle = alpha(PAL.ink, 0.7); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 2, y + 14); ctx.arc(x + 2, y + 14, 40, -0.9, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); },
+      'the angle that distance is on this cord', 'θ = s/r = ' + fmt(ang, 2) + ' rad', PAL.ink);
+    row(560, () => {}, 'so the angular acceleration is', 'α = a/r = ' + fmt(al, 1) + ' rad/s²', gc);
+    topline(ctx, Fv === 0 ? 'With no force on it the mass stays where it is.'
+      : t < 1e-9 ? 'From rest, the force starts the mass along its path at ' + fmt(a, 1) + ' m/s².'
+      : 'In ' + fmt(t, 2) + ' s the mass has gone ' + fmt(dist, 2) + ' m along its path, which is ' + fmt(ang, 2) + ' rad on a ' + fmt(r, 2) + ' m cord.');
+    tex(d.readout, `\\ktau = \\kr\\kF = (${fmt(r, 2)}\\ \\text{m})(${fmt(Fv, 1)}\\ \\text{N}) = ${fmt(tau, 2)}\\ \\text{N}\\cdot\\text{m} \\\\ \\ktau = \\km\\kr^2\\kalpha = (${fmt(m, 2)}\\ \\text{kg})(${fmt(r, 2)}\\ \\text{m})^2(${fmt(al, 1)}\\ \\text{rad/s}^2) = ${fmt(tau, 2)}\\ \\text{N}\\cdot\\text{m}`);
   }
   register(d.fig, { update: (dt) => cy.step(dt, () => T / 5), draw });
 })();
 
 /* =====================================================================
-   FIGURE 10.12: the ten rotational inertias. One body at a time, chosen
-   from a dropdown, drawn from a locked view with its axis, its moment of
-   inertia worked from the book's formula and compared with all of its
-   mass at the farthest point from the axis. Still: a body and its axis
-   have no time in them.
+   FIGURE 10.12: the ten rotational inertias. All ten are listed in the
+   book's order with a bar each: the body's moment of inertia as a share
+   of what the same mass would have with all of it at the point farthest
+   from the axis. The body chosen from the dropdown is drawn from a locked
+   view with its axis, and its formula is worked in the readout. The mass
+   is the example's 50.0 kg throughout: it scales every body alike and
+   moves no bar. Still: a body and its axis have no time in them.
 ===================================================================== */
 (function () {
-  const d = sim('sim-inertias', 640);
+  const d = sim('sim-inertias', 700);
   const SHAPES = [
-    { value: 'hoop-axis', mk: '\\mk{I}{\\kI} = \\mk{M}{\\kM}\\mk{R}{\\kR^2}', label: 'Hoop about cylinder axis', ktex: '\\kI = \\kM\\kR^2', uses: { R: true } , I: (M, R) => M * R * R, far: (R) => R },
-    { value: 'annular', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{1}{2}}\\mk{M}{\\kM}\\mk{R}{(R_1^2 + R_2^2)}', label: 'Annular cylinder (or ring) about cylinder axis', ktex: '\\kI = \\frac{\\kM}{2}(R_1^2 + R_2^2)', uses: { R: true, R1: true }, I: (M, R, l, R1) => 0.5 * M * (R1 * R1 + R * R), far: (R) => R },
-    { value: 'disk-axis', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{1}{2}}\\mk{M}{\\kM}\\mk{R}{\\kR^2}', label: 'Solid cylinder (or disk) about cylinder axis', ktex: '\\kI = \\frac{1}{2}\\kM\\kR^2', uses: { R: true }, I: (M, R) => 0.5 * M * R * R, far: (R) => R },
-    { value: 'disk-diameter', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{1}{4}}\\mk{M}{\\kM}\\mk{R}{\\kR^2} + \\mk{c2}{\\frac{1}{12}}\\mk{M2}{\\kM}\\mk{L}{\\ell^2}', label: 'Solid cylinder (or disk) about central diameter', ktex: '\\kI = \\frac{1}{4}\\kM\\kR^2 + \\frac{1}{12}\\kM\\ell^2', uses: { R: true, l: true }, I: (M, R, l) => M * R * R / 4 + M * l * l / 12, far: (R, l) => Math.hypot(R, l / 2) },
-    { value: 'rod-center', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{1}{12}}\\mk{M}{\\kM}\\mk{L}{\\ell^2}', label: 'Thin rod about axis through center, perpendicular to length', ktex: '\\kI = \\frac{1}{12}\\kM\\ell^2', uses: { l: true }, I: (M, R, l) => M * l * l / 12, far: (R, l) => l / 2 },
-    { value: 'rod-end', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{1}{3}}\\mk{M}{\\kM}\\mk{L}{\\ell^2}', label: 'Thin rod about axis through one end, perpendicular to length', ktex: '\\kI = \\frac{1}{3}\\kM\\ell^2', uses: { l: true }, I: (M, R, l) => M * l * l / 3, far: (R, l) => l },
-    { value: 'sphere', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{2}{5}}\\mk{M}{\\kM}\\mk{R}{\\kR^2}', label: 'Solid sphere about any diameter', ktex: '\\kI = \\frac{2}{5}\\kM\\kR^2', uses: { R: true }, I: (M, R) => 0.4 * M * R * R, far: (R) => R },
-    { value: 'shell', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{2}{3}}\\mk{M}{\\kM}\\mk{R}{\\kR^2}', label: 'Thin spherical shell about any diameter', ktex: '\\kI = \\frac{2}{3}\\kM\\kR^2', uses: { R: true }, I: (M, R) => (2 / 3) * M * R * R, far: (R) => R },
-    { value: 'hoop-diameter', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{1}{2}}\\mk{M}{\\kM}\\mk{R}{\\kR^2}', label: 'Hoop about any diameter', ktex: '\\kI = \\frac{1}{2}\\kM\\kR^2', uses: { R: true }, I: (M, R) => 0.5 * M * R * R, far: (R) => R },
-    { value: 'slab', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{1}{12}}\\mk{M}{\\kM}\\mk{R}{(a^2 + b^2)}', label: 'Slab about perpendicular axis through center', ktex: '\\kI = \\frac{1}{12}\\kM(a^2 + b^2)', uses: { R: true, l: true }, I: (M, R, l) => M * (l * l + R * R) / 12, far: (R, l) => Math.hypot(R / 2, l / 2) },
+    { value: 'hoop-axis', short: 'Hoop, cylinder axis', sent: 'A hoop about its axis', mk: '\\mk{I}{\\kI} = \\mk{M}{\\kM}\\mk{R}{\\kR^2}', label: 'Hoop about cylinder axis', ktex: '\\kI = \\kM\\kR^2', uses: { R: true } , I: (M, R) => M * R * R, far: (R) => R },
+    { value: 'annular', short: 'Annular cylinder, cylinder axis', sent: 'A ring about its axis', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{1}{2}}\\mk{M}{\\kM}\\mk{R}{(R_1^2 + R_2^2)}', label: 'Annular cylinder (or ring) about cylinder axis', ktex: '\\kI = \\frac{\\kM}{2}(R_1^2 + R_2^2)', uses: { R: true, R1: true }, I: (M, R, l, R1) => 0.5 * M * (R1 * R1 + R * R), far: (R) => R },
+    { value: 'disk-axis', short: 'Solid cylinder, cylinder axis', sent: 'A solid cylinder about its axis', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{1}{2}}\\mk{M}{\\kM}\\mk{R}{\\kR^2}', label: 'Solid cylinder (or disk) about cylinder axis', ktex: '\\kI = \\frac{1}{2}\\kM\\kR^2', uses: { R: true }, I: (M, R) => 0.5 * M * R * R, far: (R) => R },
+    { value: 'disk-diameter', short: 'Solid cylinder, central diameter', sent: 'A solid cylinder about a central diameter', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{1}{4}}\\mk{M}{\\kM}\\mk{R}{\\kR^2} + \\mk{c2}{\\frac{1}{12}}\\mk{M2}{\\kM}\\mk{L}{\\ell^2}', label: 'Solid cylinder (or disk) about central diameter', ktex: '\\kI = \\frac{1}{4}\\kM\\kR^2 + \\frac{1}{12}\\kM\\ell^2', uses: { R: true, l: true }, I: (M, R, l) => M * R * R / 4 + M * l * l / 12, far: (R, l) => Math.hypot(R, l / 2) },
+    { value: 'rod-center', short: 'Thin rod, axis through center', sent: 'A thin rod about its center', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{1}{12}}\\mk{M}{\\kM}\\mk{L}{\\ell^2}', label: 'Thin rod about axis through center, perpendicular to length', ktex: '\\kI = \\frac{1}{12}\\kM\\ell^2', uses: { l: true }, I: (M, R, l) => M * l * l / 12, far: (R, l) => l / 2 },
+    { value: 'rod-end', short: 'Thin rod, axis through one end', sent: 'A thin rod about one end', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{1}{3}}\\mk{M}{\\kM}\\mk{L}{\\ell^2}', label: 'Thin rod about axis through one end, perpendicular to length', ktex: '\\kI = \\frac{1}{3}\\kM\\ell^2', uses: { l: true }, I: (M, R, l) => M * l * l / 3, far: (R, l) => l },
+    { value: 'sphere', short: 'Solid sphere, any diameter', sent: 'A solid sphere about a diameter', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{2}{5}}\\mk{M}{\\kM}\\mk{R}{\\kR^2}', label: 'Solid sphere about any diameter', ktex: '\\kI = \\frac{2}{5}\\kM\\kR^2', uses: { R: true }, I: (M, R) => 0.4 * M * R * R, far: (R) => R },
+    { value: 'shell', short: 'Thin spherical shell, any diameter', sent: 'A thin spherical shell about a diameter', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{2}{3}}\\mk{M}{\\kM}\\mk{R}{\\kR^2}', label: 'Thin spherical shell about any diameter', ktex: '\\kI = \\frac{2}{3}\\kM\\kR^2', uses: { R: true }, I: (M, R) => (2 / 3) * M * R * R, far: (R) => R },
+    { value: 'hoop-diameter', short: 'Hoop, any diameter', sent: 'A hoop about a diameter', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{1}{2}}\\mk{M}{\\kM}\\mk{R}{\\kR^2}', label: 'Hoop about any diameter', ktex: '\\kI = \\frac{1}{2}\\kM\\kR^2', uses: { R: true }, I: (M, R) => 0.5 * M * R * R, far: (R) => R },
+    { value: 'slab', short: 'Slab, axis through center', sent: 'A slab about the axis through its center', mk: '\\mk{I}{\\kI} = \\mk{c}{\\frac{1}{12}}\\mk{M}{\\kM}\\mk{R}{(a^2 + b^2)}', label: 'Slab about perpendicular axis through center', ktex: '\\kI = \\frac{1}{12}\\kM(a^2 + b^2)', uses: { R: true, l: true }, I: (M, R, l) => M * (l * l + R * R) / 12, far: (R, l) => Math.hypot(R / 2, l / 2) },
   ];
   const shape = select(d.controls, { label: '\\text{the body}', options: SHAPES.map((s) => ({ value: s.value, label: s.label })), value: 'disk-axis', aria: 'the shape and the axis it turns about', onInput: hold });
-  const Ms = ctl(d.controls, { label: '\\kM', cls: 'mass', min: 10, max: 100, step: 0.5, value: 50, unit: 'kg', dec: 1, aria: 'the mass of the body' });
-  const Rs = ctl(d.controls, { label: '\\kR', cls: 'position', min: 0.25, max: 2, step: 0.05, value: 1.5, unit: 'm', dec: 2, aria: 'the radius of the body, the slab’s width b or the outer radius of the ring' });
-  const ls = ctl(d.controls, { label: '\\ell', cls: '', min: 0.25, max: 3, step: 0.05, value: 1, unit: 'm', dec: 2, aria: 'the length of the body or the slab’s length a' });
+  const Rs = ctl(d.controls, { label: '\\kR,\\ b', cls: 'position', min: 0.25, max: 2, step: 0.05, value: 1.5, unit: 'm', dec: 2, aria: 'the radius of the body, the slab’s width b or the outer radius of the ring' });
+  const ls = ctl(d.controls, { label: '\\ell,\\ a', cls: '', min: 0.25, max: 3, step: 0.05, value: 1, unit: 'm', dec: 2, aria: 'the length of the body or the slab’s length a' });
   const R1s = ctl(d.controls, { label: 'R_1', cls: 'position', min: 0.05, max: 1.9, step: 0.05, value: 1, unit: 'm', dec: 2, aria: 'the inner radius of the ring' });
   const cur = () => SHAPES.find((s) => s.value === shape.value);
   const formula = el('div');
@@ -194,7 +207,8 @@ function reading(ctx, x, y, label, value, color) {
   function hold() { const u = cur().uses; Rs.disable(!u.R); ls.disable(!u.l); R1s.disable(!u.R1); }
   hold();
   /* the locked view: one viewpoint above and to the right of the body, as the book draws each shape */
-  const YAW = 0.62, PITCH = 0.42, DIST = 3400, CX = 430, CY = 360, S = 120;      /* 1 m of body is 120 canvas units */
+  const M = 50, YAW = 0.62, PITCH = 0.42, DIST = 3400, CX = 350, CY = 410, S = 105;      /* 1 m of body is 105 canvas units; the mass is the merry-go-round's 50.0 kg */
+  const fI = (v) => fmt(v, v < 100 ? 2 : 1);
   const V = view({ yaw: YAW, pitch: PITCH, dist: DIST, cx: CX, cy: CY });
   const EYE = [DIST * Math.sin(YAW) * Math.cos(PITCH), DIST * Math.sin(PITCH), DIST * Math.cos(YAW) * Math.cos(PITCH)];
   const dist2 = (p) => Math.hypot(p[0] - EYE[0], p[1] - EYE[1], p[2] - EYE[2]);
@@ -247,16 +261,16 @@ function reading(ctx, x, y, label, value, color) {
   /* the axis of rotation: a dashed line through the body, drawn under it and then again above its top */
   function axis(ctx, top, bottom) {
     const a = V.P([0, top, 0]), b = V.P([0, bottom, 0]);
-    a[1] = Math.max(a[1], 128);                                             /* the axis stops under the headline */
+    a[1] = Math.max(a[1], 124);                                             /* the axis stops under the headline */
     line(ctx, a[0], a[1], b[0], b[1], PAL.muted, 3, [10, 10]);
-    text(ctx, 'axis', a[0] + 14, a[1] - 4, PAL.ink, { size: 20, weight: 600, bg: alpha(PAL.panel, 0.9) });
+    text(ctx, 'axis', a[0] + 14, a[1] + 14, PAL.ink, { size: 22, weight: 600, bg: alpha(PAL.panel, 0.9) });
     return a;
   }
-  function axisOver(ctx, top, y) { const a = V.P([0, top, 0]), b = V.P([0, y, 0]); a[1] = Math.max(a[1], 128); line(ctx, a[0], a[1], b[0], b[1], PAL.muted, 3, [10, 10]); }
+  function axisOver(ctx, top, y) { const a = V.P([0, top, 0]), b = V.P([0, y, 0]); a[1] = Math.max(a[1], 124); line(ctx, a[0], a[1], b[0], b[1], PAL.muted, 3, [10, 10]); }
   function draw() {
     const { ctx } = begin(d.c);
     const pc = C('position'), ic = C('rotational-inertia');
-    const s = cur(), M = Ms.v, R = Rs.v, l = ls.v;
+    const s = cur(), R = Rs.v, l = ls.v;
     if (s.uses.R1 && R1s.v >= R) R1s.set(Math.max(0.05, R - 0.05));        /* the hole stays inside the ring */
     const R1 = R1s.v;
     const I = s.I(M, R, l, R1), far = s.far(R, l), ref = M * far * far, share = I / ref;
@@ -296,120 +310,107 @@ function reading(ctx, x, y, label, value, color) {
       put.raw = (q, str) => { if (live) labs.push([q, str]); };
       ctx.save(); ctx.globalAlpha = shown.length === 1 ? 1 : shape.a(v); ctx.translate(ox, oy); body(v, put); ctx.restore();
     }
-    labs.forEach(([p, str]) => text(ctx, str, Math.min(760, Math.max(60, p[0] + 16)), Math.min(600, Math.max(100, p[1] + 20)), pc, { size: 20, weight: 600, bg: alpha(PAL.panel, 0.9) }));
-    /* the body's name, its formula and its moment of inertia, then the share of the farthest-mass value */
-    const PX = 880;
-    /* a long name breaks at its comma onto a second line, so it stays inside the canvas */
-    const cut = s.label.length > 34 ? s.label.indexOf(', ') : -1;
-    if (cut < 0) text(ctx, s.label, PX, 128, PAL.ink, { size: 21, weight: 600 });
-    else { text(ctx, s.label.slice(0, cut + 1), PX, 118, PAL.ink, { size: 21, weight: 600 }); text(ctx, s.label.slice(cut + 2), PX, 144, PAL.ink, { size: 21, weight: 600 }); }
-    text(ctx, 'M = ' + fmt(M, 1) + ' kg', PX, 174, C('mass'), { size: 20 });
-    reading(ctx, PX, 214, 'moment of inertia about the axis', 'I = ' + fmt(I, I < 10 ? 3 : 1) + ' kg·m²', ic);
-    text(ctx, 'against all its mass ' + fmt(far, 2) + ' m out, the farthest any sits:', PX, 300, PAL.muted, { size: 18 });
-    text(ctx, 'M·(' + fmt(far, 2) + ' m)² = ' + fmt(ref, ref < 10 ? 3 : 1) + ' kg·m²', PX, 326, PAL.muted, { size: 18 });
-    const bx = PX, bw = 440, by = 372;
-    ctx.save(); ctx.fillStyle = alpha(PAL.ink, 0.08); ctx.fillRect(bx, by, bw, 30); ctx.fillStyle = alpha(ic, 0.55); ctx.fillRect(bx, by, bw * Math.min(1, share), 30); ctx.restore();
-    line(ctx, bx + bw * Math.min(1, share), by - 6, bx + bw * Math.min(1, share), by + 36, ic, 3);
-    line(ctx, bx + bw, by - 6, bx + bw, by + 36, PAL.muted, 2);
-    text(ctx, fmt(100 * share, 0) + '%', bx + bw * Math.min(1, share) + (share > 0.8 ? -10 : 10), by + 60, ic, { size: 20, weight: 600, align: share > 0.8 ? 'right' : 'left' });
-    text(ctx, 'a hoop about its axis fills the bar', PX, by + 100, PAL.muted, { size: 17 });
-    topline(ctx, 'With ' + fmt(M, 1) + ' kg, ' + (/^[aeiou]/i.test(s.label) ? 'an ' : 'a ') + s.label.charAt(0).toLowerCase() + s.label.slice(1).replace(' (or disk)', '').replace(' (or ring)', '') + ' has a moment of inertia of ' + fmt(I, I < 10 ? 3 : 1) + ' kg·m², ' + fmt(100 * share, 0) + '% of what all its mass at ' + fmt(far, 2) + ' m would give.');
+    labs.forEach(([p, str]) => text(ctx, str, Math.min(600, Math.max(40, p[0] + 16)), Math.min(680, Math.max(130, p[1] + 22)), pc, { size: 22, weight: 600, bg: alpha(PAL.panel, 0.9) }));
+    /* the ten bodies in the book's order, each with its share of the same mass put all at the farthest point; the chosen one is marked */
+    const NX = 742, BL = 1124, BR = 1318, Y0 = 196, DY = 50;
+    text(ctx, 'moment of inertia, as a share of the same', NX, 122, PAL.muted, { size: 19 });
+    text(ctx, 'mass with all of it farthest from the axis', NX, 146, PAL.muted, { size: 19 });
+    line(ctx, BR, Y0 - 30, BR, Y0 + 9 * DY + 22, alpha(PAL.ink, 0.35), 2);
+    text(ctx, '100%', BR, Y0 - 38, PAL.muted, { size: 17, align: 'center' });
+    SHAPES.forEach((b, i) => {
+      const y = Y0 + i * DY, on = b === s, f = b.far(R, l), sh = b.I(M, R, l, R1) / (M * f * f);
+      if (on) { ctx.save(); ctx.fillStyle = alpha(PAL.ink, 0.07); ctx.beginPath(); ctx.roundRect(NX - 14, y - 23, 1400 - NX + 6, 46, 6); ctx.fill(); ctx.restore(); }
+      text(ctx, b.short, NX, y, on ? PAL.ink : PAL.muted, { size: 19, weight: on ? 600 : 400, base: 'middle' });
+      ctx.save(); ctx.fillStyle = alpha(PAL.ink, 0.08); ctx.fillRect(BL, y - 10, BR - BL, 20); ctx.fillStyle = alpha(ic, on ? 0.95 : 0.4); ctx.fillRect(BL, y - 10, (BR - BL) * Math.min(1, sh), 20); ctx.restore();
+      text(ctx, fmt(100 * sh, 0) + '%', BR + 10, y, on ? ic : PAL.muted, { size: 19, weight: on ? 600 : 400, base: 'middle' });
+    });
+    topline(ctx, s.sent + ' has a moment of inertia of ' + fI(I) + ' kg·m², ' + fmt(100 * share, 0) + '% of what its 50.0 kg would have all ' + fmt(far, 2) + ' m from the axis.');
     const nums = s.value === 'annular' ? `\\frac{${fmt(M, 1)}\\ \\text{kg}}{2}\\left[(${fmt(R1, 2)}\\ \\text{m})^2 + (${fmt(R, 2)}\\ \\text{m})^2\\right]`
       : s.value === 'disk-diameter' ? `\\frac{(${fmt(M, 1)}\\ \\text{kg})(${fmt(R, 2)}\\ \\text{m})^2}{4} + \\frac{(${fmt(M, 1)}\\ \\text{kg})(${fmt(l, 2)}\\ \\text{m})^2}{12}`
       : s.value === 'slab' ? `\\frac{(${fmt(M, 1)}\\ \\text{kg})\\left[(${fmt(l, 2)}\\ \\text{m})^2 + (${fmt(R, 2)}\\ \\text{m})^2\\right]}{12}`
       : s.uses.l ? `${s.value === 'rod-center' ? '\\frac{1}{12}' : '\\frac{1}{3}'}(${fmt(M, 1)}\\ \\text{kg})(${fmt(l, 2)}\\ \\text{m})^2`
       : `${s.ktex.split('= ')[1].split('\\kM')[0]}(${fmt(M, 1)}\\ \\text{kg})(${fmt(R, 2)}\\ \\text{m})^2`;
-    F.morph(formula, `${s.mk} = \\mk{n}{${nums}} = \\mk{v}{${fmt(I, I < 10 ? 3 : 1)}}\\ \\text{kg}\\cdot\\text{m}^2`);
+    F.morph(formula, `${s.mk} = \\mk{n}{${nums}} = \\mk{v}{${fI(I)}}\\ \\text{kg}\\cdot\\text{m}^2`);
   }
   register(d.fig, { update: () => {}, draw });
 })();
 
 /* =====================================================================
    FIGURE 10.13: the father pushing the merry-go-round of Example 10.7,
-   seen from above, with a graph of the angular velocity against time
-   beside it. Moving: the discussion times the push at 2.00 s and reads
-   the angular velocity it produces, so the platform spins up from rest
-   for 2.00 s and holds; the cycle is the push.
+   seen from above. The push is the example's 250 N at the rim of the
+   50.0 kg, 1.50 m platform; the two sliders are the child's mass and how
+   far out she sits. A stacked bar adds her mr² to the platform's ½MR²,
+   and the graph runs the same push on the empty platform (dashed) and
+   the loaded one. Moving: the discussion times the push at 2.00 s, so
+   the platform spins up from rest for 2.00 s and holds.
 ===================================================================== */
 (function () {
-  const d = sim('sim-merry-go-round', 620);
-  const Fs = ctl(d.controls, { label: '\\kF', cls: 'force', min: 0, max: 400, step: 5, value: 250, unit: 'N', dec: 0, onInput: reset, aria: 'the father’s push at the edge' });
+  const d = sim('sim-merry-go-round', 700);
   const mc = ctl(d.controls, { label: '\\km_{\\text{child}}', cls: 'mass', min: 0, max: 40, step: 0.5, value: 18, unit: 'kg', dec: 1, onInput: reset, aria: 'the mass of the child, zero when no one is on the platform',
     specials: [{ at: 0, label: 'no child' }] });
   const rc = ctl(d.controls, { label: '\\kr_{\\text{c}}', cls: 'position', min: 0, max: 1.5, step: 0.05, value: 1.25, unit: 'm', dec: 2, onInput: reset, aria: 'the distance from the center to the child' });
-  const Ms = ctl(d.controls, { label: '\\kM', cls: 'mass', min: 20, max: 100, step: 0.5, value: 50, unit: 'kg', dec: 1, onInput: reset, aria: 'the mass of the platform' });
-  const R = 1.5, T = 2, CX = 400, CY = 350, S = 140, KF = 0.5, BOX = { l: 900, r: 1320, t: 130, b: 470 }, WMAX = 30;   /* the graph is fixed at 0 to 2.00 s and 0 to 30 rad/s, twice the book's 13.3 rad/s rounded */
-  const { formula, note } = F.readout(d);
+  /* 1 m is 150 units; the graph is fixed at 0 to 2.00 s and 0 to 15 rad/s, just past the empty platform's 13.3 rad/s; the bar runs to
+     150 kg·m², just past the 146.25 a 40 kg child at the rim gives */
+  const FP = 250, MP = 50, R = 1.5, T = 2, CX = 330, CY = 392, S = 150, RP = R * S, FL = 190, BOX = { l: 850, r: 1340, t: 150, b: 430 }, WMAX = 15, BAR = { l: 850, r: 1340, y: 548, top: 150 };
+  const TAUP = R * FP, ID = 0.5 * MP * R * R, AL0 = TAUP / ID;
+  const { formula } = F.readout(d);
   const cy = cycle(() => T, 1.2);
   function reset() { cy.reset(); }
-  function model() {
-    const tau = R * Fs.v, Id = 0.5 * Ms.v * R * R, Ic = mc.v * rc.v * rc.v, I = Id + Ic;
-    return { tau, Id, Ic, I, al: tau / I, al0: tau / Id };
-  }
   let childAt = { x: 0, y: 0 };
-  hover(d.stage, () => (mc.v > 0 ? [{ x: childAt.x, y: childAt.y, r: 24, name: 'the child, ' + fmt(mc.v, 1) + ' kg at ' + fmt(rc.v, 2) + ' m from the center' }] : []));
+  hover(d.stage, () => (mc.v > 0 ? [{ x: childAt.x, y: childAt.y, r: 26, name: 'the child, ' + fmt(mc.v, 1) + ' kg at ' + fmt(rc.v, 2) + ' m from the center' }] : []));
   function draw() {
     const { ctx, H } = begin(d.c);
-    const fc = C('force'), pc = C('position'), ic = C('rotational-inertia'), ac = C('angular-acceleration'), wc = C('angular-rate'), tc = C('time'), qc = C('torque');
-    const m = model(), t = cy.now(), th = 0.5 * m.al * t * t, w = m.al * t, done = t >= T - 1e-9, loaded = mc.v > 0;
-    const Rp = R * S;
-    const L = labeller(ctx, H); L.block(0, 0, 1400, 96); L.block(BOX.l - 80, BOX.t - 60, 1400, H);
-    /* the platform from above, its handrails turning counterclockwise, and the child on it */
+    const fc = C('force'), pc = C('position'), ic = C('rotational-inertia'), ac = C('angular-acceleration'), wc = C('angular-rate'), tc = C('time');
+    const loaded = mc.v > 0, Ic = mc.v * rc.v * rc.v, I = ID + Ic, al = TAUP / I, t = cy.now(), th = 0.5 * al * t * t, w = al * t;
+    const L = labeller(ctx, H); L.block(0, 0, 1400, 80); L.block(BOX.l - 90, 0, 1400, H);
+    /* the platform from above, its four handrails turning counterclockwise, and the child on it */
     const gr = F.ref('merry-go-round'), chr = F.ref('child'), far = F.ref('father');
-    ctx.save(); ctx.fillStyle = PAL.soft; ctx.strokeStyle = gr; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(CX, CY, Rp, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.fillStyle = PAL.soft; ctx.strokeStyle = gr; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(CX, CY, RP, 0, TAU); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = PAL.muted; ctx.lineWidth = 4;
-    for (let k = 0; k < 4; k++) { const a = -th + (k / 4) * TAU; ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(CX + (Rp - 10) * Math.cos(a), CY + (Rp - 10) * Math.sin(a)); ctx.stroke(); }
+    for (let k = 0; k < 4; k++) { const a = -th + 0.5 + (k / 4) * TAU; ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(CX + (RP - 10) * Math.cos(a), CY + (RP - 10) * Math.sin(a)); ctx.stroke(); }
     ctx.restore();
-    const a0 = -th + Math.PI; line(ctx, CX, CY, CX + (Rp - 10) * Math.cos(a0), CY + (Rp - 10) * Math.sin(a0), gr, 5);   /* one rail marked so the turn can be followed */
-    dot(ctx, CX, CY, gr, true, 8);
-    text(ctx, 'center', CX + 16, CY - 20, PAL.ink, { size: 18, bg: alpha(PAL.soft, 0.9) }); L.block(CX + 8, CY - 34, CX + 90, CY - 6);
-    /* the radius, read out where the push is applied */
-    const ph = Math.PI / 2, ex = CX + Rp * Math.cos(ph), ey = CY + Rp * Math.sin(ph);
+    const a0 = -th + 0.5 + Math.PI; line(ctx, CX, CY, CX + (RP - 10) * Math.cos(a0), CY + (RP - 10) * Math.sin(a0), gr, 6);   /* one rail marked so the turn can be followed */
+    /* the radius, from the center to where the father pushes */
+    const ex = CX, ey = CY + RP;
     line(ctx, CX, CY, ex, ey, pc, 3, [6, 8]);
-    text(ctx, 'R = 1.50 m', CX + 14, (CY + ey) / 2 + 30, pc, { size: 20, weight: 600, bg: alpha(PAL.soft, 0.9) });
+    text(ctx, 'R = 1.50 m', CX + 16, CY + RP * 0.62, pc, { size: 22, weight: 600, bg: alpha(PAL.soft, 0.9) }); L.block(CX + 8, CY + RP * 0.62 - 24, CX + 150, CY + RP * 0.62 + 8);
+    dot(ctx, CX, CY, gr, true, 9);
     if (loaded) {
-      const ca = -th + Math.PI / 2 - 1.1, cx = CX + rc.v * S * Math.cos(ca), cyy = CY + rc.v * S * Math.sin(ca);
+      const ca = -th - 2.3, cx = CX + rc.v * S * Math.cos(ca), cyy = CY + rc.v * S * Math.sin(ca);
       childAt = { x: cx, y: cyy };
-      if (rc.v > 0.1) line(ctx, CX, CY, cx, cyy, pc, 2, [4, 8]);
-      F.personTop(ctx, cx, cyy, 0.8, ca + Math.PI / 2, chr);   /* the child sits facing the way the platform carries her */
-      const rx = cx - CX, ry = cyy - CY, rl = Math.hypot(rx, ry), out = rl > 1;   /* a child at the center has her label put below her */
-      L.add('child, ' + fmt(mc.v, 1) + ' kg at ' + fmt(rc.v, 2) + ' m', cx, cyy, out ? rx / rl : 0, out ? ry / rl : 1, chr, 19, 30);
-    } else text(ctx, 'no one is on the platform', CX, CY + 60, PAL.muted, { size: 18, align: 'center', bg: alpha(PAL.soft, 0.9) });
-    /* the father's push at the edge, perpendicular to the radius: to the right at the near edge, so the platform turns
-       counterclockwise seen from above, and the turn it makes */
-    if (Fs.v > 0) {
-      arrow(ctx, ex, ey, ex + Fs.v * KF, ey, fc, 5);
-      text(ctx, 'F = ' + fmt(Fs.v, 0) + ' N', ex + Fs.v * KF + 12, ey + 30, fc, { size: 21, weight: 600, align: Fs.v * KF > 120 ? 'right' : 'left', bg: alpha(PAL.panel, 0.9) });
-      /* the father stands outside the rim behind his push, seen from above, both hands on the edge */
-      const fx = ex - 58, fy = ey + 34, fh = Math.atan2(ey - fy, ex - fx);
-      F.personTop(ctx, fx, fy, 1, fh, far, [{ x: ex - 14, y: ey + 10 }, { x: ex - 2, y: ey + 2 }]);
-      text(ctx, 'the father', fx - 40, fy + 4, far, { size: 18, align: 'right', bg: alpha(PAL.panel, 0.9) });
-      turnArc(ctx, CX, CY, Rp + 40, ac, -Math.PI / 2);
-      L.add('α = ' + fmt(m.al, 2) + ' rad/s²', CX + (Rp + 40) * Math.cos(-0.87), CY + (Rp + 40) * Math.sin(-0.87), 0.7, -0.5, ac, 21, 24);
-    }
+      if (rc.v > 0.1) line(ctx, CX, CY, cx, cyy, pc, 3, [4, 8]);
+      F.personTop(ctx, cx, cyy, 0.9, ca + Math.PI / 2, chr);                /* the child faces the way the platform carries her */
+      const rx = cx - CX, ry = cyy - CY, rl = Math.hypot(rx, ry), out = rl > 1;
+      L.add('child, ' + fmt(rc.v, 2) + ' m out', cx, cyy, out ? rx / rl : 0, out ? ry / rl : -1, chr, 21, 34);
+    } else text(ctx, 'no one is on the platform', CX, CY - 70, PAL.muted, { size: 21, align: 'center', bg: alpha(PAL.soft, 0.9) });
+    /* the father's push at the rim, along it: to the right at the near edge, which turns the platform counterclockwise */
+    arrow(ctx, ex, ey, ex + FL, ey, fc, 6);
+    text(ctx, 'F = 250 N', ex + FL + 14, ey + 8, fc, { size: 23, weight: 600 });
+    const fx = ex - 62, fy = ey + 36, fh = Math.atan2(ey - fy, ex - fx);
+    F.personTop(ctx, fx, fy, 1.05, fh, far, [{ x: ex - 16, y: ey + 11 }, { x: ex - 3, y: ey + 3 }]);
+    text(ctx, 'father', fx - 44, fy + 10, far, { size: 22, align: 'right' });
+    turnArc(ctx, CX, CY, RP + 34, ac, -Math.PI / 2);
+    L.add('α = ' + fmt(al, 2) + ' rad/s²', CX + (RP + 34) * Math.cos(-0.82), CY + (RP + 34) * Math.sin(-0.82), 0.8, -0.3, ac, 23, 22);
     L.flush();
-    /* the graph beside: the angular velocity against time, the loaded platform solid and the empty one dashed */
+    /* the angular velocity against time: the empty platform dashed, this one solid up to now */
     const g = axes(ctx, BOX, [0, T], [0, WMAX], { xl: 't (s)', xc: tc, yl: 'ω (rad/s)', yc: wc, nx: 4, ny: 3, fx: (v) => fmt(v, 1) });
-    ctx.save(); ctx.setLineDash([10, 10]); curve(ctx, (s) => Math.min(WMAX, m.al0 * s), 0, T, g.X, g.Y, alpha(wc, 0.55), 3, 40); ctx.restore();
-    if (loaded) curve(ctx, (s) => Math.min(WMAX, m.al * s), 0, t, g.X, g.Y, wc, 5, 40); else curve(ctx, (s) => Math.min(WMAX, m.al0 * s), 0, t, g.X, g.Y, wc, 5, 40);
-    const p = pinned(ctx, BOX, g.X, g.Y, t, w, wc, 'ω = ' + fmt(w, 1) + ' rad/s');
+    if (loaded) F.plot(ctx, g, (s) => AL0 * s, alpha(wc, 0.6), { w: 3, dash: [10, 10] });
+    if (t > 1e-3) F.plot(ctx, g, (s) => al * s, wc, { w: 5, x: [0, t] });
+    F.legend(ctx, g, loaded ? [{ s: 'with the child', color: wc, w: 5 }, { s: 'empty platform', color: alpha(wc, 0.6), w: 3, dash: [10, 10] }] : [{ s: 'empty platform', color: wc, w: 5 }], { corner: 'tl', size: 19 });
+    if (loaded && (AL0 - al) * T > 2.4) text(ctx, '13.3 rad/s', BOX.r, g.Y(AL0 * T) - 14, alpha(wc, 0.75), { size: 20, align: 'right' });
+    const p = pinned(ctx, BOX, g.X, g.Y, t, w, wc, 'ω = ' + fmt(w, w < 9.995 ? 2 : 1) + ' rad/s');
     if (!p.out && t > 0.05) line(ctx, p.x, p.y, p.x, BOX.b, tc, 2, [4, 8]);
-    text(ctx, 'with no one on it (dashed)', BOX.r, BOX.t - 24, alpha(wc, 0.7), { size: 17, align: 'right' });
-    /* the readings under the graph */
-    text(ctx, 'τ = RF = ' + fmt(m.tau, 0) + ' N·m', 900, 548, qc, { size: 20, weight: 600 });
-    text(ctx, 'I = ' + fmt(m.I, 1) + ' kg·m²', 1140, 548, ic, { size: 20, weight: 600 });
-    text(ctx, 'ω = ' + fmt(w, 2) + ' rad/s = ' + fmt(w / TAU, 2) + ' rev/s', 900, 586, wc, { size: 20, weight: 600 });
-    text(ctx, 't = ' + fmt(t, 2) + ' s', 1200, 586, tc, { size: 20, weight: 600 });
-    const who = loaded ? 'With a ' + fmt(mc.v, 1) + ' kg child ' + fmt(rc.v, 2) + ' m from the center' : 'With no one on the platform';
-    topline(ctx, Fs.v === 0 ? 'Without a push there is no torque, and the platform stays at rest whoever sits on it.'
-      : t < 1e-9 ? who + ' the platform is at rest, and a push of ' + fmt(Fs.v, 0) + ' N at its edge is about to start it turning.'
-      : done ? who + ' the push makes ' + fmt(m.tau, 0) + ' N·m, the moment of inertia is ' + fmt(m.I, 1) + ' kg·m² and after 2.00 s the platform turns at ' + fmt(w, 2) + ' rad/s.'
-      : 'After ' + fmt(t, 2) + ' s of pushing the platform turns at ' + fmt(w, 2) + ' rad/s, gaining ' + fmt(m.al, 2) + ' rad/s every second.');
+    /* the moment of inertia as a sum: the platform's part, then the child's */
+    const bx = (v) => BAR.l + ((BAR.r - BAR.l) * v) / BAR.top;
+    F.rich(ctx, ['moment of inertia about the center, ', ['I = ' + fmt(I, 2) + ' kg·m²', ic]], BAR.l, BAR.y - 16, { size: 21 });
+    ctx.save(); ctx.fillStyle = alpha(PAL.ink, 0.08); ctx.fillRect(BAR.l, BAR.y, BAR.r - BAR.l, 28);
+    ctx.fillStyle = alpha(ic, 0.4); ctx.fillRect(BAR.l, BAR.y, bx(ID) - BAR.l, 28); ctx.fillStyle = alpha(ic, 0.95); ctx.fillRect(bx(ID), BAR.y, bx(I) - bx(ID), 28); ctx.restore();
+    F.legend(ctx, { l: BAR.l - 12, r: BAR.r, t: BAR.y + 30, b: BAR.y + 130 }, [{ s: 'platform, ½MR² = ' + fmt(ID, 2) + ' kg·m²', color: alpha(ic, 0.4), kind: 'swatch' }].concat(loaded ? [{ s: 'child, mr_c² = ' + fmt(Ic, 2) + ' kg·m²', color: alpha(ic, 0.95), kind: 'swatch' }] : []), { corner: 'tl', panel: false, size: 20 });
+    const who = loaded ? 'With the ' + fmt(mc.v, 1) + ' kg child ' + fmt(rc.v, 2) + ' m from the center, the platform' : 'With no one on it, the platform';
+    topline(ctx, t < 1e-9 ? who + ' is at rest and the push is about to start it turning.' : who + ' turns at ' + fmt(w, 2) + ' rad/s after ' + fmt(t, 2) + ' s.');
     /* with no child the child's term leaves the sum, and the example's part (a) is what remains */
-    const child = loaded ? ' + \\mk{c}{\\km\\kr_{\\text{c}}^2}' : '', childN = loaded ? ` + \\mk{cn}{${fmt(m.Ic, 1)}}` : '';
-    F.morph(formula, `\\mk{a}{\\kalpha} = \\frac{\\mk{t}{\\ktau}}{\\mk{d}{\\frac{1}{2}\\kM\\kR^2}${child}} = \\frac{\\mk{tn}{${fmt(m.tau, 0)}}\\ \\text{N}\\cdot\\text{m}}{(\\mk{dn}{${fmt(m.Id, 1)}}${childN})\\ \\text{kg}\\cdot\\text{m}^2} = \\mk{an}{${fmt(m.al, 2)}}\\ \\text{rad/s}^2`);
-    const say = loaded ? `The same push on the empty platform would reach $\\kw = ${fmt(m.al0 * T, 1)}\\ \\text{rad/s}$ after 2.00 s.` : '';
-    if (note.dataset.said !== say) { note.dataset.said = say; note.textContent = say; F.renderMath(note); }
+    const child = loaded ? ' + \\mk{c}{\\km\\kr_{\\text{c}}^2}' : '', childN = loaded ? `(\\mk{dn}{${fmt(ID, 2)}} + \\mk{cn}{${fmt(Ic, 2)}})` : `\\mk{dn}{${fmt(ID, 2)}}`;
+    F.morph(formula, `\\mk{a}{\\kalpha} = \\frac{\\mk{t}{\\ktau}}{\\mk{i}{\\kI}} = \\frac{\\mk{rf}{\\kR\\kF}}{\\mk{d}{\\frac{1}{2}\\kM\\kR^2}${child}} = \\frac{\\mk{tn}{375}\\ \\text{N}\\cdot\\text{m}}{${childN}\\ \\text{kg}\\cdot\\text{m}^2} = \\mk{an}{${fmt(al, 2)}}\\ \\text{rad/s}^2 \\\\ \\kw = \\kalpha\\kt = (\\mk{an2}{${fmt(al, 2)}}\\ \\text{rad/s}^2)(2.00\\ \\text{s}) = \\mk{wn}{${fmt(al * T, al * T < 9.995 ? 2 : 1)}}\\ \\text{rad/s}`);
   }
   register(d.fig, { update: (dt) => cy.step(dt, () => T / 5), draw });
 })();

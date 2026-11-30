@@ -83,114 +83,179 @@ where the text uses it.
 id · replaces or Sim · concepts · value add · moving or still · sliders ·
 headline · graph · 3D
 
+Re-examined 2026-11-30 (second figure pass). The four figures were judged as a
+set first: three of them ran the same spin-up from rest beside a column of
+small readings, so each now has one job of its own. The wheel shows the
+caption's three claims as a torque, a moment of inertia and their quotient set
+against the opening pull; the point mass shows why $a = r\alpha$ (the same
+distance along the path is a larger angle on a shorter cord); the table of
+shapes ranks all ten by how far out their mass sits; and the merry-go-round is
+the worked example, with the two moments of inertia stacked and both runs on
+one graph. Each `works:` block was written with the book's image open, before
+the drawing.
+
 1. `sim-bike-wheel` · replaces Figure 10.10, the bike wheel pulled by a hand ·
    torque-on-a-point-mass, newtons-second-law-rotation, mass-distribution-and-inertia
-   · variation by slider and flow by animation: the book's caption makes
-   three claims (more force, more angular acceleration; more mass, less;
-   closer to the axle, less) and the still can only assert them, while here
-   the reader sets each and watches the wheel spin up faster or slower ·
-   **moving**: the sentence the figure illustrates is that force is needed
-   to change angular velocity, and a change of angular velocity is a thing
-   that happens in time, so the wheel starts from rest and spins up under
-   the pull for 2.00 s, then holds; the cycle is the pull, and the transport
-   scrubs it · $\kF$ (0 to 20 N, default 10, force), the distance of the
-   pull from the axle $\kr$ (0.05 to 0.33 m, default 0.33, the rim, position)
-   and the wheel's mass $M$ (0.5 to 5.0 kg, default 2.0, ink); the wheel is
-   a hoop of radius 0.330 m, the one case the book works, so
-   $\kI = M\kR^2$ is legible on this page · "A pull of 10 N at the rim of a
-   2.0 kg wheel gives it 15.2 rad/s², and after 2.00 s it turns at
-   30.3 rad/s." · none: the wheel with its spokes turning is the whole
-   picture, and the angular velocity is read out as a number · 2D. Readout:
+   · variation by slider and flow by animation: the caption makes three claims
+   (more force, more angular acceleration; more mass, less; a push closer to
+   the axle, less) that the still can only assert; here each is a slider, the
+   wheel spins up faster or slower, and three bars (torque, moment of inertia,
+   angular acceleration) each carry a tick at the opening pull, so the reader
+   sees which of the two the slider moved and what that did to their quotient ·
+   arrows: symbolic (the force) and kinematic (the book's curved arrow for the
+   turn) · **moving**: a change of angular velocity happens in time, so the
+   wheel starts from rest and spins up under the pull for 2.00 s, then holds ·
+   $\kF$ (0 to 20 N, default 10, force), the distance of the pull from the axle
+   $\kr$ (0.10 to 0.33 m, default 0.33, the tire, position) and the wheel's
+   mass $M$ (1.0 to 5.0 kg, default 2.0, mass); the wheel is a hoop of radius
+   0.330 m, so $\kI = M\kR^2$ · "After 2.00 s of pulling the wheel turns at
+   30.3 rad/s." · none: bars beside the wheel · 2D. Readout:
    $\kalpha = \frac{\text{net}\;\ktau}{\kI} = \frac{\kr\kF}{M\kR^2}$ with the
-   live numbers; small line on $\omega = \alpha t$ at the current time. Draws
-   force, position, rotational-inertia, angular-acceleration, torque,
-   angular-rate, time. Labels on: the hand, the axle and the three quantities
-   are five labels on things that do not move (the spokes turn, the labels do
-   not).
+   live numbers, one line. Labels: the hand, the axle, $r$, $F$ and $\alpha$
+   stand on things that do not move (the spokes turn, the labels do not).
+   works: parts (a tire on spokes round a hub, the hub on an axle held by a
+   fork that runs down out of the picture, as the book's upturned bike; a hand
+   gripping the top of the tire, or a spoke below it, straight above the axle;
+   the force arrow from the hand, horizontal, to the left; the dashed distance
+   $r$ from axle to hand; the curved arrow of the turn) · flow (the wheel turns
+   counterclockwise, the way a leftward pull at the top turns it, with
+   $\theta = \frac{1}{2}\alpha t^2$; one spoke is marked so the turn can be
+   followed; the hand and the arrows stay put) · must hold (the pull is
+   perpendicular to the line from the axle to the hand; the turn is
+   counterclockwise as in the book; the force arrow's length is to scale with
+   $F$ and does not change with $r$ or $M$; the hand never covers the hub at
+   the smallest $r$; each bar's tick is the opening value, 3.30 N·m,
+   0.218 kg·m², 15.2 rad/s², and at the opening every bar ends on its tick;
+   $\tau$ bar answers $F$ and $r$ only, the $I$ bar answers $M$ only; no label
+   under the headline) · read off the image (labels "Hand pulling with force
+   F, producing angular acceleration α" and "Bike tire"; F drawn red and
+   horizontal to the left at the top of the tire; α a curved arrow
+   counterclockwise at the hub; the fork and frame in green below. The alt
+   text says the force is "backward"; the image shows it to the left. The
+   book gives the wheel no numbers: 0.330 m is the motorcycle wheel's outer
+   radius in the section's problem, and 2.0 kg and 10 N are ours).
 2. `sim-point-mass` · replaces Figure 10.11, the mass tethered to a pivot on a
-   frictionless table · torque-on-a-point-mass · variation by slider: the
-   derivation is three equalities, $a = F/m$, $a = r\alpha$ and
-   $\tau = mr^2\alpha$, and the reader sees all three numbers change together
-   when any one input moves, which the still cannot show, and flow by
-   animation · arrows: kinematic (the arrowheads on the circular path, the
-   mass going round counterclockwise) and symbolic (the force $\kF$, the
-   acceleration $\ka$ and the turn $\kalpha$ stay drawn as vectors) ·
-   **moving**, with the mass going round its circle: from rest it spins up
-   under the force for 1.00 s, $\theta = \frac{1}{2}\kalpha t^2$, the force
-   and its acceleration turning with it so they stay perpendicular to the
-   cord, then holds; the loop plays at a fifth of real time, 5 s, and the
-   right-hand column adds the time and $\omega = \kalpha t$ · $\kF$ (0 to 10 N, default 4.0, force), $m$ (0.10 to
-   2.00 kg, default 0.50, ink), $\kr$ (0.20 to 1.00 m, default 0.60,
-   position) · "A force of 4.0 N on a 0.50 kg mass 0.60 m from the pivot
-   gives it 8.0 m/s² along the force and 13.3 rad/s² about the pivot, so
-   from rest it goes round faster and faster." · none · 2D, the table seen
-   from above, the plane of rotation as the canvas.
-   Readout: $\ktau = \kr\kF = m\kr^2\kalpha$ with the live numbers; small line
-   on $\ka = \kF/m$ and $\ka = \kr\kalpha$ agreeing. Draws force, position,
-   acceleration, angular-acceleration, torque, rotational-inertia, mass,
-   angular-rate, time. Labels: the cord sweeps the disc and the arrows the
-   ring round it, so the mass, the pivot, the cord, the two arrows and the
-   turn carry hover names and no labels (rule 26.7); the path is named in a
-   legend in the table's corner, clear of the sweep at every single slider
-   extreme.
-   Animated 2026-10-05 (rule 24.1): the figure was still and the book's
-   path arrows were not drawn; it now moves as above.
-3. `sim-inertias` · replaces Figure 10.12, the artwork of ten shapes and
-   their moments of inertia · moment-of-inertia, choosing-a-moment-of-inertia,
+   frictionless table · torque-on-a-point-mass · intuition and variation by
+   slider: the derivation turns on $a = r\alpha$, which the book states and the
+   still cannot show. Here the force gives the mass $a = F/m$ along its path
+   whatever the cord, so in a given time it covers the same distance
+   $s = \frac{1}{2}at^2$; the cord's length decides what angle that distance is,
+   $\theta = s/r$, and so $\alpha = a/r$. Lengthen the cord and the thick trail
+   stays as long while the wedge at the pivot narrows. With $\tau = rF$ that
+   gives the second $r$ of $mr^2$ · arrows: kinematic (the book's arrowheads on
+   the circular path: the mass goes round) and symbolic (the force and the
+   acceleration) · **moving**: from rest the mass goes round for 0.60 s, the
+   force turning with it, then holds · $\kF$ (0 to 8 N, default 4.0, force),
+   $m$ (0.25 to 1.50 kg, default 0.50, mass), $\kr$ (0.30 to 0.90 m, default
+   0.60, position) · "In 0.60 s the mass has gone 1.44 m along its path, which
+   is 2.40 rad on a 0.60 m cord." · none · 2D, the table seen from above.
+   Readout, two formulas on two lines: $\ktau = \kr\kF$ with its numbers, and
+   $\ktau = m\kr^2\kalpha$ with its numbers, both ending on the same torque.
+   Labels: the cord, the mass and the arrows move, so a legend names the force,
+   the acceleration, the distance travelled and the angle turned, hover names
+   carry the mass, the pivot and the cord, and four readings beside the table
+   give the steps $a = F/m$, $s = \frac{1}{2}at^2$, $\theta = s/r$,
+   $\alpha = a/r$.
+   works: parts (a tabletop seen from above; a pivot fixed at its middle; a
+   cord from the pivot to the mass, taut, of length $r$; the mass, a small
+   puck; the dashed circular path of radius $r$ through the mass; the force
+   arrow from the mass along the tangent, with the right-angle mark between
+   cord and force that the book draws; the acceleration arrow beside it,
+   parallel; a dashed line where the cord started; the thick trail along the
+   path from the start to the mass; the wedge at the pivot between the two
+   cords) · flow (the mass goes counterclockwise round the pivot, from rest,
+   $\theta = \frac{1}{2}\alpha t^2$; force and acceleration stay tangent) ·
+   must hold (force perpendicular to the cord at every instant; the
+   acceleration arrow parallel to the force and unchanged by $r$; the trail's
+   length the same for every $r$ at a given $F$, $m$ and $t$, drawn to the
+   scale of the cord; the wedge's angle equal to trail over cord; mass, path
+   and arrows stay on the table and under the headline at every slider
+   extreme; $rF$ and $mr^2\alpha$ print the same torque) · read off the image
+   (labels "Frictionless tabletop", "Circular path of radius r", $m$, $r$,
+   **F**, "**F** ⊥ **r**"; the mass sits up and to the right of the pivot and
+   the force points up and to the left, so the motion is counterclockwise,
+   as the two arrowheads on the path say; a right-angle mark between cord and
+   force. The book gives no numbers, and no acceleration arrow: 4.0 N,
+   0.50 kg and 0.60 m are ours).
+3. `sim-inertias` · replaces Figure 10.12, the artwork of ten shapes and their
+   moments of inertia · moment-of-inertia, choosing-a-moment-of-inertia,
    mass-distribution-and-inertia · standardisation and variation by slider:
-   the ten formulas become one body the reader can size, and every shape is
-   drawn beside a bar comparing its $I$ with the hoop's $MR^2$, the most a
-   body of that mass and radius can have, so the reader sees that the
-   formulas differ only in how far out the mass sits · **still**: a body and
-   its axis have no time in them · the shape (ten options, a dropdown since
-   a row of ten would wrap, rule 26.1, default the solid cylinder about its
-   axis, which is the example's disk), $M$ (10 to 100 kg, default 50.0, ink),
-   $\kR$ (0.10 to 2.00 m, default 1.50, position; the slab's width $b$ and
-   the annular cylinder's outer radius $R_2$ take it) and $\ell$ (0.20 to
-   3.00 m, default 1.00, ink; the length of a rod or cylinder and the slab's
-   length $a$, disabled for the shapes that have no length in their formula)
-   and $R_1$ (0.05 to 1.90 m, default 1.00, position; the annular cylinder's
-   inner radius, disabled elsewhere and held below $R_2$) · "A solid disk of
-   50.0 kg and 1.50 m radius has a moment of inertia of 56.3 kg·m² about its
-   axis, half that of a hoop with the same mass and radius." · none: a bar
-   for $I$ against $MR^2$ · 2D from a locked view (rule 28.2): the book
-   prints each shape in perspective with its axis, so the body is projected
-   from one fixed viewpoint with shaded faces and no orbit. Readout: the
-   shape's formula with the live numbers. Draws rotational-inertia, position.
-   Labels on: the axis and the dimensions, three at most.
-   Manim pass, 2026-09-28: the readout is drawn with `F.morph`, the terms tagged by meaning ($I$, the coefficient, $M$, the radius or length term), so a change of body bends the coefficient and keeps $M$ in place; the bodies do not stand for one another, so the old one fades out and the new one in with a slight drop, none bending into the next.
+   the book's table gives ten formulas and no way to compare them. Here all
+   ten are listed in the book's order with a bar each, the body's $I$ as a
+   share of what the same mass would have with all of it at the point farthest
+   from the axis, so the hoop about its axis fills its bar and every other
+   body falls short by how far in its mass sits; the chosen body is drawn with
+   its axis and its formula is worked in the readout. The inner radius of the
+   ring runs the ring from a disk (50%) to a hoop (100%) · **still**: a body
+   and its axis have no time in them · the body (ten options, a dropdown since
+   a row of ten would wrap, default the solid cylinder about its axis, the
+   example's merry-go-round), $\kR$ (0.25 to 2.00 m, default 1.50, position;
+   also the slab's $b$ and the ring's outer radius $R_2$), $\ell$ (0.25 to
+   3.00 m, default 1.00; also the slab's $a$) and $R_1$ (0.05 to 1.90 m,
+   default 1.00, held below $R_2$); a slider a formula has no use for is held.
+   The mass is fixed at the example's 50.0 kg: it scales every $I$ alike and
+   changes no bar, so its slider went (four controls) · "A solid cylinder
+   about its axis: 56.25 kg·m², 50% of what 50.0 kg would have all 1.50 m
+   from the axis." · none: the ten bars · 2D from a locked view (rule 28.2),
+   as the book prints each shape. Readout: the body's formula, its numbers
+   and the result on one line.
+   works: read off the image (ten bodies, in the book's order left to right
+   and down: hoop about cylinder axis $MR^2$; annular cylinder (or ring) about
+   cylinder axis $\frac{M}{2}(R_1^2 + R_2^2)$; solid cylinder (or disk) about
+   cylinder axis $\frac{MR^2}{2}$; solid cylinder (or disk) about central
+   diameter $\frac{MR^2}{4} + \frac{M\ell^2}{12}$; thin rod about axis through
+   center ⊥ to length $\frac{M\ell^2}{12}$; thin rod about axis through one
+   end ⊥ to length $\frac{M\ell^2}{3}$; solid sphere about any diameter
+   $\frac{2MR^2}{5}$; thin spherical shell about any diameter
+   $\frac{2MR^2}{3}$; hoop about any diameter $\frac{MR^2}{2}$; slab about ⊥
+   axis through center $\frac{M(a^2 + b^2)}{12}$. Each is drawn with its axis
+   as a line through it and its dimensions marked) · must hold (every formula
+   as the image prints it; the default body gives the example's 56.25 kg·m²;
+   the shares: hoop 100%, ring 50% to 100% with $R_1$, cylinder about its axis
+   50%, both rods 33%, sphere 40%, shell 67%, hoop about a diameter 50%, slab
+   33%; the chosen row is the one marked; names and bars never run into each
+   other or into the body).
 4. `sim-merry-go-round` · replaces Figure 10.13, the father pushing the
    merry-go-round · newtons-second-law-rotation, mass-distribution-and-inertia,
-   choosing-a-moment-of-inertia, torque-on-a-point-mass · variation by slider
-   and flow by animation: the example's two parts are one slider, the
-   child's mass, set to nothing and then to 18.0 kg, and the discussion's
-   2.00 s of pushing is a clock, so the reader watches the same push spin
-   the empty platform up to 13.3 rad/s and the loaded one to 8.89 rad/s, with
-   both curves on one graph · **moving**: the discussion times the push at
-   2.00 s and reads the angular velocity it produces, so the figure runs
-   from rest for 2.00 s and holds; the cycle is the push · $\kF$ (0 to 400 N,
-   default 250, force), the child's mass (0 to 40.0 kg, default 18.0, ink,
-   zero meaning no one is on it), the child's distance from the center
-   (0 to 1.50 m, default 1.25, position) and the platform's mass $M$ (20 to
-   100 kg, default 50.0, ink); the radius stays the book's 1.50 m and the
-   push stays at the rim and perpendicular to it, as the caption says ·
-   "With an 18.0 kg child 1.25 m from the center the push makes 375 N·m,
-   the moment of inertia is 84.4 kg·m² and after 2.00 s the platform turns
-   at 8.89 rad/s." · beside: the platform seen from above is round, so the
-   graph of $\omega$ against $t$ sits to its right, the loaded platform's
-   line solid and the empty platform's dashed, axes fixed at 0 to 2.00 s and
-   0 to 30 rad/s (from the book's 13.3 rad/s doubled and rounded), the
-   reading pinned at the top where a light platform and a hard push exceed
-   it · 2D, the plane of rotation as the canvas. Readout:
-   $\kalpha = \frac{\ktau}{\kI} = \frac{\kr\kF}{\frac{1}{2}M\kR^2 + m\kr_{\text{c}}^2}$
-   with the live numbers; small line giving the two moments of inertia
-   added. Draws force, position, rotational-inertia, angular-acceleration,
-   torque, angular-rate, time. Labels: the child and the push are two labels
-   on things that turn with the platform, so the child's label rides with
-   the child and the push stays at the rim where the father stands; both
-   stay on, since two labels never crowd, and the child has a hover name as
-   well.
-   Manim pass, 2026-09-28: a dashed circle on the child's mass at 0 (part (a) of the example); the readout writes $\kI$ out as $\frac{1}{2}M\kR^2 + m\kr_{\text{c}}^2$ with `F.morph`, and at 0 the child's term leaves the sum.
+   choosing-a-moment-of-inertia · variation by slider and flow by animation:
+   the example's two parts are one slider, the child's mass, at nothing and at
+   18.0 kg, and where she sits is the other; a stacked bar adds her $mr^2$ to
+   the platform's $\frac{1}{2}MR^2$, and the graph runs the same push on the
+   empty platform (dashed, to the book's 13.3 rad/s) and the loaded one (to
+   8.89 rad/s) · arrows: symbolic (the push) and kinematic (the turn) ·
+   **moving**: the discussion times the push at 2.00 s, so the platform spins
+   up from rest for 2.00 s and holds · the child's mass (0 to 40.0 kg, default
+   18.0, a dashed circle at 0 for part (a)) and her distance from the center
+   (0 to 1.50 m, default 1.25, position). The push stays the book's 250 N at
+   the rim and the platform its 50.0 kg and 1.50 m: those two sliders scaled
+   both lines alike and said nothing about where the mass sits, and the wheel
+   of 10.10 already varies the force · "With the 18.0 kg child 1.25 m from
+   the center, the platform turns at 8.89 rad/s after 2.00 s." · beside: $\omega$
+   against $t$, axes fixed at 0 to 2.00 s and 0 to 15 rad/s · 2D, seen from
+   above. Readout, two formulas on two lines:
+   $\kalpha = \frac{\ktau}{\kI}$ with $\kI$ written out and the book's numbers
+   (375 N·m over 56.25 + 28.13 kg·m², 4.44 rad/s²), and $\omega = \alpha t$ at
+   2.00 s. At no child her term leaves the sum.
+   works: parts (a round platform seen from above, turning about its center;
+   four handrails from the center to the rim, as the book's crossed rails; the
+   child on the platform, turning with it; the father outside the rim, hands
+   on the edge; the push arrow at the rim, along the tangent; the radius $R$
+   from the center to where he pushes; the child's distance $r_c$ from the
+   center to her) · flow (the platform, rails and child turn counterclockwise
+   with $\theta = \frac{1}{2}\alpha t^2$; the father and his push stay) · must
+   hold (push perpendicular to the radius at the rim and turning the platform
+   the way it turns; the child stays at $r_c$ from the center and inside the
+   rim; $\tau = 1.50 \times 250 = 375$ N·m; empty $I = 56.25$ kg·m²,
+   $\alpha = 6.67$ rad/s², 13.3 rad/s at 2.00 s; with the child
+   $I = 56.25 + 28.13 = 84.38$ kg·m², $\alpha = 4.44$ rad/s², 8.89 rad/s at
+   2.00 s; the bar's two parts add to its total; the solid line never rises
+   above the dashed one; the moving point sits on the solid line) · read off
+   the image (labels "Merry-go-round", $r$ from the center to the father's
+   hands, **F** at the rim, a right-angle mark, "**F** ⊥ r for maximum α";
+   the child kneels near the rim on the side away from the father; the father
+   stands outside and pushes along the rim. The numbers are the example's:
+   250 N, 50.0 kg, 1.50 m, 18.0 kg at 1.25 m. The alt text says the platform
+   moves counterclockwise; the image shows only the push).
 
 Photographs: the racing bicycle (Figure 10.14) sits inside a conceptual
 question and travels on that item's card, as `ch10/config.md` decides; it is
@@ -205,8 +270,9 @@ Extra simulations (rule 15), thought through, judged and decided:
 
 - A hoop and a disk of the same mass and radius side by side under the same
   torque, which is the second conceptual question. Left: `sim-inertias`
-  already puts the hoop's $MR^2$ beside every shape as the bar, and
-  `sim-merry-go-round` shows what a larger $I$ does to $\alpha$.
+  ranks all ten bodies by how far out their mass sits, the hoop at 100% and
+  the disk at 50%, and `sim-merry-go-round` shows what a larger $I$ does to
+  $\alpha$.
 - The cardboard clock face with the lump of putty of the Take-Home
   Experiment. Left: it is a torque from a weight at 3 o'clock against the
   friction of a loose nail, which the section gives no numbers for.

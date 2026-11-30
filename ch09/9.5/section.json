@@ -4,7 +4,7 @@
  "chapter": "9",
  "title": "Simple Machines",
  "short": "Simple machines",
- "lead": "A simple machine multiplies the <span data-concept=\"force\">force</span> you apply, and its mechanical advantage, the ratio of output to input <span data-concept=\"force\">force</span>, follows for a lever from the balance of torques about the fulcrum. You read the same ratio off <span data-ref=\"barrow\">a wheelbarrow</span>, a shovel, <span data-ref=\"ramp\">an inclined plane</span>, <span data-ref=\"crank\">a crank</span>, <span data-ref=\"axle\">a car axle</span> and a system of pulleys.",
+ "lead": "A simple machine multiplies the <span data-concept=\"force\">force</span> you apply, and its mechanical advantage, the ratio of output to input <span data-concept=\"force\">force</span>, follows for a lever from the balance of torques about the fulcrum. You read the same ratio off <span data-ref=\"barrow\">a wheelbarrow</span>, a shovel, <span data-ref=\"ramp\">an inclined plane</span>, a crank, a car axle and a system of pulleys.",
  "objectives": [
   "Describe different simple machines.",
   "Calculate the mechanical advantage."
@@ -38,6 +38,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -80,6 +83,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "library fist for the hand, clear of the headline; note cut"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: forces to scale under the puller, torques as equal areas"
     }
    ]
   },
@@ -93,76 +100,6 @@
    "original_caption": "(a) In the case of the wheelbarrow, the output force or load is between the pivot and the input force. The pivot is the wheel’s axle. Here, the output force is greater than the input force. Thus, a wheelbarrow enables you to lift much heavier loads than you could with your body alone. (b) In the case of the shovel, the input force is between the pivot and the load, but the input lever arm is shorter than the output lever arm. The pivot is at the handle held by the right hand. Here, the output force (supporting the shovel’s load) is less than the input force (from the hand nearest the load), because the input is exerted closer to the pivot than is the output.",
    "widths": [
     250
-   ],
-   "draws": [
-    "force",
-    "position",
-    "mass"
-   ],
-   "ai": [
-    {
-     "model": "claude-opus-5",
-     "effort": "high",
-     "part": "built"
-    },
-    {
-     "model": "claude-fable-5-1",
-     "effort": "low",
-     "part": "built"
-    },
-    {
-     "model": "claude-opus-5-5",
-     "effort": "low",
-     "part": "built"
-    },
-    {
-     "model": "claude-opus-5-5",
-     "effort": "high",
-     "part": "rewritten: one silhouette on barrow and shovel at one scale, labeller labels"
-    }
-   ]
-  },
-  {
-   "id": "sim-incline",
-   "kind": "sim",
-   "draws": [
-    "force",
-    "position",
-    "angle"
-   ],
-   "ai": [
-    {
-     "model": "claude-opus-5",
-     "effort": "high",
-     "part": "built"
-    },
-    {
-     "model": "claude-fable-5-1",
-     "effort": "low",
-     "part": "built"
-    },
-    {
-     "model": "claude-opus-5-5",
-     "effort": "low",
-     "part": "built"
-    },
-    {
-     "model": "claude-opus-5-5",
-     "effort": "high",
-     "part": "push label set at its arrowhead; the up arrow named lift, not w"
-    }
-   ]
-  },
-  {
-   "id": "sim-crank",
-   "kind": "sim",
-   "number": "9.23",
-   "originals": [
-    "/media/ch09/Figure_10_05_03.jpg"
-   ],
-   "original_caption": "(a) A crank is a type of lever that can be rotated 360° about its pivot. Cranks are usually designed to have a large MA. (b) A simplified automobile axle drives a wheel, which has a much larger diameter than the axle. The MA is less than 1. (c) An ordinary pulley is used to lift a heavy load. The pulley changes the direction of the force T exerted by the cord without changing its magnitude. Hence, this machine has an MA of 1.",
-   "widths": [
-    200
    ],
    "draws": [
     "force",
@@ -187,7 +124,82 @@
     {
      "model": "claude-opus-5-5",
      "effort": "high",
+     "part": "rewritten: one silhouette on barrow and shovel at one scale, labeller labels"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: to-scale barrow on Example 9.3, shovel as a second state"
+    }
+   ]
+  },
+  {
+   "id": "sim-incline",
+   "kind": "sim",
+   "draws": [
+    "force",
+    "position",
+    "angle",
+    "energy"
+   ],
+   "ai": [
+    {
+     "model": "claude-opus-5",
+     "effort": "high",
+     "part": "built"
+    },
+    {
+     "model": "claude-fable-5-1",
+     "effort": "low",
+     "part": "built"
+    },
+    {
+     "model": "claude-opus-5-5",
+     "effort": "low",
+     "part": "built"
+    },
+    {
+     "model": "claude-opus-5-5",
+     "effort": "high",
+     "part": "push label set at its arrowhead; the up arrow named lift, not w"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: push and lift to scale, work as two equal areas"
+    }
+   ]
+  },
+  {
+   "id": "sim-crank",
+   "kind": "photo",
+   "number": "9.23",
+   "widths": [
+    200
+   ],
+   "draws": [],
+   "ai": [
+    {
+     "model": "claude-opus-5",
+     "effort": "high",
+     "part": "built"
+    },
+    {
+     "model": "claude-fable-5-1",
+     "effort": "low",
+     "part": "built"
+    },
+    {
+     "model": "claude-opus-5-5",
+     "effort": "low",
+     "part": "built"
+    },
+    {
+     "model": "claude-opus-5-5",
+     "effort": "high",
      "part": "radii names moved off the forces; smallest radii drawn larger; note cut"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "reverted to the book’s image"
     }
    ]
   },
@@ -204,6 +216,7 @@
    ],
    "draws": [
     "force",
+    "position",
     "mass"
    ],
    "ai": [
@@ -226,6 +239,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "thousands commas in TeX; repeated notes cut"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: forces to scale, rope pulled against load raised"
     }
    ]
   }
@@ -747,8 +764,15 @@
    ]
   },
   {
+   "id": "shovel",
+   "label": "the shovel",
+   "figures": [
+    "sim-wheelbarrow"
+   ]
+  },
+  {
    "id": "lifter",
-   "label": "you, lifting the handles",
+   "label": "the hands that lift",
    "figures": [
     "sim-wheelbarrow"
    ]
@@ -765,34 +789,6 @@
    "label": "the ramp",
    "figures": [
     "sim-incline"
-   ]
-  },
-  {
-   "id": "crank",
-   "label": "the crank",
-   "figures": [
-    "sim-crank"
-   ]
-  },
-  {
-   "id": "axle",
-   "label": "the car axle",
-   "figures": [
-    "sim-crank"
-   ]
-  },
-  {
-   "id": "wheel",
-   "label": "the wheel the axle drives",
-   "figures": [
-    "sim-crank"
-   ]
-  },
-  {
-   "id": "pulley",
-   "label": "the ordinary pulley",
-   "figures": [
-    "sim-crank"
    ]
   },
   {
