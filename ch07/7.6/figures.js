@@ -92,7 +92,7 @@ function stack(ctx, X, Y, t0, t1, lo0, hi0, lo1, hi1, a) {
     /* ---- the two sides of the equation, as two columns on one fixed scale ----
        The hungriest climb the sliders reach is 60.0 kg × 9.80 m/s² × 4.0 m / 0.15 = 15.7 kJ, so the
        axis runs 0 to 16 kJ, ticked every 4 kJ, and never moves. */
-    const box = { l: 856, r: 1350, t: 124, b: 440 };
+    const box = { l: 856, r: 1350, t: 140, b: 440 };
     const { Y } = axes(ctx, box, [0, 1], [0, 16], { yl: 'energy (kJ)', yc: C('energy'), nx: 0, ny: 4, fy: (v) => fmt(v, 0) });
     const A = [882, 1002], B = [1082, 1202], yv = (n) => Y(n / 100);
     const seg = (c, lo, hi, a) => { if (hi > lo) band(ctx, c[0], yv(hi), c[1], yv(lo), a); };
@@ -217,11 +217,16 @@ function stack(ctx, X, Y, t0, t1, lo0, hi0, lo1, hi1, a) {
     const inWin = ROW.map((r, i) => i).filter((i) => pos(ROW[i]) >= wl && pos(ROW[i]) <= wh);
     const order = [A.v].concat(B.v === A.v ? [] : [B.v], inWin.filter((i) => i !== A.v && i !== B.v));
     const LEV = [YZ - 46, YZ - 78, YZ - 110, YZ - 142], placed = [], leaders = [];
+    const full = (r) => r[0] + ', ' + r[3] + ' J', wide = (r) => F.measure(ctx, full(r), { size: 20, weight: 600 }) + 16;
+    /* two chosen rows too close for their names to stand side by side: the left one's name runs left of its mark, the right one's right */
+    const close = B.v !== A.v && Math.abs(Z(pa) - Z(pb)) < (wide(a) + wide(b)) / 2 + 24;
     order.forEach((i, k) => {
       const r = ROW[i], x = Z(pos(r)), chosen = k < (B.v === A.v ? 1 : 2);
-      const s = chosen ? r[0] + ', ' + r[3] + ' J' : r[0], size = chosen ? 20 : 17, weight = chosen ? 600 : 400;
-      const w = F.measure(ctx, s, { size, weight }) + 16, cx = Math.min(Math.max(x, 24 + w / 2), 1376 - w / 2);
-      const lev = LEV.findIndex((y, j) => !placed.some((q) => (q.j === j && cx - w / 2 < q.r + 12 && cx + w / 2 > q.l - 12) || (q.j < j && x > q.l - 6 && x < q.r + 6))
+      const s = chosen ? full(r) : r[0], size = chosen ? 20 : 17, weight = chosen ? 600 : 400;
+      const w = F.measure(ctx, s, { size, weight }) + 16;
+      const lean = chosen && close ? ((k === 0 ? pa <= pb : pb < pa) ? -1 : 1) * (w / 2 - 14) : 0;
+      const cx = Math.min(Math.max(x + lean, 24 + w / 2), 1376 - w / 2);
+      const lev = chosen && k === 1 && close && placed[0] && cx - w / 2 < placed[0].r + 12 && cx + w / 2 > placed[0].l - 12 ? 1 : LEV.findIndex((y, j) => !placed.some((q) => (q.j === j && cx - w / 2 < q.r + 12 && cx + w / 2 > q.l - 12) || (q.j < j && x > q.l - 6 && x < q.r + 6))
         && !leaders.some((q) => q.j > j && q.x > cx - w / 2 - 6 && q.x < cx + w / 2 + 6));
       if (!chosen) dot(ctx, x, YZ, PAL.muted, true, 6);
       hits.push({ x, y: YZ, r: 13, name: r[0] + ', ' + r[3] + ' J' });
@@ -233,7 +238,7 @@ function stack(ctx, X, Y, t0, t1, lo0, hi0, lo1, hi1, a) {
     dot(ctx, Z(pb), YZ, C('energy'), false, 11); dot(ctx, Z(pa), YZ, C('energy'), true, 11);
     const same = Math.abs(va - vb) < 1e-12 * Math.max(va, vb), big = va >= vb ? a : b, small = va >= vb ? b : a;
     const q = Math.max(va, vb) / Math.min(va, vb);
-    if (!same) hbracket(ctx, Math.min(Z(pa), Z(pb)), Math.max(Z(pa), Z(pb)), YZ + 76, C('energy'), '× ' + ratio(q), { side: 'below' });
+    if (!same) hbracket(ctx, Math.min(Z(pa), Z(pb)), Math.max(Z(pa), Z(pb)), YZ + 76, C('energy'), ratio(q) + ' times', { side: 'below' });
     const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
     topline(ctx, same
       ? cap(a[0]) + ' and ' + b[0] + ' are the same energy, ' + a[3] + ' J.'
@@ -271,7 +276,7 @@ function stack(ctx, X, Y, t0, t1, lo0, hi0, lo1, hi1, a) {
   const D2 = pickRow(d.controls, { label: '\\text{then through}', aria: 'a second row of Table 7.2, or none', names: ['nothing further'].concat(names), value: 12 });
   /* one scale: 2.4 units to the joule, so the 100 J that go in are 240 units deep */
   const EIN = 100, K = 2.4, YT = 196, BT = YT - 22, BB = YT + EIN * K + 22, BW = 280, X1 = 330, X2 = 770, XE = 1290;
-  const sj = (x) => fmt(x, x >= 99.95 ? 0 : x >= 10 ? 1 : x >= 1 ? 2 : 3), SJ = (x) => sj(x) + ' J';
+  const sj = (x) => fmt(x, x >= 100 ? 0 : x >= 99.95 ? 2 : x >= 10 ? 1 : x >= 1 ? 2 : 3), SJ = (x) => sj(x) + ' J';
   const se = (x) => fmt(x, x >= 0.1 ? 3 : x >= 0.01 ? 4 : 5);
   function fill(ctx, a, path) { ctx.save(); ctx.beginPath(); path(); ctx.closePath(); ctx.fillStyle = alpha(C('energy'), a); ctx.fill(); ctx.strokeStyle = C('energy'); ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore(); }
   const STRONG = 0.75, FAINT = 0.2;

@@ -95,78 +95,114 @@ reduced weight.
 id · replaces · concepts · what moves · sliders · headline · graph · 3D
 
 1. `sim-ellipse` · replaces Figure 6.26 (a) and (b) · keplers-first-law ·
-   **still**: an ellipse is the set of points whose two focal distances add
-   to the same total, and there is no time in that idea at all; the figure
-   answers its two sliders and nothing else, so it registers no cycle and
-   carries no transport (rule 14) · the eccentricity $e$ (0 to 0.80,
-   default 0.50, ink, a dimensionless ratio) and the place of the point on
-   the curve (0º to 360º, default 55º, ink, an angle) · "e = 0.50 · the two
-   distances are 0.63a and 1.37a, and they add to 2.00a wherever the pencil
-   sits on the curve" · none: the ellipse is the picture, drawn twice side
-   by side as the book draws it, the pins and the string on the left and
-   the planet with $M$ at one focus on the right · no. Readout:
-   $d_1 + d_2 = 2a$ with the numbers, and a line saying how far the planet
-   runs from $M$ between its nearest and its furthest point. Draws
-   position.
-2. `sim-equal-areas` · replaces Figure 6.27 · keplers-second-law ·
-   **moves**: the planet runs the whole orbit once per loop at the speed
-   Kepler's second law gives it, and three sectors swept in equal times are
-   shaded as the line from $M$ sweeps them, so the reader watches the same
-   area take the same time near the parent body and far from it; the idea
-   is about equal *times*, so the figure has a clock in it and takes the
-   transport and its scrubber · the eccentricity $e$ (0.10 to 0.70, default
-   0.50, ink) and the length of the swept interval $\Delta \kT$ (0.02 to
-   0.12 of the period, default 0.08, time) · "The planet is 1.44a from M and
-   moving at 0.63 times 2πa/T." · graph beside the orbit, since
-   the orbit is as tall as it is wide and leaves the width free: the speed
-   of the planet against time for one orbit on fixed axes of 0 to 1 period by
-   0 to 2.5, with the three intervals shaded on the same axis, so the fast
-   passage near $M$ and the slow one far away are read off directly. The
-   speed is measured against $2\pi a/\kT$, the speed a circular orbit of
-   radius $a$ would have, which is what the dashed level on the graph is
-   named; it is not the mean of the speed over the orbit, which has no
-   elementary form · 2D, the plane of the orbit being the canvas · labels on,
-   there being six of them and none of them moving. Readout: the ratio of the
-   speed at the nearest point to the speed at the furthest, $(1+e)/(1-e)$,
-   with the numbers. Draws position, velocity, time.
-3. `sim-third-law` · replaces nothing, so it is a **Sim** with no number ·
-   keplers-third-law, orbital-speed, kepler-third-law-derivation,
-   mass-from-orbit, satellite-conditions · **moves**: a satellite runs one
-   circular orbit per loop about a parent body, with the gravitational
-   force drawn toward the centre and the velocity along the tangent, so the
-   reader sees the force that supplies the centripetal acceleration while
-   the period is read off; the idea has a time in it, the period itself,
-   and the figure takes the transport · the orbital radius $\kr$ (7 to 400
-   $\times 10^3$ km, default 7.88, position, the radius of Example 6.7) and
-   the parent's mass $M$ (0.20 to 2.50 Earth masses, default 1.00, ink; the
-   upper end is where the shortest orbit the radius slider allows still
-   takes an hour, which keeps the whole line inside the decades the graph
-   shows) ·
-   "r = 7.88 × 10³ km · the satellite goes round in 1.93 h, and the Moon,
-   384 × 10³ km out, takes 655 h" · graph beside the orbit: the period
-   against the orbital radius on logarithmic axes, where the law is a
-   straight line of slope 3/2, with the current satellite on it and the
-   Moon marked as an observation; sliding the parent's mass moves the line
-   until it runs through the Moon's point, which is how a parent body is
-   weighed · no. Readout: $G mM/\kr^2 = m\kac = m\kv^2/\kr$ solved for
-   $\kv$ and $\kT$ with the live numbers. Draws position, velocity,
-   acceleration, force, time.
+   value add: the reader drags the pencil and sees the string's two parts
+   trade while their sum stays 20 cm, which the still image only states ·
+   arrows: none · **still**: an ellipse has no time in it · the distance
+   between the pins (0 to 16 cm, default 10, position, with the circle
+   marked at 0) and the pencil's place on the curve (0º to 360º, default
+   60º, angle; the pencil is also dragged directly) · "From the pencil it
+   is 12.5 cm to one pin and 7.5 cm to the other, 20.0 cm of string in
+   all." · graph beside: the two distances against the pencil's place, their
+   sum a level line, and above it the string laid straight as one bar in
+   two parts · 2D. Readout: $d_1 + d_2$ with the numbers. Draws position,
+   angle, mass.
+
+   works: parts (two pins on the long axis at the foci f₁ and f₂; a string
+   from f₁ to the pencil's point and on to f₂; the curve the point traces;
+   M named at f₁ and m at the pencil's point, as the book's part (a) names
+   them) · flow (nothing moves by itself; the reader moves the pencil) ·
+   must hold (the two parts of the string add to 20.0 cm at every pencil
+   position and every pin spacing; the bar's two parts are the same two
+   lengths to scale; the heavy line, the heavy bar part and the heavy curve
+   are all d₁, the light ones d₂; at 0 cm the pins coincide and the curve is
+   a circle of radius 10 cm; the opening state is the book's, the pencil
+   straight above f₂) · read off the image (f₁, f₂, M at f₁, m at the
+   pencil; the book's ellipse has the foci half way out, e = 0.5, and the
+   pencil above f₂, where d₁ = 1.25a and d₂ = 0.75a; the image draws the
+   line f₁f₂ in the string's color, a loop, where this figure ties the
+   string to the pins so that its length stays one number. Part (b), the
+   Sun at f₁ and a planet on the curve, is not drawn twice: Figure 6.27
+   below shows exactly that, and here the note says that d₁ is the
+   orbit's r).
+2. `sim-equal-areas` · replaces Figure 6.27 · keplers-second-law · value
+   add: the planet is watched taking the same number of days through a fat
+   sector near the Sun and a thin one far away, with its speed in km/s ·
+   arrows: kinematic, the velocity to one scale · **moves**: one orbit per
+   loop · the nearest distance from the Sun (0.30 to 1.00 AU, default 0.50,
+   position, the circle marked at 1.00; the orbit keeps a = 1.00 AU and so
+   a period of one year) and the days each sector takes (7 to 45 d, default
+   30, time) · "The planet is 0.50 AU from the Sun and moving at 51.6 km/s."
+   · graph beside: speed against time over one year, the three stretches
+   A to B, C to D, E to F as bands of one width, a dashed level at the
+   29.8 km/s of a circular orbit · 2D. Readout: the speed ratio between the
+   nearest and furthest points as the inverse ratio of the distances.
+   Draws position, velocity, time, area.
+
+   works: parts (the Sun, M, at the left focus; the planet m on the
+   ellipse; three sectors from the Sun, A₁ from A to B just past the
+   nearest point, A₂ from C to D, A₃ from E to F starting at the furthest
+   point; the velocity arrow on the planet) · flow (the planet runs
+   counterclockwise, A to B to C to D to E to F, as the book's arrow shows)
+   · must hold (the three sectors are swept in equal times and have equal
+   areas at every setting; the arrow's length is 2.5 units per km/s
+   everywhere; speed from vis-viva with a = 1 AU, 51.6 km/s at 0.50 AU and
+   17.2 km/s at 1.50 AU, ratio 3.00; the bands on the graph are the same
+   three intervals; on the circle the speed is 29.8 km/s throughout) · read
+   off the image (labels A to F, A₁ A₂ A₃, Sun and M, Planet and m, v; the
+   Sun left of center; E on the long axis at the far end and F above it).
+3. `sim-third-law` · Sim · keplers-third-law, orbital-speed,
+   kepler-third-law-derivation, mass-from-orbit, satellite-conditions ·
+   value add: Table 6.2 as a picture, with one control that weighs a parent
+   body · arrows: none · **still**: a graph of a law · the orbital radius
+   (7.88 × 10³ km of Example 6.7 up to 10⁹·⁸ km, logarithmic, position,
+   the Moon's radius marked) and the parent's mass (0.1 to 10⁶ Earth
+   masses, logarithmic, mass, with Earth, Jupiter at 318 and the Sun at
+   333,000 marked) · "A satellite 7.88 × 10³ km from a parent of 1.00 Earth
+   masses goes round in 1.93 h at 7.11 km/s." · graph alone: T against r on
+   logarithmic axes with the thirteen satellites of Table 6.2 as open
+   circles; the line of slope 3/2 moves with M and runs through the Moon,
+   then Jupiter's four moons, then the planets · 2D. Readout:
+   $T = \sqrt{4\pi^2 r^3/GM}$ with the numbers. Draws position, time, mass.
+   The orbit scene with its force and velocity arrows is gone: the
+   derivation figure just above it carries the force line, and the scene
+   could not draw its arrows to scale over this range.
+
+   works: read off the table (the thirteen rows of Table 6.2 as printed, r
+   in km and T in years, plotted in days; G = 6.67 × 10⁻¹¹ and Earth's mass
+   5.98 × 10²⁴ kg as the book writes them; Example 6.7's satellite at
+   7.88 × 10³ km gives 1.93 h, the book's answer; the line passes through
+   the Moon at 1.00, through Io, Europa, Ganymede and Callisto at 318 and
+   through the eight planets at 333,000 Earth masses).
 4. `sim-frames` · replaces Figure 6.28 (a) and (b) ·
-   descriptive-versus-causal-law, keplers-third-law · **moves**: Earth and
-   Mars run their orbits on one clock, drawn twice; on the left the Sun is
-   at the centre and each planet keeps to a plain circle, and on the right
-   the same two motions are plotted with Earth at the centre, where Mars's
-   track turns back on itself every time Earth overtakes it. That is the
-   loop the Ptolemaic model needed an epicycle for and the Copernican model
-   gets for nothing, which is the book's argument in one picture; the
-   motion is the whole point, so the figure runs eight years per loop and
-   takes the transport · the orbital radius of the outer planet (1.20 to
-   3.00 AU, default 1.52, position) and the length of track kept (1.0 to
-   8.0 y, default 4.0, time) · "t = 3.2 y · seen from the Sun, Mars runs a
-   plain circle; seen from Earth, it has turned back on itself twice in the
-   last 4.0 y" · none: the two pictures are the figure · no. Readout:
-   $\kT = \kr^{3/2}$ in years and astronomical units, with the numbers.
-   Draws position, time.
+   descriptive-versus-causal-law, keplers-third-law · value add: the two
+   views are the same two motions on one clock and one scale, so the
+   reader sees the Ptolemaic epicycle to be Earth's own orbit · arrows:
+   kinematic, the line of sight from Earth to the planet, the same arrow in
+   both pictures · **moves**: from a conjunction through two of Earth's
+   overtakings per loop · the orbital radius of the outer planet (1.203 to
+   5.403 AU, default 1.523, Mars, with Jupiter marked at 5.203; position) ·
+   "Year 1.1: Earth is overtaking Mars, which slips backward in Earth's
+   sky." · none · 2D. Readout: the third law as Example 6.7 uses it,
+   $T_2 = T_1 (r_2/r_1)^{3/2}$, with Earth as the first satellite. Draws
+   position, time. The slider for the length of track kept is dropped; it
+   did not change the idea.
+
+   works: parts ((a) Earth at the center, the Sun on its circle, a large
+   circle of the planet's radius, the epicycle centred on a point of that
+   circle, the planet on the epicycle, its track; (b) the Sun at the
+   center, Earth's circle and the planet's) · flow (both pictures run the
+   same heliocentric circles, Earth once a year and the planet once in
+   r^1.5 years; (a) plots planet minus Earth) · must hold (one scale in
+   both pictures, so the epicycle is as large as Earth's orbit and the
+   arrow from Earth to the planet is the same length and direction in
+   both; the track's backward stretches, drawn heavy, fall where Earth
+   passes between the Sun and the planet; Mars takes 1.88 y and is
+   overtaken every 2.14 y, Jupiter 11.87 y and 1.09 y) · read off the image
+   ("Ptolemaic view" and "Copernican view"; in (a) Earth at the center,
+   the Sun on a circle, Mars on a small circle labelled Epicycle riding a
+   larger one, and "Path of Mars" looping back; the book's (a) also shows
+   the Moon, Mercury, Venus, Jupiter, Saturn and the stars, and (b) is a
+   perspective painting of the planets, none of which is redrawn).
 
 Every book figure of the section is a sketch and every one is replaced;
 there is no photograph to keep or drop, and no figure of the section serves
@@ -318,3 +354,15 @@ Figure pass, 2026-09-28 (Claude Opus 5.5, house style). `sim-ellipse` marks e = 
 ## Derivations
 
 - Derivation of Kepler's Third Law for Circular Orbits · score 4 · built as drv-kepler-third-law: the settled sandbox record in this book's macros, three nodes (force line, speed from the period joined, ratio of two satellites); replaces the seven displays; the paragraph on $m$ cancelling, the sim and the note on one parent body stay; the parent-mass rearrangement in the next subsection stays as printed
+
+Figure pass, 2026-11-30 (Claude Fable 5.2). All four figures rebuilt from
+the book's images. `sim-ellipse` was two small ellipses side by side with
+distances in an undefined "a"; it is one ellipse with a draggable pencil,
+the string laid straight as a bar, and the two distances graphed, in
+centimeters. `sim-equal-areas` had its letters on the curve and its speed
+as a multiple of 2πa/T; it is now a one-year orbit in AU, days and km/s,
+with the velocity arrow to scale. `sim-third-law` drew a satellite circling
+a gray disc and joined two formulas in one readout line; it is now the
+graph of Table 6.2. `sim-frames` drew its two views on different scales
+with no epicycle; it now draws the epicycle on the scale of the
+heliocentric picture.

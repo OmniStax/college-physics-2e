@@ -70,7 +70,7 @@ const money = (x) => '＄' + x.toFixed(2);
     /* the graph: the work done against the time. Fixed axes: the time slider stops at 8 s and the
        most work the sliders ask for is ½ × 100 kg × (3 m/s)² + 100 kg × 9.80 m/s² × 4 m = 4370 J,
        so 0 to 12 s by 0 to 5000 J holds every case and leaves the right of the frame for the rays. */
-    const box = { l: 960, r: 1310, t: 150, b: 500 }, TR = 12, WR = 5000;
+    const box = { l: 930, r: 1280, t: 150, b: 500 }, TR = 12, WR = 5000;
     const { X, Y } = axes(ctx, box, [0, TR], [0, WR], { xl: 't (s)', xc: C('time'), yl: 'W (J)', yc: ce, nx: 4, ny: 5, fx: (v) => fmt(v, 0), fy: (v) => fmt(v, 0) });
     /* rays of constant power: every line through the origin with the same slope is the same power */
     [[0.5, '½ hp'], [1, '1 hp'], [2, '2 hp']].forEach(([k, s]) => {
@@ -81,14 +81,16 @@ const money = (x) => '＄' + x.toFixed(2);
     });
     /* the level of the work, which the time does not move, and her line up to it */
     line(ctx, box.l, Y(W), box.r, Y(W), ce, 2, [4, 8]);
-    text(ctx, 'W = ' + whole(W) + ' J', box.r - 8, Y(W) - 15, ce, { size: 17, weight: 600, align: 'right' });
+    /* its value in the margin, stepped clear of the ½ hp ray's name when the two meet */
+    const yh = Y(0.5 * HP * TR), yw = Math.abs(Y(W) - yh) < 22 ? yh + 22 : Y(W);
+    text(ctx, 'W = ' + whole(W) + ' J', box.r + 10, yw, ce, { size: 17, weight: 600 });
     line(ctx, X(0), Y(0), X(T.v), Y(W), ce, 5);
     line(ctx, X(T.v), Y(0), X(T.v), Y(W), PAL.muted, 2, [4, 8]);
     dot(ctx, X(0), Y(0), ce, false, 10);
     dot(ctx, X(T.v), Y(W), ce, false, 10);
     if (!done) dot(ctx, X(tau), Y(W * f), ce, true, 9);
     else dot(ctx, X(T.v), Y(W), ce, true, 10);
-    text(ctx, 'slope ' + whole(P) + ' W', X(T.v) + 16, Y(W) + 26, cp, { size: 20, weight: 600, bg: PAL.panel });
+    text(ctx, 'slope ' + whole(P) + ' W', X(T.v) + 16, Y(W) + 26 < box.b - 18 ? Y(W) + 26 : Y(W) - 26, cp, { size: 20, weight: 600, bg: PAL.panel });
     topline(ctx, 'She does ' + whole(W) + ' J of work in ' + fmt(T.v, 2) + ' s, a power output of ' + whole(P) + ' W.');
     tex(d.readout, `\\kP = \\frac{\\kW}{\\kt} = \\frac{\\tfrac{1}{2}\\km{\\kvf}^2 + \\km\\kg\\kh}{\\kt} = \\frac{${whole(KE)}\\ \\text{J} + ${whole(PE)}\\ \\text{J}}{${fmt(T.v, 2)}\\ \\text{s}} = ${whole(P)}\\ \\text{W}`
       + ` \\\\ ${whole(P)}\\ \\text{W} \\times \\frac{1\\ \\text{hp}}{746\\ \\text{W}} = ${fmt(P / HP, 2)}\\ \\text{hp}`);
@@ -199,7 +201,7 @@ const money = (x) => '＄' + x.toFixed(2);
     F.plot(ctx, ax, along(cost), ce, { w: 4, dash: [10, 10], x: [Math.max(cost / (PR.v * DAYS * PMAX), 0.05), 24] });
     /* the electric clock of Table 7.3: on all day, and almost no area */
     dot(ctx, X(24), Y(CLOCK), PAL.ink, false, 8);
-    text(ctx, 'an electric clock, 3 W: ' + money(CLOCK * 24 * DAYS * PR.v), box.r + 14, Y(0), PAL.ink, { size: 17 });
+    text(ctx, 'a 3 W clock: ' + money(CLOCK * 24 * DAYS * PR.v), box.r + 18, Y(0), PAL.ink, { size: 17 });
     corner.draw(ctx, ax, ce);
     /* what the rectangle holds, beside its corner */
     const right = X(HRS.v) < box.r - 330, lx = right ? X(HRS.v) + 18 : X(HRS.v) - 18, ly = Math.max(Y(P.v) - 26, box.t + 18);

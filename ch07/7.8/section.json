@@ -34,6 +34,9 @@
       {
         "model": "claude-opus-5-5",
         "effort": "low"
+      },
+      {
+        "model": "claude-fable-5-2"
       }
     ]
   },
@@ -69,6 +72,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "bar name moved inside its bar off the headline; note dropped"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "rebuilt as a to-scale flow diagram; a shortfall makes fat a source"
         }
       ]
     },
@@ -95,6 +102,10 @@
           "model": "claude-opus-5-5",
           "effort": "high",
           "part": "clock marks the strip at its edges; in-graph note dropped"
+        },
+        {
+          "model": "claude-fable-5-2",
+          "part": "strip dropped; blocks labelled P × t = E; stacked total bar; two-line readout"
         }
       ]
     },

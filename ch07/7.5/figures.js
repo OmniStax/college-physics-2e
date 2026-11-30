@@ -62,7 +62,7 @@ function slidingPlayer(ctx, x, y, a, color, s) {
     for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
     return { A, B, pts, m: L / PPM };
   }
-  const LMAX = route(0, 0.12 * PPM).m, WMAX = 10;                     /* 12 N along the longest path is 9.4 J, so the bars run 0 to 10 J */
+  const WMAX = 10;                                                    /* 12 N along the longest path the slider allows, 0.80 m, is 9.6 J, so the bars run 0 to 10 J */
   const trace = (ctx, r) => { ctx.beginPath(); r.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); };
   function panel(ctx, cx, r, name) {
     happyFace(ctx, cx, CY, R);
@@ -99,7 +99,6 @@ function slidingPlayer(ctx, x, y, a, color, s) {
     const one = (n, r, W) => `\\text{(${n})}\\ \\ \\kWfr = \\kff\\kd = (${fmt(ff.v, 1)}\\ \\text{N})(${fmt(r.m, 3)}\\ \\text{m}) = ${fmt(W, 2)}\\ \\text{J}`;
     tex(d.readout, one('a', ra, Wa) + ' \\\\ ' + one('b', rb, Wb));
   }
-  void LMAX;
   register(d.fig, { update: () => {}, draw });
 })();
 
@@ -189,14 +188,14 @@ function slidingPlayer(ctx, x, y, a, color, s) {
    end on the same line.
 ===================================================================== */
 (function () {
-  const d = sim('sim-ramp', 620);
+  const d = sim('sim-ramp', 600);
   const fa = ctl(d.controls, { label: '\\kFa', cls: 'force', min: 0, max: 600, step: 10, value: 400, unit: 'N', dec: 0, onInput: reset, aria: 'force the person applies' });
   const ff = ctl(d.controls, { label: '\\kff', cls: 'force', min: 0, max: 300, step: 10, value: 120, unit: 'N', dec: 0, onInput: reset, aria: 'force of friction on the crate' });
   const th = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 30, step: 1, value: 25, unit: '\u00b0', dec: 0, onInput: reset, aria: 'angle of the ramp' });
   /* the text's third case: on level ground a push equal to the friction keeps the mechanical energy where it is */
   fa.mark([{ at: () => (th.v === 0 ? ff.v : null), label: 'W_nc = 0' }]);
   th.mark([{ at: 0, label: 'level' }]);
-  const M = 50, D = 4.0, SC = 84, FX = 40, YB = 548, U0 = 200, CW = 96, CH = 80, PS = 0.9, NPU = 0.35;   /* a 50.0-kg crate; 0.35 units to the newton */
+  const M = 50, D = 4.0, SC = 84, FX = 40, YB = 540, U0 = 200, CW = 96, CH = 80, PS = 0.9, NPU = 0.3;   /* a 50.0-kg crate; 0.3 units to the newton */
   /* The crate is already moving at 1.00 m/s when the push begins, and the net force along the ramp
      decides the rest: it speeds up over the 4.00 m, or slows and stops where its kinetic energy runs out. */
   const V0 = 1.0;
@@ -227,7 +226,7 @@ function slidingPlayer(ctx, x, y, a, color, s) {
     ctx.save(); ctx.fillStyle = PAL.soft; ctx.beginPath(); ctx.moveTo(FX, YB); ctx.lineTo(top.x, top.y); ctx.lineTo(top.x, YB); ctx.closePath(); ctx.fill(); ctx.restore();
     line(ctx, FX, YB, top.x, top.y, PAL.muted, 5);
     line(ctx, FX - 20, YB, top.x + 20, YB, PAL.muted, 2);
-    const lab = F.labeller(ctx, 620, { headline: 2 });
+    const lab = F.labeller(ctx, 600, { headline: 2 });
     if (th.v > 0) F.angleArc(ctx, { x: FX, y: YB }, 80, 0, a, fmt(th.v, 0) + '°', lab, C('angle'));
     /* the crate and the person behind it, both hands on its back face */
     const c = P(U0 + s * SC);
@@ -260,27 +259,27 @@ function slidingPlayer(ctx, x, y, a, color, s) {
     }
     /* the distance pushed, laid along the ramp just under its surface */
     if (s > 0.01) {
-      const b1 = P(U0, -24), b2 = P(U0 + s * SC, -24), mid = P(U0 + (s * SC) / 2, -50);
+      const b1 = P(U0, -24), b2 = P(U0 + s * SC, -24), mid = P(U0 + (s * SC) / 2, -56);
       line(ctx, b1.x, b1.y, b2.x, b2.y, C('position'), 3);
       [U0, U0 + s * SC].forEach((u) => { const q1 = P(u, -14), q2 = P(u, -34); line(ctx, q1.x, q1.y, q2.x, q2.y, C('position'), 3); });
-      text(ctx, 'd = ' + fmt(s, 2) + ' m', mid.x + 30 * sa, mid.y, C('position'), { size: 20, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.85) });
+      text(ctx, 'd = ' + fmt(s, 2) + ' m', mid.x + 40 * sa, mid.y, C('position'), { size: 20, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.85) });
     }
     lab.flush();
     /* the account: one fixed scale, 500 units to the 2,400 J the hardest push does over 4.00 m */
     const Z = 800, X = (j) => Z + (j * 500) / 2400;
     const row = (y, from, to, shade, name, val) => {
-      text(ctx, name, Z + 8, y, PAL.ink, { size: 18 });
+      text(ctx, name, Z + 8, y, PAL.ink, { size: 18, bg: PAL.panel });
       fillRect(ctx, Math.min(X(from), X(to)), y + 14, Math.abs(X(to) - X(from)), 26, shade);
       text(ctx, val, Math.max(X(from), X(to)) + 12, y + 27, C('energy'), { size: 19, weight: 600 });
     };
+    line(ctx, Z, 150, Z, 458, PAL.muted, 2);
+    line(ctx, X(Wnc), 150, X(Wnc), 476, C('energy'), 2.5, [8, 6]);
     text(ctx, 'work by the nonconservative forces', Z + 8, 132, PAL.muted, { size: 17, weight: 600 });
     row(160, 0, Wa, C('energy'), 'the person', signed(Wa, 0) + ' J');
     row(222, Wa, Wnc, alpha(C('energy'), 0.4), 'friction', num(Wf, 0) + ' J');
-    text(ctx, 'change in the crate\u2019s mechanical energy', Z + 8, 318, PAL.muted, { size: 17, weight: 600 });
+    text(ctx, 'change in the crate\u2019s mechanical energy', Z + 8, 318, PAL.muted, { size: 17, weight: 600, bg: PAL.panel });
     row(346, 0, dPE, alpha(C('energy'), 0.4), '\u0394PE, from the height gained', signed(dPE, 0) + ' J');
     row(408, dPE, Wnc, C('energy'), dKE < 0 ? '\u0394KE, from the speed lost' : '\u0394KE, from the speed gained', signed(dKE, 0) + ' J');
-    line(ctx, Z, 150, Z, 458, PAL.muted, 2);
-    line(ctx, X(Wnc), 150, X(Wnc), 476, C('energy'), 2.5, [8, 6]);
     const wl = Math.min(Math.max(X(Wnc), Z + 120), 1270);
     rich(ctx, ['both end at W_{nc} = ', [signed(Wnc, 0) + ' J', C('energy')]], wl, 496, { size: 19, align: 'center' });
     const gain = Wnc >= 0 ? 'gained ' : 'lost ';
@@ -301,13 +300,13 @@ function slidingPlayer(ctx, x, y, a, color, s) {
    energy reaches zero under the place where that slide ends.
 ===================================================================== */
 (function () {
-  const d = sim('sim-slide', 760);
+  const d = sim('sim-slide', 800);
   const vi = ctl(d.controls, { label: '\\kvi', cls: 'velocity', min: 3, max: 7, step: 0.25, value: 6, unit: 'm/s', dec: 2, onInput: reset, aria: 'speed at which the slide begins' });
-  const ff = ctl(d.controls, { label: '\\kff', cls: 'force', min: 320, max: 800, step: 10, value: 450, unit: 'N', dec: 0, onInput: reset, aria: 'force of friction against the player' });
+  const ff = ctl(d.controls, { label: '\\kff', cls: 'force', min: 400, max: 800, step: 10, value: 450, unit: 'N', dec: 0, onInput: reset, aria: 'force of friction against the player' });
   const th = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 8, step: 0.25, value: 5, unit: '\u00b0', dec: 2, onInput: reset, aria: 'angle of the slope', specials: [{ at: 5, label: 'Example 7.10' }] });
-  /* one scale for both lanes and the graph, a fixed 0 to 5 m: the longest slide the sliders allow,
-     ½ × 65.0 kg × (7 m/s)² against 320 N, is 4.98 m, and that same 1,593 J sets the energy axis at 0 to 1,600 J */
-  const M = 65, L = 330, R = 1320, XM = 5, X = (m) => L + ((R - L) * m) / XM, PSC = 1.1;
+  /* one scale for both lanes and the graph, a fixed 0 to 4 m: the longest slide the sliders allow,
+     ½ × 65.0 kg × (7 m/s)² against 400 N, is 3.98 m, and that same 1,593 J sets the energy axis at 0 to 1,600 J */
+  const M = 65, L = 330, R = 1310, XM = 4, X = (m) => L + ((R - L) * m) / XM, PSC = 1.3;
   const opp = (a) => ff.v + M * G * Math.sin(a), KEi = () => 0.5 * M * vi.v * vi.v, stop = (a) => KEi() / opp(a);
   const at = (a, t) => { const acc = opp(a) / M, tt = Math.min(t, vi.v / acc); return { s: vi.v * tt - 0.5 * acc * tt * tt, v: vi.v - acc * tt }; };
   const cy = cycle(() => (M * vi.v) / ff.v, 1.4);
@@ -317,7 +316,7 @@ function slidingPlayer(ctx, x, y, a, color, s) {
   function draw() {
     const { ctx } = begin(d.c);
     const a = th.v * RAD, t = cy.now(), K0 = KEi(), col = F.ref('player');
-    const lanes = [{ name: 'level ground', a: 0, y: 200 }, { name: fmt(th.v, 2) + '° slope', a, y: 420 }];
+    const lanes = [{ name: 'level ground', a: 0, y: 210 }, { name: fmt(th.v, 2) + '° slope', a, y: 440 }];
     const d1 = stop(0), d2 = stop(a), PE = M * G * d2 * Math.sin(a);
     hits.length = 0;
     lanes.forEach(({ name, a: an, y }, i) => {
@@ -325,10 +324,10 @@ function slidingPlayer(ctx, x, y, a, color, s) {
       /* the ground, and under the slope the triangle the book draws: the baseline, the angle and the height gained */
       ctx.save(); ctx.fillStyle = PAL.soft; ctx.beginPath(); ctx.moveTo(x0, yf); ctx.lineTo(x1, gy(x1)); ctx.lineTo(x1, yf + 26); ctx.lineTo(x0, yf + 26); ctx.closePath(); ctx.fill(); ctx.restore();
       line(ctx, x0, yf, x1, gy(x1), PAL.muted, 4);
-      text(ctx, name, 24, y - 64, PAL.ink, { size: 22, weight: 600 });
+      text(ctx, name, 24, y - 84, PAL.ink, { size: 22, weight: 600 });
       if (an > 0) {
         line(ctx, x0, yf, x1, yf, PAL.muted, 2, [8, 8]);
-        text(ctx, fmt(th.v, 2) + '°', x1 + 8, (yf + gy(x1)) / 2, C('angle'), { size: 19, weight: 600 });
+        text(ctx, fmt(th.v, 2) + '°', x0 + 150 + 300 / Math.max(1, th.v), yf - 14, C('angle'), { size: 19, weight: 600, bg: alpha(PAL.panel, 0.85) });
         vbracket(ctx, X(ds), yf, gy(X(ds)), C('position'));
         text(ctx, 'h = d sin \u03b8 = ' + fmt(ds * Math.sin(an), 2) + ' m', X(ds) + 18, (yf + gy(X(ds))) / 2 + 2, C('position'), { size: 18, weight: 600, bg: alpha(PAL.panel, 0.85) });
       }
@@ -349,8 +348,8 @@ function slidingPlayer(ctx, x, y, a, color, s) {
       }
     });
     /* kinetic energy against the distance slid, under the lanes and on their scale */
-    const box = { l: L, r: R, t: 560, b: 690 };
-    const ax = axes(ctx, box, [0, XM], [0, 1600], { xl: 'distance slid (m)', xc: C('position'), yl: 'KE (J)', yc: C('energy'), nx: 5, ny: 4, fy: (u) => num(u, 0) });
+    const box = { l: L, r: R, t: 560, b: 730 };
+    const ax = axes(ctx, box, [0, XM], [0, 1600], { xl: 'distance slid (m)', xc: C('position'), yl: 'KE (J)', yc: C('energy'), nx: 4, ny: 4, fy: (u) => num(u, 0) });
     const kl = (dd) => K0 - opp(0) * dd, ks = (dd) => K0 - opp(a) * dd;
     plot(ctx, ax, [{ f: kl, x: [0, d1] }], C('energy'));
     plot(ctx, ax, [{ f: ks, x: [0, d2] }], C('energy'), { dash: [10, 10] });
@@ -378,13 +377,13 @@ function slidingPlayer(ctx, x, y, a, color, s) {
    line beside the glass one's.
 ===================================================================== */
 (function () {
-  const d = sim('sim-cup', 730);
+  const d = sim('sim-cup', 740);
   const rel = ctl(d.controls, { label: '\\text{release}', cls: 'position', key: 'release', min: 5, max: 30, step: 1, value: 10, unit: 'cm', dec: 0, detents: [10, 20, 30], onInput: reset, aria: 'release position of the marble on the ruler' });
-  const mar = F.choice(d.controls, { label: 'marble', key: 'marble', options: [{ value: 'glass', label: 'glass, 5 g' }, { value: 'steel', label: 'steel, 16 g' }], value: 'glass', aria: 'which marble is rolled', onInput: reset });
-  const mu = ctl(d.controls, { label: '\\mu_{\\text{k}}', cls: '', key: 'mu', min: 0.2, max: 0.6, step: 0.01, value: 0.3, unit: '', dec: 2, onInput: reset, aria: 'coefficient of kinetic friction of the cup on the table' });
+  const mar = F.choice(d.controls, { label: '\\text{marble}', key: 'marble', options: [{ value: 'glass', label: 'glass, 5 g' }, { value: 'steel', label: 'steel, 16 g' }], value: 'glass', aria: 'which marble is rolled', onInput: reset });
+  const mu = ctl(d.controls, { label: '\\mu_{\\text{k}}', cls: '', key: 'mu', min: 0.25, max: 0.6, step: 0.01, value: 0.3, unit: '', dec: 2, onInput: reset, aria: 'coefficient of kinetic friction of the cup on the table' });
   /* 18 units to the centimeter throughout. The ruler rises 6.0 cm at its 30-cm mark, where it rests on the
      book, so the release height is a fifth of the release position. The foam cup is taken as 3 g. */
-  const U = 18, SIN = 0.2, COS = Math.sqrt(1 - SIN * SIN), MC = 0.003, TABLE = 340, LIP = 690, CUP0 = LIP - 12, CWD = 144, CHT = 162, MR = 14;
+  const U = 18, SIN = 0.2, COS = Math.sqrt(1 - SIN * SIN), MC = 0.003, TABLE = 300, LIP = 690, CUP0 = LIP - 12, CWD = 144, CHT = 162, MR = 14;
   const MASS = { glass: 0.005, steel: 0.016 };
   const hgt = (cm) => (cm / 100) * SIN;
   const run = (cm, m) => (m * hgt(cm)) / (mu.v * (MC + m));             /* m g h = μ (M + m) g d */
@@ -436,12 +435,12 @@ function slidingPlayer(ctx, x, y, a, color, s) {
     if (sliding) {
       const N = (MC + m) * G, fl = mu.v * N * 1000 * 1.5, fy = TABLE - 12;
       arrow(ctx, cx + CWD + 14 + fl, fy, cx + CWD + 14, fy, C('force'), 5);
-      F.label(ctx, 'f = \u03bc\u2096N = ' + fmt(mu.v * N * 1000, 1) + ' mN', cx + CWD + 14 + fl / 2, fy, { side: 'above', color: C('force'), size: 18, gap: 26, H: 730 });
+      F.label(ctx, 'f = \u03bc\u2096N = ' + fmt(mu.v * N * 1000, 1) + ' mN', cx + CWD + 14 + fl / 2, fy, { side: 'above', color: C('force'), size: 18, gap: 26, H: 740 });
     }
-    /* the plot the investigation asks for: fixed axes, the ruler's 0 to 30 cm by 0 to 30 cm of table;
-       the steel marble on the most slippery table goes 25.3 cm */
-    const box = { l: 260, r: 1320, t: 490, b: 640 };
-    const ax = axes(ctx, box, [0, 30], [0, 30], { xl: 'release position on the ruler (cm)', xc: pc, yl: 'distance the cup moves (cm)', yc: pc, nx: 6, ny: 6 });
+    /* the plot the investigation asks for: fixed axes, the ruler's 0 to 30 cm by 0 to 25 cm of table;
+       the steel marble on the most slippery table goes 20.2 cm */
+    const box = { l: 260, r: 1320, t: 450, b: 660 };
+    const ax = axes(ctx, box, [0, 30], [0, 25], { xl: 'release position on the ruler (cm)', xc: pc, yl: 'distance the cup moves (cm)', yc: pc, nx: 6, ny: 5 });
     const fo = (c) => run(c, MASS[other]) * 100, fn = (c) => run(c, m) * 100;
     plot(ctx, ax, fo, alpha(pc, 0.55), { w: 3, dash: [10, 10] });
     plot(ctx, ax, fn, pc);
