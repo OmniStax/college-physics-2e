@@ -76,68 +76,133 @@ headline · graph · 3D
    rotational-collision · value add: flow by animation and variation by
    slider. The book prints a before and an after; the reader would otherwise
    have to imagine the disk arriving, sticking and carrying the stick round,
-   and to work the three parts of the example by hand to learn that angular
-   momentum is kept while kinetic energy falls and linear momentum rises.
-   Three pairs of bars under the scene show all three at once, before and
-   after, and the moment of the collision is the moment the after bars
-   appear · **moving**: the idea has a before and an after and the disk's
-   approach is the clock (rule 14). The loop is the approach over 2.40 m of
-   table shown in about 1.5 s, then 1.00 s of model time turning together
-   shown in 3.5 s, then a hold, so that the pair turns through
-   $\omega' \times 1\ \text{s}$ and a slow turn and a fast one look
-   different · sliders: $m$ (10.0 to 200 g, default 50.0, ink), $\kv$ (5.0
-   to 40.0 m/s, default 30.0, velocity), $\kr$, where the disk strikes
-   measured from the nail (0.100 to 1.20 m, default 1.20, position, with a
-   detent at 0.100 m for the first problem and at 0.800 m, the percussion
-   point), $M$ (0.50 to 4.00 kg, default 2.00, ink). The stick's length is
-   held at the book's 1.20 m, so $\kIprime = m\kr^2 + M(1.20\ \text{m})^2/3$,
-   which is the book's formula when the disk strikes the end and the first
-   problem's when it does not; the after momentum is
-   $(m\kr + M \cdot 0.600\ \text{m})\kwprime$, which is the book's
-   $(m + M/2)r\omega'$ at the end and gives the key's 0.188 kg·m/s at 0.100 m
-   · "The 50.0 g disk slides toward the stick at 30.0 m/s and will strike it
-   1.20 m from the nail." then "Stuck together, the disk and the 2.00 kg stick
-   turn about the nail at 1.74 rad/s." · bars below, since the scene is the
-   table seen from above with the disk crossing it: $\kL$ and $\kLprime$
-   (angular momentum), $\kKE$ and $\kKEprime$ (energy), $\kp$ and $\kpprime$
-   (momentum), the before bar hollow and the after bar filled, each pair on a
-   fixed cap taken from the book's defaults (4 kg·m²/s, 40 J, 4 kg·m/s), a
-   bar past its cap clipped with a marker and its number written · 2D, the
-   plane of the table. Labels: the disk, the stick and the nail move or sit
-   under a moving thing, so their names are not drawn and hover names carry
-   them (rule 26.7); the quantity labels $\kv$, $\kvprime$,
-   $\kvcm$ and $\kwprime$ ride their arrows through the labeller. Readout:
-   $\kwprime = m\kv\kr/\kIprime$ with the live numbers; small line saying
-   what the kinetic energy and the linear momentum did and which way the nail
-   pushed. Draws angular-momentum, rotational-inertia, angular-rate,
-   momentum, velocity, energy, position.
-   Manim pass, 2026-09-28: the Labels button was removed (rule 26.7); the disk, the stick and the nail are named under the pointer; the percussion point at 0.800 m is a dashed circle, the other detents stay.
+   and to work the three parts of Example 10.15 by hand to learn that angular
+   momentum is kept while kinetic energy falls and linear momentum rises ·
+   arrows: kinematic, the disk's velocity before, the disk's and the centre
+   of mass's velocities and the sense of rotation after, and for a moment at
+   the strike the nail's push on the stick · **moving**: the disk's approach
+   is the clock (rule 14). About 1.5 s of approach, then 1.00 s of model time
+   turning together shown in 3.5 s, then a hold, so a slow turn and a fast
+   one look different · sliders: $\kr$, where the disk strikes measured from
+   the nail (0.10 to 1.20 m, default 1.20, position, a dashed circle at
+   0.80 m, the percussion point, and a detent at 0.10 m for the first
+   problem), $\km$ (10 to 100 g, default 50, mass), $\kM$ (0.50 to 4.00 kg,
+   default 2.00, mass). The disk's speed is held at the example's 30.0 m/s:
+   a speed slider only scaled every bar and did not change the idea. The
+   stick's length is the book's 1.20 m, so
+   $\kIprime = \km\kr^2 + \kM(1.20\ \text{m})^2/3$ and
+   $\kpprime = (\km\kr + \kM \cdot 0.600\ \text{m})\kwprime$, the book's
+   formulas at the end of the stick and the first problem's at 0.100 m
+   (0.156 rad/s, 0.188 kg·m/s) · headline: "A 50 g disk slides at 30.0 m/s
+   toward a 2.00 kg stick nailed at one end." then "Stuck together, they
+   turn about the nail at 1.74 rad/s." · bars beside, not below: the table
+   seen from above fills the left three fifths of the stage and three pairs
+   of horizontal bars stand to its right, angular momentum, kinetic energy,
+   linear momentum, each pair "before" (hollow) over "after" (filled, faint
+   until the disk strikes), each with its number and unit and, after the
+   strike, what it did ("unchanged", "−93 %", "+47 %"). Fixed caps that hold
+   every slider setting: 4 kg·m²/s, 50 J, 5 kg·m/s · 2D, the plane of the
+   table. Readout, two formulas on two lines: $\kIprime$ with its
+   substitution, then $\kwprime = \km\kv\kr/\kIprime$ with its; the note says
+   which way the nail pushed. Draws angular-momentum, rotational-inertia,
+   angular-rate, momentum, velocity, energy, position, mass, force.
+
+   works: parts · a table top seen from above; a stick lying on it with a
+   nail through one end (the pivot); a disk that slides in at right angles to
+   the stick, meets its side a distance $r$ from the nail and stays stuck to
+   that side; after the strike the stick and disk turn as one about the nail.
+   flow · the disk moves in a straight line at $v$ until it touches the
+   stick; from then on every point of the pair moves on a circle about the
+   nail, in the sense the disk was going (clockwise as drawn), the disk at
+   $v' = r\omega'$ and the stick's centre at $v_{CM} = (\ell/2)\omega'$.
+   must hold · the nail does not move and the stick's nailed end stays on it;
+   the disk touches the stick's side and never passes through it; the pair
+   turns the way the disk was moving; $L$ before equals $L'$ after at every
+   setting; KE′ is below KE at every setting; $p'$ is above $p$ for
+   $r > 0.80$ m, equal at 0.80 m and below for $r < 0.80$ m, whatever the
+   masses; the nail's push points with the disk's velocity when $p$ rises
+   and against it when $p$ falls; $v'$ and $v_{CM}$ are drawn to one scale
+   ($v_{CM} = v'/2$ when the disk strikes the end) and carry their numbers,
+   while $v$, fifteen times larger, is drawn at one fifth of that scale and
+   carries its number; no bar passes its cap.
+   read off the image · panel (a) "Before": disk labelled $m$ with velocity
+   $\mathbf{v}$ at right angles to the stick, stick labelled $M$, "Nail
+   (pivot)" at the stick's near end, the disk aimed at the far end; panel (b)
+   "After": the disk on the end of the stick, $M$, a curved arrow $\omega$
+   and a dashed arc for the path of the end. The image carries no numbers;
+   those are Example 10.15's: 50.0 g, 30.0 m/s, 1.20 m, 2.00 kg, giving
+   $I' = 1.032$ kg·m², $\omega' = 1.744$ rad/s, KE 22.5 J and 1.57 J, $p$
+   1.50 and 2.20 kg·m/s, which the figure opens on. The alt text agrees with
+   the image.
+
+   Rebuilt 2026-11-30 (Claude Fable 5.2): the old scene used a quarter of its
+   stage and its bars were small; the table now fills the left of the stage,
+   the bars read as numbers with their change, the speed slider is gone, the
+   disk sticks to the stick's side, and the nail's push is drawn at the
+   strike. The disk, the stick, the nail and the percussion point are named
+   under the pointer.
 3. `sim-percussion` · replaces Figure 10.34 (a), (b) and (c), the stick and
    the racquet struck in three places · percussion-point · value add:
-   variation by slider. The book draws three states; sliding the strike
-   point along the body lets the reader watch the force on the nail and on
-   the hand shrink, vanish at the percussion point and reverse, which the
-   three stills only assert · **still**: the question is what one blow at
-   one point does to the pivot, a picture and not a motion; the fan of
-   ghosts in the book's panel (c) is notation for a free turn, not a clock
-   (rules 14, 24.1) · one slider, where the ball strikes as a fraction
-   $r/\ell$ of the length from the pivot (0.10 to 1.00, default 0.95, ink,
-   with soft detents at 0.35, at 2/3 labelled percussion point, and at 0.95,
-   the book's three panels). The stick is the section's 1.20 m rod and the
-   racquet is taken as a uniform rod 0.685 m long held at its end, so both
-   answer the same fraction and the two brackets read 1.14 m and 0.651 m at
-   the default · "Struck 0.65 m from the hand, near its end, the racquet pulls
-   the hand backward with 0.43 of the ball's force, and the stick does the
-   same to its nail." · none: the two bodies side by side, as the book draws
-   them, with the ball, the blow, the force on the pivot and the percussion
-   point marked are the picture · 2D; the force on the pivot is drawn beneath
-   the nail and the hand so it never lies along the ball's blow when the ball
-   lands near the pivot. Labels on: the nail, the hand, the percussion point
-   and the two force names are five and nothing moves.
-   Readout: $\kF_{\text{hand}} = \kF_{\text{nail}} = (1 - \tfrac{3}{2}\,r/\ell)\,\kF_{\text{ball}}$ with the live factor; small line saying
-   the two bodies are taken as uniform rods, for which the percussion point
-   lies two thirds of the way from the pivot. Draws force, position.
-   Manim pass, 2026-09-28: the percussion point at 2/3 is a dashed circle; the book's other two panels stay detents.
+   variation by slider, and a graph the book does not have. The book draws
+   three states; sliding the strike point along the body lets the reader
+   watch the force on the nail and on the hand shrink, vanish at the
+   percussion point and reverse, and the graph beside the bodies shows the
+   whole of that as one straight line crossing zero · arrows: symbolic, the
+   ball's force and the force on the pivot · **still**: the question is what
+   one blow at one point does to the pivot, a picture and not a motion (rules
+   14, 24.1) · one slider, where the ball strikes as a fraction $r/\ell$ of
+   the length from the pivot (0.05 to 1.00, default 1.00, ink, with a dashed
+   circle at 2/3, the percussion point, and a detent at 0.30, the book's
+   panel (b)). It opens on the end of the stick, which is panel (a) and the
+   case Example 10.15 worked, where the stick pulls back on its nail with
+   half the blow · headline: "Struck at the end, the stick pulls back on its
+   nail, and the racquet on the hand, with 0.50 of the ball's force." ·
+   graph beside: its vertical axis is the strike point $r/\ell$, level with
+   the bodies, so the point on the line sits at the ball's height; its
+   horizontal axis is the force on the pivot as a fraction of the ball's
+   force, positive along the blow, so the point lies left of zero when the
+   arrow at the pivot points left; "pulled away" and "pushed in" name the two
+   sides, a dashed level through both bodies and the graph marks the
+   percussion point · 2D. The two bodies are drawn to the same height
+   whatever their lengths, since only the fraction matters; the stick is the
+   section's 1.20 m stick and its bracket reads $r$ in metres, the racquet
+   carries no length. The force on the pivot is drawn beneath the nail and
+   the hand so it never lies along the ball's blow. Readout:
+   $\kF_{\text{hand}} = \kF_{\text{nail}} = (1 - \tfrac{3}{2}\,r/\ell)\,\kF_{\text{ball}}$
+   with the live factor; small line saying both are taken as uniform rods.
+   Draws force, position.
+
+   works: parts · a stick with a nail through its lower end and a racquet
+   held in a fist at the end of its handle, each upright, pivot at the
+   bottom; a disk against the stick and a ball against the strings or shaft
+   at the strike point, on the side the blow comes from; an arrow for the
+   blow leaving the body on the far side; an arrow at each pivot for the
+   force delivered to the nail and to the hand. flow · nothing moves.
+   must hold · the force on the pivot is $(1 - \tfrac{3}{2}r/\ell)$ of the
+   blow for a uniform rod pivoted at its end: against the blow (backward)
+   beyond two thirds of the length, zero at two thirds, along the blow
+   (forward) nearer the pivot, reaching the whole blow at the pivot and half
+   of it, backward, at the far end; both arrows at the pivots are to the
+   blow's scale; the dot on the graph is level with the ball and the disk at
+   every setting and lies on the line; the dashed percussion level crosses
+   the stick, the racquet's head and the line's zero; the hand grips the end
+   of the handle; no label lies on an arrow at any setting.
+   read off the image · (a) disk and ball at the far end, $\mathbf{F}$ and
+   $\mathbf{F}_{ball}$ to the right, $\mathbf{F}_{nail}$ and
+   $\mathbf{F}_{hand}$ to the left at the pivot; (b) struck low, on the
+   shaft just above the hand, pivot forces to the right, about as long as
+   the blow; (c) struck at the "Percussion point", a red dot about two
+   thirds up the stick and in the middle of the racquet's head,
+   "$\mathbf{F}_{nail} = 0$", "$\mathbf{F}_{hand} = 0$", a fan of ghosts,
+   "Freely rotates about nail", "Racket rotates about point in hand". The
+   nail sits at the stick's lower end and the hand grips the bottom of the
+   handle. The image has no numbers; the alt text says nothing of the stick
+   in (b) and (c), which the image draws.
+
+   Rebuilt 2026-11-30 (Claude Fable 5.2): the two small bodies in a wide
+   blank stage became two tall ones beside the graph of the pivot force
+   against the strike point; the racquet's invented length of 0.685 m is
+   gone; the figure opens on the end of the stick.
 
 Photographs: Figure 10.32 is kept (above). Figures 10.35, the twin skaters,
 and 10.36, the skater catching a ball, sit inside problems and travel on the

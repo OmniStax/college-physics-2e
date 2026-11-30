@@ -72,31 +72,68 @@ The section leans on `linear-momentum`, `impulse` and
 
 id · replaces · concepts · value add · motion · sliders · headline · graph · 3D
 
-1. `sim-lazy-susan` · replaces Figure 10.23 (the partygoer and the lazy
-   Susan) · torque-changes-angular-momentum, angular-momentum · value add:
-   flow by animation and variation by slider; the book's still shows one
-   force arrow, and the reader has to imagine the angular momentum growing
-   while the torque acts and staying put after, which is what the graph
-   shows · **moves**: the tray, seen from above, starts at rest, a hand
-   pushes at its rim while the torque acts, the torque's turning arc is
-   drawn only during the push, and the tray then coasts at the angular
-   velocity it has been given; the idea has a clock in it (a torque acting
-   for a time), so it cycles once per push and coast and gets the scrubber ·
-   net torque $\ktau$ (0.10 to 1.50 N·m, default 0.650, torque, a detent at
-   the book's 0.650), the time the push lasts $\kdt$ (0.05 to 0.50 s,
-   default 0.150, time), the tray's moment of inertia $\kI$ (0.05 to 0.50
-   kg·m², default 0.135, rotational-inertia, a detent at the book's disk of
-   4.00 kg and 0.260 m) · "After 0.150 s the push is over and the tray
-   carries 0.0975 kg·m²/s of angular momentum, turning at 0.721 rad/s." ·
-   graph below: $\kL$ against $\kt$, a ramp of slope net $\ktau$ while the
-   torque acts and a level line after, axes fixed at 0 to 2.0 s and 0 to
-   0.40 kg·m²/s (a ramp past the top is clipped and its end pinned) · 2D.
-   Readout: $\kdLang = (\text{net}\;\ktau)\kdt$ with the numbers; small
-   line on $\kw = \kL/\kI$. Labels on: the tray, the hand and the arc are
-   three things and none moves under a label. Draws torque, time,
-   rotational-inertia, angular-momentum, angular-rate.
-2. `sim-kick` · Figure 10.24 · torque-changes-angular-momentum, rotational-kinetic-energy · flow by animation: a seated person's lower leg swings forward from the knee under a constant torque while KE_rot climbs along θ on the graph beside · moving, one kick per loop with the scrubber, as now · net τ (10–80 N·m, torque), I (0.50–3.00 kg·m², rotational-inertia), θ (10°–90°, detent 57.3° = 1.00 rad) · headline as now · graph beside · 2D. The body is F.silhouette pose 'sit' facing right on a bench, the knee its pivot, the foot joint set each frame on the arc of the shank's length about the knee so the shank swings; the θ arc and its label, net τ and ω through the labeller with the shank blocked; 'slope = net τ' placed clear of the moving point. No fold or split.
-   Rebuilt 2026-10-05: the torque arc sits above the knee, clear of the swing; the lower leg wears its referent colour and is named by hover, as are the knee and the bench; 'slope = net τ' is a graph note in the clear corner.
+Re-examined 2026-11-30 (Claude Fable 5.2) with the book's images open. All four drawn figures are rebuilt;
+the earlier lines are replaced, and what still holds of them is kept below.
+
+1. `sim-lazy-susan` · replaces Figure 10.23 (the partygoer and the lazy Susan) ·
+   torque-changes-angular-momentum, angular-momentum · value add: flow by animation and variation by
+   slider. The book's still shows one force arrow at the rim; here the reader sees the angular momentum
+   climb while the hand pushes and stay put once it lets go, and, on a second graph under the first, that
+   the tray's moment of inertia changes the angular velocity it ends with but not the angular momentum ·
+   arrows: kinematic (the force at the rim, the turning it produces) · **moves**: the tray, seen from
+   above and large, starts at rest; the hand pushes along the rim for $\kdt$ and draws back; the tray
+   coasts. One clock for the whole loop (1.0 s of model time at one rate, so the tray is never seen to
+   jump in speed when the hand lets go), with the scrubber · sliders: the force $\kF$ of the push
+   (0.5 to 4.0 N, default the book's 2.50, force), how long it lasts $\kdt$ (0.05 to 0.30 s, default
+   0.150, time), the tray's $\kI$ (0.05 to 0.30 kg·m², default the book's disk ½(4.00 kg)(0.260 m)² =
+   0.135, rotational-inertia); the radius is the book's 0.260 m, fixed · headline: "A push of 2.50 N for
+   0.150 s leaves the tray with 0.0975 kg·m²/s, and it coasts at 0.721 rad/s." · graphs beside, stacked on
+   one time axis: $\kL$ against $t$ (0 to 1.0 s, 0 to 0.30 kg·m²/s) and $\kw$ against $t$ (0 to 2.0
+   rad/s), a ramp and then a level each, a point past the top pinned · 2D. Readout, three lines as the
+   book's solution runs: net τ = rF, ΔL = (net τ)Δt, ω = L/I, each with its numbers; it gives the end
+   of the push, so it is full at first paint.
+   works: parts: a round tray on a central pivot, seen from above, food standing on it (a cut cake, a
+   bottle, grapes, a bowl of dip ringed with vegetable sticks, as the book's tray carries) and turning
+   with it; the radius r from the pivot to the point on the rim where the hand pushes; the hand lying
+   along the rim with its fingers at that point; the force F from the hand, tangent to the rim and so
+   perpendicular to r · flow: F acts along the rim for Δt, the tray turns the way F points at that
+   point (F to the left at the near edge: clockwise from above), then the hand is off and the tray turns
+   at a steady rate · must hold: F is perpendicular to r and touches the rim where r ends; the tray
+   turns the way F pushes; the tray's angle is ½αt² during the push and grows at the steady ω after,
+   continuous in angle and in rate; L(t) is a straight ramp of slope rF that ends at Δt and is level
+   after; ω(t) = L(t)/I at every instant; changing I moves only the ω graph; at the defaults the readout
+   gives the book's 0.650 N·m, 0.0975 kg·m²/s and 0.721 rad/s · read off the image: F (a leftward arrow
+   on the hand, at the near rim), r (a line from the centre dot to that point); no numbers in the image,
+   the numbers are Example 10.12's (F = 2.50 N, r = 0.260 m, Δt = 0.150 s, M = 4.00 kg). The alt text
+   says the same.
+2. `sim-kick` · replaces Figure 10.24 (the leg and the knee) · torque-changes-angular-momentum,
+   rotational-kinetic-energy · value add: flow by animation and variation: the book's still shows the
+   leg hanging; here it swings, turning faster all the way, and the graph shows its rotational kinetic
+   energy climbing in a straight line against the angle, which is the work the torque does · arrows:
+   kinematic (the muscle's pull, the leg's turning) · **moves**: one kick per loop, with the scrubber ·
+   sliders: the muscle's force $\kF$ (500 to 3000 N, default the book's 2000, force; the lever arm stays
+   the book's 2.20 cm), $\kI$ of the lower leg (0.50 to 3.00 kg·m², default 1.25, rotational-inertia),
+   the angle of the kick $\ktheta$ (0.20 to 1.50 rad, default the book's 1.00, angle) · headline: live,
+   time, angle, rate and energy · graph beside: $\kKErot$ against $\ktheta$ in radians (0 to 1.5 rad, 0
+   to 100 J; the sliders reach 99 J), a straight line of slope net τ · 2D. The leg is drawn as the book
+   draws it, large and from the side (thigh level, the lower leg hanging from the knee), not as a small
+   seated stick figure on a bench: the bench, the floor and the body are gone. Readout, the book's three
+   steps: α = net τ/I = r⊥F/I, ω² = 2αθ, KE_rot = ½Iω², for the end of the kick.
+   works: parts: the thigh, level, cut off at the left edge as the book's image is; the upper leg muscle
+   lying along the top of the thigh; its tendon passing over the front of the knee to the top of the
+   shin; the knee joint, the pivot; the lower leg (shin and foot) hanging from the knee, the body whose
+   I is given · flow: the muscle pulls the tendon back along the thigh (F), the tendon passes a small
+   distance r⊥ in front of the pivot, so the lower leg swings forward (toes leading) about the knee
+   from rest · must hold: the leg starts vertical ("the leg is vertical so that its weight does not
+   create a torque"); F points along the thigh toward the hip, at the knee; the lower leg turns about
+   the knee and forward; the angle arc is measured from the hanging position; ω = √(2αθ) and KE = ½Iω²
+   = (net τ)θ at every frame, so the moving point stays on the dashed line; defaults give 44.0 N·m,
+   35.2 rad/s², 70.4 rad²/s² and 44.0 J · read off the image: "F" on a short arrow at the front of the
+   knee pointing back up the thigh; "r⊥ = 2.20 cm" pointing at the knee; "I = 1.25 kg·m²" on a dashed
+   box round the lower leg and foot; "Femur" on the thigh bone; the muscle shown red along the top of
+   the thigh. The alt text calls r the "radius of curvature of the knee" and the arrow a
+   counterclockwise torque; the image has a force F and a lever arm r⊥, and those are drawn. r⊥ is
+   drawn larger than scale (2.20 cm against a 45 cm shin would be a hair), as the book also draws it.
 3. `fig-skater` · keeps Figure 10.25 (the skater's two poses) as a
    photograph · spin-rate-from-moment-of-inertia · the text points at it
    twice ("as seen in Figure 10.25", "such as the one in Figure 10.25") and
@@ -104,31 +141,48 @@ id · replaces · concepts · value add · motion · sliders · headline · grap
    275 px, kept with the book's caption. The chapter config expected two
    originals under one number, but the bundle prints both poses in one
    image, so the row has one.
-4. `sim-skater` · Sim · spin-rate-from-moment-of-inertia, conservation-of-angular-momentum, work-done-in-pulling-in · intuition and variation: as the moment-of-inertia slider pulls her arms in she spins faster under bars that show L standing still · moving, endless spin with play/stop and speed, no scrubber, as now · I (0.363–2.34 kg·m², detents at the book's two), ω₀ (0.20–1.50 rev/s) · headline as now · bars beside · 2D. The body is F.silhouette in the 'stand' pose seen from the front (front: true), on one skate with the free leg raised by joint, both hands set by joint from arms out (hands at the swept radius) to arms in (hands at the chest), the width foreshortened by the spin as now; the dashed circle the hands sweep stays. No fold or split.
-   Rebuilt 2026-10-05: the silhouette bends both elbows one way, so the body is drawn twice, mirrored, and the arms cross at the chest when in.
+4. `sim-skater` · Sim · spin-rate-from-moment-of-inertia, conservation-of-angular-momentum,
+   work-done-in-pulling-in · value add: variation and motion. Figure 10.25 just above shows her from
+   the front in two poses; this shows her from above, where the spin is a turning the eye can follow and
+   the circle her hands sweep is the thing that shrinks, with bars that set every quantity against its
+   arms-out value · arrows: kinematic (the streaks her hands leave) · **moves**: endless spin at the
+   true rate, play/stop and speed, no scrubber · sliders: $\kI$ (0.363 to 2.34 kg·m², the book's two
+   values named at the ends; it opens arms in, the book's answer, so the comparison is on the page at
+   first paint), her arms-out rate $\kwo$ (0.20 to 1.00 rev/s, default 0.800) · headline: the two rates
+   and the work · bars beside: I, ω, L, KE_rot on fixed caps (2.5 kg·m², 8 rev/s, 15 kg·m²/s, 300 J),
+   each with a mark at its arms-out value · 2D. Readout: the book's two results, ω′ = (I/I′)ω and
+   KE′_rot = ½I′ω′².
+   works: read off the image (Figure 10.25, kept beside): arms straight out in (a), crossed on the chest
+   in (b), spin arrows ω and ω′ running counterclockwise seen from above, "L = Iω" and "L = I′ω′" ·
+   must hold: she turns counterclockwise; her hands sit at a radius that goes as √(I − I_in), so the
+   swept circle's area follows the part of I her arms carry; the L bar and its mark coincide at every
+   setting; at the defaults ω′ = 5.16 rev/s, KE = 29.6 J and 191 J as the book prints.
 5. `sim-cloud` · replaces Figure 10.26 (the Solar System coalescing) ·
    conservation-of-angular-momentum, spin-rate-from-moment-of-inertia ·
    value add: animation and variation; the book's three panels ask the
-   reader to imagine the cloud shrinking and spinning up, and here it does,
-   with the same bars as the skater so the two are seen to be one law ·
-   **moves**: a rotating cloud of gas and dust, drawn as a disk of ink
-   particles, contracts over the loop to the set fraction of its radius
-   while its particles keep their angular momentum and orbit faster, a
-   central body brightening as it forms; one contraction per loop, with the
+   reader to imagine the cloud shrinking and spinning up, and here it does, and the ω bar carries marks
+   at a half, a third and a quarter of the radius (4, 9 and 16 times the spin), which the book never
+   states · arrows: kinematic (each particle's streak, as long as its speed) ·
+   **moves**: a rotating disk of particles contracts over the loop to the set fraction of its radius,
+   turning as one body at ω₀(R/R′)², a central body growing; one contraction per loop, with the
    scrubber · how far the cloud contracts $R'/R$ (0.25 to 0.90, default
    0.50, ink, a dimensionless ratio; the far end stops short of 1.00, where
-   nothing would contract) · "Contracted to half its radius the
-   cloud has a quarter of its moment of inertia and spins four times as
-   fast." · three relative bars beneath the scene: $\kI$ against its
+   nothing would contract) · "Contracted to 0.50 of its radius the
+   cloud has 0.25 of its moment of inertia and spins 4.00 times as
+   fast." · three relative bars beside the scene: $\kI$ against its
    starting value, $\kw$ against its starting value on a cap of 16 (the
    ratio at the slider's far end), and $\kL$, which does not move · 2D.
-   Readout: $\kIprime\kwprime = \kI\kw$ written as $\kwprime/\kw =
-   \kI/\kIprime = (R/R')^2$ with the number, since the cloud's mass and the
-   book's figure carry no units. The one slider is the one thing the idea
-   varies; a starting rate would be a number the book does not give. Labels
-   on: the cloud, the forming Sun and the bars. Draws rotational-inertia,
-   angular-rate, angular-momentum.
-   Manim pass, 2026-09-28: the bar helper measures its text through `F.measure` rather than setting a font (rule 26.8).
+   Readout: $\kwprime/\kw = \kI/\kIprime = (R/R')^2$ with the set number, one chain, since the cloud's
+   mass and the book's figure carry no units. The one slider is the one thing the idea
+   varies; a starting rate would be a number the book does not give.
+   works: parts: a disk of gas and dust, its first edge kept as a dashed circle, its edge now, a central
+   body where the Sun forms · flow: every particle moves inward in proportion and the whole turns
+   faster, counterclockwise as the book's arrows run · must hold: counterclockwise; the angle turned is
+   the integral of ω₀/f², so the motion never jumps; I′/I = f² and ω′/ω = 1/f² at every frame and their
+   product is 1; the L bar never moves; streak lengths grow with the spin · read off the image: (a) a
+   wide cloud with ω and L, (b) a smaller, brighter-centred cloud with ω′ and L, (c) the Sun with
+   planets on orbits the same way round, L; no numbers. Panel (c) is not redrawn: the planets add no
+   quantity, and the book's image stays one click away.
 
 The five figures inside exercises travel on their cards' `figure` field, as
 `ch10/config.md` settles for this chapter: 10.27 the child on the platform

@@ -250,20 +250,23 @@ const drop = (ctx, x, y1, y2) => line(ctx, x, y1, x, y2, guide(), 2, [4, 8]);
     line(ctx, 60, GY, 1340, GY, PAL.muted, 3);                                  /* the ground */
     ctx.save(); ctx.fillStyle = PAL.soft; ctx.beginPath(); ctx.moveTo(X0, GY); ctx.lineTo(tx, ty); ctx.lineTo(tx, GY); ctx.closePath(); ctx.fill(); ctx.restore();
     line(ctx, X0, GY, tx, ty, cr, 5); line(ctx, tx, ty, tx, GY, cr, 5);
-    ctx.save(); ctx.strokeStyle = C('angle'); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X0, GY, 120, -th, 0); ctx.stroke(); ctx.restore();
-    text(ctx, fmt(TH.v, 0) + '°', X0 + 168 * Math.cos(th / 2), GY - 168 * Math.sin(th / 2) + 2, C('angle'), { size: 22, weight: 600, align: 'center' });
+    /* the angle: its arc inside the ramp, its value past the arc where the ramp is long enough and before the foot where it is not */
+    const ra = Math.min(120, 0.6 * run * U), fits = X0 + (ra + 48) * Math.cos(th / 2) + 30 < tx - 10;
+    ctx.save(); ctx.strokeStyle = C('angle'); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X0, GY, ra, -th, 0); ctx.stroke(); ctx.restore();
+    if (fits) text(ctx, fmt(TH.v, 0) + '°', X0 + (ra + 48) * Math.cos(th / 2), GY - (ra + 48) * Math.sin(th / 2) + 2, C('angle'), { size: 22, weight: 600, align: 'center' });
+    else text(ctx, fmt(TH.v, 0) + '°', X0 - 14, GY - 20, C('angle'), { size: 22, weight: 600, align: 'right' });
 
     /* both carts a third of the way up, at one height */
     const f = 0.36, mx = X0 + f * run * U, my = GY - f * h * U;
     cart(ctx, mx, my, th);
     const bx = mx - 43 * s, by = my - 43 * c;                                   /* the middle of the cart's body */
     arrow(ctx, bx, by, bx + Fi * KF * c, by - Fi * KF * s, cf, 5);
-    label(ctx, 'Fᵢ = ' + sig3(Fi) + ' N', bx + Fi * KF * c / 2 - 30 * s, by - Fi * KF * s / 2 - 30 * c, { side: 'above', gap: 16, color: cf, size: 22, leader: false });
-    const xl = tx + 95;
+    text(ctx, 'Fᵢ = ' + sig3(Fi) + ' N', bx + Fi * KF * c + 14, by - Fi * KF * s - 14, cf, { size: 22, weight: 600, align: 'left', bg: PAL.panel });
+    const xl = tx + 170;
     line(ctx, xl, GY, xl, ty, guide(), 2, [4, 8]); line(ctx, tx, ty, xl + 70, ty, guide(), 2, [4, 8]);
     cart(ctx, xl, my, 0);
     arrow(ctx, xl, my - 43, xl, my - 43 - WT * KF, cf, 5);
-    text(ctx, 'w = ' + WT + ' N', xl + 18, my - 43 - WT * KF * 0.7, cf, { size: 22, weight: 600, align: 'left', bg: PAL.panel });
+    text(ctx, 'w = ' + WT + ' N', xl - 18, my - 43 - WT * KF * 0.7, cf, { size: 22, weight: 600, align: 'right', bg: PAL.panel });
     F.rich(ctx, ['along the ramp ', [fmt(L, 2) + ' m', cp]], X0 - 30, GY + 32, { size: 20, align: 'left' });
     F.rich(ctx, ['straight up ', [fmt(h, 2) + ' m', cp]], Math.max(tx + 20, X0 + 260), GY + 32, { size: 20, align: 'left' });
 

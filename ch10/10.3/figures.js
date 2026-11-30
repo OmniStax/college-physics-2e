@@ -164,11 +164,11 @@ function gauge(ctx, x, y, w, frac, tick, color) {
     row(344, (x, y) => line(ctx, x, y, x + 44, y, pc, 9), 'distance gone in ' + fmt(t, 2) + ' s, the same on any cord', 's = ½at² = ' + fmt(dist, 2) + ' m', pc);
     row(452, (x, y) => { ctx.save(); ctx.fillStyle = alpha(PAL.ink, 0.16); ctx.strokeStyle = alpha(PAL.ink, 0.7); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 2, y + 14); ctx.arc(x + 2, y + 14, 40, -0.9, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); },
       'the angle that distance is on this cord', 'θ = s/r = ' + fmt(ang, 2) + ' rad', PAL.ink);
-    row(560, () => {}, 'so the angular acceleration is', 'α = a/r = ' + fmt(al, 1) + ' rad/s²', gc);
+    row(560, () => {}, 'so the angular acceleration is', 'α = a/r = ' + fmt(al, al < 10 ? 2 : 1) + ' rad/s²', gc);
     topline(ctx, Fv === 0 ? 'With no force on it the mass stays where it is.'
       : t < 1e-9 ? 'From rest, the force starts the mass along its path at ' + fmt(a, 1) + ' m/s².'
       : 'In ' + fmt(t, 2) + ' s the mass has gone ' + fmt(dist, 2) + ' m along its path, which is ' + fmt(ang, 2) + ' rad on a ' + fmt(r, 2) + ' m cord.');
-    tex(d.readout, `\\ktau = \\kr\\kF = (${fmt(r, 2)}\\ \\text{m})(${fmt(Fv, 1)}\\ \\text{N}) = ${fmt(tau, 2)}\\ \\text{N}\\cdot\\text{m} \\\\ \\ktau = \\km\\kr^2\\kalpha = (${fmt(m, 2)}\\ \\text{kg})(${fmt(r, 2)}\\ \\text{m})^2(${fmt(al, 1)}\\ \\text{rad/s}^2) = ${fmt(tau, 2)}\\ \\text{N}\\cdot\\text{m}`);
+    tex(d.readout, `\\ktau = \\kr\\kF = (${fmt(r, 2)}\\ \\text{m})(${fmt(Fv, 1)}\\ \\text{N}) = ${fmt(tau, 2)}\\ \\text{N}\\cdot\\text{m} \\\\ \\ktau = \\km\\kr^2\\kalpha = (${fmt(m, 2)}\\ \\text{kg})(${fmt(r, 2)}\\ \\text{m})^2(${fmt(al, al < 10 ? 2 : 1)}\\ \\text{rad/s}^2) = ${fmt(tau, 2)}\\ \\text{N}\\cdot\\text{m}`);
   }
   register(d.fig, { update: (dt) => cy.step(dt, () => T / 5), draw });
 })();
@@ -362,7 +362,7 @@ function gauge(ctx, x, y, w, frac, tick, color) {
     const { ctx, H } = begin(d.c);
     const fc = C('force'), pc = C('position'), ic = C('rotational-inertia'), ac = C('angular-acceleration'), wc = C('angular-rate'), tc = C('time');
     const loaded = mc.v > 0, Ic = mc.v * rc.v * rc.v, I = ID + Ic, al = TAUP / I, t = cy.now(), th = 0.5 * al * t * t, w = al * t;
-    const L = labeller(ctx, H); L.block(0, 0, 1400, 80); L.block(BOX.l - 90, 0, 1400, H);
+    const L = labeller(ctx, H); L.block(0, 0, 1400, 80); L.block(BOX.l - 90, 0, 1400, H); L.block(CX - 190, CY + RP - 18, CX + FL + 160, H);   /* the headline, the graph, and the father with his push */
     /* the platform from above, its four handrails turning counterclockwise, and the child on it */
     const gr = F.ref('merry-go-round'), chr = F.ref('child'), far = F.ref('father');
     ctx.save(); ctx.fillStyle = PAL.soft; ctx.strokeStyle = gr; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(CX, CY, RP, 0, TAU); ctx.fill(); ctx.stroke();
@@ -376,12 +376,12 @@ function gauge(ctx, x, y, w, frac, tick, color) {
     text(ctx, 'R = 1.50 m', CX + 16, CY + RP * 0.62, pc, { size: 22, weight: 600, bg: alpha(PAL.soft, 0.9) }); L.block(CX + 8, CY + RP * 0.62 - 24, CX + 150, CY + RP * 0.62 + 8);
     dot(ctx, CX, CY, gr, true, 9);
     if (loaded) {
-      const ca = -th - 2.3, cx = CX + rc.v * S * Math.cos(ca), cyy = CY + rc.v * S * Math.sin(ca);
+      const ca = -th + 0.31, cx = CX + rc.v * S * Math.cos(ca), cyy = CY + rc.v * S * Math.sin(ca);
       childAt = { x: cx, y: cyy };
       if (rc.v > 0.1) line(ctx, CX, CY, cx, cyy, pc, 3, [4, 8]);
-      F.personTop(ctx, cx, cyy, 0.9, ca + Math.PI / 2, chr);                /* the child faces the way the platform carries her */
+      F.personTop(ctx, cx, cyy, 0.9, ca + Math.PI / 2, chr);                /* the child faces the way the platform carries her; she starts at the right, so the example's 8.89 rad leaves her on the far side from the father */
       const rx = cx - CX, ry = cyy - CY, rl = Math.hypot(rx, ry), out = rl > 1;
-      L.add('child, ' + fmt(rc.v, 2) + ' m out', cx, cyy, out ? rx / rl : 0, out ? ry / rl : -1, chr, 21, 34);
+      L.add(rc.v > 0 ? 'child, ' + fmt(rc.v, 2) + ' m out' : 'child, at the center', cx, cyy, out ? rx / rl : 0, out ? ry / rl : -1, chr, 21, 34);
     } else text(ctx, 'no one is on the platform', CX, CY - 70, PAL.muted, { size: 21, align: 'center', bg: alpha(PAL.soft, 0.9) });
     /* the father's push at the rim, along it: to the right at the near edge, which turns the platform counterclockwise */
     arrow(ctx, ex, ey, ex + FL, ey, fc, 6);
@@ -410,7 +410,7 @@ function gauge(ctx, x, y, w, frac, tick, color) {
     ctx.fillStyle = alpha(ic, 0.4); ctx.fillRect(BAR.l, BAR.y, bx(ID) - BAR.l, 28); ctx.fillStyle = alpha(ic, 0.95); ctx.fillRect(bx(ID), BAR.y, bx(I) - bx(ID), 28); ctx.restore();
     F.legend(ctx, { l: BAR.l - 12, r: BAR.r, t: BAR.y + 30, b: BAR.y + 130 }, [{ s: 'platform, ½MR² = ' + fmt(ID, 2) + ' kg·m²', color: alpha(ic, 0.4), kind: 'swatch' }].concat(loaded ? [{ s: 'child, mr_c² = ' + fmt(Ic, 2) + ' kg·m²', color: alpha(ic, 0.95), kind: 'swatch' }] : []), { corner: 'tl', panel: false, size: 20 });
     const who = loaded ? 'With the ' + fmt(mc.v, 1) + ' kg child ' + fmt(rc.v, 2) + ' m from the center, the platform' : 'With no one on it, the platform';
-    topline(ctx, t < 1e-9 ? who + ' is at rest and the push is about to start it turning.' : who + ' turns at ' + fmt(w, 2) + ' rad/s after ' + fmt(t, 2) + ' s.');
+    topline(ctx, t < 1e-9 ? who + ' is at rest and the push is about to start it turning.' : who + ' turns at ' + fmt(w, w < 9.995 ? 2 : 1) + ' rad/s after ' + fmt(t, 2) + ' s.');
     /* with no child the child's term leaves the sum, and the example's part (a) is what remains */
     const child = loaded ? ' + \\mk{c}{\\km\\kr_{\\text{c}}^2}' : '', childN = loaded ? `(\\mk{dn}{${fmt(ID, 2)}} + \\mk{cn}{${fmt(Ic, 2)}})` : `\\mk{dn}{${fmt(ID, 2)}}`;
     F.morph(formula, `\\mk{a}{\\kalpha} = \\frac{\\mk{t}{\\ktau}}{\\mk{i}{\\kI}} = \\frac{\\mk{rf}{\\kR\\kF}}{\\mk{d}{\\frac{1}{2}\\kM\\kR^2}${child}} = \\frac{\\mk{tn}{375}\\ \\text{N}\\cdot\\text{m}}{${childN}\\ \\text{kg}\\cdot\\text{m}^2} = \\mk{an}{${fmt(al, 2)}}\\ \\text{rad/s}^2 \\\\ \\kw = \\kalpha\\kt = (\\mk{an2}{${fmt(al, 2)}}\\ \\text{rad/s}^2)(2.00\\ \\text{s}) = \\mk{wn}{${fmt(al * T, al * T < 9.995 ? 2 : 1)}}\\ \\text{rad/s}`);

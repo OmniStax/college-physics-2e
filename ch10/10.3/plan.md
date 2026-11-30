@@ -257,6 +257,8 @@ the drawing.
    250 N, 50.0 kg, 1.50 m, 18.0 kg at 1.25 m. The alt text says the platform
    moves counterclockwise; the image shows only the push).
 
+Second figure pass, 2026-11-30 (Claude Fable 5.2): all four rebuilt as the lines above say. Checked on screenshots in both themes at the opening state, the end of the run and each slider's extremes. Dropped on the way: the platform's mass and the push as sliders of `sim-merry-go-round`, the mass slider of `sim-inertias`, the columns of five and seven small readings beside the wheel and the table.
+
 Photographs: the racing bicycle (Figure 10.14) sits inside a conceptual
 question and travels on that item's card, as `ch10/config.md` decides; it is
 not drawn in the text. The bike wheel of 10.10 is a drawing, not a
@@ -355,15 +357,13 @@ Figure pass, 2026-09-15 (Claude Fable 5.1). `sim-bike-wheel`: the mitten is now 
 ## Colour
 
 The page binds force, position, acceleration, torque, rotational-inertia,
-angular-acceleration, angular-rate and time. Every figure draws a force and
-a distance from the axis and reads out a torque and an angular acceleration;
-`sim-point-mass` draws the linear acceleration $a = F/m$ beside the force;
-the two moving figures read out the angular velocity the push produces and
-the time it has acted, and `sim-merry-go-round` graphs them. This is three
-more than `ch10/COLOR.md` lists for 10.3: acceleration, because the
-derivation's first step is $a = F/m$ and the figure draws that arrow, and
-angular-rate and time, because the figures that move have a clock and a
-speed to read. The masses $m$ and $M$, the lengths $\ell$, $a$ and $b$ of a
+angular-acceleration, angular-rate and time. Every figure but the table of
+shapes draws a force and a distance from the axis; `sim-point-mass` draws the
+linear acceleration $a = F/m$ beside the force and the distance gone along
+the path as a position; `sim-bike-wheel` and `sim-merry-go-round` read out
+the angular velocity the push produces and the time it has acted, and
+`sim-merry-go-round` graphs them. The masses $m$ and $M$ wear the mass type
+on their sliders and in the readouts; the lengths $\ell$, $a$ and $b$ of a
 body and the angle turned stay untyped and in ink, as the chapter decided.
 
 ## Wanted at chapter level
