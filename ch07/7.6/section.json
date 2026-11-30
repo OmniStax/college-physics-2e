@@ -39,6 +39,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -148,10 +151,6 @@
   {
    "id": "fig-car",
    "kind": "figure",
-   "originals": [
-    "/media/ch07/Figure_08_06_02a.jpg"
-   ],
-   "original_caption": "A car experiencing non-negligible friction coasts down a hill, over a small crest, then downhill again, and comes to a stop at a gas station.",
    "widths": [
     500
    ],
@@ -176,6 +175,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "headline that repeated the caption dropped"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "reverted to the book's image: the redraw showed five stops for its four"
     }
    ]
   }
@@ -786,13 +789,6 @@
    "label": "the person climbing the stairs",
    "figures": [
     "sim-account"
-   ]
-  },
-  {
-   "id": "car",
-   "label": "the car coasting to the gas station",
-   "figures": [
-    "fig-car"
    ]
   }
  ]

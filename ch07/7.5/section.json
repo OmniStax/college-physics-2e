@@ -38,6 +38,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -252,17 +255,7 @@
   {
    "id": "fig-skier",
    "kind": "figure",
-   "originals": [
-    "/media/ch07/Figure_08_05_07a-9e45.jpg"
-   ],
-   "original_caption": "The skier’s initial kinetic energy is partially used in coasting to the top of a rise.",
-   "draws": [
-    "velocity",
-    "position",
-    "energy",
-    "angle",
-    "mass"
-   ],
+   "draws": [],
    "ai": [
     {
      "model": "claude-opus-5",
@@ -283,6 +276,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "mass and KE_i labels lifted off her head; note dropped"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "reverted to the book's image: the still redraw added nothing"
     }
    ]
   }
@@ -583,13 +580,6 @@
    "label": "the foam cup",
    "figures": [
     "sim-cup"
-   ]
-  },
-  {
-   "id": "skier",
-   "label": "the skier",
-   "figures": [
-    "fig-skier"
    ]
   }
  ],

@@ -375,14 +375,14 @@ lines above wherever they differ.
    directly, and the radius is plotted against the force · arrows:
    kinematic (the two objects travel their circles) · moving: one turn of
    the wider circle · sliders $\kv$ (10 to 20 m/s, velocity), $\kFc$ and
-   $\kFc'$ (500 to 2000 N, force); the mass is fixed at 2.00 kg · headline:
+   $\kFc'$ (500 to 1500 N, force); the mass is fixed at 2.00 kg · headline:
    how many times the force, how many times as tight · graph beside: $r$
    against $F_c$ at the set speed, both objects on it · 2D.
    works: parts (two arcs through one point, each with its center, its
    radius, its velocity tangent and its force toward the center) · flow
    (both objects start together and cover equal arc lengths in equal
    times) · must hold (the two velocity arrows are equal; each force points
-   at its own center and is drawn to one scale, 0.10 units a newton; the
+   at its own center and is drawn to one scale, 0.09 units a newton; the
    circles are tangent at the start; radii to one scale, 185 units a meter;
    the dots on the graph sit at the readout's radii) · read off the image
    (the book gives no numbers: path counterclockwise, labels $r$, $r'$,
@@ -428,7 +428,7 @@ lines above wherever they differ.
    $N \cos\theta = w$).
 4. `sim-loop` · Sim · kept, with repairs: the loop is drawn to scale (26
    units a meter, $\kr$ 5 to 10 m), the weight and the normal force share
-   one scale (0.010 units a newton) and start from the two ends of the car
+   one scale (0.010 units a newton, $\kv$ 6 to 13 m/s, the graph's force axis 0 to 24,000 N) and start from the two ends of the car
    so they can be told apart at the top and bottom, the mass slider is gone
    (it only scaled both forces; fixed at 500 kg), the top of the loop is
    marked on the graph, and the headline gives the bottom and top forces.

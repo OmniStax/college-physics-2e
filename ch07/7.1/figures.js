@@ -86,7 +86,7 @@ function holdingHand(ctx, x, y, c) {
     b: { th: { min: 0, max: 180, step: 5, value: 50, unit: '°', dec: 0 }, d: { min: 0, max: 4, step: 0.1, value: 3, unit: 'm', dec: 1 }, thS: [{ at: 90, label: '(c) level ground' }, { at: 180, label: '(e) lowered' }], dS: [{ at: 0, label: '(b) held still' }], WR: 400, tick: 200, name: 'briefcase' },
   };
   const sc = F.choice(d.controls, { label: '\\text{scene}', options: [{ value: 'm', label: 'lawn mower (a)' }, { value: 'b', label: 'briefcase (b) to (e)' }], value: 'm', aria: 'scene', onInput: swap });
-  const Fc = ctl(d.controls, { label: '\\kF', cls: 'force', min: 10, max: 100, step: 2.5, value: 75, unit: 'N', dec: 1, onInput: reset, aria: 'force' });
+  const Fc = ctl(d.controls, { label: '\\kF', cls: 'force', min: 20, max: 100, step: 2.5, value: 75, unit: 'N', dec: 1, onInput: reset, aria: 'force' });
   const th = ctl(d.controls, { label: '\\ktheta', cls: 'angle', ...DEF.m.th, onInput: reset, aria: 'angle between the force and the displacement' });
   const dd = ctl(d.controls, { label: '\\kd', cls: 'position', ...DEF.m.d, onInput: reset, aria: 'displacement', specials: DEF.m.dS });
   const ro = F.readout(d);
@@ -155,10 +155,14 @@ function holdingHand(ctx, x, y, c) {
       /* (b) to (e) the briefcase, held up by a vertical force, travels d along u; the path is centred on the stage */
       const u = { x: sn, y: -cs }, Lp = D * SCB, hv = Math.abs((Lp / 2) * cs), cyc = Math.min(589 - hv, Math.max(CY, 112 + Fv * KB + hv));
       const S = { x: CX - (u.x * Lp) / 2, y: cyc - (u.y * Lp) / 2 }, h = { x: S.x + u.x * s * SCB, y: S.y + u.y * s * SCB };
+      /* where the path runs along the force, the arrow of d is drawn beside the briefcase so the two can be told apart */
+      const A = { x: S.x + (BC_W / 2 + 26) * Math.max(0, Math.min(1, (Math.abs(cs) - 0.85) / 0.1)), y: S.y };
       const lowered = ang >= 179.5, cb = F.ref('briefcase');
       /* stairs under the path where it is no steeper than stairs are: six steps, each tread below the line of the path */
-      if (ang >= 45 && ang <= 135) {
-        const off = BC_H + 14 + (BC_W / 2) * Math.abs(cs / sn), n = 6, run = (320 * sn) / n, rise = (320 * cs) / n;
+      const still = D < 0.02;
+      if (still) { ctx.save(); ctx.fillStyle = PAL.soft; ctx.fillRect(40, cyc + BC_H + 14, 1140, 720); ctx.restore(); line(ctx, 40, cyc + BC_H + 14, 1180, cyc + BC_H + 14, PAL.muted, 2.5); }
+      else if (ang >= 45 && ang <= 135) {
+        const off = BC_H + 14 + (BC_W / 4) * Math.abs(cs / sn), n = 6, run = (320 * sn) / n, rise = (320 * cs) / n;
         let x = CX - 160 * u.x, y = cyc - 160 * u.y + off;
         ctx.save(); ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(x, y);
         for (let i = 0; i < n; i++) { if (rise >= 0) { x += run; ctx.lineTo(x, y); y -= rise; ctx.lineTo(x, y); } else { y -= rise; ctx.lineTo(x, y); x += run; ctx.lineTo(x, y); } }
@@ -166,7 +170,7 @@ function holdingHand(ctx, x, y, c) {
         ctx.fillStyle = PAL.soft; ctx.fill(); ctx.strokeStyle = PAL.muted; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
       }
       briefcase(ctx, h.x, h.y, cb);
-      lab.place({ l: h.x - BC_W / 2, t: h.y, r: h.x + BC_W / 2, b: h.y + BC_H }); if (!lowered) lab.place({ l: h.x - 48, t: h.y - 170, r: h.x + 26, b: h.y });
+      lab.place({ l: h.x - BC_W / 2, t: h.y, r: h.x + BC_W / 2, b: h.y + BC_H }); if (!lowered) lab.place({ l: h.x - 48, t: h.y - 120, r: h.x + 26, b: h.y });
       if (lowered) {
         /* (e) the rope runs up over the wheel of the generator */
         const wy = 124, wr = 30;
@@ -176,13 +180,12 @@ function holdingHand(ctx, x, y, c) {
         lab.place({ l: h.x - 2 * wr, t: wy - wr, r: h.x, b: wy + wr });
         text(ctx, 'electric generator', h.x - 2 * wr - 16, wy, PAL.ink, { size: 20, align: 'right', base: 'middle' });
       } else holdingHand(ctx, h.x, h.y, PAL.ink);
-      if (D > 0.02) { line(ctx, S.x, S.y, S.x + u.x * Lp, S.y + u.y * Lp, PAL.panel, 9); arrow(ctx, S.x, S.y, S.x + u.x * Lp, S.y + u.y * Lp, cp, 5); }
-      dot(ctx, S.x, S.y, cp, false, 9);
-      const v = vectors(ctx, lab, h, u, { x: 0, y: -1 }, Fv, KB, cs, sn, ang, (90 - ang) * RAD, 90 * RAD, 14);
-      lab.add('F = ' + fmt(Fv, 1) + ' N', v.tip.x, v.tip.y + 14, ang < 30 ? -1 : 1, 0, cf, 22, 16);
-      if (Math.abs(cs) > 0.02 && sn > 0.08) lab.add('F cos θ = ' + fmt(Fv * cs, 1) + ' N', v.ct.x, v.ct.y, cs, sn, cf, 20, 18);
-      if (D > 0.02 && (ang < 20 || ang > 160)) lab.add('d = ' + fmt(D, 1) + ' m', S.x, S.y, 1, 0, cp, 22, 20);
-      else if (D > 0.02) lab.add('d = ' + fmt(D, 1) + ' m', S.x + u.x * Lp, S.y + u.y * Lp, u.x, u.y, cp, 22, 18);
+      if (!still) { line(ctx, A.x, A.y, A.x + u.x * Lp, A.y + u.y * Lp, PAL.panel, 9); arrow(ctx, A.x, A.y, A.x + u.x * Lp, A.y + u.y * Lp, cp, 5); dot(ctx, A.x, A.y, cp, false, 9); }
+      const v = vectors(ctx, lab, h, u, { x: 0, y: -1 }, Fv, KB, still ? 0 : cs, still ? 0 : sn, still ? 0 : ang, (90 - ang) * RAD, 90 * RAD, 14);
+      lab.add('F = ' + fmt(Fv, 1) + ' N', v.tip.x, v.tip.y + 14, -1, 0, cf, 22, 16);
+      if (!still && Math.abs(cs) > 0.02 && sn > 0.08) lab.add('F cos θ = ' + fmt(Fv * cs, 1) + ' N', v.ct.x, v.ct.y, cs, sn, cf, 20, 18);
+      if (D > 0.02 && (ang < 20 || ang > 160)) lab.add('d = ' + fmt(D, 1) + ' m', A.x + (u.x * Lp) / 2, A.y + (u.y * Lp) / 2, 1, 0, cp, 22, 16);
+      else if (D > 0.02) lab.add('d = ' + fmt(D, 1) + ' m', A.x + u.x * Lp, A.y + u.y * Lp, u.x, u.y, cp, 22, 18);
       else lab.add('d = 0', h.x + BC_W / 2, h.y + 70, 1, 0, cp, 22, 16);
     }
     lab.flush();
@@ -218,7 +221,7 @@ function holdingHand(ctx, x, y, c) {
   const hh = ctl(d.controls, { label: '\\kd', cls: 'position', min: 0.1, max: 2, step: 0.05, value: 1, unit: 'm', dec: 2, aria: 'height it is lifted through' });
   /* the lift: 200 units a metre, so 2 m is 400 and the person, 1.7 m, stands 340. The ladder: 60 units
      a power of ten from 0.01 J at the foot to 10 MJ at the top. Neither scale moves. */
-  const GY = 650, SC = 200, OX = 440, PX = 190, PK = (1.7 * 200) / 350, LO = -2, HI = 7, XL = 900, XR = 940, YB = 656, STEP = 60;
+  const GY = 650, SC = 200, OX = 390, PX = 150, PK = (1.7 * 200) / 350, LO = -2, HI = 7, XL = 930, XR = 970, YB = 656, STEP = 60;
   const Ye = (E) => YB - (Math.log10(E) - LO) * STEP;
   const DEC = ['0.01 J', '0.1 J', '1 J', '10 J', '100 J', '1 kJ', '10 kJ', '100 kJ', '1 MJ', '10 MJ'];
   const MARKS = [

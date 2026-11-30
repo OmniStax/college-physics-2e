@@ -51,13 +51,14 @@ function planCar(ctx, x, y, a, color) {
    its path into the tighter circle. Beside them, the radius against the
    force for the speed that is set, with both objects on the curve. One
    scale throughout: 185 units a meter, which holds the largest circle the
-   sliders reach (2.00 kg at 20.0 m/s under 500 N, r = 1.60 m).
+   sliders reach (2.00 kg at 20.0 m/s under 500 N, r = 1.60 m). Forces to
+   one scale too, 0.09 units a newton.
 ===================================================================== */
 (function () {
-  const H = 770, d = sim('sim-radius', H), M = 2.0, SC = 185, PX = 370, PY = 712;
+  const H = 780, d = sim('sim-radius', H), M = 2.0, SC = 185, PX = 370, PY = 690;
   const v = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 10, max: 20, step: 0.5, value: 20, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed of both objects' });
-  const f1 = ctl(d.controls, { label: '\\kFc', cls: 'force', min: 500, max: 2000, step: 25, value: 600, unit: 'N', dec: 0, onInput: reset, aria: 'centripetal force on the first object' });
-  const f2 = ctl(d.controls, { label: "\\kFc'", cls: 'force', key: 'force-2', min: 500, max: 2000, step: 25, value: 1200, unit: 'N', dec: 0, onInput: reset, aria: 'centripetal force on the second object' });
+  const f1 = ctl(d.controls, { label: '\\kFc', cls: 'force', min: 500, max: 1500, step: 25, value: 600, unit: 'N', dec: 0, onInput: reset, aria: 'centripetal force on the first object' });
+  const f2 = ctl(d.controls, { label: "\\kFc'", cls: 'force', key: 'force-2', min: 500, max: 1500, step: 25, value: 1200, unit: 'N', dec: 0, onInput: reset, aria: 'centripetal force on the second object' });
   const ro = F.readout(d);
   const radii = () => [(M * v.v * v.v) / f1.v, (M * v.v * v.v) / f2.v];
   const period = () => (TAU * Math.max(...radii())) / v.v;
@@ -72,6 +73,7 @@ function planCar(ctx, x, y, a, color) {
     line(ctx, PX - 330, PY, PX + 350, PY, alpha(PAL.ink, 0.35), 2, [10, 10]);
     text(ctx, 'no force: straight on', PX + 350, PY + 28, PAL.muted, { size: 17, align: 'right' });
     const objs = [{ r: r1, Fc: f1.v, sym: 'F_c', rsym: 'r', who: 'object-1', side: -1 }, { r: r2, Fc: f2.v, sym: "F_c'", rsym: "r'", who: 'object-2', side: 1 }];
+    const other = (o) => (o === objs[0] ? objs[1] : objs[0]);
     objs.forEach((o) => {
       const p = at(o.r, tau), col = F.ref(o.who);
       ctx.save(); ctx.strokeStyle = alpha(col, 0.45); ctx.lineWidth = 3; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.arc(p.cx, p.cy, p.R, 0, TAU); ctx.stroke();
@@ -81,11 +83,15 @@ function planCar(ctx, x, y, a, color) {
       const p = at(o.r, tau), col = F.ref(o.who);
       line(ctx, p.cx, p.cy, p.x, p.y, C('position'), 2.5);
       dot(ctx, p.cx, p.cy, col, true, 6);
-      text(ctx, o.rsym + ' = ' + fmt(o.r, 2) + ' m', p.cx, p.cy + o.side * 26, C('position'), { size: 20, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.85) });
+      /* the wider circle's radius is named above its center; the tighter one's below its own, or beside the circle once that is too small to hold it */
+      const wide = o.r > other(o).r || (o.r === other(o).r && o.side < 0), s = o.rsym + ' = ' + fmt(o.r, 2) + ' m';
+      if (wide) text(ctx, s, p.cx, p.cy - 26, C('position'), { size: 20, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.85) });
+      else if (p.R >= 80) text(ctx, s, p.cx, p.cy + 26, C('position'), { size: 20, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.85) });
+      else text(ctx, s, p.cx + p.R + 16, p.cy, C('position'), { size: 20, weight: 600, align: 'left', bg: alpha(PAL.panel, 0.85) });
     });
     objs.forEach((o) => {
       const p = at(o.r, tau), col = F.ref(o.who), ix = (p.cx - p.x) / p.R, iy = (p.cy - p.y) / p.R;
-      const FL = o.Fc * 0.1, VL = v.v * 6;                  /* forces to one scale, 0.10 units a newton; the two velocities are equal */
+      const FL = o.Fc * 0.09, VL = v.v * 6;                 /* forces to one scale, 0.09 units a newton; the two velocities are equal */
       arrow(ctx, p.x, p.y, p.x + ix * FL, p.y + iy * FL, C('force'), 5);
       L.add(o.sym, p.x + ix * FL, p.y + iy * FL, p.tx * o.side, p.ty * o.side, C('force'), 21, 20);
       arrow(ctx, p.x, p.y, p.x + p.tx * VL, p.y + p.ty * VL, C('velocity'), 5);
@@ -93,10 +99,10 @@ function planCar(ctx, x, y, a, color) {
       dot(ctx, p.x, p.y, col, true, 11);
     });
     L.flush();
-    /* the graph: fixed axes, 0 to 2000 N by 0 to 2.0 m; the largest radius the sliders reach is 1.60 m */
+    /* the graph: fixed axes, 0 to 1600 N by 0 to 2.0 m; the largest radius the sliders reach is 1.60 m */
     const box = { l: 900, r: 1340, t: 170, b: 640 };
-    const ax = axes(ctx, box, [0, 2000], [0, 2], { xl: 'F_c (N)', yl: 'r (m)', xc: C('force'), yc: C('position'), nx: 4, ny: 4, fx: (q) => commas(String(Math.round(q))), fy: (q) => fmt(q, 1) });
-    F.plot(ctx, ax, (q) => (M * v.v * v.v) / q, C('position'), { w: 5, x: [100, 2000] });
+    const ax = axes(ctx, box, [0, 1600], [0, 2], { xl: 'F_c (N)', yl: 'r (m)', xc: C('force'), yc: C('position'), nx: 4, ny: 4, fx: (q) => commas(String(Math.round(q))), fy: (q) => fmt(q, 1) });
+    F.plot(ctx, ax, (q) => (M * v.v * v.v) / q, C('position'), { w: 5, x: [100, 1600] });
     objs.forEach((o) => {
       const col = F.ref(o.who), x = ax.X(o.Fc), y = ax.Y(o.r);
       line(ctx, x, box.b, x, y, alpha(col, 0.7), 2, [4, 8]); line(ctx, box.l, y, x, y, alpha(col, 0.7), 2, [4, 8]);
@@ -177,7 +183,7 @@ function planCar(ctx, x, y, a, color) {
     arrow(ctx, vx, vy, vx + p.hx * VL, vy + p.hy * VL, C('velocity'), 5);
     L.add('v', vx + p.hx * VL, vy + p.hy * VL, p.hx, p.hy, C('velocity'), 21, 18);
     if (p.on) {                                              /* friction acts only while the path bends, and points at the center of the circle the car is on */
-      const ix = -Math.cos(p.a), iy = Math.sin(p.a), FL = (f / w) * 300, sx = p.x + ix * 18, sy = p.y + iy * 18;   /* from the car's inner side */
+      const ix = -Math.cos(p.a), iy = Math.sin(p.a), FL = (f / w) * 200, sx = p.x + ix * 18, sy = p.y + iy * 18;   /* from the car's inner side */
       arrow(ctx, sx, sy, sx + ix * FL, sy + iy * FL, C('force'), 5);
       L.add('f', sx + ix * FL, sy + iy * FL, ix, iy, C('force'), 21, 18);
     }
@@ -239,7 +245,7 @@ function planCar(ctx, x, y, a, color) {
     text(ctx, 'to the center of the curve', OX - 6, OY + 44, PAL.muted, { size: 17, align: 'left' });
     /* the car on the slope, and its two forces from one point */
     const px = OX + SL * Math.cos(t), py = OY - SL * Math.sin(t), nx = -Math.sin(t), ny = -Math.cos(t);
-    rearCar(ctx, px, py, 1, -t, col, 1);
+    rearCar(ctx, px, py, 1, -t, col, 0.7);
     const ox = px + nx * 75, oy = py + ny * 75, NL = WL / Math.cos(t), hx = ox + nx * NL, hy = oy + ny * NL;
     O = { x: ox, y: oy };
     part(ctx, ox, oy, ox, hy, C('force'));
@@ -282,7 +288,7 @@ function planCar(ctx, x, y, a, color) {
 ===================================================================== */
 (function () {
   const H = 720, d = sim('sim-loop', H), M = 500, SC = 26, FS = 0.010;
-  const v = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 6, max: 15, step: 0.1, value: 12, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed of the car' });
+  const v = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 6, max: 13, step: 0.1, value: 12, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed of the car' });
   const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 5, max: 10, step: 0.5, value: 8, unit: 'm', dec: 1, onInput: reset, aria: 'radius of the loop' });
   /* the speed at which the top of the loop needs nothing from the track, and the radius at which the set speed is that speed */
   v.mark([{ at: () => Math.sqrt(G * r.v), label: 'v = √(gr): the top needs nothing from the track' }]);
@@ -311,7 +317,6 @@ function planCar(ctx, x, y, a, color) {
     ctx.beginPath(); ctx.moveTo(700, gy); ctx.lineTo(cx + 200, gy); ctx.quadraticCurveTo(cx + 40, gy, cx - 50, cyy + R - 5); ctx.stroke();
     ctx.beginPath(); ctx.arc(cx, cyy, R, 0, TAU); ctx.stroke();
     ctx.strokeStyle = PAL.panel; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cyy, R, 0, TAU); ctx.stroke(); ctx.restore();
-    line(ctx, 30, gy + 9, 710, gy + 9, PAL.muted, 3);
     const px = cx + R * Math.sin(phi), py = cyy + R * Math.cos(phi);
     const tx = Math.cos(phi), ty = -Math.sin(phi);                              /* along the track */
     line(ctx, cx, cyy, px, py, C('position'), 2, [6, 8]);
@@ -337,11 +342,8 @@ function planCar(ctx, x, y, a, color) {
     L.flush();
     /* the graph: the normal force all the way round the loop */
     /* fixed axes. The angle axis is the whole loop, 0 to 360°. The force at the bottom can reach
-       500 × 15²/5 + 4900 = 27,400 N, but at the default setting the curve would then keep to the
-       lower half of the box, so the force axis is fixed at 0 to 16,000 N, ticked every 4000, which
-       holds the default 4100 N to 13,900 N comfortably. A larger force is clipped at the top edge
-       and read off the pinned marker; neither range moves. */
-    const box = { l: 880, r: 1340, t: 170, b: 590 }, NHI = 16000;
+       500 × 13²/5 + 4900 = 21,800 N, so the force axis is fixed at 0 to 24,000 N, ticked every 6000. */
+    const box = { l: 880, r: 1340, t: 170, b: 590 }, NHI = 24000;
     const { X, Y } = axes(ctx, box, [0, 360], [0, NHI], { xl: 'angle from the bottom of the loop (°)', yl: 'N (N)', xc: PAL.ink, yc: C('force'), nx: 4, ny: 4, fy: (q) => commas(String(Math.round(q))) });
     line(ctx, X(180), box.t, X(180), box.b, alpha(PAL.ink, 0.35), 2, [4, 8]);
     text(ctx, 'the top', X(180), box.t - 14, PAL.muted, { size: 17, align: 'center' });

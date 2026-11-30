@@ -32,13 +32,13 @@ function blockSeg(L, x1, y1, x2, y2, trim = 26) {
   const len = Math.hypot(x2 - x1, y2 - y1), n = Math.floor(Math.max(0, len - trim) / 16);
   for (let i = 0; i <= n; i++) { const k = len ? (i * 16) / len : 0, x = x1 + (x2 - x1) * k, y = y1 + (y2 - y1) * k; L.block(x - 6, y - 6, x + 6, y + 6); }
 }
-/* the value of a point on a rising graph, set above and to its left where the curve is not; where that
-   would cross the vertical axis it goes below and to the right instead. Returns the box it took. */
+/* the value of a point on a rising graph, set above and to its left, where the curve is not. Near the
+   vertical axis it is kept inside the box, a little higher, so it clears the curve to its right. */
 function tag(ctx, s, x, y, color, box, o = {}) {
   const w = F.measure(ctx, s, { size: o.size ?? 20, weight: o.weight ?? 600 });
-  const left = x - 14 - w > box.l + 6, tx = left ? x - 14 : x + 14, ty = left ? y - 24 : Math.min(y + 24, box.b - 16);
-  F.text(ctx, s, tx, ty, color, { size: o.size ?? 20, weight: o.weight ?? 600, align: left ? 'right' : 'left', bg: F.PAL.panel });
-  return { l: left ? tx - w : tx, r: left ? tx : tx + w, t: ty - 13, b: ty + 13 };
+  const fits = x - 14 - w > box.l + 8, tx = fits ? x - 14 : box.l + 8 + w, ty = fits ? y - 24 : y - 32;
+  F.text(ctx, s, tx, ty, color, { size: o.size ?? 20, weight: o.weight ?? 600, align: 'right', bg: F.PAL.panel });
+  return fits;
 }
 /* a unit vector turned by the angle a, counterclockwise on the page */
 const rot = (u, a) => [u[0] * Math.cos(a) + u[1] * Math.sin(a), -u[0] * Math.sin(a) + u[1] * Math.cos(a)];
@@ -182,7 +182,7 @@ const unit = (x, y) => { const n = Math.hypot(x, y) || 1; return [x / n, y / n];
   function draw() {
     const { ctx } = begin(d.c);
     const tau = cy.now(), th = A0 - (v.v * tau) / r.v;  /* clockwise, as the book's car turns */
-    const ac = (v.v * v.v) / r.v, ratio = ac / G;
+    const ac = (v.v * v.v) / r.v, dec = ac < 1 ? 3 : 2, ratio = +fmt(ac, dec) / G;   /* the ratio is taken from the a_c shown, as Example 6.2 takes it */
     const pos = C('position'), vel = C('velocity'), acc = C('acceleration');
     const R = PMt * r.v, bx = cxa(CX, R, th), by = cya(CY, R, th);
     const tv = [Math.sin(th), Math.cos(th)], inw = [-Math.cos(th), Math.sin(th)];
@@ -208,10 +208,10 @@ const unit = (x, y) => { const n = Math.hypot(x, y) || 1; return [x / n, y / n];
     line(ctx, px, g.Y(0), px, py, vel, 2, [4, 8]);
     dot(ctx, hx, hy, acc, false, 9); dot(ctx, px, py, PAL.ink, true, 9);
     tag(ctx, 'a_c = ' + fmt(ratio, 3) + ' g', px, py, acc, gbox);
-    if (hy - py > 28) tag(ctx, '½v, ¼a_c', hx, hy, PAL.muted, gbox, { size: 18, weight: 400 });
+    if (hy - py > 28 && hx - gbox.l > 110) tag(ctx, '½v, ¼a_c', hx, hy, PAL.muted, gbox, { size: 18, weight: 400 });
     F.legend(ctx, { l: 948, r: 1340, t: 500, b: H - 10 }, [{ s: 'velocity v', color: vel, w: 5 }, { s: 'centripetal acceleration a_c', color: acc, w: 6 },
       { s: 'radius r', color: pos, w: 3, dash: [6, 8] }], { corner: 'tl', panel: false, size: 20 });
-    tex(d.readout, `\\kac = \\frac{\\kv^2}{\\kr} = \\frac{(${fmt(v.v, 1)}\\ \\text{m/s})^2}{${fmt(r.v, 0)}\\ \\text{m}} = ${fmt(ac, 2)}\\ \\text{m/s}^2 \\\\ \\frac{\\kac}{\\kg} = \\frac{${fmt(ac, 2)}\\ \\text{m/s}^2}{9.80\\ \\text{m/s}^2} = ${fmt(ratio, 3)}`);
+    tex(d.readout, `\\kac = \\frac{\\kv^2}{\\kr} = \\frac{(${fmt(v.v, 1)}\\ \\text{m/s})^2}{${fmt(r.v, 0)}\\ \\text{m}} = ${fmt(ac, dec)}\\ \\text{m/s}^2 \\\\ \\frac{\\kac}{\\kg} = \\frac{${fmt(ac, dec)}\\ \\text{m/s}^2}{9.80\\ \\text{m/s}^2} = ${fmt(ratio, 3)}`);
   }
   register(d.fig, { update: (dt) => cy.step(dt, () => FAST), draw });
 })();
@@ -234,7 +234,7 @@ const unit = (x, y) => { const n = Math.hypot(x, y) || 1; return [x / n, y / n];
   const CX = 400, CY = 350, PC = 18, ARM = 16.5 * PC, ACMAX = 0.15 * omega(9) ** 2, VMAX = 0.15 * omega(9), RMAX = 1.5e6;
   function draw() {
     const { ctx } = begin(d.c);
-    const rm = r.v / 100, w = omega(rpm.v), ac = rm * w * w, ratio = ac / G, sp = rm * w;
+    const rm = r.v / 100, w = omega(rpm.v), ac = rm * w * w, ratio = +ac.toPrecision(3) / G, sp = rm * w;   /* the ratio from the a_c shown */
     const pos = C('position'), vel = C('velocity'), acc = C('acceleration'), ang = C('angular-rate'), body = F.ref('ultracentrifuge');
     const rp = r.v * PC, sx = CX, sy = CY - rp;
     /* the rotor: four arms, a tube at the end of each, the hub */
@@ -261,10 +261,12 @@ const unit = (x, y) => { const n = Math.hypot(x, y) || 1; return [x / n, y / n];
     arrow(ctx, sx, sy, sx + Lv, sy, vel, 5);
     dot(ctx, sx, sy, F.ref('sample'), true, 10);
     const L = labeller(ctx, H);
-    blockSeg(L, sx, sy, sx + Lv, sy); blockSeg(L, sx, sy, sx, sy + La, 0); blockSeg(L, bxr, CY, bxr, sy, 0); L.block(sx - 21, CY - ARM, sx + 21, CY);
-    L.add('v = ' + count3(sp) + ' m/s', sx + Lv, sy, 1, 0, vel, 22, 22);
-    L.add('a_c', sx + 21, sy + Math.max(La * 0.5, 16), 1, 0, acc, 24, 14);
-    L.add('r = ' + fmt(r.v, 2) + ' cm', bxr, (CY + sy) / 2, -1, 0, pos, 22, 18);
+    blockSeg(L, sx, sy, sx + Lv, sy); blockSeg(L, sx, sy, sx, sy + La, 0); blockSeg(L, bxr, CY, bxr, sy, 0); L.block(CX - 21, CY - ARM, CX + 21, CY + ARM); L.block(CX - ARM, CY - 21, CX + ARM, CY + 21);
+    /* close to the hub the names lift clear of the side arms */
+    const low = rp < 80;
+    L.add('v = ' + count3(sp) + ' m/s', sx + Lv, sy, low ? 0.9 : 1, low ? -0.45 : 0, vel, 22, 22);
+    L.add('a_c', sx + 21, sy + Math.max(La * 0.5, 16), low ? 0.6 : 1, low ? -0.8 : 0, acc, 24, low ? 60 : 14);
+    L.add('r', bxr, (CY + sy) / 2, low ? -0.75 : -1, low ? -0.66 : 0, pos, 24, low ? 40 : 20);
     L.add('m', sx - 10, sy - 8, -0.8, -0.6, C('mass'), 24, 34);
     L.add('axis', CX - 14, CY + 14, -0.7, 0.7, PAL.ink, 20, 46);
     { const a = -45 * RAD; L.add('ω = ' + fmt(rpm.v, 2) + ' × 10⁴ rev/min = ' + Math.round(w) + ' rad/s', cxa(CX, ARM + 22, a), cya(CY, ARM + 22, a), 0.7, 0.7, ang, 22, 26); }

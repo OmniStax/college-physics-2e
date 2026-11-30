@@ -91,11 +91,12 @@ keeps to the one thing its own book figure adds.
    driver keeps the straight line she was on while the car turns under her and
    the door comes across to meet her; in the car's frame the same instants
    read as a slide toward the door · arrows: symbolic (forces) · moving, one
-   run round the bend, scrubber · sliders $\kv$ (4 to 10 m/s, default 8.0,
+   run into the bend (41° at 10 m, less on a wider bend, where the car leaves
+   the picture sooner), scrubber · sliders $\kv$ (4 to 10 m/s, default 8.0,
    velocity) and $\kr$ (8 to 40 m, default 10, position); the book gives the
    "tight curve" no numbers · headline "The car has turned 9° to the right.
    She has kept to her straight line, and the door has come 12 cm toward
-   her.", then "The door reached her 15° into the turn. Now it pushes her
+   her.", then "The door reached her 16° into the turn. Now it pushes her
    round the bend with the car." · no graph · 2D. Readout:
    $\kac = \kv^2/\kr$ with the numbers and the result in $\kg$; the note says
    the same number as the share of her weight she seems pushed with.
@@ -107,10 +108,10 @@ keeps to the one thing its own book figure adds.
    flow: the car follows the bend at $\kv$; the driver keeps her straight
    line until the door reaches her and then goes round with the car · must
    hold: (1) both panels to scale, 100 units to the meter in the car's frame
-   and 46 in Earth's, the same car in both; (2) before contact the driver in
+   and 60 in Earth's, the same car in both; (2) before contact the driver in
    Earth's panel stays on the dashed line; (3) her place across the seat is
    the same in both panels at every instant; (4) contact comes at the same
-   angle whatever the speed (15° at 10 m, 8° at 40 m); (5) before contact no
+   angle whatever the speed (16° at 10 m, 8° at 40 m); (5) before contact no
    arrow on her in Earth's frame and one, the fictitious force, in the car's;
    after it the door's push toward the center in both, balanced by the
    fictitious force in the car's; (6) the road's push on the car points at
@@ -288,16 +289,15 @@ Extra simulations (rule 15), considered:
 ## Colour
 
 The page binds angular rate, position, velocity, force, acceleration and
-time. The angular velocity of the turning frame is on a slider in three
-of the four sims; the radius of the bend, of the rider's circle, of the
-tube and of the weather system is a position on a slider in all four; the
-car's speed, the ball's speed and the wind speed are velocities on
-sliders; every force drawn, real or fictitious, is in the force hue, since
-a fictitious force is a force in the accounting of the frame that invents
-it; the centrifuge reads out an acceleration against $\kg$; and the
-merry-go-round and the cyclone read out a time. The angle the frame has
-turned through, the masses, the labels A, B and the hemispheres stay in
-ink.
+time. The angular velocity of the merry-go-round is on a slider in
+Figures 6.13 and 6.15 and Earth's is in the readout of the Sim; the radius
+of the bend and the riders' distance from the center are positions on
+sliders; the car's speed and the ball's speed are velocities on sliders,
+and the wind is drawn in the velocity hue; every force drawn, real or
+fictitious, is in the force hue, since a fictitious force is a force in the
+accounting of the frame that invents it; Figures 6.12 and 6.13 read out an
+acceleration against $\kg$, and Figure 6.15 a time. The latitude, the
+labels A and B and the angle the boards have turned through stay in ink.
 
 ## Wanted at chapter level
 

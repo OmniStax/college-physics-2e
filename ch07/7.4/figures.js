@@ -208,8 +208,8 @@ const tri = (ctx, pts, fill, stroke) => {
     for (let i = 1; i <= 13; i++) pts.push([470 + i * 10, DIPY]);
     for (let i = 1; i <= 48; i++) { const th = (i / 48) * TAU; pts.push([LX + R * Math.sin(th), DIPY - R + R * Math.cos(th)]); }
     for (let i = 1; i <= 18; i++) pts.push([LX + i * 10, DIPY]);
-    for (let i = 1; i <= 36; i++) { const u = i / 36; pts.push([780 + u * 320, DIPY + SMOOTH(u) * (GY - h * SC - DIPY)]); }
-    for (let px = 1110; px <= X1; px += 10) pts.push([px, GY - h * SC]);
+    for (let i = 1; i <= 36; i++) { const u = i / 36; pts.push([780 + u * 270, DIPY + SMOOTH(u) * (GY - h * SC - DIPY)]); }
+    for (let px = 1060; px <= X1 - 90; px += 10) pts.push([px, GY - h * SC]);   /* it stops a car's length behind the other */
     return pts;
   }
   /* when each point of a path is reached; a car without the energy for the climb stops where its speed runs out */

@@ -199,7 +199,9 @@ function ring(ctx, x, y, r, color, w, dash) {
       ctx.closePath(); ctx.fill(); ctx.restore();
       const p0 = at(s), p1 = at(s + dt), pm = at(s + dt / 2);
       line(ctx, FX, CY, p0.x, p0.y, alpha(ca, 0.9), 2); line(ctx, FX, CY, p1.x, p1.y, alpha(ca, 0.9), 2);
-      [p0, p1].forEach((q, k) => { const n = Math.hypot(q.x - CX, q.y - CY) || 1; dot(ctx, q.x, q.y, PAL.ink, true, 5); L.add(MARKS[i][k], q.x, q.y, (q.x - CX) / n, (q.y - CY) / n, PAL.ink, 22, 24); });
+      /* the two letters of a sector lean apart along the orbit, so a narrow sector keeps them separate */
+      const tn = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1, tx = (p1.x - p0.x) / tn, ty = (p1.y - p0.y) / tn;
+      [p0, p1].forEach((q, k) => { const n = Math.hypot(q.x - CX, q.y - CY) || 1, sg = k ? 0.8 : -0.8, wx = (q.x - CX) / n + sg * tx, wy = (q.y - CY) / n + sg * ty, wn = Math.hypot(wx, wy) || 1; dot(ctx, q.x, q.y, PAL.ink, true, 5); L.add(MARKS[i][k], q.x, q.y, wx / wn, wy / wn, PAL.ink, 22, 24); });
       { const lx = FX + (pm.x - FX) * 0.64, ly = CY + (pm.y - CY) * 0.64; text(ctx, 'A' + '₁₂₃'[i], lx, ly, ca, { size: 22, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.8) }); L.block(lx - 22, ly - 16, lx + 22, ly + 16); }
     });
     ellipsePath(ctx, FX, CY, A, e, PAL.ink, 4);
@@ -273,31 +275,26 @@ function ring(ctx, x, y, r, color, w, dash) {
     const { ctx } = begin(d.c);
     const lr = rad.v, lm = mass.v, r = Math.pow(10, lr), mE = Math.pow(10, lm), T = orbitT(r, mE), v = orbitV(r, mE);
     const ct = C('time'), cp = C('position');
-    const two = headline(ctx, 'A satellite ' + sciText(r) + ' km from a parent of ' + sig3(mE) + ' Earth masses goes round in ' + sayT(T) + ' at ' + sig3(v) + ' km/s.');
-    const L = labeller(ctx, H, { headline: two });
+    headline(ctx, 'A satellite ' + sciText(r) + ' km from a parent of ' + sig3(mE) + ' Earth masses goes round in ' + sayT(T) + ' at ' + sig3(v) + ' km/s.');
     /* fixed axes: r from 10³ to 10¹⁰ km and T from 0.01 to 10⁶ d, a decade to a tick */
     const box = { l: 150, r: 1320, t: 140, b: 600 };
     const ax = axes(ctx, box, [3, 10], [0, 8], { xl: 'r (km)', yl: 'T (d)', xc: cp, yc: ct, nx: 7, ny: 8, fx: (x) => '10^{' + x + '}', fy: decade });
     const hit = FAM.find((f) => Math.abs(f.lm - lm) < 0.012);
     plot(ctx, ax, (x) => LT(orbitT(Math.pow(10, x), mE)), ct, { w: 5 });
-    L.place(F.legend(ctx, ax, [{ s: 'T against r for a parent of ' + sig3(mE) + ' Earth masses', color: ct, w: 5 }, ...FAM.map((f, i) => ({ s: f.key + ', from Table 6.2', kind: 'dot', hollow: true, color: i ? F.cat(i) : F.ref('moon') }))], { corner: 'tl' }));
+    F.legend(ctx, ax, [{ s: 'T against r for a parent of ' + sig3(mE) + ' Earth masses', color: ct, w: 5 }, { s: 'the satellite, on that line', kind: 'dot', color: F.ref('satellite') }, ...FAM.map((f, i) => ({ s: f.key + ', from Table 6.2', kind: 'dot', hollow: true, color: i ? F.cat(i) : F.ref('moon') }))], { corner: 'tl' });
     /* the satellite on the line, dropped to both axes */
     const sx = ax.X(lr), sy = ax.Y(LT(T));
     if (sy >= box.t && sy <= box.b) { line(ctx, sx, sy, sx, box.b, cp, 2, [4, 8]); line(ctx, box.l, sy, sx, sy, ct, 2, [4, 8]); }
     const cs = F.ref('satellite'), pt = F.pinned(ctx, box, ax.X, ax.Y, lr, LT(T), cs);
-    L.block(pt.x - 12, pt.y - 12, pt.x + 12, pt.y + 12);
     /* the names of the observations go on top of the satellite's point, each on its own small panel */
     /* the observations of Table 6.2 */
     hits.length = 0;
     FAM.forEach((f, i) => f.sats.forEach(([name, rk, Ty, side]) => {
-      const x = ax.X(Math.log10(rk)), y = ax.Y(LT(Ty * YEAR)), col = i ? F.cat(i) : F.ref('moon'), w = F.measure(ctx, name, { size: 17, weight: 600 });
+      const x = ax.X(Math.log10(rk)), y = ax.Y(LT(Ty * YEAR)), col = i ? F.cat(i) : F.ref('moon');
       dot(ctx, x, y, PAL.panel, true, 8); dot(ctx, x, y, col, false, 8);
-      L.block(x - 9, y - 9, x + 9, y + 9);
-      text(ctx, name, x + side * 12, y + side * 16 - (side < 0 ? -2 : 0), col, { size: 17, weight: 600, align: side > 0 ? 'left' : 'right', bg: alpha(PAL.panel, 0.85) }); L.block(side > 0 ? x + 8 : x - 16 - w, y + side * 16 - 13, side > 0 ? x + 16 + w : x - 8, y + side * 16 + 13);
+      text(ctx, name, x + side * 12, y + side * 16 - (side < 0 ? -2 : 0), col, { size: 17, weight: 600, align: side > 0 ? 'left' : 'right', bg: alpha(PAL.panel, 0.85) });
       hits.push({ x, y, r: 14, name: name + ', of ' + f.parent + ': r = ' + sciText(rk) + ' km, T = ' + sayT(Ty * YEAR) });
     }));
-    L.add('the satellite', pt.x, pt.y, -0.5, -0.87, cs, 20, 28);
-    L.flush();
     readout(d.readout, `\\kT = \\sqrt{\\frac{4\\pi^2\\kr^3}{G\\kM}} = \\sqrt{\\frac{4\\pi^2\\,(${sciTex(r * 1e3)}\\ \\text{m})^3}{G\\,(${sciTex(mE * M_EARTH)}\\ \\text{kg})}} = ${sayT(T).replace(/ (\w)$/, '\\ \\text{$1}')}`,
       hit ? 'The line runs through ' + hit.hit + '.' : 'The line misses every satellite of Table 6.2: no parent listed there has this mass.');
   }
@@ -337,7 +334,7 @@ function ring(ctx, x, y, r, color, w, dash) {
     const L = labeller(ctx, H, { headline: true });
     text(ctx, '(a) Earth held still: the Ptolemaic view', CX1, 112, PAL.muted, { size: 20, align: 'center' });
     text(ctx, '(b) the Sun held still: the Copernican view', CX2, 112, PAL.muted, { size: 20, align: 'center' });
-    L.block(100, 96, 1300, 128);
+    L.block(0, 0, 1400, 132);
     /* (a) Earth at the center: the Sun's circle, the large circle, the epicycle riding on it, and the track */
     const A1 = (q) => ({ x: CX1 + q[0] * S, y: CY - q[1] * S });
     ring(ctx, CX1, CY, S, PAL.rule, 2, [8, 8]);
@@ -361,8 +358,13 @@ function ring(ctx, x, y, r, color, w, dash) {
       L.add('Earth', CX1, CY, -u[0], -u[1], cE, 19, 30);
       L.add('Sun', sunG.x, sunG.y, u[0], u[1], cS, 19, 36);
       { const nx = -(G.y - CY), ny = G.x - CX1, k = un(nx, ny), sgn = (D.x - G.x) * k[0] + (D.y - G.y) * k[1] > 0 ? -1 : 1; L.add(name, G.x, G.y, k[0] * sgn, k[1] * sgn, cO, 19, 28); }
-      L.add('epicycle', D.x - w[0] * S, D.y - w[1] * S, -w[0], -w[1], PAL.muted, 17, 20);
-      L.add('large circle', CX1 - q[0] * r * S, CY - q[1] * r * S, -q[0], -q[1], PAL.muted, 17, 20); }
+      /* each circle is named at the point of its rim that is furthest from the three bodies and still well inside the stage */
+      const rim = (c, R, s) => { let best = null, bs = -1; for (let k = 0; k < 16; k++) { const a = (k * TAU) / 16, x = c.x + (R + 22) * Math.cos(a), y = c.y + (R + 22) * Math.sin(a);
+        const sc = x < 70 || x > 660 || y < 160 || y > H - 90 ? -1 : Math.min(Math.hypot(x - G.x, y - G.y), Math.hypot(x - CX1, y - CY), Math.hypot(x - sunG.x, y - sunG.y), s ? Math.hypot(x - D.x, y - D.y) - S : 999);
+        if (sc > bs) { bs = sc; best = [c.x + R * Math.cos(a), c.y + R * Math.sin(a), Math.cos(a), Math.sin(a)]; } } return best; };
+      const ep = rim(D, S, false), lc = rim({ x: CX1, y: CY }, r * S, true);
+      if (ep) L.add('epicycle', ep[0], ep[1], ep[2], ep[3], PAL.muted, 17, 20);
+      if (lc) L.add('large circle', lc[0], lc[1], lc[2], lc[3], PAL.muted, 17, 20); }
     /* (b) the Sun at the center: two plain circles */
     const A2 = (q) => ({ x: CX2 + q[0] * S, y: CY - q[1] * S });
     ring(ctx, CX2, CY, S, PAL.rule, 2, [8, 8]); ring(ctx, CX2, CY, r * S, PAL.rule, 2, [8, 8]);

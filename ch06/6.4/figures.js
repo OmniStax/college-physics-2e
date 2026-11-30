@@ -50,7 +50,7 @@ function carTop(ctx, x, y, ang, color, u) {
    seat, keeps the straight line she was on until the door reaches her;
    from then on the door pushes her round with the car. In the car's
    frame the car stands still and she slides to the door as if a force
-   pushed her. Both panels are to scale: 46 units to the meter in
+   pushed her. Both panels are to scale: 60 units to the meter in
    Earth's frame, 100 in the car's.
 ===================================================================== */
 (function () {
@@ -58,7 +58,7 @@ function carTop(ctx, x, y, ang, color, u) {
   const V = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 4, max: 10, step: 0.5, value: 8, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed of the car' });
   const R = ctl(d.controls, { label: '\\kr', cls: 'position', min: 8, max: 40, step: 1, value: 10, unit: 'm', dec: 0, onInput: reset, aria: 'radius of the bend' });
   const D0 = 0.35, DOOR = 0.35;                /* she sits 0.35 m left of the car's centerline and has 0.35 m to slide */
-  const SE = 60, X0 = 780, Y0 = 690, PL = 600, PR = 1384, PT = 146, PB = 756;   /* Earth's panel */
+  const SE = 60, X0 = 800, Y0 = 690, PL = 600, PR = 1384, PT = 146, PB = 756;   /* Earth's panel */
   const SC = 100, CX = 290, CYC = 452;         /* the car's panel */
   /* how far across the seat her straight line has carried her when the car has turned through a */
   const across = (a) => R.v * (Math.cos(a) - 1 + a * Math.sin(a)) + D0 * (Math.cos(a) - 1);
@@ -115,7 +115,7 @@ function carTop(ctx, x, y, ang, color, u) {
     LB.block(car[0] - 138, car[1] - 138, car[0] + 138, car[1] + 138);
     LB.add('the road’s push on the car', hood[0] - out[0] * L, hood[1] - out[1] * L, -out[0], -out[1], cf, 21, 20);
     if (held) LB.add('the door’s push on her', dr[0] - out[0] * (19 + 0.62 * L), dr[1] - out[1] * (19 + 0.62 * L), -fwd[0], -fwd[1], cf, 21, 24);
-    LB.add('her straight line', sx, PT + 40, -1, 0, PAL.ink, 21, 16);
+    text(ctx, 'her straight line', sx - 16, PT + 36, PAL.ink, { size: 21, weight: 600, align: 'right', bg: PAL.panel });
     { const m = Math.min(0.5, (PR - 60 - car[0]) / Math.max(1, OX - car[0]) * 0.6), mx = car[0] + (OX - car[0]) * m, my = car[1] + (OY - car[1]) * m;
       if (a < 1.2) LB.add('r = ' + fmt(R.v, 0) + ' m', mx, my, fwd[0] * -1, fwd[1] * -1, C('position'), 21, 20); }
     if (OX < PR - 30) LB.add('center of the bend', OX, OY, 0, 1, PAL.ink, 20, 24);
