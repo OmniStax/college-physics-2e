@@ -1,7 +1,7 @@
 /* Figures for section 10.6 Collisions of Extended Bodies in Two Dimensions. Boots against the section's text article. */
 window.OMNISTAX_FIGURES = window.OMNISTAX_FIGURES || {};
 window.OMNISTAX_FIGURES['10.6'] = function (root, F) {
-const { el, fmt, tex, C, PAL, alpha, ctl, choice, hover, cycle, register, begin, line, arrow, dot, text, topline, vbracket, labeller } = F;
+const { el, fmt, tex, C, PAL, alpha, ctl, hover, cycle, register, begin, line, arrow, dot, text, topline, vbracket, labeller } = F;
 const sim = (id, H) => F.sim(root, id, H);
 function readout(host, main, small) { tex(host, main); if (small) host.appendChild(el('small', null, small)); }
 
@@ -26,170 +26,211 @@ function arcArrow(ctx, cx, cy, R, a0, da, color, w = 4) {
   const hx = -Math.sin(a1) * dir, hy = Math.cos(a1) * dir;   /* the tangent in the direction of travel */
   ctx.beginPath(); ctx.moveTo(tx + hx * 12, ty + hy * 12); ctx.lineTo(tx - hy * 8 - hx * 4, ty + hx * 8 - hy * 4); ctx.lineTo(tx + hy * 8 - hx * 4, ty - hx * 8 - hy * 4); ctx.closePath(); ctx.fill(); ctx.restore();
 }
-/* a bar of a pair: hollow before, filled after; the bar is clipped at the cap with a marker and its number always written */
-function bar(ctx, x, base, w, hmax, value, cap, color, filled, label) {
-  const h = Math.min(hmax, (value / cap) * hmax), over = value > cap, top = base - h;
-  ctx.save();
-  if (filled) { ctx.fillStyle = color; ctx.fillRect(x - w / 2, top, w, h); }
-  else { ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.strokeRect(x - w / 2, top, w, h); }
-  ctx.restore();
-  if (over) { ctx.save(); ctx.fillStyle = filled ? PAL.panel : color; ctx.beginPath(); ctx.moveTo(x - 10, top + 22); ctx.lineTo(x + 10, top + 22); ctx.lineTo(x, top + 8); ctx.closePath(); ctx.fill(); ctx.restore(); }
-  text(ctx, label, x, top - 16, color, { size: 17, weight: 600, align: 'center' });
-}
+/* four significant figures, for the moment of inertia the book prints as 1.032 */
+const sig4 = (x) => { const s = x.toPrecision(4); return s.includes('e') ? String(Number(s)) : s; };
 
 /* =====================================================================
-   FIGURE 10.33: the disk slides toward the nailed stick, sticks, and the
-   two turn together about the nail. Bars below carry the angular momentum,
-   the kinetic energy and the linear momentum before and after. Moving: the
-   approach is the clock.
-   Scene scale: 150 units per metre about the nail at (760, 300); the pair
-   can turn full circles inside y 120 to 480. Bar caps from the book's
-   defaults: 4 kg·m²/s, 40 J, 4 kg·m/s, never rescaled.
+   FIGURE 10.33: the disk slides toward the nailed stick, sticks to its
+   side, and the two turn together about the nail. Three pairs of bars to
+   the right carry the angular momentum, the kinetic energy and the linear
+   momentum before and after. Moving: the approach is the clock.
+   Scene: the table seen from above, x 40 to 880, y 100 to 756; 235 units
+   per metre about the nail at (470, 430), so the 1.20 m stick turns full
+   circles inside the table. The disk's speed is Example 10.15's 30.0 m/s.
+   v′ and v_CM are drawn at 25 units per m/s, v at 5 units per m/s; each
+   carries its number. Bar caps hold every slider setting: 4 kg·m²/s, 50 J,
+   5 kg·m/s.
 ===================================================================== */
 (function () {
-  const d = sim('sim-disk-stick', 820);
-  const m = ctl(d.controls, { label: '\\km', cls: 'mass', min: 10, max: 200, step: 1, value: 50, unit: 'g', dec: 0, onInput: reset, aria: 'mass of the disk' });
-  const v = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 5, max: 40, step: 0.5, value: 30, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed of the disk' });
-  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.1, max: 1.2, step: 0.01, value: 1.2, unit: 'm', dec: 2, onInput: reset, aria: 'where the disk strikes, from the nail', specials: [{ at: 0.8, label: 'percussion point' }], detents: [{ v: 0.1, label: 'nail' }, { v: 1.2 }] });
+  const d = sim('sim-disk-stick', 780);
+  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.1, max: 1.2, step: 0.01, value: 1.2, unit: 'm', dec: 2, onInput: reset, aria: 'where the disk strikes, from the nail', specials: [{ at: 0.8, label: 'percussion point' }], detents: [{ v: 0.1 }, { v: 1.2, label: 'end of the stick' }] });
+  const m = ctl(d.controls, { label: '\\km', cls: 'mass', min: 10, max: 100, step: 1, value: 50, unit: 'g', dec: 0, onInput: reset, aria: 'mass of the disk' });
   const M = ctl(d.controls, { label: '\\kM', cls: 'mass', min: 0.5, max: 4, step: 0.05, value: 2, unit: 'kg', dec: 2, onInput: reset, aria: 'mass of the stick' });
-  const APPROACH = 2.4;                            /* metres of table the disk crosses before it strikes */
+  const V = 30;                                    /* m/s, the example's speed */
+  const NX = 470, NY = 430, SC = 235, KV = 25, DR = 15, SW = 18;   /* the nail, units per metre, units per m/s after the strike, the disk's radius, the stick's width */
+  const X0 = 62, XC = NX - SW / 2 - DR;            /* where the disk's centre starts and where it touches the stick */
   const state = () => {
-    const mk = m.v / 1000, L = mk * v.v * r.v, Ip = mk * r.v * r.v + (M.v * ELL * ELL) / 3, w = L / Ip;
-    const KE = 0.5 * mk * v.v * v.v, KEp = 0.5 * Ip * w * w, p = mk * v.v, pp = (mk * r.v + (M.v * ELL) / 2) * w;
-    return { mk, L, Ip, w, KE, KEp, p, pp, tA: APPROACH / v.v, tR: 1.0 };
+    const mk = m.v / 1000, L = mk * V * r.v, Ip = mk * r.v * r.v + (M.v * ELL * ELL) / 3, w = L / Ip;
+    const KE = 0.5 * mk * V * V, KEp = 0.5 * Ip * w * w, p = mk * V, pp = (mk * r.v + (M.v * ELL) / 2) * w;
+    return { mk, L, Ip, w, KE, KEp, p, pp, tA: (XC - X0) / SC / V, tR: 1.0 };
   };
   const cy = cycle(() => { const s = state(); return s.tA + s.tR; }, 1.2);
   function reset() { cy.reset(); }
-  const NX = 760, NY = 300, SC = 150, K = 3;       /* the nail, units per metre, units per m/s of arrow */
   let hits = [];
   hover(d.stage, () => hits);
   function draw() {
     const { ctx, H } = begin(d.c);
     const s = state(), tau = cy.now(), struck = tau >= s.tA - 1e-9, th = struck ? s.w * (tau - s.tA) : 0;
-    const lab = labeller(ctx, H); lab.block(0, 0, 1400, 90);
+    const dp = s.pp - s.p, same = Math.abs(dp) < 0.005 * s.p;
+    const lab = labeller(ctx, H); lab.block(0, 0, 1400, 92);
     /* the table */
-    ctx.save(); ctx.fillStyle = PAL.soft; ctx.fillRect(340, 92, 700, 430); ctx.strokeStyle = PAL.rule; ctx.lineWidth = 1.5; ctx.strokeRect(340, 92, 700, 430); ctx.restore();
-    text(ctx, 'frictionless surface, seen from above', 350, 508, PAL.muted, { size: 17 });
+    ctx.save(); ctx.fillStyle = PAL.soft; ctx.fillRect(40, 100, 840, 656); ctx.strokeStyle = PAL.rule; ctx.lineWidth = 1.5; ctx.strokeRect(40, 100, 840, 656); ctx.restore();
+    text(ctx, 'frictionless table, seen from above', 56, 736, PAL.muted, { size: 17 });
     const at = (dist, ang) => ({ x: NX + dist * SC * Math.sin(ang), y: NY - dist * SC * Math.cos(ang) });
-    const tip = at(ELL, th), hit = at(r.v, th);
+    const tx = Math.cos(th), ty = Math.sin(th);    /* the way the stick's points move, clockwise as drawn */
+    const tip = at(ELL, th), tail = at(-0.05, th), hit = at(r.v, th), pc = at(0.8, th), cm = at(ELL / 2, th);
     const sc = F.ref('stick'), dc = F.ref('disk');
+    /* the circle the stick's end sweeps, and where the stick lay */
+    ctx.save(); ctx.strokeStyle = alpha(PAL.ink, 0.22); ctx.lineWidth = 2; ctx.setLineDash([4, 8]); ctx.beginPath(); ctx.arc(NX, NY, ELL * SC, 0, TAU); ctx.stroke(); ctx.restore();
     if (struck) { const g = at(ELL, 0); line(ctx, NX, NY, g.x, g.y, alpha(sc, 0.3), 3, [10, 10]); }
-    stick(ctx, NX, NY, tip.x, tip.y, 16, sc);
+    else line(ctx, 40, NY - r.v * SC, XC, NY - r.v * SC, alpha(PAL.ink, 0.3), 2, [4, 8]);
+    stick(ctx, tail.x, tail.y, tip.x, tip.y, SW, sc);
+    dot(ctx, pc.x, pc.y, PAL.panel, false, 5);
+    dot(ctx, cm.x, cm.y, PAL.panel, true, 3.5);
     nail(ctx, NX, NY, F.ref('nail'));
-    for (let k = 0; k <= 12; k++) { const p = at((ELL * k) / 12, th); lab.block(p.x - 14, p.y - 14, p.x + 14, p.y + 14); }   /* labels keep off the stick */
-    hits = [{ x: NX, y: NY, r: 22, name: 'the nail, the pivot' }, { x: (NX + tip.x) / 2, y: (NY + tip.y) / 2, r: 60, name: 'the stick, mass M' }];
+    for (let k = 0; k <= 12; k++) { const q = at((ELL * k) / 12, th); lab.block(q.x - 14, q.y - 14, q.x + 14, q.y + 14); }   /* labels keep off the stick */
+    hits = [{ x: NX, y: NY, r: 20, name: 'the nail, the pivot' }, { x: pc.x, y: pc.y, r: 16, name: 'the percussion point, 0.80 m from the nail' },
+      { x: cm.x, y: cm.y, r: 16, name: 'the stick’s center of mass' }, { x: (cm.x + tip.x) / 2, y: (cm.y + tip.y) / 2, r: 40, name: 'the stick, 1.20 m long' }];
     if (!struck) {
-      const dx = NX - (APPROACH - v.v * tau) * SC, dy = NY - r.v * SC;
-      disk(ctx, dx, dy, 13, dc); hits.push({ x: dx, y: dy, r: 24, name: 'the disk, mass m' });
-      arrow(ctx, dx + 16, dy, dx + 16 + K * v.v, dy, C('velocity'), 5);
-      lab.add('v', dx + 16 + (K * v.v) / 2, dy, 0, 1, C('velocity'), 24, 26);
-      vbracket(ctx, NX + 34, NY, NY - r.v * SC, C('position'), 'r = ' + fmt(r.v, 2) + ' m', 1);
+      const dx = X0 + V * tau * SC, dy = NY - r.v * SC;
+      disk(ctx, dx, dy, DR, dc); hits.push({ x: dx, y: dy, r: 24, name: 'the disk' });
+      arrow(ctx, dx + DR + 4, dy, dx + DR + 4 + (KV / 5) * V, dy, C('velocity'), 5);
+      text(ctx, 'v = ' + fmt(V, 1) + ' m/s', Math.max(dx + DR + 4, 56), dy + (r.v > 1.05 ? 30 : -26), C('velocity'), { size: 22, weight: 600 });
+      vbracket(ctx, NX + 48, NY, NY - r.v * SC, C('position'), 'r = ' + fmt(r.v, 2) + ' m', 1);
     } else {
-      disk(ctx, hit.x, hit.y, 13, dc); hits.push({ x: hit.x, y: hit.y, r: 24, name: 'the disk, stuck to the stick' });
-      /* the velocity of the disk and of the stick's centre, tangential and clockwise */
-      const tx = Math.cos(th), ty = Math.sin(th), vp = r.v * s.w, vcm = (ELL / 2) * s.w;
-      const ax = hit.x + 18 * tx, ay = hit.y + 18 * ty;
-      arrow(ctx, ax, ay, ax + K * vp * tx, ay + K * vp * ty, C('velocity'), 5);
-      lab.add("v′", ax + K * vp * tx, ay + K * vp * ty, tx, ty, C('velocity'), 24, 22);
-      const cm = at(ELL / 2, th);
-      arrow(ctx, cm.x + 12 * tx, cm.y + 12 * ty, cm.x + 12 * tx + K * vcm * tx, cm.y + 12 * ty + K * vcm * ty, C('velocity'), 4);
-      lab.add('v_CM', cm.x + 12 * tx + K * vcm * tx, cm.y + 12 * ty + K * vcm * ty, tx, ty, C('velocity'), 22, 22);
+      const px = hit.x - (SW / 2 + DR) * tx, py = hit.y - (SW / 2 + DR) * ty;
+      disk(ctx, px, py, DR, dc); hits.push({ x: px, y: py, r: 24, name: 'the disk, stuck to the stick' });
+      /* the velocities of the disk and of the stick's centre, one scale */
+      const vp = r.v * s.w, vcm = (ELL / 2) * s.w, o = SW / 2 + 5;
+      const a1 = { x: hit.x + o * tx, y: hit.y + o * ty }, a2 = { x: cm.x + o * tx, y: cm.y + o * ty };
+      arrow(ctx, a1.x, a1.y, a1.x + KV * vp * tx, a1.y + KV * vp * ty, C('velocity'), 5);
+      arrow(ctx, a2.x, a2.y, a2.x + KV * vcm * tx, a2.y + KV * vcm * ty, C('velocity'), 3);
+      const near = Math.abs(r.v - ELL / 2) < 0.13;   /* the two arrows lie side by side: one label goes out along the stick, the other back */
+      lab.add('v′ = ' + sig3(vp) + ' m/s', a1.x + KV * vp * tx, a1.y + KV * vp * ty, near ? Math.sin(th) * Math.sign(r.v - ELL / 2 || 1) : tx, near ? -Math.cos(th) * Math.sign(r.v - ELL / 2 || 1) : ty, C('velocity'), 22, 20);
+      lab.add('v_CM = ' + sig3(vcm) + ' m/s', a2.x + KV * vcm * tx, a2.y + KV * vcm * ty, near ? -Math.sin(th) * Math.sign(r.v - ELL / 2 || 1) : tx, near ? Math.cos(th) * Math.sign(r.v - ELL / 2 || 1) : ty, C('velocity'), 22, 20);
       /* the angular velocity about the nail */
-      arcArrow(ctx, NX, NY, 46, -Math.PI / 2 + th - 0.9, 1.8, C('angular-rate'), 4);
-      const la = -Math.PI / 2 + th - 1.25; lab.add("ω′", NX + 52 * Math.cos(la), NY + 52 * Math.sin(la), Math.cos(la), Math.sin(la), C('angular-rate'), 24, 16);   /* behind the stick, where the arc starts */
+      arcArrow(ctx, NX, NY, 50, -Math.PI / 2 + th - 0.9, 1.8, C('angular-rate'), 4);
+      const la = -Math.PI / 2 + th - 1.3; lab.add('ω′', NX + 56 * Math.cos(la), NY + 56 * Math.sin(la), Math.cos(la), Math.sin(la), C('angular-rate'), 24, 16);
+      /* the nail's push on the stick, for a moment at the strike */
+      const k = (tau - s.tA) / s.tR, a = k < 0.12 ? 1 : 1 - (k - 0.12) / 0.2;
+      if (!same && a > 0) F.faded(ctx, a, [0, 0], () => {
+        const dir = Math.sign(dp), len = Math.min(190, Math.max(34, 80 * Math.abs(dp)));
+        arrow(ctx, NX + dir * 14, NY + 40, NX + dir * (14 + len), NY + 40, C('force'), 5);
+        text(ctx, 'the nail pushes ' + (dir > 0 ? 'forward' : 'backward'), NX, NY + 72, C('force'), { size: 20, weight: 600, align: 'center' });
+      });
     }
-    /* the bars: before hollow, after filled, three fixed caps */
-    const BY = 770, HM = 165;
-    line(ctx, 60, BY, 1340, BY, PAL.rule, 2);
-    text(ctx, 'Hollow bars are before the collision and filled bars after it.', 700, 548, PAL.muted, { size: 17, align: 'center' });
+    /* the bars: before hollow, after filled (faint until the strike), fixed caps */
+    const BX = 1022, BW = 216, pct = (b, a) => { const q = Math.round(100 * (a / b - 1)); return Math.abs(a - b) < 0.005 * b ? 'unchanged' : (q > 0 ? '+' : '−') + Math.abs(q) + ' %'; };
     const groups = [
-      { x: 250, cap: 4, before: s.L, after: s.L, color: C('angular-momentum'), name: 'angular momentum L, kg·m²/s', unit: '' },
-      { x: 700, cap: 40, before: s.KE, after: s.KEp, color: C('energy'), name: 'kinetic energy KE, J', unit: '' },
-      { x: 1150, cap: 4, before: s.p, after: s.pp, color: C('momentum'), name: 'linear momentum p, kg·m/s', unit: '' },
+      { cap: 4, before: s.L, after: s.L, color: C('angular-momentum'), name: 'angular momentum', unit: 'kg·m²/s' },
+      { cap: 50, before: s.KE, after: s.KEp, color: C('energy'), name: 'kinetic energy', unit: 'J' },
+      { cap: 5, before: s.p, after: s.pp, color: C('momentum'), name: 'linear momentum', unit: 'kg·m/s' },
     ];
-    for (const g of groups) {
-      bar(ctx, g.x - 50, BY, 64, HM, g.before, g.cap, g.color, false, sig3(g.before));
-      if (struck) bar(ctx, g.x + 50, BY, 64, HM, g.after, g.cap, g.color, true, sig3(g.after));
-      else { ctx.save(); ctx.strokeStyle = alpha(g.color, 0.35); ctx.lineWidth = 2; ctx.setLineDash([4, 8]); ctx.strokeRect(g.x + 18, BY - 4, 64, 4); ctx.restore(); }
-      text(ctx, g.name, g.x, BY + 26, g.color, { size: 20, weight: 600, align: 'center' });
-    }
+    groups.forEach((g, i) => {
+      const y0 = 150 + i * 205;
+      text(ctx, g.name, 930, y0, g.color, { size: 22, weight: 600 });
+      if (struck) text(ctx, pct(g.before, g.after), 1362, y0, g.color, { size: 22, weight: 600, align: 'right' });
+      [['before', g.before, false], ['after', g.after, true]].forEach(([word, val, filled], j) => {
+        const y = y0 + 34 + j * 52, w = Math.max(2, Math.min(1, val / g.cap) * BW);
+        text(ctx, word, 930, y + 17, PAL.muted, { size: 18 });
+        ctx.save();
+        if (filled) { ctx.globalAlpha *= struck ? 1 : 0.3; ctx.fillStyle = g.color; ctx.fillRect(BX, y, w, 34); }
+        else { ctx.strokeStyle = g.color; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.strokeRect(BX + 1.5, y + 1.5, Math.max(1, w - 3), 31); }
+        ctx.restore();
+        text(ctx, sig3(val) + ' ' + g.unit, BX + w + 12, y + 17, filled && !struck ? alpha(g.color, 0.55) : g.color, { size: 19, weight: 600 });
+      });
+      line(ctx, BX, y0 + 24, BX, y0 + 130, PAL.muted, 2);
+    });
     lab.flush();
     topline(ctx, !struck
-      ? 'The ' + fmt(m.v, 0) + ' g disk slides toward the stick at ' + fmt(v.v, 1) + ' m/s and will strike it ' + fmt(r.v, 2) + ' m from the nail.'
-      : 'Stuck together, the disk and the ' + fmt(M.v, 2) + ' kg stick turn about the nail at ' + sig3(s.w) + ' rad/s.');
-    const dp = s.pp - s.p, same = Math.abs(dp) < 0.005 * s.p;
-    readout(d.readout, `\\kwprime = \\frac{\\km\\kv\\kr}{\\kIprime} = \\frac{(${sig3(s.mk)}\\ \\text{kg})(${fmt(v.v, 1)}\\ \\text{m/s})(${fmt(r.v, 2)}\\ \\text{m})}{${sig3(s.Ip)}\\ \\text{kg}\\cdot\\text{m}^2} = ${sig3(s.w)}\\ \\text{rad/s}`,
-      !struck ? '' : same ? 'The linear momentum is unchanged: the disk struck at the percussion point, and the nail pushed neither way.'
-        : dp > 0 ? 'The linear momentum has risen because the nail pushed forward on the stick.'
-          : 'The linear momentum has fallen because the nail pushed backward on the stick.');
+      ? 'A ' + fmt(m.v, 0) + ' g disk slides at ' + fmt(V, 1) + ' m/s toward a ' + fmt(M.v, 2) + ' kg stick nailed at one end.'
+      : 'Stuck together, they turn about the nail at ' + sig3(s.w) + ' rad/s.');
+    readout(d.readout, `\\kIprime = \\km\\kr^2 + \\frac{\\kM\\ell^2}{3} = (${sig3(s.mk)}\\ \\text{kg})(${fmt(r.v, 2)}\\ \\text{m})^2 + \\frac{(${fmt(M.v, 2)}\\ \\text{kg})(${fmt(ELL, 2)}\\ \\text{m})^2}{3} = ${sig4(s.Ip)}\\ \\text{kg}\\cdot\\text{m}^2 \\\\ \\kwprime = \\frac{\\km\\kv\\kr}{\\kIprime} = \\frac{(${sig3(s.mk)}\\ \\text{kg})(${fmt(V, 1)}\\ \\text{m/s})(${fmt(r.v, 2)}\\ \\text{m})}{${sig4(s.Ip)}\\ \\text{kg}\\cdot\\text{m}^2} = ${sig3(s.w)}\\ \\text{rad/s}`,
+      same ? 'Struck at the percussion point, the nail pushes neither way and the linear momentum stays as it was.'
+        : dp > 0 ? 'At the strike the nail pushes forward on the stick, so the linear momentum rises.'
+          : 'At the strike the nail pushes backward on the stick, so the linear momentum falls.');
   }
   register(d.fig, { update: (dt) => cy.step(dt, () => { const s = state(); return cy.now() < s.tA ? s.tA / 1.5 : s.tR / 3.5; }), draw });
 })();
 
 /* =====================================================================
    FIGURE 10.34: the nailed stick and a racquet held at the end of its
-   handle, struck the same fraction of the way along; the force each
-   delivers to its pivot is drawn there. Still: one blow at one point is a
-   picture, not a motion. Scale 350 units per metre, pivots on y = 540; the
-   force on the pivot is drawn beneath it so that it never lies along the
-   ball's blow when the ball lands near the pivot.
+   handle, struck the same fraction of the way along, beside the graph of
+   the force each delivers to its pivot against where it is struck. Still:
+   one blow at one point is a picture, not a motion. Both bodies stand 400
+   units tall, pivot on y = 530, whatever their lengths; the graph's
+   vertical axis is the strike point at the same heights. The blow is 130
+   units long and the pivot forces are to its scale, drawn beneath the
+   pivots so they never lie along the blow.
 ===================================================================== */
 (function () {
-  const d = sim('sim-percussion', 640);
-  const f = ctl(d.controls, { label: 'r/\\ell', cls: '', min: 0.1, max: 1, step: 0.01, value: 0.95, unit: 'of the length', dec: 2, aria: 'where the ball strikes, as a fraction of the length from the pivot', specials: [{ at: 2 / 3, label: 'percussion point' }], detents: [{ v: 0.35, label: 'down the shaft' }, { v: 0.95, label: 'near the end' }] });
-  const SC = 350, PY = 540, LS = ELL, LR = 0.685, SX = 430, RX = 940, FL = 120;   /* lengths in m, body x positions, the ball's arrow length */
+  const d = sim('sim-percussion', 680);
+  const f = ctl(d.controls, { label: '\\kr/\\ell', cls: '', min: 0.1, max: 1, step: 0.01, value: 1, unit: 'of the length', dec: 2, aria: 'where the ball strikes, as a fraction of the length from the pivot', specials: [{ at: 2 / 3, label: 'percussion point' }], detents: [{ v: 0.3, label: 'on the shaft' }, { v: 1, label: 'the end' }] });
+  const PY = 530, LEN = 400, TY = PY - LEN, SX = 250, RX = 610, FL = 130, FY = PY + 66;
+  const G = { l: 940, r: 1330, t: TY, b: PY };
   function racquet(ctx, x, top, base, col) {
-    const L = base - top, head = { cy: top + 0.24 * L, rx: 0.19 * L, ry: 0.24 * L }, throat = top + 0.5 * L, grip = base - 0.22 * L;
-    ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 5; ctx.lineJoin = 'round';
-    ctx.beginPath(); ctx.ellipse(x, head.cy, head.rx, head.ry, 0, 0, TAU); ctx.stroke();
-    ctx.save(); ctx.strokeStyle = alpha(col, 0.35); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, head.cy, head.rx, head.ry, 0, 0, TAU); ctx.clip();
-    for (let k = -4; k <= 4; k++) { ctx.moveTo(x + k * 9, head.cy - head.ry); ctx.lineTo(x + k * 9, head.cy + head.ry); ctx.moveTo(x - head.rx, head.cy + k * 12); ctx.lineTo(x + head.rx, head.cy + k * 12); }
+    const L = base - top, head = { cy: top + 0.23 * L, rx: 0.17 * L, ry: 0.23 * L }, throat = top + 0.56 * L, grip = base - 0.2 * L, butt = base + 30;
+    ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineJoin = 'round';
+    ctx.save(); ctx.strokeStyle = alpha(col, 0.4); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, head.cy, head.rx, head.ry, 0, 0, TAU); ctx.clip(); ctx.beginPath();
+    for (let k = -6; k <= 6; k++) { ctx.moveTo(x + k * 11, head.cy - head.ry); ctx.lineTo(x + k * 11, head.cy + head.ry); }
+    for (let k = -8; k <= 8; k++) { ctx.moveTo(x - head.rx, head.cy + k * 11); ctx.lineTo(x + head.rx, head.cy + k * 11); }
     ctx.stroke(); ctx.restore();
-    ctx.beginPath(); ctx.moveTo(x - head.rx * 0.55, head.cy + head.ry * 0.85); ctx.lineTo(x - 6, throat); ctx.lineTo(x - 6, base); ctx.lineTo(x + 6, base); ctx.lineTo(x + 6, throat); ctx.lineTo(x + head.rx * 0.55, head.cy + head.ry * 0.85); ctx.closePath(); ctx.stroke();
-    ctx.fillRect(x - 6, grip, 12, base - grip);
+    ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(x, head.cy, head.rx, head.ry, 0, 0, TAU); ctx.stroke();
+    ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x - head.rx * 0.62, head.cy + head.ry * 0.8); ctx.quadraticCurveTo(x - 10, throat - 40, x - 5, throat); ctx.moveTo(x + head.rx * 0.62, head.cy + head.ry * 0.8); ctx.quadraticCurveTo(x + 10, throat - 40, x + 5, throat); ctx.stroke();
+    ctx.fillRect(x - 8, throat - 4, 16, grip - throat + 4);
+    ctx.fillRect(x - 11, grip, 22, butt - grip);
+    ctx.fillRect(x - 14, butt - 8, 28, 8);
     ctx.restore();
   }
+  let hits = [];
+  hover(d.stage, () => hits);
   function draw() {
     const { ctx, H } = begin(d.c);
-    const k = 1 - 1.5 * f.v, zero = Math.abs(k) < 0.02, rs = f.v * LS, rr = f.v * LR;
-    const lab = labeller(ctx, H); lab.block(0, 0, 1400, 90);
-    const sc = F.ref('stick'), nc = F.ref('nail'), bc = F.ref('ball'), rc = F.ref('racquet'), hc = F.ref('hand');
+    const k = 1 - 1.5 * f.v, zero = Math.abs(k) < 0.008, ys = PY - f.v * LEN, yp = PY - (2 / 3) * LEN;
+    const lab = labeller(ctx, H); lab.block(0, 0, 1400, 92);
+    const sc = F.ref('stick'), nc = F.ref('nail'), bc = F.ref('ball'), rc = F.ref('racquet'), hc = F.ref('hand'), fc = C('force');
+    /* the graph: strike point up, level with the bodies; force on the pivot across, positive along the blow */
+    const ax = F.axes(ctx, G, [-0.5, 1], [0, 1], { nx: 3, ny: 3, fy: (v) => ['0', '⅓', '⅔', '1'][Math.round(v * 3)], yl: 'strike point, r/ℓ' });
+    F.plot(ctx, ax, (q) => ((1 - q) * 2) / 3, fc, { w: 5 });
+    /* the percussion level through both bodies and the graph */
+    line(ctx, SX - 34, yp, G.r, yp, alpha(PAL.ink, 0.4), 2, [10, 10]);
+    text(ctx, 'percussion point', G.r - 6, yp - 18, PAL.ink, { size: 20, weight: 600, align: 'right' });
+    line(ctx, G.l, ys, ax.X(k), ys, alpha(PAL.ink, 0.35), 2, [4, 8]);
+    dot(ctx, ax.X(k), ys, fc, true, 10);
+    text(ctx, 'backward', ax.X(-0.25), G.b + 58, fc, { size: 19, weight: 600, align: 'center' });
+    text(ctx, 'forward', ax.X(0.5), G.b + 58, fc, { size: 19, weight: 600, align: 'center' });
+    text(ctx, 'force on the pivot ÷ the blow', (G.l + G.r) / 2, G.b + 88, PAL.ink, { size: 20, weight: 600, align: 'center' });
+    hits = [];
     const bodies = [
-      { x: SX, len: LS, pivot: 'nail', force: 'F_nail', r: rs, pc: nc },
-      { x: RX, len: LR, pivot: 'hand', force: 'F_hand', r: rr, pc: hc },
+      { x: SX, pivot: 'nail', force: 'F_nail', blow: 'F', pc: nc },
+      { x: RX, pivot: 'hand', force: 'F_hand', blow: 'F_ball', pc: hc },
     ];
     for (const b of bodies) {
-      const top = PY - b.len * SC, ys = PY - f.v * b.len * SC, yp = PY - (2 / 3) * b.len * SC;
-      if (b.pivot === 'nail') { stick(ctx, b.x, PY, b.x, top, 18, sc); nail(ctx, b.x, PY, nc); }
-      else { racquet(ctx, b.x, top, PY, rc); F.fist(ctx, b.x, PY - 14, 1, 0.2, 0.7, hc); }   /* the library's fist round the end of the handle, the forearm reaching back to the player */
-      /* the ball and its blow */
-      dot(ctx, b.x - 34, ys, bc, true, 15); dot(ctx, b.x - 34, ys, PAL.panel, false, 8);
-      arrow(ctx, b.x + 14, ys, b.x + 14 + FL, ys, C('force'), 5);
-      lab.add('F_ball', b.x + 14 + FL, ys, 1, 0, C('force'), 22, 18);
-      /* the force the body delivers to its pivot */
-      const FY = PY + 44;                          /* the force on the pivot, drawn beneath it */
-      if (zero) lab.add(b.force + ' = 0', b.x, FY, 0, 0, C('force'), 22, 0);
-      else {
-        const x0 = b.x - 8 * Math.sign(k), x1 = x0 + FL * k;
-        arrow(ctx, x0, FY, x1, FY, C('force'), 5);
-        lab.add(b.force, x1, FY, Math.sign(k), 0, C('force'), 22, 18);
+      const nailed = b.pivot === 'nail';
+      if (nailed) {
+        stick(ctx, b.x, PY + 14, b.x, TY, 22, sc); nail(ctx, b.x, PY, nc);
+        dot(ctx, b.x - 11 - 18, ys, bc, true, 18); dot(ctx, b.x - 11 - 18, ys, PAL.panel, false, 9);
+        hits.push({ x: b.x, y: (PY + TY) / 2, r: 60, name: 'the stick, nailed at its lower end' }, { x: b.x - 29, y: ys, r: 24, name: 'the disk' }, { x: b.x, y: PY, r: 18, name: 'the nail' });
+      } else {
+        racquet(ctx, b.x, TY, PY, rc); F.fist(ctx, b.x - 2, PY, 1, 0.18, 1, hc);
+        dot(ctx, b.x, ys, bc, true, 16); ctx.save(); ctx.strokeStyle = PAL.panel; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x - 22, ys, 20, -0.7, 0.7); ctx.stroke(); ctx.beginPath(); ctx.arc(b.x + 22, ys, 20, Math.PI - 0.7, Math.PI + 0.7); ctx.stroke(); ctx.restore();
+        hits.push({ x: b.x, y: TY + 0.23 * LEN, r: 70, name: 'the racquet' }, { x: b.x, y: ys, r: 22, name: 'the ball' }, { x: b.x + 40, y: PY + 8, r: 44, name: 'the hand' });
       }
-      /* the percussion point and the distance struck from the pivot */
-      dot(ctx, b.x, yp, C('position'), false, 8);
-      if (b.pivot === 'nail') lab.add('percussion point', b.x, yp, 1, 1, C('position'), 20, 22);
-      vbracket(ctx, b.x - 110, PY, ys, C('position'), 'r = ' + fmt(b.r, b.r < 1 ? 3 : 2) + ' m', -1);
-      lab.add(b.pivot, b.x, PY, -1, 0.3, b.pc, 20, 30);
+      dot(ctx, b.x, yp, PAL.panel, false, 6);
+      hits.push({ x: b.x, y: yp, r: 14, name: 'the percussion point' });
+      /* the blow */
+      const bx = b.x + (nailed ? 16 : 22);
+      arrow(ctx, bx, ys, bx + FL, ys, fc, 5);
+      lab.add(b.blow, bx + FL, ys, 1, 0, fc, 24, 16);
+      /* the force the body delivers to its pivot, beneath it */
+      line(ctx, b.x, PY + (nailed ? 16 : 32), b.x, FY, alpha(PAL.ink, 0.35), 2, [4, 8]);
+      if (zero) text(ctx, b.force + ' = 0', b.x, FY, fc, { size: 24, weight: 600, align: 'center', bg: PAL.panel });
+      else {
+        arrow(ctx, b.x, FY, b.x + FL * k, FY, fc, 5);
+        lab.add(b.force, b.x + FL * k, FY, Math.sign(k), 0, fc, 24, 16);
+      }
     }
-    text(ctx, 'stick, 1.20 m, nailed at one end', SX, 620, sc, { size: 17, align: 'center' });
-    text(ctx, 'racquet, 0.685 m, held at the end of its handle', RX, 620, rc, { size: 17, align: 'center' });
+    vbracket(ctx, SX - 84, PY, ys, C('position'), 'r = ' + fmt(f.v * ELL, 2) + ' m', -1);
+    text(ctx, 'stick nailed at one end', SX, 652, sc, { size: 19, weight: 600, align: 'center' });
+    text(ctx, 'racquet held by its handle', RX, 652, rc, { size: 19, weight: 600, align: 'center' });
     lab.flush();
-    const where = zero ? 'at the percussion point' : f.v > 0.85 ? 'near its end' : k < 0 ? 'beyond the percussion point' : f.v < 0.4 ? 'down on its shaft' : 'short of the percussion point';
+    const part = fmt(Math.abs(k), 2) + ' of the blow';
     topline(ctx, zero
-      ? 'Struck ' + fmt(rr, 3) + ' m from the hand, at the percussion point, the racquet delivers no force to the hand, and the stick none to its nail.'
-      : k < 0 ? 'Struck ' + fmt(rr, 3) + ' m from the hand, ' + where + ', the racquet pulls the hand backward with ' + fmt(-k, 2) + ' of the ball’s force, and the stick does the same to its nail.'
-        : 'Struck ' + fmt(rr, 3) + ' m from the hand, ' + where + ', the racquet pushes into the hand with ' + fmt(k, 2) + ' of the ball’s force, and the stick does the same to its nail.');
-    readout(d.readout, `\\kF_{\\text{hand}} = \\kF_{\\text{nail}} = \\left(1 - \\frac{3}{2}\\,\\frac{r}{\\ell}\\right)\\kF_{\\text{ball}} = \\left(1 - \\frac{3}{2}\\times${fmt(f.v, 2)}\\right)\\kF_{\\text{ball}} = ${zero ? '0' : sgn(k) + fmt(Math.abs(k), 2) + '\\,\\kF_{\\text{ball}}'}`,
-      'Both bodies are taken as uniform rods pivoted at one end, whose percussion point lies two thirds of the way along.');
+      ? 'Struck at the percussion point, the stick puts no force on its nail, nor the racquet on the hand.'
+      : k < 0 ? 'Struck ' + (f.v > 0.995 ? 'at the end' : 'beyond the percussion point') + ', the stick pulls back on its nail, and the racquet on the hand, with ' + part + '.'
+        : 'Struck ' + (f.v < 0.4 ? 'low on the shaft' : 'short of the percussion point') + ', the stick pushes forward on its nail, and the racquet into the palm, with ' + part + '.');
+    readout(d.readout, `\\frac{\\kF_{\\text{nail}}}{\\kF} = \\frac{\\kF_{\\text{hand}}}{\\kF_{\\text{ball}}} = 1 - \\frac{3}{2}\\,\\frac{\\kr}{\\ell} = 1 - \\frac{3}{2}\\times${fmt(f.v, 2)} = ${zero ? '0' : sgn(k) + fmt(Math.abs(k), 2)}`,
+      'Forward is the way of the blow. The stick and the racquet are both taken as uniform rods turning about one end.');
   }
   register(d.fig, { update: () => {}, draw });
 })();
