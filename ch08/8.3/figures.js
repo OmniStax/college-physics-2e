@@ -160,7 +160,7 @@ function outline(ctx, l, t, r, b, color) {
   /* the book gives no numbers: a 1,000 kg probe launched at 500 m/s, a quarter of it the nose */
   const M = 1000, MN = 250, MB = 750, V0 = 500;
   const th = ctl(d.controls, { label: '\\kthetao', cls: 'angle', min: 35, max: 60, step: 1, value: 60, unit: '°', dec: 0, onInput: reset, aria: 'launch angle' });
-  const tsep = ctl(d.controls, { label: '\\kt_{\\text{sep}}', cls: 'time', min: 40, max: 55, step: 1, value: 52, unit: 's', dec: 0, onInput: reset, aria: 'time at which the nose is pushed off' });
+  const tsep = ctl(d.controls, { label: '\\kt_{\\text{sep}}', cls: 'time', min: 42, max: 55, step: 1, value: 52, unit: 's', dec: 0, onInput: reset, aria: 'time at which the nose is pushed off' });
   const dp = ctl(d.controls, { label: '\\kdp', cls: 'momentum', min: 0, max: 50000, step: 2500, value: 30000, unit: 'kg·m/s', dec: 0, fmt: (v) => groups(v) + ' kg·m/s', onInput: reset, aria: 'impulse each piece gives the other' });
   function model() {
     const vx = V0 * Math.cos(th.v * RAD), vy = V0 * Math.sin(th.v * RAD), T = (2 * vy) / G, ts = tsep.v;
@@ -188,7 +188,7 @@ function outline(ctx, l, t, r, b, color) {
     const { ctx } = begin(d.c);
     const f = model(), tau = cy.now(), after = tau > f.ts, cpr = F.ref('probe'), cm = C('momentum');
     /* the sky at one true scale, 40 km across on 1220 units, which leaves a row for the key above it: the
-       highest flight the sliders make (60°, or a nose pushed off hard at 40 s while still climbing)
+       highest flight the sliders make (60°, or a nose pushed off hard at 42 s while still climbing)
        tops out under 10 km, and the farthest nose is 31 km out and 2 km up when the body lands */
     const box = { l: 90, r: 1310, t: 110, b: 470 }, SK = 1220 / 40000;
     const X = (m) => box.l + m * SK, Y = (m) => box.b - m * SK;
@@ -218,12 +218,12 @@ function outline(ctx, l, t, r, b, color) {
     text(ctx, 'pᵧ = ' + whole(Math.round(py / 100) * 100) + ' kg·m/s', o.x + 16, o.y + 28, cm, { size: 18, weight: 600 });
     /* what is what, in a row above the sky, since a name beside a piece would land on the ground or the panel */
     legend(ctx, { l: 30, r: 1030, t: 96, b: 470 }, [
-      { s: 'nose, 250 kg', draw: (c, x, y) => shape(c, NOSE, x + 22, y + 11, 0, 1.1, cpr, 0.85) },
-      { s: 'body, 750 kg', draw: (c, x, y) => shape(c, BODY, x + 24, y + 11, 0, 0.6, cpr, 0.3) },
-      { s: 'center of mass', draw: (c, x, y) => cross(c, x + 22, y + 11, C('position'), 11) },
+      { s: 'nose, 250 kg', draw: (c, x, y) => shape(c, NOSE, x, y, 0, 1.1, cpr, 0.85) },
+      { s: 'body, 750 kg', draw: (c, x, y) => shape(c, BODY, x + 2, y, 0, 0.6, cpr, 0.3) },
+      { s: 'center of mass', draw: (c, x, y) => cross(c, x, y, C('position'), 11) },
       { s: 'path of the whole probe', color: PAL.muted, w: 3, dash: [10, 10] },
     ], { corner: 'tl', row: true, panel: false, size: 17 });
-    text(ctx, 'the probe is drawn far larger than life', 1330, box.b - 20, PAL.muted, { size: 17, align: 'right' });
+    text(ctx, 'the probe is drawn far larger than life', 40, 152, PAL.muted, { size: 17 });
     /* the graph: fixed at 0 to 100 s (the longest flight, at 60°, lasts 88 s) by 0 to 500,000 kg·m/s,
        the whole momentum of the launch, so that what the pieces trade can be read; the vertical
        momentum falls out of it through zero at the top of the flight and is pinned at the edge */
