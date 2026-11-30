@@ -156,12 +156,12 @@ function outline(ctx, l, t, r, b, color) {
    once per flight and takes the scrubber.
 ===================================================================== */
 (function () {
-  const d = sim('sim-probe', 810);
+  const d = sim('sim-probe', 826);
   /* the book gives no numbers: a 1,000 kg probe launched at 500 m/s, a quarter of it the nose */
   const M = 1000, MN = 250, MB = 750, V0 = 500;
   const th = ctl(d.controls, { label: '\\kthetao', cls: 'angle', min: 35, max: 60, step: 1, value: 60, unit: '°', dec: 0, onInput: reset, aria: 'launch angle' });
-  const tsep = ctl(d.controls, { label: '\\kt_{\\text{sep}}', cls: 'time', min: 30, max: 55, step: 1, value: 52, unit: 's', dec: 0, onInput: reset, aria: 'time at which the nose is pushed off' });
-  const dp = ctl(d.controls, { label: '\\kdp', cls: 'momentum', min: 0, max: 25000, step: 1000, value: 20000, unit: 'kg·m/s', dec: 0, onInput: reset, aria: 'impulse each piece gives the other' });
+  const tsep = ctl(d.controls, { label: '\\kt_{\\text{sep}}', cls: 'time', min: 40, max: 55, step: 1, value: 52, unit: 's', dec: 0, onInput: reset, aria: 'time at which the nose is pushed off' });
+  const dp = ctl(d.controls, { label: '\\kdp', cls: 'momentum', min: 0, max: 50000, step: 2500, value: 30000, unit: 'kg·m/s', dec: 0, fmt: (v) => groups(v) + ' kg·m/s', onInput: reset, aria: 'impulse each piece gives the other' });
   function model() {
     const vx = V0 * Math.cos(th.v * RAD), vy = V0 * Math.sin(th.v * RAD), T = (2 * vy) / G, ts = tsep.v;
     const cmx = (t) => vx * t, cmy = (t) => vy * t - 0.5 * G * t * t;
@@ -188,8 +188,8 @@ function outline(ctx, l, t, r, b, color) {
     const { ctx } = begin(d.c);
     const f = model(), tau = cy.now(), after = tau > f.ts, cpr = F.ref('probe'), cm = C('momentum');
     /* the sky at one true scale, 37 km across on 1220 units, so 10.9 km fits under the headline: the
-       highest flight the sliders make (60°, or a nose pushed off while still climbing) tops out at
-       10.4 km and the farthest nose is 27 km out when the body lands */
+       highest flight the sliders make (60°, or a nose pushed off hard at 40 s while still climbing)
+       tops out under 10 km, and the farthest nose is 31 km out and 2 km up when the body lands */
     const box = { l: 90, r: 1310, t: 110, b: 470 }, SK = 1220 / 37000;
     const X = (m) => box.l + m * SK, Y = (m) => box.b - m * SK;
     line(ctx, 30, box.b, 1370, box.b, PAL.muted, 3);
@@ -207,38 +207,40 @@ function outline(ctx, l, t, r, b, color) {
     if (after) { curveXY(ctx, (q) => N(q).x, (q) => N(q).y, f.ts, t, cpr, 3); curveXY(ctx, (q) => B(q).x, (q) => B(q).y, f.ts, t, cpr, 3); }
     shape(ctx, BODY, pb.x, pb.y, ang(f.body), PS, cpr, 0.3); shape(ctx, NOSE, pn.x, pn.y, ang(f.nose), PS, cpr, 0.85);
     cross(ctx, pc.x, pc.y, PAL.panel, 17); cross(ctx, pc.x, pc.y, C('position'), 14);
-    text(ctx, 'the probe is drawn far larger than life', 1310, box.b - 22, PAL.muted, { size: 17, align: 'right' });
+    text(ctx, 'the probe is drawn far larger than life', 40, 116, PAL.muted, { size: 17 });
     /* the momentum of the two pieces together, in a panel of its own as the book sets it apart, on one
-       scale: 4,000 kg·m/s to the unit, so neither component passes 110 units */
-    const pp = { l: 1040, r: 1330, t: 104, b: 362 }, o = { x: 1076, y: 240 }, LP = 1 / 4000, py = f.py(t);
+       scale: 3,200 kg·m/s to the unit, so neither component passes 136 units */
+    const pp = { l: 1040, r: 1330, t: 96, b: 380 }, o = { x: 1076, y: 246 }, LP = 1 / 3200, py = f.py(t);
     ctx.save(); ctx.strokeStyle = PAL.rule; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(pp.l, pp.t, pp.r - pp.l, pp.b - pp.t, 6); ctx.stroke(); ctx.restore();
-    text(ctx, 'momentum of the system', (pp.l + pp.r) / 2, pp.t + 20, PAL.muted, { size: 17, align: 'center' });
+    text(ctx, 'momentum of the system', pp.r - 14, pp.t + 20, PAL.muted, { size: 17, align: 'right' });
     arrow(ctx, o.x, o.y, o.x + f.px * LP, o.y, cm, 5);
     if (Math.abs(py * LP) > 7) arrow(ctx, o.x, o.y, o.x, o.y - py * LP, cm, 5); else dot(ctx, o.x, o.y, cm, true, 5);
     text(ctx, 'pₓ = ' + whole(f.px) + ' kg·m/s', o.x + 16, o.y - 26, cm, { size: 18, weight: 600 });
     text(ctx, 'pᵧ = ' + whole(Math.round(py / 100) * 100) + ' kg·m/s', o.x + 16, o.y + 28, cm, { size: 18, weight: 600 });
-    const lab = F.labeller(ctx, 810, { headline: 2 });
-    lab.place({ l: pp.l, r: pp.r, t: pp.t, b: pp.b });
+    const lab = F.labeller(ctx, 826, { headline: 2 });
+    lab.place({ l: pp.l, r: pp.r, t: pp.t, b: pp.b }); lab.place({ l: 0, r: 1400, t: box.b + 2, b: 560 }); lab.place({ l: 30, r: 340, t: 100, b: 132 });
     [[pn, 20], [pb, 40]].forEach(([p, r]) => lab.place({ l: p.x - r, r: p.x + r, t: p.y - r, b: p.y + r }));
     if (after) { lab.add('nose, 250 kg', pn.x, pn.y, 0.7, -0.7, cpr, 19, 30); lab.add('body, 750 kg', pb.x, pb.y, -0.7, 0.7, cpr, 19, 44); }
     else lab.add('the probe, 1,000 kg', pb.x, pb.y, 0.7, 0.7, cpr, 19, 50);
     lab.add('center of mass', pc.x, pc.y, -0.7, -0.75, C('position'), 19, 30);
     lab.flush();
-    /* the graph: fixed at 0 to 100 s (the longest flight, at 60°, lasts 88 s) by ±500,000 kg·m/s, which
-       is the whole momentum of the launch */
-    const gb = { l: 250, r: 1240, t: 592, b: 742 };
-    const ax = axes(ctx, gb, [0, 100], [-500000, 500000], { xl: 't (s)', yl: 'p (kg·m/s)', xc: C('time'), yc: cm, nx: 5, ny: 4, fx: (v) => fmt(v, 0), fy: (v) => whole(v) });
+    /* the graph: fixed at 0 to 100 s (the longest flight, at 60°, lasts 88 s) by 0 to 500,000 kg·m/s,
+       the whole momentum of the launch, so that what the pieces trade can be read; the vertical
+       momentum falls out of it through zero at the top of the flight and is pinned at the edge */
+    const gb = { l: 250, r: 1240, t: 590, b: 760 };
+    const ax = axes(ctx, gb, [0, 100], [0, 500000], { xl: 't (s)', yl: 'p (kg·m/s)', xc: C('time'), yc: cm, nx: 5, ny: 4, fx: (v) => fmt(v, 0), fy: (v) => whole(v) });
     line(ctx, ax.X(f.ts), gb.t, ax.X(f.ts), gb.b, C('time'), 2, [4, 8]);
-    text(ctx, 'the nose is pushed off', ax.X(f.ts) + 10, gb.b - 14, C('time'), { size: 17 });
+    text(ctx, 'the nose is pushed off', ax.X(f.ts) + 10, gb.b - 14, C('time'), { size: 17, bg: alpha(PAL.panel, 0.85) });
     const R = [0, f.end];
+    plot(ctx, ax, (q) => f.py(q), cm, { w: 4, x: R, dash: [12, 8] });
     plot(ctx, ax, (q) => MN * f.nose.vx(q), cm, { w: 3, x: R, dash: [3, 6] });
     plot(ctx, ax, (q) => MB * f.body.vx(q), cm, { w: 3, x: R });
-    plot(ctx, ax, (q) => f.py(q), cm, { w: 4, x: R, dash: [12, 8] });
     plot(ctx, ax, () => f.px, cm, { w: 6, x: R });
     legend(ctx, ax, [{ s: 'pₓ of the system', color: cm, w: 6 }, { s: 'pₓ of the body', color: cm, w: 3 }, { s: 'pₓ of the nose', color: cm, w: 3, dash: [3, 6] }, { s: 'pᵧ of the system', color: cm, w: 4, dash: [12, 8] }], { corner: 'above', size: 17 });
-    dot(ctx, ax.X(t), ax.Y(f.px), cm, true, 8); dot(ctx, ax.X(t), ax.Y(py), cm, false, 8);
+    dot(ctx, ax.X(t), ax.Y(f.px), cm, true, 8);
+    if (py >= 0) dot(ctx, ax.X(t), ax.Y(py), cm, false, 8); else F.pinned(ctx, gb, ax.X, ax.Y, t, py, cm, 'pᵧ = ' + whole(Math.round(py / 100) * 100));
     topline(ctx, !after
-      ? 'Nothing pushes the probe sideways, so $\\kpx$ holds while its weight takes ' + whole(M * G) + ' kg·m/s from $\\kpy$ every second.'
+      ? 'The weight takes ' + whole(M * G) + ' kg·m/s from $\\kpy$ every second, and nothing changes $\\kpx$.'
       : 'The pieces pushed only on each other, so $\\kpx$ of the two together is still ' + whole(f.px) + ' kg·m/s.');
     const pn_ = after ? f.pn1 : f.pn0;
     tex(d.readout, `\\kpx = \\kp_{x\\,\\text{nose}} + \\kp_{x\\,\\text{body}} = ${tnum(pn_)}${KGMS} + ${tnum(f.px - pn_)}${KGMS} = ${tnum(f.px)}${KGMS}`
