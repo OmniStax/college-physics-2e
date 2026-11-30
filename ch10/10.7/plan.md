@@ -102,7 +102,7 @@ there, one push (10.39), and the same torque acting all the time (10.40).
    turning puts ω and L up, clockwise down; (2) the fingers curl from knuckle
    to tip in the same sense as the rim arrow, in both states, and it is a
    right hand in both; (3) ω and L always point the same way, L = Iω to
-   scale (ω 10 rad/s = 1.5 units, L 0.625 kg·m²/s = 2.6 units); (4) labels ω,
+   scale (ω 10 rad/s = 1.25 units, L 0.625 kg·m²/s = 2.2 units); (4) labels ω,
    L, the rim's sense and the hand's two parts stand clear of the arrows at
    the opening view · read off the image · labels "L = Iω", "ω", "Direction
    of rotation" on disk and hand, "Right hand", "ω, L" at the thumb; the
@@ -114,7 +114,7 @@ there, one push (10.39), and the same torque acting all the time (10.40).
    pushed for 2 s and its angular momentum grows from nothing straight along
    the torque while the platform turns faster the way of the push · F and r
    symbolic, the turning kinematic · moving: one push of 2.0 s, then held ·
-   $\kF$ (50 to 250 N, default 250, force), $\kr$ (0.5 to 1.5 m, default 1.5,
+   $\kF$ (100 to 250 N, default 250, force), $\kr$ (0.7 to 1.5 m, default 1.5,
    position: where on the platform the push lands), push counterclockwise /
    clockwise · "After 1.20 s of pushing counterclockwise the angular momentum
    is 450 kg·m²/s, straight up along the torque." · none · **3D,
@@ -135,7 +135,7 @@ there, one push (10.39), and the same torque acting all the time (10.40).
    must hold · (1) F is perpendicular to r and both lie in the platform's
    plane; (2) a counterclockwise push (seen from above) gives τ and L up, a
    clockwise one down; (3) L is zero at t = 0 and reaches τ·2.0 s, to scale
-   (750 kg·m²/s = 3.0 units), τ to its own scale (375 N·m = 2.0 units); (4)
+   (750 kg·m²/s = 2.5 units), τ to its own scale (375 N·m = 1.6 units); (4)
    the platform turns the way F pushes, faster and faster; (5) the readout
    chain ΔL = τΔt = rFΔt is true every frame · read off the image · (a) a
    plane "formed by r and F", τ up from the foot of r with a right-angle
@@ -149,9 +149,9 @@ there, one push (10.39), and the same torque acting all the time (10.40).
    axle swings toward her instead of tipping, and ΔL grows head to tail on L
    in the horizontal plane of the axle, the book's (b) laid where it happens
    · forces, τ and L symbolic, the swing and the spin kinematic · moving:
-   one push of 1.5 s, then held · $\kw$ (20 to 60 rad/s, default 30),
-   $\kF$ of each hand (0.5 to 3 N, default 2) · "After 1.50 s the axle has
-   swung 18° toward her. The wheel has not tipped." · none (the vector
+   one push of 1.5 s, then held · $\kw$ (20 to 50 rad/s, default 30),
+   $\kF$ of each hand (0.5 to 3 N, default 2.5) · "After 1.50 s the axle has
+   swung 23° toward her. The wheel has not tipped." · none (the vector
    triangle is in the scene) · **3D, physical**: three mutually
    perpendicular directions (the forces vertical, L along the axle, τ and ΔL
    toward her). Orbit: yaw free, pitch 0 to 1.5 rad (never from under the
@@ -172,7 +172,7 @@ there, one push (10.39), and the same torque acting all the time (10.40).
    close head to tail and the axle lies along L + ΔL; (5) the wheel's plane
    stays vertical; (6) both hands stay on the handles at the widest swing
    (37° at 20 rad/s and 3 N); (7) one scale for the three angular momenta
-   (9 kg·m²/s = 3.6 units) · read off the image · (a) F up at the hand on the
+   (7.5 kg·m²/s = 4.1 units) · read off the image · (a) F up at the hand on the
    image's left (her right), F down at her left, τ short at the hub pointing
    back toward her, L and ω out of the handle on her left, "Direction of
    rotation" at the rim; (b) L, ΔL "(parallel to τ)" and L + ΔL as a
@@ -186,10 +186,10 @@ there, one push (10.39), and the same torque acting all the time (10.40).
    torque and ΔL turning with it and the tip of L tracing the book's dotted
    circle; stopping the spin lets the same gyroscope fall · forces, τ, L
    symbolic; precession, spin and fall kinematic · moving: one turn of the
-   precession a loop (4.3 s at the defaults), or one fall drawn 20 times
-   slower than life and held · choice spinning / not spinning, $\kw$ (200 to
-   400 rad/s, default 300), tilt $\ktheta$ (10° to 60°, default 30°) · "L
-   keeps its size and its tilt; its tip goes round once every 4.3 s." ·
+   precession a loop (4.8 s at the defaults), or one fall drawn 20 times
+   slower than life and held · choice spinning / not spinning, $\kw$ (150 to
+   350 rad/s, default 250), tilt $\ktheta$ (15° to 60°, default 30°) · "L
+   keeps its size and its tilt; its tip goes round once every 4.8 s." ·
    none · **3D, physical** (book RULES): the tilted L, the vertical forces
    and the horizontal torque perpendicular to both, and a cone swept in
    space. Orbit: yaw free, pitch 0.05 to 1.5 rad (a stand is never seen from
@@ -200,7 +200,7 @@ there, one push (10.39), and the same torque acting all the time (10.40).
    that one precession takes 3 to 6 s and the arrows can be followed.
    works: parts · a cone stand with the pivot at its tip; an axle from the
    pivot; a flywheel (0.10 kg ring of radius 0.030 m, I = mR² = 9.0 × 10⁻⁵
-   kg·m², its centre r = 0.040 m up the axle, in ink); the weight w down
+   kg·m², its centre r = 0.030 m up the axle, in ink); the weight w down
    from the flywheel's centre and the supporting force up from the pivot,
    equal in length as the book draws them; τ = wr sin θ horizontal at the
    pivot, perpendicular to the axle; L from the pivot along the axle; the
@@ -216,7 +216,7 @@ there, one push (10.39), and the same torque acting all the time (10.40).
    spins; (5) the sense of precession is ΔL's; (6) not spinning, it falls
    away from the vertical in the plane of the tilt, the angular momentum it
    gains lying along τ; (7) the precession period does not change with the
-   tilt and grows with ω; (8) L and ΔL share a scale (0.036 kg·m²/s =
+   tilt and grows with ω; (8) L and ΔL share a scale (0.0315 kg·m²/s =
    3.3 units) · read off the image · (a) w down at the centre and an equal
    arrow up at the pivot (the book labels both w; the text calls the upper
    one the supporting force), τ horizontal from the centre with a 90° mark
@@ -227,6 +227,8 @@ there, one push (10.39), and the same torque acting all the time (10.40).
    uses them. The alt text says the torque acts "along the radius of the
    horizontal circular part"; in the image it is horizontal and
    perpendicular to the axle.
+
+The pale L + ΔL of the gyroscope is named by the caption and under the pointer, since a label there ran into ΔL's at most phases.
 
 Labels: every arrow carries its symbol at its head as page text that rides
 with it (five or six a scene, clear of each other at the opening view),

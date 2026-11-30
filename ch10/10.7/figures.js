@@ -81,7 +81,7 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
    and the thumb points along ω and L. The disk is 2.0 kg and 0.25 m, so
    I = ½MR² = 0.0625 kg·m²; it turns at its true rate, one revolution a loop.
    Scene unit: the disk's radius is 1.5. Arrows from the slider's maximum:
-   ω = 10 rad/s is 1.5 units and L = 0.625 kg·m²/s is 2.6 units. A change of
+   ω = 10 rad/s is 1.25 units and L = 0.625 kg·m²/s is 2.2 units. A change of
    sense runs both arrows through nothing and out of the other face and
    turns the hand over about its forearm, which leaves it a right hand.
 ===================================================================== */
@@ -90,13 +90,13 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
   const sense = choice(d.controls, { label: '\\text{Seen from above}', options: [{ value: 'ccw', label: 'counterclockwise' }, { value: 'cw', label: 'clockwise' }], value: 'ccw', aria: 'the sense of the rotation seen from above', onInput: () => cy.reset() });
   const w = ctl(d.controls, { label: '\\kw', cls: 'angular-rate', min: 2, max: 10, step: 0.5, value: 6, unit: 'rad/s', dec: 1, aria: 'the angular velocity of the disk', onInput: () => cy.reset() });
   const M = 2.0, R = 0.25, I = 0.5 * M * R * R;
-  const RD = 1.5, TH = 0.14, KW = 1.5 / 10, KL = 2.6 / (I * 10), HX = 3.5, HS = 4.2;
+  const RD = 1.5, TH = 0.14, KW = 1.25 / 10, KL = 2.2 / (I * 10), HX = 3.5, HS = 4.2;
   const cy = cycle(() => TAU / w.v, 0);
   let V = null, K = null, S = null;
   function build() {
     K.clear();
     const turnG = V.part(0), all = new THREE.Group(); turnG.add(all);
-    const diskC = () => F.ref('disk'), handC = () => F.ref('hand'), WC = () => C('angular-rate'), LC = () => C('angular-momentum');
+    const diskC = () => F.mixColor(F.ref('disk'), PAL.panel, 0.35), handC = () => F.ref('hand'), WC = () => C('angular-rate'), LC = () => C('angular-momentum');
     const spin = new THREE.Group(); all.add(spin);
     const disk = new THREE.Mesh(new THREE.CylinderGeometry(RD, RD, TH, 72), K.mat(diskC, { transparent: true, opacity: 0.7 })); spin.add(disk); V.pickable(disk, 'the disk');
     { const st = new THREE.Mesh(new THREE.BoxGeometry(RD * 0.86, TH + 0.012, 0.035), K.mat(INK)); st.position.set(RD * 0.5, 0, 0); spin.add(st); V.pickable(st, 'a stripe painted on the disk'); }
@@ -118,7 +118,7 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
     const thumbArrow = K.vec(HG, LC, 0.04, 'the direction of ω and L'); thumbArrow.set(add(TT, [0, 0.12, 0]), add(TT, [0, 1.25, 0]));
     S = { all, spin, ccw, cw, hccw, hcw, om, L, HG,
       lw: K.label('ω', all, WC), lL: K.label('L = Iω', all, LC), lr: K.label('direction of rotation', all, INK, -32, true),
-      lt: K.label('ω, L', HG, LC).at(add(TT, [0, 1.58, 0])), lf: K.label('fingers curl this way', HF, INK, 12, true), lh: K.label('right hand', HG, handC, 12, true).at([1.25, 0.95, 0]) };
+      lt: K.label('ω, L', HG, LC).at(add(TT, [0.5, 1.2, 0])), lf: K.label('fingers curl this way', HF, INK, 12, true), lh: K.label('right hand', HG, handC, 12, true).at([1.25, 0.95, 0]) };
     S.lr.at([-1.0, 0, RD * 0.9]);
     V.invalidate();
   }
@@ -142,7 +142,7 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
     readout(d.readout, `\\kL = \\kI\\kw = (${fmt(I, 4)}\\ \\text{kg}\\cdot\\text{m}^2)(${fmt(w.v, 1)}\\ \\text{rad/s}) = ${fmt(L, 3)}\\ \\text{kg}\\cdot\\text{m}^2\\text{/s}`);
   }
   if (hasGL) {
-    V = F.view3d(d.stage, { h: 620, dist: 7.9, tilt: 0.36, spin: 'off', pitch: [-0.45, 1.5], yaw: 'free', zoomMin: 0.7, zoomMax: 2.4 });
+    V = F.view3d(d.stage, { h: 620, dist: 8.2, tilt: 0.36, spin: 'off', pitch: [-0.45, 1.5], yaw: 'free', zoomMin: 0.7, zoomMax: 2.4 });
     if (!V.scene) V = null; else { K = kit(V); V.setView(-0.3, 0.36); }
   } else noGL(d);
   try { if (V) build(); } catch (e) { console.error('sim-right-hand-rule: the scene could not be built', e); S = null; }
@@ -162,8 +162,8 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
 ===================================================================== */
 (function () {
   const d = sim('sim-torque-direction');
-  const Fv = ctl(d.controls, { label: '\\kF', cls: 'force', min: 50, max: 250, step: 10, value: 250, unit: 'N', dec: 0, aria: 'the force of the push', onInput: () => cy.reset() });
-  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.5, max: 1.5, step: 0.1, value: 1.5, unit: 'm', dec: 1, aria: 'the distance from the axis to where the push lands', onInput: () => cy.reset() });
+  const Fv = ctl(d.controls, { label: '\\kF', cls: 'force', min: 100, max: 250, step: 10, value: 250, unit: 'N', dec: 0, aria: 'the force of the push', onInput: () => cy.reset() });
+  const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.7, max: 1.5, step: 0.1, value: 1.5, unit: 'm', dec: 1, aria: 'the distance from the axis to where the push lands', onInput: () => cy.reset() });
   const sense = choice(d.controls, { label: '\\text{Push}', options: [{ value: 'ccw', label: 'counterclockwise' }, { value: 'cw', label: 'clockwise' }], value: 'ccw', aria: 'the sense of the push seen from above', onInput: () => cy.reset() });
   const MP = 50.0, RP = 1.50, I = 0.5 * MP * RP * RP, T = 2.0;
   const U = 1.6, TH = 0.14, AP = -52 * RAD, KF = 1.8 / 250, KT = 1.6 / 375, KLv = 2.5 / 750;
@@ -172,11 +172,11 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
   function build() {
     K.clear();
     const turnG = V.part(0), all = new THREE.Group(); turnG.add(all);
-    const mg = () => F.ref('merry-go-round'), FC = () => C('force'), RC = () => C('position'), TC = () => C('torque'), LC = () => C('angular-momentum');
+    const mg = () => F.mixColor(F.ref('merry-go-round'), PAL.panel, 0.5), FC = () => C('force'), RC = () => C('position'), TC = () => C('torque'), LC = () => C('angular-momentum');
     const spin = new THREE.Group(); all.add(spin);
     const R = RP * U;
-    const plat = new THREE.Mesh(new THREE.CylinderGeometry(R, R, TH, 80), K.mat(mg, { transparent: true, opacity: 0.72 })); spin.add(plat); V.pickable(plat, 'the merry-go-round');
-    for (let k = 0; k < 8; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(R * 0.82, TH + 0.01, 0.03), K.mat(MUTED)); st.position.set(R * 0.52 * Math.cos((k * TAU) / 8), 0, -R * 0.52 * Math.sin((k * TAU) / 8)); st.rotation.y = (k * TAU) / 8; spin.add(st); }
+    const plat = new THREE.Mesh(new THREE.CylinderGeometry(R, R, TH, 80), K.mat(mg, { transparent: true, opacity: 0.85 })); spin.add(plat); V.pickable(plat, 'the merry-go-round');
+    for (let k = 0; k < 8; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(R * 0.82, 0.008, 0.03), K.mat(MUTED)); st.position.set(R * 0.52 * Math.cos((k * TAU) / 8), TH / 2 + 0.005, -R * 0.52 * Math.sin((k * TAU) / 8)); st.rotation.y = (k * TAU) / 8; spin.add(st); }
     for (let k = 0; k < 4; k++) { const a = (k * TAU) / 4 + 0.4, p = [R * 0.93 * Math.cos(a), TH / 2, -R * 0.93 * Math.sin(a)]; const post = K.keep(F.mesh.stick(spin, p, add(p, [0, 0.55, 0]), 0.035, mg()), mg); V.pickable(post, 'a handle on the merry-go-round'); K.keep(F.mesh.sphere(spin, add(p, [0, 0.55, 0]), 0.06, mg()), mg); }
     K.dashLine(all, [0, -3.0, 0], [0, 3.0, 0], GUIDE, 26);
     const ccw = K.turn(all, R * 0.78, 95 * RAD, 165 * RAD, TH / 2 + 0.05, INK, 'the way the merry-go-round turns');
@@ -193,7 +193,7 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
     if (S) {
       K.refresh();
       S.spin.rotation.y = (ccw ? 1 : -1) * 0.5 * (tau / I) * t * t;
-      S.all.position.set(0, -0.3 - 0.8 * s, 0);
+      S.all.position.set(0, -0.25 - 0.8 * s, 0);
       S.ccw.visible = s > 0; S.cw.visible = s <= 0;
       const P = [r.v * U * Math.cos(AP), TH / 2 + 0.06, -r.v * U * Math.sin(AP)], tan = [-Math.sin(AP) * sg, 0, -Math.cos(AP) * sg];
       S.r.set([0, TH / 2 + 0.06, 0], P);
@@ -201,7 +201,7 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
       const y0 = sg * (TH / 2 + 0.01), lt = KT * tau * k, lL = KLv * L * k;
       S.tau.set([-0.17, y0, 0], [-0.17, y0 + sg * lt, 0]); S.L.set([0.17, y0, 0], [0.17, y0 + sg * lL, 0]);
       S.lr.at([P[0] * 0.5 + Math.sin(AP) * 0.3, P[1] + 0.05, P[2] * 0.5 + Math.cos(AP) * 0.3]);
-      S.lF.at(past(P, add(P, tan, KF * Fv.v * k + 0.01))).show(k > 0.6);
+      S.lF.at(add(past(P, add(P, tan, KF * Fv.v * k + 0.01), 0.2), [0, 0.32, 0])).show(k > 0.6);
       S.lt.at([-0.42, y0 + sg * (lt + 0.12), 0]).show(k > 0.6); S.lL.at([0.75, y0 + sg * (lL + 0.12), 0]).show(k > 0.6);
       V.headline(`After ${fmt(t, 2)} s of pushing, the angular momentum is ${fmt(L, 0)} kg·m²/s, straight ${ccw ? 'up' : 'down'} along the torque.`);
       V.invalidate();
@@ -324,20 +324,20 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
    once every 2πIω/(wr). With the spin stopped the same gyroscope gains
    angular momentum along the torque and falls, drawn 20 times slower than
    life. The flywheel is a 0.10 kg ring of radius 0.030 m (I = mR² =
-   9.0 × 10⁻⁵ kg·m²) with its center r = 0.040 m from the pivot; about a
+   9.0 × 10⁻⁵ kg·m²) with its center r = 0.030 m from the pivot; about a
    horizontal line through the pivot it has ½mR² + mr². Scene unit: 0.030 m.
-   One scale for L and ΔL from the slider's maximum (0.036 kg·m²/s at
-   400 rad/s is 3.3 units); τ reaches 1.6 units at 60°; w and N are 1.1
+   One scale for L and ΔL from the slider's maximum (0.0315 kg·m²/s at
+   350 rad/s is 3.3 units); τ reaches 1.6 units at 60°; w and N are 0.8
    units each. The faint arrow is L a time Δt = 0.30 s later, and ΔL joins
    the two heads. The flywheel is drawn turning at one fiftieth of its rate.
 ===================================================================== */
 (function () {
   const d = sim('sim-gyroscope');
   const mode = choice(d.controls, { label: '\\text{Gyroscope}', options: [{ value: 'spin', label: 'spinning' }, { value: 'still', label: 'not spinning' }], value: 'spin', aria: 'whether the gyroscope spins', onInput: reset });
-  const w = ctl(d.controls, { label: '\\kw', cls: 'angular-rate', min: 200, max: 400, step: 10, value: 300, unit: 'rad/s', dec: 0, aria: 'the spin of the flywheel', onInput: reset });
-  const th = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 10, max: 60, step: 1, value: 30, unit: '°', dec: 0, aria: 'the tilt of the axle from the vertical', onInput: reset });
-  const m = 0.10, R = 0.030, r = 0.040, I = m * R * R, IP = 0.5 * m * R * R + m * r * r, W = m * G;
-  const U = 1 / R, RU = r * U, KL = 3.3 / (I * 400), KT = 1.6 / (W * r * Math.sin(60 * RAD)), LF = 1.1, DT = 0.30, SLOW = 20, PY = -1.0;
+  const w = ctl(d.controls, { label: '\\kw', cls: 'angular-rate', min: 150, max: 350, step: 10, value: 250, unit: 'rad/s', dec: 0, aria: 'the spin of the flywheel', onInput: reset });
+  const th = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 15, max: 60, step: 1, value: 30, unit: '°', dec: 0, aria: 'the tilt of the axle from the vertical', onInput: reset });
+  const m = 0.10, R = 0.030, r = 0.030, I = m * R * R, IP = 0.5 * m * R * R + m * r * r, W = m * G;
+  const U = 1 / R, RU = r * U, KL = 3.3 / (I * 350), KT = 1.6 / (W * r * Math.sin(60 * RAD)), LF = 0.8, DT = 0.30, SLOW = 20, PY = -1.0;
   /* the fall of the unspun gyroscope from its tilt to the horizontal, integrated once per reset */
   let fall = { t: [], th: [], om: [], T: 1 };
   function integrateFall() {
@@ -360,7 +360,7 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
     if (!V) return;
     K.clear();
     const turnG = V.part(0), all = new THREE.Group(); turnG.add(all); all.position.set(0, PY, 0);
-    const gyC = () => F.ref('gyroscope'), stC = () => F.ref('stand'), LC = () => C('angular-momentum'), TC = () => C('torque'), FC = () => C('force');
+    const gyC = () => F.ref('gyroscope'), stC = () => F.mixColor(F.ref('stand'), PAL.panel, 0.5), LC = () => C('angular-momentum'), TC = () => C('torque'), FC = () => C('force');
     const LG = () => F.mixColor(C('angular-momentum'), PAL.panel, 0.55);
     /* the stand: a cone on a foot, the pivot at its tip */
     const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.5, 1.0, 36), K.mat(stC)); cone.position.set(0, -0.56, 0); all.add(cone); V.pickable(cone, 'the stand');
@@ -368,7 +368,7 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
     V.pickable(K.keep(F.mesh.sphere(all, [0, 0, 0], 0.11, PAL.muted), MUTED), 'the pivot, where the stand supports the gyroscope');
     /* the precessing frame, the tilted axle in it, the flywheel on the axle */
     const prec = new THREE.Group(), tilt = new THREE.Group(), wheel = new THREE.Group(); all.add(prec); prec.add(tilt); tilt.add(wheel);
-    V.pickable(K.keep(F.mesh.stick(tilt, [0, 0, 0], [0, RU + 1.0, 0], 0.045, PAL.muted), MUTED), 'the axle');
+    V.pickable(K.keep(F.mesh.stick(tilt, [0, 0, 0], [0, RU + 0.3, 0], 0.045, PAL.muted), MUTED), 'the axle');
     wheel.position.set(0, RU, 0);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.1, 14, 64), K.mat(gyC)); rim.rotation.x = Math.PI / 2; wheel.add(rim); V.pickable(rim, 'the flywheel');
     for (let k = 0; k < 6; k++) { const a = (k * TAU) / 6; K.keep(F.mesh.stick(wheel, [0, 0, 0], [0.95 * Math.cos(a), 0, 0.95 * Math.sin(a)], 0.03, PAL.muted), MUTED); }
@@ -381,17 +381,17 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
       L: K.vec(tilt, LC, 0.05, 'L, the angular momentum, along the axle'),
       L2: K.vec(tilt2, LG, 0.03, `L + ΔL, the angular momentum ${fmt(DT, 2)} s later: the same size, turned`),
       dL: K.vec(all, LC, 0.036, `ΔL, the change in angular momentum in ${fmt(DT, 2)} s, parallel to the torque`),
-      Lf: K.vec(prec, LC, 0.045, 'L = ΔL, the angular momentum the falling gyroscope gains, along the torque'),
+      Lf: K.vec(prec, LC, 0.03, 'L = ΔL, the angular momentum the falling gyroscope gains, along the torque'),
       w: K.vec(prec, FC, 0.04, 'w, the weight, at the center of the flywheel'), N: K.vec(all, FC, 0.04, 'N, the supporting force of the stand, at the pivot'),
       tau: K.vec(prec, TC, 0.042, 'τ, the torque of the weight about the pivot, horizontal'),
       ring: K.dashRing(all, [0, Llen * Math.cos(theta), 0], Llen * Math.sin(theta), GUIDE, 44),
       axis: K.dashLine(all, [0, 0, 0], [0, 4.6, 0], GUIDE, 22),
-      lL: K.label('L', tilt, LC).at([0, Llen * 0.72, 0.42]), lL2: K.label('L + ΔL', tilt2, LG).at([0, Llen + 0.42, 0]), ldL: K.label('ΔL', all, LC), lLf: K.label('L = ΔL', prec, LC),
-      lw: K.label('w', prec, FC), lN: K.label('N', all, FC).at([-0.3, LF + 0.1, 0]), lt: K.label('τ', prec, TC), lth: null };
+      lL: K.label('L', tilt, LC).at([0, Llen * 0.72, 0.42]),  ldL: K.label('ΔL', all, LC), lLf: K.label('L = ΔL', prec, LC),
+      lw: K.label('w', prec, FC), lN: K.label('N', all, FC).at([-0.3, LF * 0.55, 0]), lt: K.label('τ', prec, TC), lth: null };
     S.N.set([0, 0, 0], [0, LF, 0]);
     S.L.set([0, 0, 0], [0, Llen, 0]); S.L2.set([0, 0, 0], [0, Llen, 0]);
     S.arc = new THREE.Group(); prec.add(S.arc);
-    const mid = F.mesh.arc(S.arc, [0, 1, 0], [Math.sin(theta), Math.cos(theta), 0], 0.8, [0, 0, 0], PAL.muted);
+    const mid = F.mesh.arc(S.arc, [0, 1, 0], [Math.sin(theta), Math.cos(theta), 0], 0.5, [0, 0, 0], PAL.muted);
     S.lth = K.label('θ', prec, () => C('angle')).at(mid);
     V.invalidate();
   }
@@ -406,13 +406,13 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
       S.w.set(cm, add(cm, [0, -1, 0], LF)); S.lw.at(add(cm, [0, -1, 0], LF + 0.28));
       S.tau.set([0, 0, 0], [0, 0, -KT * tauv]); S.lt.at([0, 0.05, -KT * tauv - 0.3]);
       [S.L, S.L2, S.dL].forEach((a) => a.show(spin)); S.ring.visible = S.axis.visible = S.arc.visible = spin;
-      S.lL.show(spin); S.lL2.show(spin); S.ldL.show(spin); S.lth.show(spin); S.lLf.show(!spin && KL * st.Lfall > 0.12); S.Lf.show(!spin);
+      S.lL.show(spin); S.ldL.show(spin); S.lth.show(spin); S.lLf.show(!spin && KL * st.Lfall > 0.12); S.Lf.show(!spin);
       if (spin) {
         const tipAt = (a) => rotY([Llen * Math.sin(theta), Llen * Math.cos(theta), 0], a), a = tipAt(st.phi), b = tipAt(st.phi + dphi);
         S.L.set([0, 0, 0], [0, Llen, 0]); S.L2.set([0, 0, 0], [0, Llen, 0]);
-        S.dL.set(a, b); const mid = add(a, add(b, a, -1), 0.5), out = Math.hypot(mid[0], mid[2]) || 1; S.ldL.at([mid[0] * (1 + 0.5 / out), mid[1] - 0.12, mid[2] * (1 + 0.5 / out)]);
+        S.dL.set(a, b); const mid = add(a, add(b, a, -1), 0.5), out = Math.hypot(mid[0], mid[2]) || 1; S.ldL.at([mid[0] * (1 + 0.5 / out), mid[1] + 0.3, mid[2] * (1 + 0.5 / out)]);
       } else {
-        S.Lf.set([0, 0, 0], [0, 0, -KL * st.Lfall]); S.lLf.at([0, -0.3, -KL * st.Lfall]);
+        S.Lf.set([0, 0.3, -0.12], [0, 0.3, -0.12 - KL * st.Lfall]); S.lLf.at([0, 0.72, -0.3]);
       }
       V.headline(spin
         ? `$\\kL$ keeps its size and its tilt, and its tip goes round once every ${fmt(P, 1)} s.`
