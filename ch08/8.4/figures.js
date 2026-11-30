@@ -52,7 +52,7 @@ function velocity(ctx, x, top, y, v, k, s, lo, hi) {
   /* SC: stage units a block covers per second for each m/s; the blocks touch at t = TC.
      KV: 22 units of arrow per m/s, which holds the fastest outcome the sliders reach
      (15.6 m/s) inside the stage with the 280 units a block travels after the impact. */
-  const SC = 85, TC = 1.0, GY = 300, KV = 22, RUN = 280;
+  const SC = 85, TC = 1.0, GY = 272, KV = 22, RUN = 280;
   const side = (m) => 64 + 38 * Math.sqrt(m);
   const state = () => {
     const a = after(m1.v, m2.v, v1.v, v2.v);
@@ -72,7 +72,7 @@ function velocity(ctx, x, top, y, v, k, s, lo, hi) {
       const xa = X(va), xb = X(vb), zero = Math.abs(vb - va) < 0.005;
       if (zero) dot(ctx, xa, yy, c, false, 6); else arrow(ctx, xa, yy, xb, yy, c, 5);
       const mid = Math.min(Math.max((xa + xb) / 2, PB.l + 70), PB.r - 70);
-      sym(ctx, '$' + lab + '$ = ' + (zero ? '0' : num(vb - va, 2)), mid, yy + (up ? -24 : 24), c, { align: 'center', size: 19 });
+      sym(ctx, '$' + lab + '$ = ' + (zero ? '0' : num(vb - va, 2)), mid, yy + (up ? -24 : 24), c, { align: 'center', size: 19, bg: PAL.panel });
     };
     seg(0, a, y - 13, la, true);
     seg(a, a + b, y + 13, lb, false);
@@ -87,7 +87,7 @@ function velocity(ctx, x, top, y, v, k, s, lo, hi) {
     if (w1 > 1.5 && W - w1 > 1.5) line(ctx, EB.l + w1, y - 20, EB.l + w1, y + 20, c, 3);
     const J = (x) => (x < 0.005 ? '0 J' : num(x, 2) + ' J');
     text(ctx, la + ' = ' + J(a), EB.l, y - 38, c, { size: 19, weight: 600 });
-    text(ctx, lb + ' = ' + J(b), EB.r, y + 38, c, { size: 19, weight: 600, align: 'right' });
+    text(ctx, lb + ' = ' + J(b), EB.r - 12, y + 38, c, { size: 19, weight: 600, align: 'right' });
   }
 
   function draw() {
@@ -103,7 +103,7 @@ function velocity(ctx, x, top, y, v, k, s, lo, hi) {
     /* the frictionless surface, and the two blocks on it */
     strip(ctx, 60, 1340, GY + 20, 40);
     line(ctx, 60, GY, 1340, GY, PAL.muted, 3);
-    sym(ctx, 'frictionless surface, so $\\kFnet$ = 0', 70, GY + 62, PAL.muted, { size: 18, weight: 400 });
+    sym(ctx, 'frictionless surface, so $\\kFnet$ = 0', 1336, GY + 60, PAL.muted, { size: 18, weight: 400, align: 'right' });
     const c1 = F.ref('object-1'), c2 = F.ref('object-2');
     block(ctx, x1, GY - s1 / 2 - 2, s1, s1, c1);
     block(ctx, x2, GY - s2 / 2 - 2, s2, s2, c2);
@@ -166,7 +166,7 @@ function velocity(ctx, x, top, y, v, k, s, lo, hi) {
   const v1 = ctl(d.controls, { label: '\\kvone', cls: 'velocity', min: 1, max: 5, step: 0.25, value: 4, unit: 'm/s', dec: 2, aria: 'velocity of the first object before the collision' });
   m1.refresh();
 
-  const side = (m) => 40 + 24 * Math.sqrt(m), KV = 16;
+  const side = (m) => 56 + 34 * Math.sqrt(m), KV = 20;
   /* the two blocks as one crossing has them: apart and closing, or just after they touched */
   function scene(ctx, top, gy, hollow, title, sub, M1, M2, u1, u2) {
     dot(ctx, 792, top, C('velocity'), !hollow, hollow ? 11 : 9);
@@ -193,7 +193,7 @@ function velocity(ctx, x, top, y, v, k, s, lo, hi) {
        hold every outcome; the ellipse is clipped where it leaves the frame. Neither range moves. */
     const box = { l: 100, r: 640, t: 92, b: 632 };
     const ax = axes(ctx, box, [-6, 6], [-2, 10], {
-      xl: 'v′₁  (m/s)', yl: 'v′₂  (m/s)', xc: C('velocity'), yc: C('velocity'),
+      xl: 'v′_1  (m/s)', yl: 'v′_2  (m/s)', xc: C('velocity'), yc: C('velocity'),
       nx: 6, ny: 6, fx: (v) => num(v, 0), fy: (v) => num(v, 0),
     });
     const { X, Y } = ax;

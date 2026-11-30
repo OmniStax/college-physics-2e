@@ -138,38 +138,38 @@ function ball(ctx, x, y, color, n, r = 20) {
     const tau = cy.now(), hit = tau >= IN, q = hit ? (tau - IN) / OUT : 1 - tau / IN;
     const cp = C('momentum'), cf = C('force'), cw = F.ref('wall'), cb = F.ref('ball'), cang = C('angle');
     const lab = F.labeller(ctx, 790);
-    const WX = 560;
-    fixed(ctx, WX, 100, 120, 620);
-    line(ctx, WX, 100, WX, 720, cw, 4);
-    text(ctx, 'a rigid wall', WX + 60, 746, cw, { size: 17, align: 'center' });
+    const WX = 470;
+    fixed(ctx, WX, 124, 120, 616);
+    line(ctx, WX, 124, WX, 740, cw, 4);
+    text(ctx, 'a rigid wall', WX + 60, 766, cw, { size: 17, align: 'center' });
     /* the two balls: where each touches the wall, and the angle its path makes with the perpendicular */
-    const balls = [{ n: 1, y: 180, c: 1, s: 0, row: 170 }, { n: 2, y: 500, c: ca, s: sa, row: 350 }];
+    const balls = [{ n: 1, y: 165, c: 1, s: 0, row: 170 }, { n: 2, y: 510, c: ca, s: sa, row: 350 }];
     balls.forEach((B) => {
       const X = WX - R, Y = B.y;
       line(ctx, X - RUN * B.c, Y - RUN * B.s, X, Y, PAL.rule, 3, [8, 8]);
       if (B.s > 0) line(ctx, X, Y, X - RUN * B.c, Y + RUN * B.s, PAL.rule, 3, [8, 8]);
       /* the momentum on the way in and on the way out, each beside its leg of the path and clear of the wall */
-      const ox = 44 * B.c - 40 * B.s, oy = 44 * B.s + 40 * B.c;
+      const ox = 44 * B.c - 36 * B.s, oy = 44 * B.s + 36 * B.c;
       arrow(ctx, X - ox - L * B.c, Y - oy - L * B.s, X - ox, Y - oy, cp, 5);
       if (hit) arrow(ctx, X - ox, Y + oy, X - ox - L * B.c, Y + oy + L * B.s, cp, 5);
       const bx = X - (q * RUN) * B.c, by = Y + (hit ? 1 : -1) * (q * RUN) * B.s;
       ball(ctx, bx, by, cb, B.n, R);
       if (hit) arrow(ctx, WX + 4, Y, WX + 4 + 2 * p * B.c * 60, Y, cf, 5);
     });
-    if (hit) text(ctx, 'force on the wall', WX + 60, 180 - 34, cf, { size: 17, weight: 600, align: 'center', bg: PAL.panel });
-    const X2 = WX - R, Y2 = 500;
-    line(ctx, X2 - 420, Y2, X2, Y2, PAL.muted, 2, [10, 10]);
-    text(ctx, 'perpendicular', X2 - 420, Y2 + 24, PAL.muted, { size: 17 });
+    if (hit) text(ctx, 'force on the wall', WX + 60, 102, cf, { size: 18, weight: 600, align: 'center' });
+    const X2 = WX - R, Y2 = 510;
+    line(ctx, X2 - 410, Y2, X2, Y2, PAL.muted, 2, [10, 10]);
+    text(ctx, 'perpendicular', X2 - 410, Y2 + 24, PAL.muted, { size: 17 });
     if (th.v > 4) {
       F.angleArc(ctx, { x: X2, y: Y2 }, 110, Math.PI - a, Math.PI, 'θ = ' + fmt(th.v, 0) + '°', lab, cang);
       if (hit) F.angleArc(ctx, { x: X2, y: Y2 }, 110, Math.PI, Math.PI + a, 'θ = ' + fmt(th.v, 0) + '°', lab, cang);
     }
     /* on the right: both momenta of a ball from one tail, and the change from the head of one to the head of the
        other, drawn a row under the heads with a faint drop from each so that it never lies along the momenta */
-    const OX = 1060, dps = [];
+    const OX = 1010, dps = [];
     balls.forEach((B) => {
       const oy = B.row, hx = L * B.c, hy = L * B.s, dy = oy + hy + 48, dp = 2 * p * B.c;
-      text(ctx, 'ball ' + B.n, 716, oy, PAL.ink, { size: 22, weight: 600, base: 'middle' });
+      text(ctx, 'ball ' + B.n, 640, oy, PAL.ink, { size: 22, weight: 600, base: 'middle' });
       dot(ctx, OX, oy, PAL.ink, true, 5);
       arrow(ctx, OX, oy, OX + hx, oy + hy, cp, 5);
       lab.beside({ x1: OX, y1: oy, x2: OX + hx, y2: oy + hy }, 'left', 'p before', cp, 20);
@@ -183,9 +183,10 @@ function ball(ctx, x, y, color, n, r = 20) {
       }
     });
     /* ball 1's change carried down beside ball 2's, so the shortfall shows */
-    if (hit && th.v > 0) [-1, 1].forEach((sg) => line(ctx, OX + sg * L, dps[0] + 62, OX + sg * L, dps[1] + 14, alpha(cp, 0.45), 2, [10, 10]));
+    if (hit && th.v > 0) [-1, 1].forEach((sg) => line(ctx, OX + sg * L, dps[0] + 54, OX + sg * L, dps[1] + 14, alpha(cp, 0.45), 2, [10, 10]));
     lab.flush();
-    F.rich(ctx, ['Along the wall ball 2 keeps its ', [fmt(p * sa, 2) + ' kg·m/s', cp], '; across the wall ', [fmt(p * ca, 2) + ' kg·m/s', cp], ' is reversed.'], 1050, 752, { size: 20, align: 'center' });
+    if (th.v > 0) F.rich(ctx, ['Along the wall ball 2 keeps its ', [fmt(p * sa, 2) + ' kg·m/s', cp], '.'], OX, 712, { size: 20, align: 'center' });
+    F.rich(ctx, ['Across the wall its ', [fmt(p * ca, 2) + ' kg·m/s', cp], ' is reversed.'], OX, 742, { size: 20, align: 'center' });
     topline(ctx, !hit
       ? 'Each ball carries ' + fmt(p, 2) + ' kg·m/s into the wall at ' + fmt(u.v, 1) + ' m/s.'
       : th.v === 0
@@ -246,7 +247,7 @@ function ball(ctx, x, y, color, n, r = 20) {
     text(ctx, 't₂', g.X(t2), g.Y(0) + 54, PAL.ink, { size: 21, weight: 600, align: 'center' });
     F.legend(ctx, g, [
       { s: 'above the steady force, ' + fmt(above, 2) + ' kg·m/s', color: alpha(cp, 0.5), kind: 'swatch' },
-      { s: 'gaps under it, ' + fmt(below, 2) + ' kg·m/s', draw: (c, x, y) => { c.save(); c.beginPath(); c.rect(x, y, 44, 22); c.clip(); hatch(x, y, 44, 22); c.restore(); c.save(); c.strokeStyle = alpha(cp, 0.75); c.lineWidth = 1.5; c.strokeRect(x, y, 44, 22); c.restore(); } },
+      { s: 'gaps under it, ' + fmt(below, 2) + ' kg·m/s', draw: (c, x, y) => { c.save(); c.beginPath(); c.rect(x - 14, y - 8, 28, 16); c.clip(); hatch(x - 14, y - 8, 28, 16); c.restore(); c.save(); c.strokeStyle = alpha(cp, 0.75); c.lineWidth = 1.5; c.strokeRect(x - 14, y - 8, 28, 16); c.restore(); } },
     ], { corner: 'above' });
     const st = fmt(Lv * D, 2), ac = fmt(imp, 2);
     topline(ctx, match

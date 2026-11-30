@@ -80,52 +80,75 @@ uses them.
 
 id · replaces · concepts · what moves · sliders · headline · graph · 3D
 
-1. `sim-rocket` · replaces Figure 8.12 (the rocket before and after ejecting a
-   mass of gas, with its free-body diagram) · rocket-acceleration,
-   rocket-thrust, factors-affecting-rocket-acceleration, rocket-propulsion ·
-   **moves**: the idea has a clock in it, because the mass falls while the
-   rocket burns, so the loop runs one burn from liftoff to the moment the fuel
-   is exhausted; the rocket climbs, the gas streams out below it, the mass
-   falls, the thrust stays the same length while the weight shrinks, and the
-   acceleration reaches its maximum just before the fuel runs out, which is
-   what the discussion of Example 8.8 says and what no print figure can show.
-   Three quarters of the liftoff mass is fuel in this scene, a choice of the
-   drawing rather than the book's, so that the burn has an end; the caption
-   says so. This departs from the chapter config's Motion line, which had the
-   rocket's free-body diagram as a still picture: the free body alone would be
-   still, but a figure that also burns the fuel away has a time in it and
-   earns its transport (rule 14) · exhaust velocity $\kve$ (0.5 to
-   2.5 $\times 10^3$ m/s, default 2.40, velocity, the practical limit the text
-   gives), burn rate $\Delta m/\Delta t$ (2 to 20 $\times 10^3$ kg/s, default
-   14.0, ink), liftoff mass $m_0$ (0.5 to 4.0 $\times 10^6$ kg, default 2.80,
-   ink) · "The rocket lifts off at 2.20 m/s², a thrust of 3.36 × 10⁷ N
-   against a weight of 2.74 × 10⁷ N." · the exhaust is drawn in ink, since a
-   body never takes a type hue (rule 7), and the hue stays on the exhaust
-   velocity arrow and its slider; the two free-body arrows are on one fixed
-   scale, 150 units at 5 × 10⁷ N, and the momentum bar on its own, full at
-   2.2 × 10⁹ kg·m/s, so neither follows the sliders · graph beside the scene,
-   since the scene is vertical: $\ka$ against $\kt$, rising from the liftoff
-   value to the burnout value, with the moving point on it, and a mass bar
-   beneath it that empties as the fuel goes · no. Readout:
-   $\ka = (\kve/m)(\Delta m/\kdt) - \kg$ with the live numbers; small line on
-   the thrust and on the mass that is left. Draws velocity, force,
-   acceleration, momentum, time.
-2. `sim-mass-ratio` · replaces nothing in the book, so it is a Sim with no
-   number · rocket-velocity-mass-ratio, multistage-rocket · **still**: the
-   equation $\kv = \kve\ln(m_0/m_{\text{r}})$ is the velocity a whole burn
-   gains, and it answers its sliders and nothing else; there is no clock in it
-   and a transport would promise a motion the picture cannot make (rule 14) ·
-   exhaust velocity $\kve$ (0.5 to 5.0 $\times 10^3$ m/s, default 2.5,
-   velocity, the value the book assumes in the escape calculation), mass ratio
-   $m_0/m_{\text{r}}$ (1 to 200, default 88, ink, the value the book works
-   out) · "An exhaust velocity of 2.50 × 10³ m/s and a mass ratio of 88 give
-   a final velocity of 11.2 × 10³ m/s." · graph beside the tall rocket: $\kv$ against the mass
-   ratio, the logarithm flattening as the ratio grows, with escape velocity
-   drawn as a dashed level and the current ratio marked · no. Readout:
-   $\kv = \kve\ln(m_0/m_{\text{r}})$ with the numbers; small line on the
-   percentage of the rocket that is fuel, which is where the case for stages
-   comes from. Draws velocity.
-   Manim pass, 2026-09-28: a dashed circle on the mass ratio marks the ratio at which the final velocity reaches escape velocity, $e^{11.2/\kve}$, the book's 88 at 2.5 × 10³ m/s.
+1. `sim-rocket` · replaces Figure 8.12 · rocket-acceleration, rocket-thrust,
+   factors-affecting-rocket-acceleration · value add: 4.4's Sim already gives
+   thrust from gas leaving in lumps, in empty space and at constant mass; this
+   section adds gravity and the falling mass, so the figure is one whole burn
+   on the pad's side of the picture: a steady thrust, a weight that shrinks as
+   the tank empties, and the acceleration $\ka = (\kve/\km)(\kdm/\kdt) - \kg$
+   climbing to its greatest value at burnout · arrows: kinematic (thrust up
+   and weight down on one force scale, the exhaust velocity in the plume, the
+   rocket's velocity at its nose) · **moves**: one burn per loop, liftoff to
+   burnout; the fuel level falls, the weight arrow shortens, the pad drops
+   away at true scale, the point climbs the graph · sliders: exhaust velocity
+   $\kve$ (1.0 to 2.5 × 10³ m/s, default 2.40; the top is the practical limit
+   the text gives), burn rate $\kdm/\kdt$ (11 to 20 × 10³ kg/s, default 14.0),
+   liftoff mass $\kmo$ (1.5 to 3.5 × 10⁶ kg, default 2.80): the three factors
+   of the boxed note, opening on Example 8.8 · headline: the live time, mass
+   and acceleration · graph beside the vertical scene: $\ka$ against $\kt$,
+   liftoff and burnout marked · 2D.
+   works: parts: the rocket (nose, body, fins, nozzle) with its tank cut open
+   so the fuel level shows, the plume below the nozzle with $v_e$ in it, the
+   velocity arrow at the nose, the launch pad under it; beside it the rocket's
+   free-body diagram (a dot, thrust up, weight down), as the book sets it at
+   the right of its drawing; the $a$–$t$ graph · flow: fuel leaves the tank as
+   gas at $\kdm/\kdt$, so the level falls linearly in time from full to empty
+   (three quarters of $m_0$, our choice so the burn ends; the caption says so)
+   · must hold: thrust and weight on ONE scale (4 units per 10⁶ N), thrust
+   constant through the burn, weight $= mg$ with the live mass; opening state
+   Example 8.8: thrust 3.36 × 10⁷ N, weight 2.74 × 10⁷ N, $a = 2.20$ m/s² at
+   liftoff, 150 s burn, 38.2 m/s² at burnout (3.36 × 10⁷ / 7.0 × 10⁵ − 9.80);
+   while thrust ≤ weight the rocket stays on the pad with $a = 0$ and keeps
+   burning, and lifts when $m$ falls to thrust/$g$; velocity and height
+   integrate that same $a$ ($v = v_e \ln(m_L/m) - g(t - t_L)$); the pad moves
+   down by the true height at the rocket's own scale; graph axes fixed, 0 to
+   250 s (longest burn 0.75 × 3.5 × 10⁶ / 1.1 × 10⁴ = 239 s) by 0 to 50 m/s²
+   with a faster climb pinned at the top; readout: each formula whole on its
+   own line · read off the image: (a) $m$, $v$, "System of interest at $t$";
+   (b) $m - \Delta m$, $v + \Delta v$, $\Delta m$, $v - v_e$ (the gas's
+   velocity relative to Earth), $F_{reac}$ up on the rocket, $F_{expel}$ down
+   on the gas, $w$; free-body diagram with $F_{reac}$ up and $w$ down. The alt
+   text calls the upward arrow "reaction force"; the section's words for it
+   are "thrust", which the figure uses. The book's two-instant picture stays
+   one tap away as the original; the derivation card above carries its
+   $\Delta m$ bookkeeping.
+   Rebuilt 2026-11-30 (figure re-examination): the first build had a small
+   outline rocket in a blank stage, a momentum bar that was not the idea, and
+   a negative acceleration when thrust was below weight.
+2. `sim-mass-ratio` · replaces nothing in the book, a Sim · 
+   rocket-velocity-mass-ratio, multistage-rocket · value add: the reader sees
+   how much of the rocket must be fuel, as a share of its length, beside the
+   curve that says why: $\kv = \kve \ln(\kmo/\kmr)$ flattens, so the step from
+   escape velocity (ratio 88) to the 180 the text says drag and gravity demand
+   doubles the ratio for a small gain · arrows: none · **still**: the equation
+   is what a whole burn comes to and has no clock · sliders: exhaust velocity
+   $\kve$ (1.0 to 4.5 × 10³ m/s, default 2.5, the text's value and its limit
+   for hot gas, marked), mass ratio $\kmo/\kmr$ (1 to 200, default 88; a
+   dashed circle where $v$ reaches escape velocity, $e^{11.2/v_e}$; 180 marked
+   on the graph) · headline: the share of the liftoff mass that is fuel and
+   the velocity it buys · graph beside the tall rocket: $v$ (10³ m/s) against
+   the mass ratio, escape velocity a dashed level · 2D.
+   works: read off the text (no book image): $v_e = 2.5 × 10^3$ m/s, escape
+   velocity $11.2 × 10^3$ m/s, $\ln(m_0/m_r) = 4.48$, ratio 88, 98.9% fuel,
+   "about $m_0/180$" with air resistance and gravity · must hold: the body's
+   length is the liftoff mass and the band left at burnout is $1/\text{ratio}$
+   of it, to scale (a thin line at 88, half the body at 2); at 2.5 × 10³ m/s
+   and 88 the point sits on the escape level and the readout gives
+   1.12 × 10⁴ m/s; axes fixed, 0 to 200 by 0 to 25 × 10³ m/s (4.5 ln 200 =
+   23.8).
+   Rebuilt 2026-11-30 (figure re-examination): the first build drew a toy
+   rocket with a 7-unit minimum band (not to scale), a small graph and a
+   four-sentence caption.
 3. `fig-shuttle` · Figure 8.13, the NASA photograph of the space shuttle
    launching · **kept**: the paragraph above it is about the shuttle and its
    reusable parts, and the photograph shows the thing the passage is about;

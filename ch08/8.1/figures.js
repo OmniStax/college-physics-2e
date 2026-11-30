@@ -38,7 +38,7 @@ function tennisBall(ctx, x, y, color, r = 21, filled = true) {
    player runs on. One stop of the player per loop, with the scrubber.
 ===================================================================== */
 (function () {
-  const d = sim('sim-momentum', 810);
+  const d = sim('sim-momentum', 850);
   const Fo = ctl(d.controls, { label: '\\kFnet', cls: 'force', min: 100, max: 500, step: 10, value: 100, unit: 'N', dec: 0, onInput: reset, aria: 'force opposing each of them' });
   const mp = ctl(d.controls, { label: '\\km_{\\htmlData{ref=player}{\\text{player}}}', cls: 'mass', min: 60, max: 130, step: 1, value: 110, unit: 'kg', dec: 0, onInput: reset, aria: 'mass of the player' });
   const vp = ctl(d.controls, { label: '\\kv_{\\htmlData{ref=player}{\\text{player}}}', cls: 'velocity', min: 2, max: 8, step: 0.25, value: 8, unit: 'm/s', dec: 2, onInput: reset, aria: 'speed of the player' });
@@ -64,22 +64,23 @@ function tennisBall(ctx, x, y, color, r = 21, filled = true) {
     line(ctx, X(0), 92, X(0), 478, PAL.muted, 2, [8, 10]);
     text(ctx, 'the force acts from here on', X(0) + 14, 304, PAL.muted, { size: 17 });
     /* one lane: the ground, the body, its velocity above it and the force meeting its front */
-    function lane(S, yG, yBody, yV, front, body, name, T, col) {
+    function lane(S, yG, yBody, yV, front, body, name, T, col, side) {
       strip(ctx, L, R, yG, 44);
       const x = X(S.x);
       body(x);
       if (S.v * 12 > 14) { arrow(ctx, x, yV, x + S.v * 12, yV, C('velocity'), 5); text(ctx, fmt(S.v, S.v < 10 ? 2 : 1) + ' m/s', x + S.v * 12 + 12, yV, C('velocity'), { size: 20, weight: 600 }); }
       if (!S.done) { arrow(ctx, x + front + F0 * 0.5, yBody, x + front, yBody, C('force'), 5); text(ctx, fmt(F0, 0) + ' N', x + front + F0 * 0.5 + 10, yBody, C('force'), { size: 20, weight: 600 }); }
-      else rich(ctx, ['at rest after ', [T + ' s', C('time')]], Math.min(Math.max(x, L + 130), R - 130), yV, { size: 20, align: 'center' });
+      else if (side) rich(ctx, ['at rest after ', [T + ' s', C('time')]], x + front + 12, yBody, { size: 20 });
+      else rich(ctx, ['at rest after ', [T + ' s', C('time')]], Math.min(x, R - 130), yV, { size: 20, align: 'center' });
       text(ctx, name, R, yG + 46, col, { size: 20, weight: 600, align: 'right' });
     }
     lane(P, 236, 176, 100, 34, (x) => F.silhouette(ctx, { x, y: 240, s: 0.8, pose: P.done ? 'stand' : 'run', phase: (P.x * 0.45) % 1, color: cp }),
       'the football player, ' + fmt(mp.v, 0) + ' kg', fmt(Tp, 2), cp);
     lane(B, 424, 386, 342, 38, (x) => football(ctx, x, 386, cb),
-      'the hard-thrown football, 0.410 kg', r3(Tb), cb);
+      'the hard-thrown football, 0.410 kg', r3(Tb), cb, true);
     scale(ctx, X, 0, 40, 10, 500, 'm', 1);
     /* the momentum each still has, against the time since the force came on */
-    const box = { l: 150, r: 1300, t: 596, b: 756 };
+    const box = { l: 150, r: 1300, t: 596, b: 796 };
     const ax = axes(ctx, box, [0, 12], [0, 1200], { nx: 6, ny: 4, xl: 't (s)', yl: 'p (kg·m/s)', xc: C('time'), yc: C('momentum') });
     line(ctx, ax.X(0), ax.Y(pp), ax.X(Tp), ax.Y(0), cp, 5);
     line(ctx, ax.X(0), ax.Y(PB), ax.X(Tb), ax.Y(0), cb, 5);
@@ -112,10 +113,10 @@ function tennisBall(ctx, x, y, color, r = 21, filled = true) {
   const T = () => dt.v / 1000;
   const cy = cycle(T, 1.6);
   function reset() { cy.reset(); }
-  /* The scene is 2400 units to the meter: the ball's radius of 3.35 cm is 80 units and the
-     farthest it is carried, ½ × 80 m/s × 8 ms = 0.32 m, is 768. Velocity arrows are 3 units
+  /* The scene is 3000 units to the meter: the ball's radius of 3.35 cm is 100 units and the
+     farthest it is carried, ½ × 80 m/s × 8 ms = 0.32 m, is 960. Velocity arrows are 3 units
      per m/s and the force arrow 0.2 unit per newton (2280 N at most, 456 units). */
-  const SC = 2400, RB = 80, X0 = 230, YB = 250;
+  const SC = 3000, RB = 100, X0 = 200, YB = 245;
   const where = () => { const tc = T(), tau = Math.min(cy.now(), tc); return X0 + 0.5 * (vf.v / tc) * tau * tau * SC; };
   function draw() {
     const { ctx } = begin(d.c);
@@ -130,13 +131,13 @@ function tennisBall(ctx, x, y, color, r = 21, filled = true) {
     tennisBall(ctx, X0, YB, PAL.muted, RB, false);
     line(ctx, x - RB - 4, 92, x - RB - 4, 408, cr, 7);
     tennisBall(ctx, x, YB, cb, RB);
-    text(ctx, 'the racquet’s strings, edge on', x - RB + 10, 396, cr, { size: 19, weight: 600, bg: PAL.panel });
+    text(ctx, 'strings', x - RB + 6, 106, cr, { size: 19, weight: 600 });
     if (v * 3 > 14) arrow(ctx, x, YB - RB - 26, x + v * 3, YB - RB - 26, C('velocity'), 5);
     text(ctx, 'v = ' + fmt(v, 1) + ' m/s', x, YB - RB - 54, C('velocity'), { size: 20, weight: 600 });
     line(ctx, x, YB, x + Fn * 0.2 - 10, YB, PAL.panel, 11);
     arrow(ctx, x, YB, x + Fn * 0.2, YB, C('force'), 6);
     text(ctx, 'F_{net} = ' + sig3(Fn) + ' N', Math.max(x + Fn * 0.2 + 12, x + RB + 12), YB, C('force'), { size: 22, weight: 600 });
-    hbracket(ctx, 1120, 1360, 380, PAL.muted, '10 cm');
+    if (x - X0 > 4) hbracket(ctx, X0, x, 384, PAL.muted, 'carried ' + fmt(((x - X0) / SC) * 100, 1) + ' cm');
     /* the momentum the ball has, against the time in contact: 0 to 8 ms by 0 to 5 kg·m/s
        (0.057 kg × 80 m/s = 4.56 kg·m/s at most) */
     const box = { l: 170, r: 1150, t: 524, b: 744 };
@@ -154,10 +155,10 @@ function tennisBall(ctx, x, y, color, r = 21, filled = true) {
     rich(ctx, ['slope = ', ['Δp', C('momentum')], ' / ', ['Δt', C('time')], ' = ', [sig3(Fn) + ' N', C('force')]], steep ? box.r - 18 : box.l + 18, box.t + 26, { size: 22, weight: 600, align: steep ? 'right' : 'left' });
     line(ctx, ax.X(0), ax.Y(p), ax.X(dt.v * f), ax.Y(p), PAL.muted, 2, [4, 8]);
     dot(ctx, ax.X(dt.v * f), ax.Y(p), C('momentum'), true, 9);
-    legend(ctx, ax, [{ s: 'this contact', color: C('momentum') }].concat(moved ? [{ s: 'Example 8.2: ' + sig3(FX) + ' N', color: alpha(C('momentum'), 0.55), dash: [10, 10] }] : []), { corner: 'above' });
+    if (moved) legend(ctx, ax, [{ s: 'this contact: ' + sig3(Fn) + ' N', color: C('momentum') }, { s: 'Example 8.2: ' + sig3(FX) + ' N', color: alpha(C('momentum'), 0.55), dash: [10, 10] }], { corner: 'above' });
     tex(d.readout, `\\kFnet = \\frac{\\kdp}{\\kdt} = \\frac{\\km(\\kvf - \\kvi)}{\\kdt} = \\frac{(0.057\\ \\text{kg})(${fmt(vf.v, 0)}\\ \\text{m/s} - 0\\ \\text{m/s})}{${fmt(dt.v, 1)}\\times 10^{-3}\\ \\text{s}} = ${sig3t(Fn)}\\ \\text{N}`);
   }
-  F.hover(d.stage, () => [{ x: where(), y: YB, r: RB, name: 'the tennis ball' }, { x: where() - RB - 4, y: 370, r: 40, name: 'the racquet’s strings' }, { x: X0, y: YB, r: RB, name: 'where the ball met the strings' }]);
+  F.hover(d.stage, () => [{ x: where(), y: YB, r: RB, name: 'the tennis ball' }, { x: where() - RB - 4, y: 130, r: 40, name: 'the racquet’s strings, edge on' }, { x: where() - RB - 4, y: 370, r: 40, name: 'the racquet’s strings, edge on' }, { x: X0, y: YB, r: RB, name: 'where the ball met the strings' }]);
   register(d.fig, { update: (dt2) => cy.step(dt2, () => T() / 5), draw });
 })();
 };

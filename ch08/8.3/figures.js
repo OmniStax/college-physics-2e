@@ -1,37 +1,22 @@
 /* Figures for section 8.3 Conservation of Momentum. Boots against the section's text article. */
 window.OMNISTAX_FIGURES = window.OMNISTAX_FIGURES || {};
 window.OMNISTAX_FIGURES['8.3'] = function (root, F) {
-const { el, fmt, tex, C, PAL, alpha, ctl, cycle, register, begin, line, arrow, dot, text, topline, axes, nice, curve, car, block, strip, scale, pinned, hover } = F;
+const { fmt, tex, C, PAL, alpha, ctl, cycle, register, begin, line, arrow, dot, text, topline, axes, plot, car, scale, hover, legend, choice, hbracket } = F;
 const sim = (id, H) => F.sim(root, id, H);
-/* the hollow companion marker: an ordinary hollow dot while it is inside the box, and the
-   library's pinned marker once the fixed range can no longer hold it */
-function hollowOrPinned(ctx, box, X, Y, xv, yv, color, label) {
-  const py = Y(yv);
-  if (py >= box.t && py <= box.b && X(xv) >= box.l && X(xv) <= box.r) dot(ctx, X(xv), py, color, false, 9);
-  else pinned(ctx, box, X, Y, xv, yv, color, label);
-}
-function readout(host, main, small) { tex(host, main); if (small) { const n = el('small', null, small); host.appendChild(n); F.renderMath(n); } }
 
 /* ---------- small helpers shared by the figures ---------- */
 const G = 9.80, TAU = 2 * Math.PI, RAD = Math.PI / 180;
-const sgn = (v) => (v < 0 ? '−' : '');
-/* a whole number with thousands separators, for the canvas and for KaTeX */
+/* a whole number with thousands separators, for the canvas (a true minus) and for KaTeX */
 const groups = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-const whole = (x) => sgn(x) + groups(Math.round(Math.abs(x)));
-const tnum = (x) => sgn(x) + groups(Math.round(Math.abs(x))).replace(/,/g, '{,}');
+const whole = (x) => (Math.round(x) < 0 ? '−' : '') + groups(Math.round(Math.abs(x)));
+const tnum = (x) => (Math.round(x) < 0 ? '-' : '') + groups(Math.round(Math.abs(x))).replace(/,/g, '{,}');
+const tdec = (x, n) => fmt(x, n).replace('−', '-');
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const KGMS = '\\ \\text{kg·m/s}';
 /* a cross in a circle marking the center of mass, as the book marks it */
 function cross(ctx, x, y, color, r) {
   line(ctx, x - r, y, x + r, y, color, 3); line(ctx, x, y - r, x, y + r, color, 3);
   ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r * 0.55, 0, TAU); ctx.stroke(); ctx.restore();
-}
-/* one half of a probe split across its middle, the joint at (x, y), pointing along a: the front half
-   carries the nose, the rear half the fins */
-function probeHalf(ctx, x, y, a, color, front, s) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s); ctx.fillStyle = color; ctx.beginPath();
-  if (front) { ctx.moveTo(0, -8); ctx.lineTo(16, -8); ctx.lineTo(34, 0); ctx.lineTo(16, 8); ctx.lineTo(0, 8); }
-  else { ctx.moveTo(0, -8); ctx.lineTo(-26, -8); ctx.lineTo(-38, -17); ctx.lineTo(-33, 0); ctx.lineTo(-38, 17); ctx.lineTo(-26, 8); ctx.lineTo(0, 8); }
-  ctx.closePath(); ctx.fill(); ctx.restore();
 }
 /* a path given by its two coordinates in time, from t0 to t1 */
 function curveXY(ctx, fx, fy, t0, t1, color, w, dash) {
@@ -40,391 +25,304 @@ function curveXY(ctx, fx, fy, t0, t1, color, w, dash) {
   for (let i = 0; i <= 90; i++) { const t = t0 + ((t1 - t0) * i) / 90; if (i) ctx.lineTo(fx(t), fy(t)); else ctx.moveTo(fx(t), fy(t)); }
   ctx.stroke(); ctx.restore();
 }
-/* a target particle: a soft disc with a firm edge */
-function particle(ctx, x, y, r, color) {
-  ctx.save(); ctx.fillStyle = alpha(color, 0.22); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-  ctx.strokeStyle = color; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); ctx.restore();
-}
-/* a momentum measured off a scale, drawn as a bar from x1 to x2 */
-function bar(ctx, x1, x2, y, color, h) {
-  ctx.save(); ctx.fillStyle = alpha(color, 0.32); ctx.strokeStyle = color; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.rect(Math.min(x1, x2), y - h / 2, Math.max(2, Math.abs(x2 - x1)), h); ctx.fill(); ctx.stroke(); ctx.restore();
+/* a rounded outline in dashes: the edge of a system of interest */
+function outline(ctx, l, t, r, b, color) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.setLineDash([12, 9]); ctx.beginPath(); ctx.roundRect(l, t, r - l, b - t, 36); ctx.stroke(); ctx.restore();
 }
 
 /* =====================================================================
    FIGURE 8.3: one car bumping into another. The trailing car catches the
-   lead car, the bumpers are in contact for a fifth of a second, and the
-   cars coast apart again. The bump is an event in time, so the figure
-   loops once per pass and takes the scrubber.
+   lead car, the bumpers press for a fifth of a second, and the cars coast
+   on. What car 1 loses car 2 gains, so the two momenta laid end to end
+   keep one length. The bump is an event in time, so the figure loops once
+   per pass, slowed while the bumpers touch, and takes the scrubber.
 ===================================================================== */
 (function () {
   const d = sim('sim-collision', 800);
-  const M2 = 1000, DT = 0.20, TC = 1.6, T = 4.0, LCAR = 4.5;
-  const m1 = ctl(d.controls, { label: '\\kmone', cls: 'mass', min: 600, max: 2000, step: 50, value: 1200, unit: 'kg', dec: 0, onInput: reset, aria: 'mass of the trailing car' });
-  const v1 = ctl(d.controls, { label: '\\kvone', cls: 'velocity', min: 6, max: 20, step: 0.5, value: 15, unit: 'm/s', dec: 1, onInput: reset, aria: 'velocity of the trailing car' });
-  const v2 = ctl(d.controls, { label: '\\kvtwo', cls: 'velocity', min: 2, max: 14, step: 0.5, value: 8, unit: 'm/s', dec: 1, onInput: reset, aria: 'velocity of the lead car' });
-  const bo = ctl(d.controls, { label: 'c', cls: '', min: 0, max: 1, step: 0.05, value: 0.4, unit: '', dec: 2, detents: [{ v: 0, label: '0' }, { v: 1, label: '1' }], snap: true, onInput: reset, aria: 'the speed the bumpers separate at divided by the speed they met at' });
+  const M2 = 1000, DT = 0.20, TC = 1.0, T = 2.4, LCAR = 4.5;
+  const m1 = ctl(d.controls, { label: '\\kmone', cls: 'mass', min: 600, max: 2000, step: 50, value: 1500, unit: 'kg', dec: 0, onInput: reset, aria: 'mass of the trailing car' });
+  const v1 = ctl(d.controls, { label: '\\kvone', cls: 'velocity', min: 6, max: 18, step: 0.5, value: 15, unit: 'm/s', dec: 1, onInput: reset, aria: 'velocity of the trailing car' });
+  const v2 = ctl(d.controls, { label: '\\kvtwo', cls: 'velocity', min: 2, max: 12, step: 0.5, value: 8, unit: 'm/s', dec: 1, onInput: reset, aria: 'velocity of the lead car' });
+  const bo = ctl(d.controls, { label: 'c', cls: '', min: 0, max: 1, step: 0.05, value: 0.5, unit: '', dec: 2, detents: [{ v: 0, label: '0' }, { v: 1, label: '1' }], snap: true, onInput: reset, aria: 'the speed the bumpers part at divided by the speed they met at' });
   const cy = cycle(() => T, 1.2);
   function reset() { cy.reset(); }
   function model() {
     const M1 = m1.v, u1 = v1.v, u2 = v2.v, e = bo.v, hits = u1 > u2 + 0.01;
     const w1 = hits ? (M1 * u1 + M2 * u2 - M2 * e * (u1 - u2)) / (M1 + M2) : u1;
     const w2 = hits ? (M1 * u1 + M2 * u2 + M1 * e * (u1 - u2)) / (M1 + M2) : u2;
-    const tc = hits ? TC : Infinity, gap = hits ? LCAR + (u1 - u2) * TC : LCAR + 12;
-    const ramp = (t, a, b) => (t <= tc ? a : t >= tc + DT ? b : a + ((b - a) * (t - tc)) / DT);
+    const tc = hits ? TC : Infinity;
+    /* each car's velocity turns steadily from u to w over the fifth of a second the bumpers press,
+       which is a constant force, and its position is that velocity added up */
+    const vel = (t, u, w) => (t <= tc ? u : t >= tc + DT ? w : u + ((w - u) * (t - tc)) / DT);
+    const run = (t, u, w) => { if (t <= tc) return u * t; const s = Math.min(t - tc, DT); return u * tc + u * s + ((w - u) * s * s) / (2 * DT) + (t > tc + DT ? w * (t - tc - DT) : 0); };
+    const gap0 = hits ? LCAR + (u1 - u2) * TC : LCAR + 4;
+    const P1 = M1 * u1, P2 = M2 * u2, P1p = Math.round(M1 * w1), ptot = P1 + P2;
     return {
-      M1, u1, u2, hits, w1, w2, tc, gap,
-      x1: (t) => (t < tc ? u1 * t : u1 * tc + w1 * (t - tc)),
-      x2: (t) => gap + (t < tc ? u2 * t : u2 * tc + w2 * (t - tc)),
-      p1: (t) => M1 * ramp(t, u1, w1), p2: (t) => M2 * ramp(t, u2, w2),
-      ptot: M1 * u1 + M2 * u2, dp: M1 * (w1 - u1), Fc: Math.abs(M1 * (w1 - u1)) / DT,
+      M1, u1, u2, hits, w1, w2, tc, ptot, P1, P2, P1p, P2p: ptot - P1p,
+      x1: (t) => run(t, u1, w1), x2: (t) => gap0 + run(t, u2, w2),
+      V1: (t) => vel(t, u1, w1), V2: (t) => vel(t, u2, w2),
+      p1: (t) => M1 * vel(t, u1, w1), p2: (t) => M2 * vel(t, u2, w2),
+      Fc: (M1 * (u1 - w1)) / DT,
     };
   }
   function draw() {
     const { ctx } = begin(d.c);
-    const f = model(), tau = cy.now(), touching = f.hits && tau >= f.tc && tau <= f.tc + DT;
-    /* one fixed scale, 25 units to the meter, so a car is 112 units long; the picture rides with
-       the center of mass of the pair, which moves at one steady velocity whatever the bumpers do,
-       so the road and its marks slide under the cars while the cars stay in view and full size */
-    const SC = 25, xcm = (f.M1 * f.x1(tau) + M2 * f.x2(tau)) / (f.M1 + M2);
+    const f = model(), tau = cy.now(), touching = f.hits && tau > f.tc && tau < f.tc + DT, after = f.hits && tau >= f.tc + DT;
+    const cm = C('momentum'), c1 = F.ref('car-1'), c2 = F.ref('car-2');
+    /* one fixed scale, 34 units to the meter, so a car is 153 units long whatever the sliders say. The
+       picture rides with the center of mass of the pair, which keeps one velocity through the bump,
+       and the road's marks slide under the cars. The widest pair the sliders make, 16 m/s apart for a
+       second before the bump and 1.2 s after it, stays on the canvas. */
+    const SC = 34, xcm = (f.M1 * f.x1(tau) + M2 * f.x2(tau)) / (f.M1 + M2);
     const X = (m) => 700 + (m - xcm) * SC, s = (LCAR * SC) / 82;
-    const yRoad = 265, PMAX = 40000;
-    strip(ctx, 70, 1340, yRoad + 26, 30);
-    const mk0 = Math.ceil((xcm - 26) / 10) * 10, mk1 = Math.floor((xcm + 26) / 10) * 10;
-    scale(ctx, X, mk0, mk1, 10, yRoad + 58, 'm', 1);
-    const px1 = X(f.x1(tau)), px2 = X(f.x2(tau)), P1 = f.p1(tau), P2 = f.p2(tau);
-    /* the momentum arrows are on a scale fixed from the slider maxima, 320 units at 40,000 kg·m/s */
-    const LP = (p) => 320 * (p / PMAX);
-    car(ctx, px1, yRoad, F.ref('car-1'), s); car(ctx, px2, yRoad, F.ref('car-2'), s);
-    /* the momentum each car carries, the lead car's on the upper row so the two never meet */
-    arrow(ctx, px2 - LP(P2) / 2, 120, px2 + LP(P2) / 2, 120, C('momentum'), 5);
-    F.label(ctx, 'p₂ = ' + whole(P2) + ' kg·m/s', px2, 120, { side: 'above', gap: 24, leader: false, color: C('momentum'), H: 800 });
-    /* each car's mass reads on its own arrow's row, just behind the arrow's tail */
-    text(ctx, 'm₂ = 1,000 kg', px2 - LP(P2) / 2 - 16, 120, C('mass'), { size: 19, align: 'right' });
-    arrow(ctx, px1 - LP(P1) / 2, 186, px1 + LP(P1) / 2, 186, C('momentum'), 5);
-    F.label(ctx, 'p₁ = ' + whole(P1) + ' kg·m/s', px1, 186, { side: 'above', gap: 24, leader: false, color: C('momentum'), H: 800 });
-    text(ctx, 'm₁ = ' + whole(f.M1) + ' kg', px1 - LP(P1) / 2 - 16, 186, C('mass'), { size: 19, align: 'right' });
-    /* while the bumpers touch, the two forces are drawn equal and opposite from the point of contact */
+    const yCar = 262, yG = yCar + 16 * s, yTop = yCar - 24 * s;
+    /* the road: a band under the wheels whose dashes and meter marks move with the ground */
+    ctx.save(); ctx.fillStyle = PAL.soft; ctx.fillRect(0, yG, 1400, 30); ctx.restore();
+    line(ctx, 0, yG, 1400, yG, PAL.muted, 2);
+    const m0 = Math.floor((xcm - 21) / 5) * 5;
+    for (let m = m0; m <= xcm + 21; m += 5) line(ctx, X(m) - 34, yG + 15, X(m) + 34, yG + 15, PAL.panel, 3);
+    scale(ctx, X, Math.ceil((xcm - 19.5) / 10) * 10, Math.floor((xcm + 19.5) / 10) * 10, 10, yG + 44, 'm', 1);
+    const px1 = X(f.x1(tau)), px2 = X(f.x2(tau));
+    /* the system of interest, as the book outlines it: both cars and nothing else */
+    outline(ctx, px1 - 150, 104, px2 + 196, yG + 10, PAL.muted);
+    text(ctx, 'system of interest: net F = 0', (px1 + px2) / 2 + 23, 104, PAL.muted, { size: 18, align: 'center', bg: PAL.panel });
+    car(ctx, px1, yCar, c1, s); car(ctx, px2, yCar, c2, s);
+    /* each car's mass and velocity above it, car 1's set to the left and car 2's to the right so they
+       stay apart when the bumpers meet; velocities on one scale, 5 units to the m/s */
+    const LV = 5, yV = yTop - 44, named = tau < f.tc + DT ? ['v₁', 'v₂'] : ['v′₁', 'v′₂'];
+    [[px1, f.V1(tau), named[0], 'm₁ = ' + whole(f.M1) + ' kg', 'right', 44], [px2, f.V2(tau), named[1], 'm₂ = 1,000 kg', 'left', -44]].forEach(([x, v, nm, ms, al, dx]) => {
+      arrow(ctx, x, yV, x + v * LV, yV, C('velocity'), 4);
+      text(ctx, nm + ' = ' + fmt(v, 1) + ' m/s', x + dx, yV - 26, C('velocity'), { size: 19, weight: 600, align: al });
+      text(ctx, ms, x + dx, yV - 52, C('mass'), { size: 19, align: al });
+    });
+    /* while the bumpers press, the two forces are drawn from the point of contact, equal and opposite,
+       250 units at 100,000 N */
     if (touching) {
-      const xm = (px1 + px2) / 2, yF = yRoad - 8;
-      arrow(ctx, xm - 6, yF, xm - 140, yF, C('force'), 5);
-      arrow(ctx, xm + 6, yF, xm + 140, yF, C('force'), 5);
-      F.label(ctx, 'F₁ = ' + whole(f.Fc) + ' N', xm - 148, yF, { side: 'left', gap: 8, leader: false, color: C('force'), size: 19, H: 800 });
-      F.label(ctx, 'F₂ = ' + whole(f.Fc) + ' N', xm + 148, yF, { side: 'right', gap: 8, leader: false, color: C('force'), size: 19, H: 800 });
+      const xm = (px1 + px2) / 2 + s, yF = yTop - 14, L = Math.max(24, (250 * f.Fc) / 100000);
+      arrow(ctx, xm - 4, yF, xm - L, yF, C('force'), 5); arrow(ctx, xm + 4, yF, xm + L, yF, C('force'), 5);
+      text(ctx, 'F₁ = −' + whole(f.Fc) + ' N', xm - L - 12, yF, C('force'), { size: 19, weight: 600, align: 'right', bg: PAL.panel });
+      text(ctx, 'F₂ = ' + whole(f.Fc) + ' N', xm + L + 12, yF, C('force'), { size: 19, weight: 600, bg: PAL.panel });
     }
-    /* the graph: the two momenta and their total against time */
-    const box = { l: 200, r: 1280, t: 440, b: 700 };
-    /* fixed axes: the pass lasts the same 4.0 s whatever the sliders say, and the largest total the
-       sliders can make is 2000 kg × 20 m/s + 1000 kg × 14 m/s = 54,000 kg·m/s, so the graph is
-       always 0 to 4 s by 0 to 60,000 kg·m/s, ticked every 15,000, and never rescales. */
-    const PR = 60000;
-    const { X: GX, Y: GY } = axes(ctx, box, [0, T], [0, PR], { xl: 't (s)', yl: 'p (kg·m/s)', xc: C('time'), yc: C('momentum'), nx: 4, ny: 4, fx: (v) => fmt(v, 0), fy: (v) => whole(v) });
-    line(ctx, box.l, GY(f.ptot), box.r, GY(f.ptot), C('momentum'), 5);
-    curve(ctx, (t) => f.p1(t), 0, T, GX, GY, C('momentum'), 4, 320);
-    curve(ctx, (t) => f.p2(t), 0, T, GX, GY, C('momentum'), 4, 320);
-    text(ctx, 'p₁ + p₂ = ' + whole(f.ptot), box.r - 10, GY(f.ptot) - 24, C('momentum'), { size: 19, weight: 600, align: 'right', bg: alpha(PAL.panel, 0.85) });
-    /* the higher of the two ends is named above its line and the lower below, so neither name sits on the other line */
-    const up1 = f.p1(T) >= f.p2(T);
-    text(ctx, 'p₁', box.r - 10, GY(f.p1(T)) + (up1 ? -26 : 30), C('momentum'), { size: 19, weight: 600, align: 'right', bg: alpha(PAL.panel, 0.85) });
-    text(ctx, 'p₂', box.r - 10, GY(f.p2(T)) + (up1 ? 30 : -26), C('momentum'), { size: 19, weight: 600, align: 'right', bg: alpha(PAL.panel, 0.85) });
-    pinned(ctx, box, GX, GY, tau, P1, C('momentum'), whole(P1) + ' kg·m/s');
-    hollowOrPinned(ctx, box, GX, GY, tau, P2, C('momentum'), whole(P2) + ' kg·m/s');
-    topline(ctx, !f.hits ? 'The trailing car is no faster than the one in front, so it never catches it.'
-      : tau < f.tc ? 'The cars are ' + fmt(f.x2(tau) - f.x1(tau) - LCAR, 1) + ' m apart and closing, and the total momentum is ' + whole(f.ptot) + ' kg·m/s.'
-      : 'Car 1 has lost ' + whole(-f.dp) + ' kg·m/s and car 2 has gained the same, so the total is still ' + whole(f.ptot) + ' kg·m/s.');
-    readout(d.readout, `\\kpone + \\kptwo = \\kponeprime + \\kptwoprime:\\quad ${tnum(f.M1 * f.u1)} + ${tnum(M2 * f.u2)} = ${tnum(f.M1 * f.w1)} + ${tnum(M2 * f.w2)}\\ \\text{kg·m/s}`,
-      f.hits ? `Each car receives an impulse of $${tnum(f.Fc)}\\ \\text{N} \\times ${fmt(DT, 2)}\\ \\text{s} = ${tnum(-f.dp)}\\ \\text{kg·m/s}$, the two in opposite directions.`
-        : 'Set the trailing car moving faster than the one in front and the two will meet.');
+    /* the two momenta laid end to end on one scale fixed from the slider maxima, 880 units at
+       50,000 kg·m/s (the largest total is 2000 × 18 + 1000 × 12 = 48,000). The join moves; the far
+       end does not. */
+    const x0 = 250, yB = 452, hB = 40, BS = 880 / 50000, P1 = f.p1(tau), P2 = f.p2(tau);
+    const xa = x0 + BS * P1, xb = x0 + BS * f.ptot;
+    ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = cm;
+    ctx.fillStyle = alpha(cm, 0.5); ctx.fillRect(x0, yB - hB / 2, xa - x0, hB);
+    ctx.fillStyle = alpha(cm, 0.16); ctx.fillRect(xa, yB - hB / 2, xb - xa, hB);
+    ctx.strokeRect(x0, yB - hB / 2, xb - x0, hB); ctx.restore();
+    line(ctx, xa, yB - hB / 2 - 8, xa, yB + hB / 2 + 8, cm, 4);
+    F.rich(ctx, [['car 1  ', c1], ['p₁ = ' + whole(P1), cm]], x0 - 14, yB, { size: 19, weight: 600, align: 'right' });
+    F.rich(ctx, [['p₂ = ' + whole(f.ptot - Math.round(P1)), cm], ['  car 2', c2]], xb + 14, yB, { size: 19, weight: 600 });
+    hbracket(ctx, x0, xb, yB + hB / 2 + 22, cm, 'p₁ + p₂ = ' + whole(f.ptot) + ' kg·m/s', { side: 'below', size: 20 });
+    if (f.hits && tau > f.tc) {
+      const xo = x0 + BS * f.P1, moved = f.P1 - Math.round(P1);
+      line(ctx, xo, yB - hB / 2 - 8, xo, yB + hB / 2 + 8, PAL.muted, 2, [5, 5]);
+      if (xo - xa > 3) hbracket(ctx, xa, xo, yB - hB / 2 - 18, cm, whole(moved) + ' kg·m/s has passed from car 1 to car 2', { side: 'above', size: 19 });
+    }
+    /* the graph: fixed at 0 to 2.4 s, the length of every pass, by 0 to 50,000 kg·m/s */
+    const box = { l: 250, r: 1240, t: 596, b: 736 };
+    const ax = axes(ctx, box, [0, T], [0, 50000], { xl: 't (s)', yl: 'p (kg·m/s)', xc: C('time'), yc: cm, nx: 6, ny: 5, fx: (v) => fmt(v, 1), fy: (v) => whole(v) });
+    if (f.hits) {
+      ctx.save(); ctx.fillStyle = alpha(C('time'), 0.16); ctx.fillRect(ax.X(f.tc), box.t, ax.X(f.tc + DT) - ax.X(f.tc), box.b - box.t); ctx.restore();
+      text(ctx, 'Δt = 0.20 s, bumpers touching', ax.X(f.tc + DT / 2), box.t - 18, C('time'), { size: 17, align: 'center' });
+    }
+    plot(ctx, ax, () => f.ptot, cm, { w: 6 });
+    plot(ctx, ax, f.p1, cm, { w: 3.5 });
+    plot(ctx, ax, f.p2, cm, { w: 3.5, dash: [9, 7] });
+    legend(ctx, ax, [{ s: 'p₁ + p₂', color: cm, w: 6 }, { s: 'p₁, car 1', color: cm, w: 3.5 }, { s: 'p₂, car 2', color: cm, w: 3.5, dash: [9, 7] }], { corner: 'below', size: 17 });
+    dot(ctx, ax.X(tau), ax.Y(P1), cm, true, 8); dot(ctx, ax.X(tau), ax.Y(P2), cm, false, 8); dot(ctx, ax.X(tau), ax.Y(f.ptot), cm, true, 8);
+    topline(ctx, !f.hits ? 'Car 1 is no faster than car 2, so it never catches it.'
+      : touching ? 'While the bumpers touch, ' + whole(f.Fc) + ' N pushes car 2 forward and the same force pushes car 1 back.'
+      : after ? 'Car 1 lost ' + whole(f.P1 - f.P1p) + ' kg·m/s and car 2 gained ' + whole(f.P1 - f.P1p) + ' kg·m/s, so the total is still ' + whole(f.ptot) + ' kg·m/s.'
+      : 'Car 1 closes on car 2 at ' + fmt(f.u1 - f.u2, 1) + ' m/s, and together they carry ' + whole(f.ptot) + ' kg·m/s.');
+    const before = `\\kptot = \\kpone + \\kptwo = ${tnum(f.P1)}${KGMS} + ${tnum(f.P2)}${KGMS} = ${tnum(f.ptot)}${KGMS}`;
+    tex(d.readout, !f.hits ? before : before
+      + ` \\\\ \\kptotprime = \\kponeprime + \\kptwoprime = ${tnum(f.P1p)}${KGMS} + ${tnum(f.P2p)}${KGMS} = ${tnum(f.ptot)}${KGMS}`
+      + ` \\\\ \\Delta \\kpone = \\kFone \\kdt = (${tnum(-f.Fc)}\\ \\text{N})(${fmt(DT, 2)}\\ \\text{s}) = ${tnum(f.P1p - f.P1)}${KGMS} = -\\Delta \\kptwo`);
   }
-  register(d.fig, { update: (dt) => cy.step(dt, () => T / 6), draw });
+  /* the pass takes about five seconds, of which the fifth of a second of contact is given one and a half */
+  register(d.fig, { update: (dt) => cy.step(dt, () => { const t = cy.now(); return v1.v > v2.v && t > TC && t < TC + DT ? DT / 1.5 : (T - DT) / 3.6; }), draw });
 })();
 
 /* =====================================================================
-   FIGURE 8.4: a space probe separating in flight. The forces of the
-   separation are internal, so the horizontal momentum of the system is
-   the same after it as before; the vertical momentum falls all the while
-   under the weight of the probe. The flight has a time in it, so the
-   figure loops once per flight and takes the scrubber.
+   FIGURE 8.4: a space probe separating in flight. The push that parts
+   the nose from the body is internal, so the horizontal momentum of the
+   two together is what it was, and their center of mass keeps the path
+   of the whole probe; the weight is external, so the vertical momentum
+   falls all the while. The flight has a time in it, so the figure loops
+   once per flight and takes the scrubber.
 ===================================================================== */
 (function () {
-  const d = sim('sim-probe', 820);
-  const M = 1000, LEN = 4;                          /* the whole probe: 1000 kg and about 4 m long */
-  const v0 = ctl(d.controls, { label: '\\kvo', cls: 'velocity', min: 200, max: 800, step: 10, value: 500, unit: 'm/s', dec: 0, onInput: reset, aria: 'launch speed' });
-  const th = ctl(d.controls, { label: '\\kthetao', cls: 'angle', min: 30, max: 80, step: 1, value: 60, unit: '°', dec: 0, detents: [{ v: 60, label: '60°' }], snap: true, onInput: reset, aria: 'launch angle' });
-  const dp = ctl(d.controls, { label: '\\kdp', cls: 'momentum', min: 0, max: 100000, step: 5000, value: 50000, unit: 'kg·m/s', dec: 0, onInput: reset, aria: 'impulse of the separation' });
+  const d = sim('sim-probe', 810);
+  /* the book gives no numbers: a 1,000 kg probe launched at 500 m/s, a quarter of it the nose */
+  const M = 1000, MN = 250, MB = 750, V0 = 500;
+  const th = ctl(d.controls, { label: '\\kthetao', cls: 'angle', min: 35, max: 60, step: 1, value: 60, unit: '°', dec: 0, onInput: reset, aria: 'launch angle' });
+  const tsep = ctl(d.controls, { label: '\\kt_{\\text{sep}}', cls: 'time', min: 30, max: 55, step: 1, value: 52, unit: 's', dec: 0, onInput: reset, aria: 'time at which the nose is pushed off' });
+  const dp = ctl(d.controls, { label: '\\kdp', cls: 'momentum', min: 0, max: 25000, step: 1000, value: 20000, unit: 'kg·m/s', dec: 0, onInput: reset, aria: 'impulse each piece gives the other' });
   function model() {
-    const vx = v0.v * Math.cos(th.v * RAD), vy = v0.v * Math.sin(th.v * RAD);
-    const T = (2 * vy) / G, ts = T / 2, dv = dp.v / (M / 2);
-    const half = Math.round((M / 2) * vx);          /* each half's share of the horizontal momentum, so the parts add to the whole as written */
-    return {
-      vx, vy, T, ts, dv, half, px: 2 * half,
-      x: (t) => vx * t, y: (t) => Math.max(0, vy * t - 0.5 * G * t * t),
-      gap: (t) => (t < ts ? 0 : dv * (t - ts)),
-      py: (t) => M * (vy - G * t),
+    const vx = V0 * Math.cos(th.v * RAD), vy = V0 * Math.sin(th.v * RAD), T = (2 * vy) / G, ts = tsep.v;
+    const cmx = (t) => vx * t, cmy = (t) => vy * t - 0.5 * G * t * t;
+    const vys = vy - G * ts, sp = Math.hypot(vx, vys), ux = vx / sp, uy = vys / sp, xs = cmx(ts), ys = cmy(ts);
+    const piece = (dv) => {
+      const wx = vx + dv * ux, wy = vys + dv * uy, land = (wy + Math.sqrt(wy * wy + 2 * G * ys)) / G;
+      return { wx, wy, land, x: (t) => (t <= ts ? cmx(t) : xs + wx * (t - ts)), y: (t) => (t <= ts ? cmy(t) : ys + wy * (t - ts) - 0.5 * G * (t - ts) ** 2), vy: (t) => (t <= ts ? vy - G * t : wy - G * (t - ts)), vx: (t) => (t <= ts ? vx : wx) };
     };
+    const nose = piece(dp.v / MN), body = piece(-dp.v / MB);
+    const px = Math.round(M * vx), pn0 = Math.round(MN * vx), pn1 = Math.round(MN * nose.wx);
+    return { vx, vy, T, ts, ux, uy, cmx, cmy, nose, body, end: ts + Math.min(nose.land, body.land), px, pn0, pn1, py: (t) => M * (vy - G * t) };
   }
-  const cy = cycle(() => model().T, 1.2);
+  const cy = cycle(() => model().end, 1.2);
   function reset() { cy.reset(); }
   let hits = [];
   hover(d.stage, () => hits);
+  /* the two pieces, each about its own center and pointing along +x: the body with its fins, and the nose cone */
+  const BODY = [[32, -9], [-20, -9], [-38, -22], [-32, 0], [-38, 22], [-20, 9], [32, 9]], NOSE = [[-15, -9], [-2, -9], [15, 0], [-2, 9], [-15, 9]];
+  function shape(ctx, pts, x, y, a, s, color, fill) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s); ctx.beginPath(); pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.closePath();
+    ctx.fillStyle = PAL.panel; ctx.fill(); ctx.fillStyle = alpha(color, fill); ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 2.5 / s; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
+  }
   function draw() {
     const { ctx } = begin(d.c);
-    const f = model(), tau = cy.now(), after = tau > f.ts;
-    /* the sky at one true scale fitted to the book's flight with headroom: 35 km across and 11 km
-       high on 1000 by 320 units. The default flight rises 9.6 km and its forward half lands at 26.5 km;
-       a flight the sky cannot hold is clipped at its edge and its center of mass pinned with its reading. */
-    const box = { l: 110, r: 1110, t: 120, b: 440 }, SK = (box.r - box.l) / 35000;
+    const f = model(), tau = cy.now(), after = tau > f.ts, cpr = F.ref('probe'), cm = C('momentum');
+    /* the sky at one true scale, 37 km across on 1220 units, so 10.9 km fits under the headline: the
+       highest flight the sliders make (60°, or a nose pushed off while still climbing) tops out at
+       10.4 km and the farthest nose is 27 km out when the body lands */
+    const box = { l: 90, r: 1310, t: 110, b: 470 }, SK = 1220 / 37000;
     const X = (m) => box.l + m * SK, Y = (m) => box.b - m * SK;
-    const PS = 1.4, PROBE = 72 * PS, factor = Math.round(PROBE / (LEN * SK) / 10) * 10;
-    line(ctx, box.l - 60, box.b, box.r + 20, box.b, PAL.muted, 3);
+    line(ctx, 30, box.b, 1370, box.b, PAL.muted, 3);
     scale(ctx, (km) => X(km * 1000), 0, 35, 5, box.b + 20, 'km', 1);
-    const cpr = F.ref('probe'), cm = { x: X(f.x(tau)), y: Y(f.y(tau)) };
-    const gx = f.gap(tau) * SK, ang = Math.atan2(-(f.vy - G * Math.min(tau, f.T)), f.vx);
-    const front = { x: cm.x + gx, y: cm.y }, rear = { x: cm.x - gx, y: cm.y };
-    ctx.save(); ctx.beginPath(); ctx.rect(box.l - 60, box.t - 20, box.r - box.l + 80, box.b - box.t + 20); ctx.clip();
-    /* the parabola the whole probe would have followed, which is the path of the center of mass */
-    curveXY(ctx, (t) => X(f.x(t)), (t) => Y(f.y(t)), 0, f.T, PAL.muted, 3, [10, 10]);
-    curveXY(ctx, (t) => X(f.x(t)), (t) => Y(f.y(t)), 0, Math.min(tau, f.ts), cpr, 4);
-    if (after) {
-      curveXY(ctx, (t) => X(f.x(t)) + f.gap(t) * SK, (t) => Y(f.y(t)), f.ts, tau, cpr, 3);
-      curveXY(ctx, (t) => X(f.x(t)) - f.gap(t) * SK, (t) => Y(f.y(t)), f.ts, tau, cpr, 3);
-    }
-    const inSky = cm.x <= box.r && cm.y >= box.t;
-    if (inSky) { probeHalf(ctx, front.x, front.y, ang, cpr, true, PS); probeHalf(ctx, rear.x, rear.y, ang, cpr, false, PS); }
-    ctx.restore();
-    if (inSky) { cross(ctx, cm.x, cm.y, PAL.panel, 17); cross(ctx, cm.x, cm.y, C('position'), 14); }
-    else pinned(ctx, box, X, Y, f.x(tau), f.y(tau), C('position'), 'center of mass, ' + fmt(f.x(tau) / 1000, 1) + ' km out, ' + fmt(f.y(tau) / 1000, 1) + ' km up');
-    /* the momentum of the system in a corner panel, as the book draws it, on one scale fixed from the
-       maxima: 160 units at 800,000 kg·m/s, which neither component passes */
-    const pb = { l: 1130, r: 1385, t: 108, b: 456 }, tail = { x: 1170, y: 282 }, LP = 160 / 800000;
-    ctx.save(); ctx.strokeStyle = PAL.rule; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(pb.l, pb.t, pb.r - pb.l, pb.b - pb.t, 6); ctx.stroke(); ctx.restore();
-    text(ctx, 'the whole system', pb.r - 12, pb.b - 18, PAL.muted, { size: 17, align: 'right' });
-    const pxEnd = { x: tail.x + f.px * LP, y: tail.y }, pyNow = f.py(Math.min(tau, f.T)), pyEnd = { x: tail.x, y: tail.y - pyNow * LP };
-    arrow(ctx, tail.x, tail.y, pxEnd.x, pxEnd.y, C('momentum'), 5);
-    if (Math.abs(pyNow * LP) > 6) arrow(ctx, tail.x, tail.y, pyEnd.x, pyEnd.y, C('momentum'), 5);
-    const lab = F.labeller(ctx, 820, { headline: 2 });
-    lab.block(pb.r - 150, pb.b - 32, pb.r, pb.b);
-    /* the probe's halves are bodies the labels step round */
-    for (const [p, k] of [[front, 1], [rear, -1]]) { const c = { x: p.x + k * 18 * PS * Math.cos(ang), y: p.y + k * 18 * PS * Math.sin(ang) }; lab.place({ l: c.x - 26, r: c.x + 26, t: c.y - 26, b: c.y + 26 }); }
-    lab.add('pₓ', pxEnd.x, pxEnd.y, 0.8, 0.6, C('momentum'), 22, 18);
-    if (Math.abs(pyNow * LP) > 6) lab.add('pᵧ', pyEnd.x, pyEnd.y, 0.8, pyNow > 0 ? -0.6 : 0.6, C('momentum'), 22, 18);
-    if (inSky) lab.add('center of mass', cm.x, cm.y, -0.7, -0.75, C('position'), 19, 34);
-    /* the graph: the two components of the system's momentum against time */
-    /* fixed axes: the probe masses 1000 kg and is launched at no more than 800 m/s, so neither
-       component of its momentum passes 800,000 kg·m/s, and the longest flight, 2 × 800 × sin 80° /
-       9.80, is 161 s. The graph is therefore always 0 to 200 s by −800,000 to 800,000 kg·m/s,
-       ticked every 50 s and every 400,000 kg·m/s, and neither range moves with the sliders. */
-    const gb = { l: 200, r: 1280, t: 556, b: 736 }, TR = 200, PR = 800000;
-    const { X: GX, Y: GY } = axes(ctx, gb, [0, TR], [-PR, PR], { xl: 't (s)', yl: 'p (kg·m/s)', xc: C('time'), yc: C('momentum'), nx: 4, ny: 4, fx: (v) => fmt(v, 0), fy: (v) => whole(v) });
-    line(ctx, GX(f.ts), gb.t, GX(f.ts), gb.b, PAL.muted, 2, [4, 8]);
-    const sepX = GX(f.ts) + 10, sepW = F.measure(ctx, 'the probe separates', { size: 17 });
-    text(ctx, 'the probe separates', sepX, gb.b - 16, PAL.muted, { size: 17 });
-    lab.place({ l: sepX - 4, r: sepX + sepW + 4, t: gb.b - 28, b: gb.b - 4 });
-    line(ctx, gb.l, GY(f.px), gb.r, GY(f.px), C('momentum'), 5);
-    curve(ctx, (t) => f.py(t), 0, f.T, GX, GY, C('momentum'), 4, 120);
-    lab.add('the horizontal momentum', gb.r - 10, GY(f.px), -0.3, -1, C('momentum'), 19, 22);
-    lab.block(gb.l - 130, gb.b + 10, gb.r + 40, gb.b + 72);
-    lab.add('the vertical momentum', GX(f.T), GY(f.py(f.T)), 0.9, -0.5, C('momentum'), 19, 18);
-    pinned(ctx, gb, GX, GY, tau, f.px, C('momentum'));
-    hollowOrPinned(ctx, gb, GX, GY, tau, f.py(tau), C('momentum'), whole(f.py(tau)) + ' kg·m/s');
+    /* the pieces are drawn far larger than life, each about its own center; before they part they are
+       one probe whose center of mass, a quarter of the way from the body's center to the nose's, is on the path */
+    const PS = 1.2, DJ = 47 * PS, t = Math.min(tau, f.end);
+    const ang = (p) => Math.atan2(-p.vy(t), p.vx(t));
+    const a0 = after ? Math.atan2(-f.uy, f.ux) : ang(f.nose), ox = Math.cos(a0) * DJ, oy = Math.sin(a0) * DJ;
+    const N = (tt) => ({ x: X(f.nose.x(tt)) + 0.75 * ox, y: Y(f.nose.y(tt)) + 0.75 * oy }), B = (tt) => ({ x: X(f.body.x(tt)) - 0.25 * ox, y: Y(f.body.y(tt)) - 0.25 * oy });
+    const pn = N(t), pb = B(t), pc = { x: X(f.cmx(t)), y: Y(f.cmy(t)) };
+    /* the parabola of the whole probe, which the center of mass keeps, and behind each piece its own path */
+    curveXY(ctx, (q) => X(f.cmx(q)), (q) => Y(f.cmy(q)), 0, f.T, PAL.muted, 3, [10, 10]);
+    curveXY(ctx, (q) => X(f.cmx(q)), (q) => Y(f.cmy(q)), 0, Math.min(t, f.ts), cpr, 4);
+    if (after) { curveXY(ctx, (q) => N(q).x, (q) => N(q).y, f.ts, t, cpr, 3); curveXY(ctx, (q) => B(q).x, (q) => B(q).y, f.ts, t, cpr, 3); }
+    shape(ctx, BODY, pb.x, pb.y, ang(f.body), PS, cpr, 0.3); shape(ctx, NOSE, pn.x, pn.y, ang(f.nose), PS, cpr, 0.85);
+    cross(ctx, pc.x, pc.y, PAL.panel, 17); cross(ctx, pc.x, pc.y, C('position'), 14);
+    text(ctx, 'the probe is drawn far larger than life', 1310, box.b - 22, PAL.muted, { size: 17, align: 'right' });
+    /* the momentum of the two pieces together, in a panel of its own as the book sets it apart, on one
+       scale: 4,000 kg·m/s to the unit, so neither component passes 110 units */
+    const pp = { l: 1040, r: 1330, t: 104, b: 362 }, o = { x: 1076, y: 240 }, LP = 1 / 4000, py = f.py(t);
+    ctx.save(); ctx.strokeStyle = PAL.rule; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(pp.l, pp.t, pp.r - pp.l, pp.b - pp.t, 6); ctx.stroke(); ctx.restore();
+    text(ctx, 'momentum of the system', (pp.l + pp.r) / 2, pp.t + 20, PAL.muted, { size: 17, align: 'center' });
+    arrow(ctx, o.x, o.y, o.x + f.px * LP, o.y, cm, 5);
+    if (Math.abs(py * LP) > 7) arrow(ctx, o.x, o.y, o.x, o.y - py * LP, cm, 5); else dot(ctx, o.x, o.y, cm, true, 5);
+    text(ctx, 'pₓ = ' + whole(f.px) + ' kg·m/s', o.x + 16, o.y - 26, cm, { size: 18, weight: 600 });
+    text(ctx, 'pᵧ = ' + whole(Math.round(py / 100) * 100) + ' kg·m/s', o.x + 16, o.y + 28, cm, { size: 18, weight: 600 });
+    const lab = F.labeller(ctx, 810, { headline: 2 });
+    lab.place({ l: pp.l, r: pp.r, t: pp.t, b: pp.b });
+    [[pn, 20], [pb, 40]].forEach(([p, r]) => lab.place({ l: p.x - r, r: p.x + r, t: p.y - r, b: p.y + r }));
+    if (after) { lab.add('nose, 250 kg', pn.x, pn.y, 0.7, -0.7, cpr, 19, 30); lab.add('body, 750 kg', pb.x, pb.y, -0.7, 0.7, cpr, 19, 44); }
+    else lab.add('the probe, 1,000 kg', pb.x, pb.y, 0.7, 0.7, cpr, 19, 50);
+    lab.add('center of mass', pc.x, pc.y, -0.7, -0.75, C('position'), 19, 30);
     lab.flush();
-    const pyR = Math.round(pyNow / 100) * 100;
+    /* the graph: fixed at 0 to 100 s (the longest flight, at 60°, lasts 88 s) by ±500,000 kg·m/s, which
+       is the whole momentum of the launch */
+    const gb = { l: 250, r: 1240, t: 592, b: 742 };
+    const ax = axes(ctx, gb, [0, 100], [-500000, 500000], { xl: 't (s)', yl: 'p (kg·m/s)', xc: C('time'), yc: cm, nx: 5, ny: 4, fx: (v) => fmt(v, 0), fy: (v) => whole(v) });
+    line(ctx, ax.X(f.ts), gb.t, ax.X(f.ts), gb.b, C('time'), 2, [4, 8]);
+    text(ctx, 'the nose is pushed off', ax.X(f.ts) + 10, gb.b - 14, C('time'), { size: 17 });
+    const R = [0, f.end];
+    plot(ctx, ax, (q) => MN * f.nose.vx(q), cm, { w: 3, x: R, dash: [3, 6] });
+    plot(ctx, ax, (q) => MB * f.body.vx(q), cm, { w: 3, x: R });
+    plot(ctx, ax, (q) => f.py(q), cm, { w: 4, x: R, dash: [12, 8] });
+    plot(ctx, ax, () => f.px, cm, { w: 6, x: R });
+    legend(ctx, ax, [{ s: 'pₓ of the system', color: cm, w: 6 }, { s: 'pₓ of the body', color: cm, w: 3 }, { s: 'pₓ of the nose', color: cm, w: 3, dash: [3, 6] }, { s: 'pᵧ of the system', color: cm, w: 4, dash: [12, 8] }], { corner: 'above', size: 17 });
+    dot(ctx, ax.X(t), ax.Y(f.px), cm, true, 8); dot(ctx, ax.X(t), ax.Y(py), cm, false, 8);
     topline(ctx, !after
-      ? 'The whole probe climbs with $\\kpx$ = ' + whole(f.px) + ' kg·m/s while $\\kpy$ falls, now ' + whole(pyR) + ' kg·m/s.'
-      : 'The horizontal momentum $\\kpx$ is still ' + whole(f.px) + ' kg·m/s; the vertical $\\kpy$ has fallen to ' + whole(pyR) + ' kg·m/s.');
-    const hf = f.half + dp.v, hr = f.half - dp.v;
-    readout(d.readout, after
-      ? `\\kpx = ${tnum(hf)} ${hr < 0 ? '-' : '+'} ${tnum(Math.abs(hr))} = ${tnum(f.px)}\\ \\text{kg·m/s}`
-      : `\\kpx = ${tnum(f.px)}\\ \\text{kg·m/s}`,
-      `The probe is drawn ${groups(factor)} times its size; the sky and the gap between the halves are to scale.`);
-    const pts = [];
-    for (let i = 1; i < 12; i++) { const t = (f.T * i) / 12; pts.push({ x: X(f.x(t)), y: Y(f.y(t)), r: 12, name: 'the path of the center of mass' }); }
+      ? 'Nothing pushes the probe sideways, so $\\kpx$ holds while its weight takes ' + whole(M * G) + ' kg·m/s from $\\kpy$ every second.'
+      : 'The pieces pushed only on each other, so $\\kpx$ of the two together is still ' + whole(f.px) + ' kg·m/s.');
+    const pn_ = after ? f.pn1 : f.pn0;
+    tex(d.readout, `\\kpx = \\kp_{x\\,\\text{nose}} + \\kp_{x\\,\\text{body}} = ${tnum(pn_)}${KGMS} + ${tnum(f.px - pn_)}${KGMS} = ${tnum(f.px)}${KGMS}`
+      + ` \\\\ \\Delta \\kpy = -\\km \\kg \\kt = -(1{,}000\\ \\text{kg})(9.80\\ \\text{m/s}^2)(${fmt(t, 1)}\\ \\text{s}) = ${tnum(-M * G * t)}${KGMS}`);
+    const path = [];
+    for (let i = 1; i < 14; i++) { const q = (f.T * i) / 14; path.push({ x: X(f.cmx(q)), y: Y(f.cmy(q)), r: 12, name: 'the path of the whole probe, and of the center of mass' }); }
     hits = [
-      { x: cm.x, y: cm.y, r: 16, name: 'the center of mass' },
-      after ? { x: front.x + 17 * PS * Math.cos(ang), y: front.y + 17 * PS * Math.sin(ang), r: 26, name: 'the front half, ' + whole(hf) + ' kg·m/s forward' } : { x: cm.x, y: cm.y, r: 36, name: 'the whole probe, 1000 kg' },
-      ...(after ? [{ x: rear.x - 19 * PS * Math.cos(ang), y: rear.y - 19 * PS * Math.sin(ang), r: 26, name: 'the rear half, ' + whole(hr) + ' kg·m/s forward' }] : []),
-      { x: (tail.x + pxEnd.x) / 2, y: tail.y, r: 18, name: 'the horizontal momentum of the system' },
-      { x: tail.x, y: (tail.y + pyEnd.y) / 2, r: 18, name: 'the vertical momentum of the system' },
-      ...pts,
+      { x: pc.x, y: pc.y, r: 16, name: 'the center of mass' },
+      { x: pn.x, y: pn.y, r: 22, name: after ? 'the nose, ' + whole(f.pn1) + ' kg·m/s forward' : 'the nose, still joined to the body' },
+      { x: pb.x, y: pb.y, r: 34, name: after ? 'the body, ' + whole(f.px - f.pn1) + ' kg·m/s forward' : 'the body' },
+      { x: o.x + (f.px * LP) / 2, y: o.y, r: 16, name: 'the horizontal momentum of the system' },
+      { x: o.x, y: o.y - (py * LP) / 2, r: 16, name: 'the vertical momentum of the system' },
+      ...path,
     ];
   }
-  register(d.fig, { update: (dt) => cy.step(dt, () => model().T / 5), draw });
-})();
-
-/* =====================================================================
-   FIGURE 8.5: a subatomic particle scattering from a target. The reader
-   says what the electron does and conservation of momentum says what the
-   target must do. The encounter happens in time, so the figure loops and
-   takes the scrubber.
-===================================================================== */
-(function () {
-  const d = sim('sim-scatter', 710);
-  const T = 4.0, TC = 2.0, XT = 830, R = 46;
-  const v1 = ctl(d.controls, { label: '\\kvone', cls: 'velocity', min: 1, max: 20, step: 0.5, value: 10, unit: 'Mm/s', dec: 1, onInput: reset, aria: 'speed of the incoming electron' });
-  const rt = ctl(d.controls, { label: "{v'}_1 / v_1", cls: '', min: -1, max: 1, step: 0.05, value: -0.95, unit: '', dec: 2, onInput: reset, aria: 'fraction of its velocity the electron keeps' });
-  const mr = ctl(d.controls, { label: 'm_2 / m_1', cls: '', min: 1, max: 2000, step: 1, value: 1836, unit: '', dec: 0, onInput: reset, aria: 'mass of the target in electron masses' });
-  const cy = cycle(() => T, 1.2);
-  function reset() { cy.reset(); }
-  const model = () => {
-    const p1 = v1.v, w1 = rt.v * v1.v, p2p = p1 - w1;
-    return { p1, w1, p1p: w1, p2p, w2: p2p / mr.v };
-  };
-  function draw() {
-    const { ctx } = begin(d.c);
-    const f = model(), tau = cy.now(), after = tau >= TC;
-    /* one scale for the ground the particles cover, fixed from the fastest the slider allows: 16.2
-       units per Mm/s of travel in one second of the loop, so that an electron at the top of the
-       range starts at the left-hand edge and every slower one starts nearer the target */
-    const K = 16.2, yIn = 252, yOut = 190;
-    line(ctx, 90, yIn, 1340, yIn, PAL.rule, 2, [12, 12]);
-    const xtn = clamp(XT + (after ? K * f.w2 * (tau - TC) : 0), XT, 1290);
-    const ctg = F.ref('target');
-    particle(ctx, xtn, yIn, R, ctg);
-    text(ctx, 'the target, ' + whole(mr.v) + (mr.v === 1 ? ' electron mass' : ' electron masses'), clamp(xtn, 240, 1140), yIn + R + 58, ctg, { size: 19, align: 'center' });
-    const xe = clamp(after ? XT - R + K * f.w1 * (tau - TC) : XT - R - K * v1.v * (TC - tau), 80, 1340);
-    const ye = after ? yOut : yIn;
-    dot(ctx, xe, ye, F.el('e-'), true, 13);
-    text(ctx, 'e⁻', xe, ye - 36, PAL.ink, { size: 20, weight: 600, align: 'center' });
-    /* the velocity arrows too are on a fixed scale, 6 units per Mm/s, from the same maximum */
-    const LV = 6;
-    const ve = after ? f.w1 : v1.v;
-    arrow(ctx, xe, ye + 32, xe + ve * LV, ye + 32, C('velocity'), 4);
-    F.label(ctx, (after ? "v′₁ = " : 'v₁ = ') + fmt(Math.abs(ve), 2) + ' Mm/s', xe + (ve * LV) / 2, ye + 32, { side: 'below', gap: 18, leader: false, color: C('velocity'), size: 18, H: 710 });
-    if (after) {
-      /* the target's arrow is held inside the canvas, and its speed is written whatever its length */
-      const L2 = Math.min(Math.sign(f.w2) * Math.max(8, Math.abs(f.w2) * LV), 1340 - xtn);
-      arrow(ctx, xtn, yIn - 74, xtn + L2, yIn - 74, C('velocity'), 4);
-      F.label(ctx, "v′₂ = " + fmt(f.w2, f.w2 < 0.1 ? 4 : 2) + ' Mm/s', xtn + L2 / 2, yIn - 74, { side: 'above', gap: 18, leader: false, color: C('velocity'), size: 18, H: 710 });
-    }
-    /* the momenta, all measured off one origin, so that the target's bar overshoots
-       the electron's original bar by exactly what the electron carries backward */
-    /* and the momentum bars, 21.5 units per unit of momentum, so the slider lengthens every bar */
-    const x0 = 500, S = 21.5, hB = 32;
-    const yB = 420, yA1 = 502, yA2 = 584;
-    line(ctx, x0, yB - 42, x0, yA2 + 40, PAL.rule, 2);
-    line(ctx, x0 + S * f.p1, yB - 42, x0 + S * f.p1, yA2 + 40, PAL.muted, 2, [7, 7]);
-    const lb = alpha(PAL.panel, 0.9);
-    bar(ctx, x0, x0 + S * f.p1, yB, C('momentum'), hB);
-    text(ctx, 'p₁ = ' + fmt(f.p1, 2) + ', before', x0 + 10, yB - 32, C('momentum'), { size: 19, weight: 600, bg: lb });
-    bar(ctx, x0, x0 + S * f.p1p, yA1, C('momentum'), hB);
-    text(ctx, "p'₁ = " + fmt(f.p1p, 2) + ', the electron afterward', f.p1p < 0 ? x0 - 10 : x0 + 10, yA1 - 32, C('momentum'), { size: 19, weight: 600, align: f.p1p < 0 ? 'right' : 'left', bg: lb });
-    bar(ctx, x0, x0 + S * f.p2p, yA2, C('momentum'), hB);
-    text(ctx, "p'₂ = " + fmt(f.p2p, 2) + ', the target afterward', x0 + 10, yA2 - 32, C('momentum'), { size: 19, weight: 600, bg: lb });
-    text(ctx, 'momentum in units of one electron mass times one Mm/s', 700, 674, PAL.muted, { size: 17, align: 'center' });
-    topline(ctx, !after
-      ? 'The electron comes in at ' + fmt(v1.v, 1) + ' Mm/s and carries a momentum of ' + fmt(f.p1, 2) + '.'
-      : f.w1 < 0
-        ? 'The electron comes straight back at ' + fmt(-f.w1, 2) + ' Mm/s, and the target moves off at ' + fmt(f.w2, 4) + ' Mm/s.'
-        : 'The electron goes on at ' + fmt(f.w1, 2) + ' Mm/s, and the target moves off at ' + fmt(f.w2, 4) + ' Mm/s.');
-    readout(d.readout, `\\kp_1 = {\\kp'}_1 + {\\kp'}_{\\htmlData{ref=target}{2}}:\\quad ${fmt(f.p1, 2)} = ${fmt(f.p1p, 2)} + ${fmt(f.p2p, 2)}`);
-  }
-  register(d.fig, { update: (dt) => cy.step(dt, () => T / 5), draw });
+  register(d.fig, { update: (dt) => cy.step(dt, () => model().end / 6), draw });
 })();
 
 /* =====================================================================
    SIM: the center of mass of two colliding carts. The total momentum is
-   the momentum of the center of mass, so the cross between the carts
-   keeps one velocity through the collision, whatever the carts do to one
-   another. The motion has a time in it, so the figure loops and takes the
-   scrubber.
+   the momentum of the center of mass, so the cross keeps one velocity
+   through the collision whether the carts stick or bounce apart. The
+   motion has a time in it, so the figure loops and takes the scrubber.
 ===================================================================== */
 (function () {
-  const d = sim('sim-center-of-mass', 810);
-  const LC = 0.8, X1 = 0.5, X2 = 6.0;
-  const m1 = ctl(d.controls, { label: '\\km_{\\htmlData{ref=cart-1}{1}}', cls: 'mass', min: 0.2, max: 2, step: 0.1, value: 0.5, unit: 'kg', dec: 1, onInput: reset, aria: 'mass of the first cart' });
-  const m2 = ctl(d.controls, { label: '\\km_{\\htmlData{ref=cart-2}{2}}', cls: 'mass', min: 0.2, max: 2, step: 0.1, value: 0.5, unit: 'kg', dec: 1, onInput: reset, aria: 'mass of the second cart' });
-  const v1 = ctl(d.controls, { label: '\\kv_{\\htmlData{ref=cart-1}{1}}', cls: 'velocity', min: 0, max: 10, step: 0.5, value: 6, unit: 'm/s', dec: 1, onInput: reset, aria: 'velocity of the first cart' });
-  const v2 = ctl(d.controls, { label: '\\kv_{\\htmlData{ref=cart-2}{2}}', cls: 'velocity', min: -6, max: 10, step: 0.5, value: 0, unit: 'm/s', dec: 1, onInput: reset, aria: 'velocity of the second cart' });
-  function model() {
-    const M1 = m1.v, M2 = m2.v, u1 = v1.v, u2 = v2.v, hits = u1 > u2 + 0.01;
-    const tc = hits ? (X2 - X1 - LC) / (u1 - u2) : Infinity;
-    const vcm = (M1 * u1 + M2 * u2) / (M1 + M2);
-    const e1 = ((M1 - M2) * u1 + 2 * M2 * u2) / (M1 + M2), e2 = ((M2 - M1) * u2 + 2 * M1 * u1) / (M1 + M2);
-    const T = hits ? Math.min(6.4, Math.ceil((tc * 1.9) / 0.8) * 0.8) : 2.4;
-    const leg = (t, x0, u, w) => (t < tc ? x0 + u * t : x0 + u * tc + w * (t - tc));
-    return {
-      M1, M2, u1, u2, hits, tc, vcm, T, ptot: M1 * u1 + M2 * u2,
-      s1: (t) => leg(t, X1, u1, vcm), s2: (t) => leg(t, X2, u2, vcm),
-      b1: (t) => leg(t, X1, u1, e1), b2: (t) => leg(t, X2, u2, e2),
-      cm: (t) => (M1 * (X1 + u1 * t) + M2 * (X2 + u2 * t)) / (M1 + M2),
-    };
-  }
-  const cy = cycle(() => model().T, 1.2);
+  const d = sim('sim-center-of-mass', 800);
+  /* cart 1 is the 0.50 kg cart of the section's AP items; a cart is 1.2 m long so that it reads on a
+     track long enough for 10 m/s; the carts meet at x = 0 at 0.8 s, half way through every run */
+  const M1 = 0.5, LC = 1.2, TC = 0.8, T = 1.6;
+  const m2 = ctl(d.controls, { label: '\\km_{\\htmlData{ref=cart-2}{2}}', cls: 'mass', min: 0.2, max: 2, step: 0.1, value: 0.5, unit: 'kg', dec: 2, onInput: reset, aria: 'mass of cart 2' });
+  const v1 = ctl(d.controls, { label: '\\kv_{\\htmlData{ref=cart-1}{1}}', cls: 'velocity', min: 0, max: 10, step: 0.5, value: 6, unit: 'm/s', dec: 1, onInput: reset, aria: 'velocity of cart 1' });
+  const v2 = ctl(d.controls, { label: '\\kv_{\\htmlData{ref=cart-2}{2}}', cls: 'velocity', min: -4, max: 6, step: 0.5, value: 0, unit: 'm/s', dec: 1, onInput: reset, aria: 'velocity of cart 2' });
+  const out = choice(d.controls, { label: '\\text{the carts}', options: [{ value: 'stick', label: 'stick together' }, { value: 'bounce', label: 'bounce apart' }], value: 'stick', aria: 'what the carts do when they meet' });
+  const cy = cycle(() => T, 1.2);
   function reset() { cy.reset(); }
+  function model() {
+    const M2 = m2.v, u1 = v1.v, u2 = v2.v, hits = u1 > u2 + 0.01, Mt = M1 + M2;
+    /* e runs from 0, the carts leaving together, to 1, the carts parting as fast as they met */
+    const e = out.mix((v) => (v === 'stick' ? 0 : 1)), ptot = M1 * u1 + M2 * u2, vcm = ptot / Mt;
+    const w1 = hits ? vcm - (e * M2 * (u1 - u2)) / Mt : u1, w2 = hits ? vcm + (e * M1 * (u1 - u2)) / Mt : u2;
+    const leg = (x0, u, w) => (t) => (hits ? x0 + (t < TC ? u : w) * (t - TC) : x0 + (x0 < 0 ? -2.5 : 0.5) + u * t);
+    const x1 = leg(-LC / 2, u1, w1), x2 = leg(LC / 2, u2, w2);
+    return { M2, Mt, u1, u2, hits, e, ptot, vcm, w1, w2, x1, x2, cm: (t) => (M1 * x1(t) + M2 * x2(t)) / Mt };
+  }
   function draw() {
     const { ctx } = begin(d.c);
-    const f = model(), tau = cy.now(), T = f.T;
-    const lo = Math.min(0, f.b1(T), f.s1(T)) - 0.8, hi = Math.max(X2 + 0.8, f.b2(T), f.s2(T)) + 0.8;
-    const SC = 1180 / (hi - lo), X = (m) => 110 + (m - lo) * SC, yT = 215;
-    strip(ctx, 80, 1340, yT + 40, 26);
-    const a = f.s1(tau), b = f.s2(tau), c = f.cm(tau);
-    /* a cart: a body no narrower than the eye can read, on two wheels that sit on the track */
-    const cart = (x, w, color) => {
-      const ww = Math.max(w, 44);
-      block(ctx, x, yT - 6, ww, 48, color);
-      ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x - ww / 2 + 10, yT + 20, 7, 0, TAU); ctx.arc(x + ww / 2 - 10, yT + 20, 7, 0, TAU); ctx.fill(); ctx.restore();
-    };
-    const c1 = F.ref('cart-1'), c2 = F.ref('cart-2');
-    cart(X(a), LC * SC, c1); cart(X(b), LC * SC, c2);
-    text(ctx, 'm₁', X(a), yT - 6, c1, { size: 19, weight: 600, align: 'center' });
-    text(ctx, 'm₂', X(b), yT - 6, c2, { size: 19, weight: 600, align: 'center' });
-    /* the masses read above the velocity arrows, the second stepped up a row where the carts are close */
-    const close = Math.abs(X(b) - X(a)) < 200;
-    F.label(ctx, 'm₁ = ' + fmt(f.M1, 1) + ' kg', X(a), yT - 76, { side: 'above', gap: 10, leader: false, size: 18, weight: 400, color: C('mass'), H: 810 });
-    F.label(ctx, 'm₂ = ' + fmt(f.M2, 1) + ' kg', X(b), yT - (close ? 104 : 76), { side: 'above', gap: 10, leader: false, size: 18, weight: 400, color: C('mass'), H: 810 });
-    const LV = 13;
-    arrow(ctx, X(a), yT - 54, X(a) + (tau < f.tc ? f.u1 : f.vcm) * LV, yT - 54, C('velocity'), 4);
-    arrow(ctx, X(b), yT - 54, X(b) + (tau < f.tc ? f.u2 : f.vcm) * LV, yT - 54, C('velocity'), 4);
-    cross(ctx, X(c), yT + 90, C('position'), 16);
-    arrow(ctx, X(c), yT + 90, X(c) + f.vcm * LV, yT + 90, C('velocity'), 4);
-    text(ctx, 'the center of mass, moving at ' + fmt(f.vcm, 2) + ' m/s', X(c), yT + 128, C('position'), { size: 19, weight: 600, align: 'center' });
-    /* the graph: where each cart is at every moment, and the straight line of the center of mass */
-    /* fixed axes: the run never lasts longer than 6.4 s, so the time axis is 0 to 6.4 s, ticked
-       every 1.6 s. The fastest pair could be 60 m down the track by then, but the default pair
-       stays between 0.5 m and 8.5 m and would be pressed against the base line on an axis that
-       long, so the position axis is fixed at −4 m to 12 m, ticked every 4 m, which holds the
-       default run comfortably; a faster cart is clipped at the top edge and read off its pinned
-       marker. Neither range moves. */
-    const box = { l: 200, r: 1280, t: 400, b: 710 }, TR = 6.4, XLO = -4, XHI = 12;
-    const { X: GX, Y: GY } = axes(ctx, box, [0, TR], [XLO, XHI], { xl: 't (s)', yl: 'x (m)', xc: C('time'), yc: C('position'), nx: 4, ny: 4, fx: (v) => fmt(v, 1), fy: (v) => fmt(v, 1) });
-    const clx = (g) => (t) => Math.min(Math.max(g(t), XLO), XHI);                 /* drawn only where the box reaches */
-    const TE = Math.min(T, TR);
-    [[f.b1, c1], [f.b2, c2]].forEach(([g, c]) => curve(ctx, clx(g), 0, TE, GX, GY, alpha(c, 0.35), 3, 100));
-    [[f.s1, c1], [f.s2, c2]].forEach(([g, c]) => curve(ctx, clx(g), 0, TE, GX, GY, c, 4, 100));
-    curve(ctx, clx(f.cm), 0, TE, GX, GY, C('position'), 5, 8);
-    /* each curve is named where it ends, which is short of the frame's edge when the run is short */
-    text(ctx, 'the center of mass', GX(TE) + 12, GY(clx(f.cm)(TE)), C('position'), { size: 19, weight: 600, bg: alpha(PAL.panel, 0.85) });
-    if (f.hits) text(ctx, 'if the carts bounced apart instead', GX(TE) + 12, GY(clx(f.b2)(TE)) - (Math.abs(GY(clx(f.b2)(TE)) - GY(clx(f.cm)(TE))) < 26 ? 26 : 0), alpha(PAL.ink, 0.6), { size: 18, bg: alpha(PAL.panel, 0.85) });
-    pinned(ctx, box, GX, GY, tau, a, c1, fmt(a, 1) + ' m');
-    hollowOrPinned(ctx, box, GX, GY, tau, b, c2, fmt(b, 1) + ' m');
-    pinned(ctx, box, GX, GY, tau, c, C('position'));
-    topline(ctx, !f.hits ? 'The two carts never meet, and the center of mass moves at ' + fmt(f.vcm, 2) + ' m/s all the same.'
-      : tau < f.tc ? 'The carts are still approaching, and the center of mass is moving at ' + fmt(f.vcm, 2) + ' m/s.'
-      : 'The carts have stuck together and move at ' + fmt(f.vcm, 2) + ' m/s, which is the velocity the center of mass had all along.');
-    readout(d.readout, `\\kvcm = \\frac{\\kptot}{\\km_{\\htmlData{ref=cart-1}{1}} + \\km_{\\htmlData{ref=cart-2}{2}}} = \\frac{${fmt(f.ptot, 2)}\\ \\text{kg·m/s}}{${fmt(f.M1 + f.M2, 1)}\\ \\text{kg}} = ${fmt(f.vcm, 2)}\\ \\text{m/s}`);
+    const f = model(), tau = cy.now(), aft = f.hits && tau >= TC, c1 = F.ref('cart-1'), c2 = F.ref('cart-2'), cx = C('position'), cv = C('velocity');
+    /* the track on one fixed scale, 72 units to the meter, 8.6 m either side of the place the carts meet,
+       which holds every start the sliders make; a cart that leaves it is clipped by the canvas */
+    const X = (m) => 700 + m * 72, yT = 262, W = LC * 72, a = f.x1(tau), b = f.x2(tau), c = f.cm(tau);
+    ctx.save(); ctx.fillStyle = PAL.soft; ctx.fillRect(60, yT, 1280, 16); ctx.restore(); line(ctx, 60, yT, 1340, yT, PAL.muted, 2);
+    scale(ctx, X, -8, 8, 2, yT + 92, 'm', 1);
+    /* the center of mass under the track, with a mark left behind every 0.2 s: evenly spaced marks are one velocity */
+    const yC = yT + 50;
+    line(ctx, X(c), 196, X(c), yC - 18, alpha(cx, 0.6), 2, [4, 6]);
+    for (let q = 0; q <= tau + 1e-6; q += 0.2) dot(ctx, X(f.cm(q)), yC, alpha(cx, 0.45), true, 5);
+    F.cart(ctx, X(a), yT - 42, W, 50, c1); F.cart(ctx, X(b), yT - 42, W, 50, c2);
+    text(ctx, '0.50 kg', X(a), yT - 42, C('mass'), { size: 18, weight: 600, align: 'center' });
+    text(ctx, fmt(f.M2, 2) + ' kg', X(b), yT - 42, C('mass'), { size: 18, weight: 600, align: 'center' });
+    cross(ctx, X(c), yC, PAL.panel, 17); cross(ctx, X(c), yC, cx, 14);
+    /* velocities on one scale, 8 units to the m/s; cart 1's name to its left and cart 2's to its right */
+    const LV = 8, yV = yT - 92, va = aft ? f.w1 : f.u1, vb = aft ? f.w2 : f.u2, nm = aft ? ['v′₁', 'v′₂'] : ['v₁', 'v₂'];
+    const vec = (x, v) => { if (Math.abs(v) * LV > 7) arrow(ctx, x, yV, x + v * LV, yV, cv, 4); else dot(ctx, x, yV, cv, true, 5); };
+    vec(X(a), va); vec(X(b), vb);
+    text(ctx, nm[0] + ' = ' + fmt(va, aft ? 2 : 1) + ' m/s', Math.max(150, Math.min(X(a), X(a) + va * LV) - 14), yV, cv, { size: 19, weight: 600, align: 'right' });
+    text(ctx, nm[1] + ' = ' + fmt(vb, aft ? 2 : 1) + ' m/s', Math.min(1250, Math.max(X(b), X(b) + vb * LV) + 14), yV, cv, { size: 19, weight: 600 });
+    vec(X(c), f.vcm); arrow(ctx, X(c), yC, X(c) + f.vcm * LV, yC, cv, 4);
+    const right = X(c) < 900;
+    F.rich(ctx, [['center of mass, ', cx], ['v_{cm} = ' + fmt(f.vcm, 2) + ' m/s', cv]], right ? Math.max(X(c), X(c) + f.vcm * LV) + 26 : Math.min(X(c), X(c) + f.vcm * LV) - 26, yC, { size: 19, weight: 600, align: right ? 'left' : 'right', bg: PAL.panel });
+    /* the graph: fixed at 0 to 1.6 s, the length of every run, by ±8 m, the track above */
+    const box = { l: 250, r: 1240, t: 450, b: 730 };
+    const ax = axes(ctx, box, [0, T], [-8, 8], { xl: 't (s)', yl: 'x (m)', xc: C('time'), yc: cx, nx: 8, ny: 4, fx: (v) => fmt(v, 1), fy: (v) => fmt(v, 0) });
+    if (f.hits) { line(ctx, ax.X(TC), box.t, ax.X(TC), box.b, C('time'), 2, [4, 8]); text(ctx, 'the carts meet', ax.X(TC) + 10, box.b - 14, C('time'), { size: 17 }); }
+    plot(ctx, ax, f.x1, c1, { w: 4 }); plot(ctx, ax, f.x2, c2, { w: 4 }); plot(ctx, ax, f.cm, cx, { w: 5, dash: [14, 6] });
+    legend(ctx, ax, [{ s: 'cart 1', color: c1, w: 4 }, { s: 'cart 2', color: c2, w: 4 }, { s: 'center of mass', color: cx, w: 5, dash: [14, 6] }], { corner: 'above', size: 17 });
+    dot(ctx, ax.X(tau), ax.Y(clamp(a, -8, 8)), c1, true, 8); dot(ctx, ax.X(tau), ax.Y(clamp(b, -8, 8)), c2, true, 8); dot(ctx, ax.X(tau), ax.Y(clamp(c, -8, 8)), cx, true, 8);
+    topline(ctx, !f.hits ? 'Cart 1 never catches cart 2, and their center of mass moves at ' + fmt(f.vcm, 2) + ' m/s all the same.'
+      : !aft ? 'The carts close at ' + fmt(f.u1 - f.u2, 1) + ' m/s while their center of mass moves at ' + fmt(f.vcm, 2) + ' m/s.'
+      : out.value === 'stick' ? 'Stuck together, the carts move at ' + fmt(f.vcm, 2) + ' m/s, the velocity their center of mass had all along.'
+      : 'The carts bounce apart, and their center of mass still moves at ' + fmt(f.vcm, 2) + ' m/s.');
+    const m1t = '\\km_{\\htmlData{ref=cart-1}{1}}', m2t = '\\km_{\\htmlData{ref=cart-2}{2}}', kg = (m) => `(${fmt(m, 2)}\\ \\text{kg})`, ms = (v, n) => `(${tdec(v, n)}\\ \\text{m/s})`;
+    const res = ` = ${tdec(f.vcm, 2)}\\ \\text{m/s}`, den = `${fmt(f.Mt, 2)}\\ \\text{kg}`;
+    tex(d.readout, `\\kvcm = \\frac{\\kptot}{${m1t} + ${m2t}} = \\frac{${kg(M1)}${ms(f.u1, 1)} + ${kg(f.M2)}${ms(f.u2, 1)}}{${den}}${res}`
+      + (f.hits ? ` \\\\ {\\kvcm}' = \\frac{\\kptotprime}{${m1t} + ${m2t}} = \\frac{${kg(M1)}${ms(f.w1, 2)} + ${kg(f.M2)}${ms(f.w2, 2)}}{${den}}${res}` : ''));
   }
-  register(d.fig, { update: (dt) => cy.step(dt, () => model().T / 5), draw });
-})();
-
-/* =====================================================================
-   FIGURE (no number): the measurements the fourth AP item is set on. It
-   is a page of readings and answers no slider, so it is a still picture
-   with no cycle and no transport.
-===================================================================== */
-(function () {
-  const d = sim('fig-cart-graph', 580);
-  const TS = [0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0];
-  const A = [0, 0.35, 0.6, 1.0, 1.2, 1.5, 1.7, 1.75, 1.95, 2.0, 2.1];
-  const B = [1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.7, 1.75, 1.95, 2.0, 2.1];
-  function draw() {
-    const { ctx } = begin(d.c);
-    const box = { l: 210, r: 1220, t: 70, b: 440 };
-    const { X, Y } = axes(ctx, box, [0, 2], [0, 2.5], { xl: 'Time (s)', yl: 'Position (m)', xc: C('time'), yc: C('position'), nx: 10, ny: 5, fx: (v) => fmt(v, 1), fy: (v) => fmt(v, 1) });
-    const ca = F.ref('cart-a'), cb = F.ref('cart-b');
-    TS.forEach((t, i) => { dot(ctx, X(t), Y(B[i]), cb, false, 11); dot(ctx, X(t), Y(A[i]), ca, true, 7); });
-    dot(ctx, 270, 115, ca, true, 7); text(ctx, 'Cart A', 292, 115, ca, { size: 19 });
-    dot(ctx, 270, 152, cb, false, 11); text(ctx, 'Cart B', 292, 152, cb, { size: 19 });
-  }
-  register(d.fig, { update: () => {}, draw });
+  register(d.fig, { update: (dt) => cy.step(dt, () => T / 4.5), draw });
 })();
 };

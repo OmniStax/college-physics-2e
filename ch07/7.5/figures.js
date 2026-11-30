@@ -115,7 +115,7 @@ function slidingPlayer(ctx, x, y, a, color, s) {
   const h = ctl(d.controls, { label: '\\kh', cls: 'position', min: 1.5, max: 3, step: 0.1, value: 2, unit: 'm', dec: 2, onInput: reset, aria: 'height of the rock above the ground' });
   const k = ctl(d.controls, { label: '\\kk', cls: 'stiffness', min: 400, max: 3000, step: 50, value: 900, unit: 'N/m', dec: 0, onInput: reset, aria: 'force constant of the spring' });
   const M = 2.0, L0 = 0.8, SC = 120, GROUND = 600, RR = 30;          /* a 2.00-kg rock, a spring 0.80 m long, 120 units to the meter */
-  const AX = 270, BX = 950, BARS = [500, 1180], BW = 70, EMAX = 60, CAP = 400;   /* the bars run 0 to 60 J: 2.00 kg at 3.00 m is 58.8 J */
+  const AX = 270, BX = 950, BARS = [500, 1150], BW = 70, EMAX = 60, CAP = 380;   /* the bars run 0 to 60 J: 2.00 kg at 3.00 m is 58.8 J */
   const tA = () => Math.sqrt((2 * (h.v - L0)) / G), v0 = () => Math.sqrt(2 * G * (h.v - L0));
   const om = () => Math.sqrt(k.v / M), x0 = () => (M * G) / k.v;
   /* on the spring the rock moves about the point where the spring's force balances its weight */
@@ -148,16 +148,16 @@ function slidingPlayer(ctx, x, y, a, color, s) {
     const landed = t >= tb, yb = landed ? 0 : h.v - 0.5 * G * t * t, PEb = M * G * yb, KEb = landed ? 0 : E - PEb, lost = landed ? E : 0;
     const yTop = GROUND - h.v * SC;
     strip(ctx, 90, 430, GROUND + 16, 30); strip(ctx, 770, 1110, GROUND + 16, 30);
-    line(ctx, 710, 110, 710, 660, PAL.rule, 2);
-    text(ctx, '(a) onto a spring', 90, 112, PAL.ink, { size: 22, weight: 600 });
-    text(ctx, '(b) onto the ground', 770, 112, PAL.ink, { size: 22, weight: 600 });
+    line(ctx, 710, 120, 710, 660, PAL.rule, 2);
+    text(ctx, '(a) onto a spring', 90, 134, PAL.ink, { size: 22, weight: 600 });
+    text(ctx, '(b) onto the ground', 770, 134, PAL.ink, { size: 22, weight: 600 });
     /* the height both rocks start from */
     line(ctx, 150, yTop, 420, yTop, C('position'), 2, [8, 8]); line(ctx, 830, yTop, 1100, yTop, C('position'), 2, [8, 8]);
     vbracket(ctx, 170, GROUND, yTop, C('position'), 'h = ' + fmt(h.v, 2) + ' m', -1, { size: 20 });
     vbracket(ctx, 850, GROUND, yTop, C('position'), 'h = ' + fmt(h.v, 2) + ' m', -1, { size: 20 });
     /* (a) the spring, its plate and the rock */
     const plate = GROUND - (L0 - comp) * SC;
-    spring(ctx, AX, GROUND, AX, plate, 8, 36, F.ref('spring'), 5);
+    spring(ctx, AX, GROUND, AX, plate, 6, 34, F.ref('spring'), 4);
     line(ctx, AX - 56, plate, AX + 56, plate, F.ref('spring'), 6);
     rock(ctx, AX, GROUND - ya * SC - RR, RR, F.ref('rock'));
     /* (b) the rock, the dent it leaves and the thud */
@@ -175,7 +175,7 @@ function slidingPlayer(ctx, x, y, a, color, s) {
     const b = landed ? 'the ground has turned all ' + fmt(E, 1) + ' J into heat, sound and a dent.' : 'the other rock is still falling.';
     headline(ctx, t <= ta ? 'Each rock starts with ' + fmt(E, 1) + ' J of gravitational potential energy.'
       : t <= ta + tc ? 'The spring is storing ' + fmt(PEs, 1) + ' J and will give it back; ' + b
-        : 'The spring has given back every joule and the rock climbs to ' + fmt(h.v, 2) + ' m again; ' + b);
+        : 'The spring has given back every joule and the rock is at ' + fmt(h.v, 2) + ' m again; ' + b);
     tex(d.readout, `\\kPEg = \\km\\kg\\kh = (${fmt(M, 2)}\\ \\text{kg})(9.80\\ \\text{m/s}^2)(${fmt(h.v, 2)}\\ \\text{m}) = ${fmt(E, 1)}\\ \\text{J}`);
   }
   register(d.fig, { update: (dt) => cy.step(dt, () => period() / 4.5), draw });
@@ -239,7 +239,7 @@ function slidingPlayer(ctx, x, y, a, color, s) {
     const cc = P(U0 + s * SC, CH / 2), pp = P(U0 + s * SC - CW / 2 - 54 * PS, 60);
     hits.push({ x: cc.x, y: cc.y, r: 50, name: 'crate, 50.0 kg' }, { x: pp.x, y: pp.y, r: 55, name: 'person pushing' });
     if (vNow > 0.02) {
-      const v1 = P(U0 + s * SC - 20, CH + 22), v2 = P(U0 + s * SC - 20 + 16 * vNow, CH + 22);
+      const v1 = P(U0 + s * SC - 20, CH + 22), v2 = P(U0 + s * SC - 20 + 12 * vNow, CH + 22);
       arrow(ctx, v1.x, v1.y, v2.x, v2.y, C('velocity'), 5);
       hits.push({ x: (v1.x + v2.x) / 2, y: (v1.y + v2.y) / 2, r: 30, name: 'velocity of the crate' });
     }
