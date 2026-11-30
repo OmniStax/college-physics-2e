@@ -99,7 +99,7 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
     const diskC = () => F.ref('disk'), handC = () => F.ref('hand'), WC = () => C('angular-rate'), LC = () => C('angular-momentum');
     const spin = new THREE.Group(); all.add(spin);
     const disk = new THREE.Mesh(new THREE.CylinderGeometry(RD, RD, TH, 72), K.mat(diskC, { transparent: true, opacity: 0.7 })); spin.add(disk); V.pickable(disk, 'the disk');
-    { const st = new THREE.Mesh(new THREE.BoxGeometry(RD * 0.86, TH + 0.012, 0.05), K.mat(INK)); st.position.set(RD * 0.5, 0, 0); spin.add(st); V.pickable(st, 'a stripe painted on the disk'); }
+    { const st = new THREE.Mesh(new THREE.BoxGeometry(RD * 0.86, TH + 0.012, 0.035), K.mat(INK)); st.position.set(RD * 0.5, 0, 0); spin.add(st); V.pickable(st, 'a stripe painted on the disk'); }
     K.dashLine(all, [0, -2.9, 0], [0, 2.9, 0], GUIDE, 26);
     const ccw = K.turn(all, RD * 0.8, -140 * RAD, -40 * RAD, TH / 2 + 0.05, INK, 'the direction of rotation');
     const cw = K.turn(all, RD * 0.8, -40 * RAD, -140 * RAD, TH / 2 + 0.05, INK, 'the direction of rotation');
@@ -118,8 +118,8 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
     const thumbArrow = K.vec(HG, LC, 0.04, 'the direction of ω and L'); thumbArrow.set(add(TT, [0, 0.12, 0]), add(TT, [0, 1.25, 0]));
     S = { all, spin, ccw, cw, hccw, hcw, om, L, HG,
       lw: K.label('ω', all, WC), lL: K.label('L = Iω', all, LC), lr: K.label('direction of rotation', all, INK, -32, true),
-      lt: K.label('ω, L', HG, LC).at(add(TT, [0, 1.58, 0])), lf: K.label('fingers curl this way', HF, INK, 12, true), lh: K.label('right hand', HG, handC, 0, true).at([1.7, 0.72, 0]) };
-    S.lr.at([0, TH / 2, RD * 0.95]);
+      lt: K.label('ω, L', HG, LC).at(add(TT, [0, 1.58, 0])), lf: K.label('fingers curl this way', HF, INK, 12, true), lh: K.label('right hand', HG, handC, 12, true).at([1.25, 0.95, 0]) };
+    S.lr.at([-1.0, 0, RD * 0.9]);
     V.invalidate();
   }
   function draw() {
@@ -127,7 +127,7 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
     if (S) {
       K.refresh();
       S.spin.rotation.y = (ccw ? 1 : -1) * w.v * cy.now();
-      S.all.position.set(-1.3, -0.4 - 0.8 * s, 0);
+      S.all.position.set(-1.3, -0.3 - 0.5 * s, 0);
       S.ccw.visible = s > 0; S.cw.visible = s <= 0;
       const y0 = sg * (TH / 2 + 0.01), lw = KW * w.v * Math.abs(s), lL = KL * L * Math.abs(s);
       S.om.set([-0.16, y0, 0], [-0.16, y0 + sg * lw, 0]); S.L.set([0.16, y0, 0], [0.16, y0 + sg * lL, 0]);
@@ -135,7 +135,7 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
       S.HG.rotation.x = (Math.PI * (1 - s)) / 2;
       const settled = Math.abs(s) > 0.95; S.lt.show(settled); S.lf.show(settled); S.lh.show(settled);
       S.hccw.visible = settled && sg > 0; S.hcw.visible = settled && sg < 0;
-      S.lf.at([-1.75, -0.72 * sg, 0.4]);
+      S.lf.at([2.1, -0.72 * sg, 0.3]);
       V.headline(`Seen from above the disk turns ${ccw ? 'counterclockwise' : 'clockwise'}, so the thumb, $\\kw$ and $\\kL$ point ${ccw ? 'up' : 'down'}.`);
       V.invalidate();
     }
@@ -271,7 +271,7 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.56, 2.3, 28), K.mat(woC)); trunk.scale.z = 0.52; trunk.position.set(0, SY - 1.0, ZB); all.add(trunk); V.pickable(trunk, 'the woman');
     const top = new THREE.Mesh(F.mesh.geo().sphere, K.mat(woC)); top.scale.set(0.74, 0.3, 0.385); top.position.set(0, SY + 0.15, ZB); all.add(top);
     [-1, 1].forEach((sd) => { body(F.mesh.stick(all, [sd * 0.3, SY - 2.1, ZB], [sd * 0.34, SY - 5.6, ZB], 0.24, woC()), 'the woman'); body(F.mesh.sphere(all, [sd * SHO[0], SY, ZB], 0.2, woC()), 'the woman'); });
-    const floor = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.04, 48), K.mat(() => PAL.soft2 ?? PAL.rule)); floor.position.set(0, SY - 5.62, ZB + 0.8); all.add(floor);
+    const floor = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 0.04, 48), K.mat(() => F.mixColor(PAL.ink, PAL.panel, 0.85))); floor.position.set(0, SY - 5.62, ZB + 0.8); all.add(floor);
     const arms = [-1, 1].map((sd) => ({ sd, up: body(F.mesh.stick(all, [0, 0, 0], [0, 1, 0], 0.15, woC()), sd > 0 ? 'her left arm' : 'her right arm'), fore: body(F.mesh.stick(all, [0, 0, 0], [0, 1, 0], 0.12, woC()), sd > 0 ? 'her left arm' : 'her right arm'), elbow: K.keep(F.mesh.sphere(all, [0, 0, 0], 0.15, woC()), woC) }));
     S = { all, ax, wheel, wrist, arms,
       Fr: K.vec(all, FC, 0.04, 'F, the lift of her right hand, up'), Fl: K.vec(all, FC, 0.04, 'F, the push of her left hand, down'),
@@ -428,8 +428,8 @@ const wrapCycle = (cy) => { if (Number.isFinite(cy.tau) && cy.tau >= cy.period()
         : `The angular momentum it gains lies along $\\ktau$, $\\kL = \\kdLang$. The fall takes ${fmt(fall.T, 2)} s and is drawn ${SLOW} times slower.`);
   }
   if (hasGL) {
-    V = F.view3d(d.stage, { h: 700, dist: 9.7, tilt: 0.24, spin: 'off', pitch: [0.05, 1.5], yaw: 'free', zoomMin: 0.6, zoomMax: 2.4 });
-    if (!V.scene) V = null; else { K = kit(V); V.setView(0.7, 0.24); }
+    V = F.view3d(d.stage, { h: 700, dist: 9.7, tilt: 0.32, spin: 'off', pitch: [0.05, 1.5], yaw: 'free', zoomMin: 0.6, zoomMax: 2.4 });
+    if (!V.scene) V = null; else { K = kit(V); V.setView(0.7, 0.32); }
   } else noGL(d);
   integrateFall();
   try { if (V) build(); } catch (e) { console.error('sim-gyroscope: the scene could not be built', e); S = null; }

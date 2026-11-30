@@ -392,7 +392,7 @@ function taper(ctx, x1, y1, r1, x2, y2, r2) {
     bar(ctx, bx1, bx2, 550, 42, 1, 1, Lc, "L'", '');
     text(ctx, "L' = L, whatever the radius", bx1, 550 + 44, Lc, { size: 18, align: 'left' });
     tex(d.readout, `\\frac{\\kIprime}{\\kI} = \\left(\\frac{R'}{R}\\right)^2 = (${fmt(k, 2)})^2 = ${two(k * k)} \\\\ `
-      + `\\frac{\\kwprime}{\\kw} = \\frac{\\kI}{\\kIprime} = \\frac{1}{${two(k * k)}} = ${sig3(1 / (k * k))}`);
+      + `\\frac{\\kwprime}{\\kw} = \\frac{\\kI}{\\kIprime} = \\left(\\frac{1}{${fmt(k, 2)}}\\right)^2 = ${sig3(1 / (k * k))}`);
   }
   F.hover(d.stage, () => [{ x: CX, y: CY, r: 30, name: 'where the Sun forms' }, { x: CX + 120, y: CY + 60, r: 90, name: 'gas and dust, a streak behind each grain' }, { x: CX - 120, y: CY - 60, r: 90, name: 'gas and dust, a streak behind each grain' }]);
   register(d.fig, { update: (dt) => cy.step(dt, () => TM / 5), draw });

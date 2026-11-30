@@ -95,7 +95,8 @@ const sig4 = (x) => { const s = x.toPrecision(4); return s.includes('e') ? Strin
       const a1 = { x: hit.x + o * tx, y: hit.y + o * ty }, a2 = { x: cm.x + o * tx, y: cm.y + o * ty };
       arrow(ctx, a1.x, a1.y, a1.x + KV * vp * tx, a1.y + KV * vp * ty, C('velocity'), 5);
       arrow(ctx, a2.x, a2.y, a2.x + KV * vcm * tx, a2.y + KV * vcm * ty, C('velocity'), 3);
-      lab.add('v′', a1.x + KV * vp * tx, a1.y + KV * vp * ty, tx, ty, C('velocity'), 24, 16);
+      const h1y = a1.y + KV * vp * ty;   /* a head near the table's top edge takes its label below */
+      lab.add('v′', a1.x + KV * vp * tx, h1y, tx, h1y < 170 ? Math.abs(ty) + 0.6 : ty, C('velocity'), 24, 16);
       lab.add('v_CM', a2.x + KV * vcm * tx, a2.y + KV * vcm * ty, tx, ty, C('velocity'), 22, 16);
       F.rich(ctx, ['the disk moves at ', ['v′ = ' + sig3(vp) + ' m/s', C('velocity')]], 56, 702, { size: 20 });
       F.rich(ctx, ['the stick’s center at ', ['v_CM = ' + sig3(vcm) + ' m/s', C('velocity')]], 56, 732, { size: 20 });
