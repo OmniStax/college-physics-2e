@@ -308,7 +308,7 @@ function trace(ctx, f, t0, t1, tNow, X, Y, color) {
     trace(ctx, (s) => (a * s) / r, 0, T, t, X, Y, wc);
     line(ctx, X(t), Y(w), X(t), box.b, tc, 2, [4, 8]);
     pinned(ctx, box, X, Y, t, w, wc);
-    if (other) F.legend(ctx, ax, [{ s: 'r = ' + fmt(r, 3) + ' m', color: wc, w: 5 }, { s: 'the example’s 0.320 m wheel', color: PAL.muted, w: 3, dash: [10, 10] }], { corner: al * 6 > 150 ? 'br' : 'tl' });
+    if (other) F.legend(ctx, ax, [{ s: 'r = ' + fmt(r, 3) + ' m', color: wc, w: 5 }, { s: 'the example’s 0.320 m wheel', color: PAL.muted, w: 3, dash: [10, 10] }], { corner: 'below' });
     F.rich(ctx, ['slope = ', ['α = ' + fmt(al, 1) + ' rad/s²', ac]], box.r, box.t - 26, { size: 19, align: 'right' });
     topline(ctx, t < 1e-9 ? 'The motorcycle is at rest, about to reach ' + fmt(vf, 1) + ' m/s in ' + fmt(T, 2) + ' s.'
       : 'At ' + fmt(t, 2) + ' s the motorcycle moves at ' + fmt(v, 1) + ' m/s and its wheels turn at ' + fmt(w, 1) + ' rad/s.');
