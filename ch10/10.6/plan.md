@@ -86,7 +86,7 @@ headline · graph · 3D
    one look different · sliders: $\kr$, where the disk strikes measured from
    the nail (0.10 to 1.20 m, default 1.20, position, a dashed circle at
    0.80 m, the percussion point, and a detent at 0.10 m for the first
-   problem), $\km$ (10 to 100 g, default 50, mass), $\kM$ (0.50 to 4.00 kg,
+   problem), $\km$ (10 to 100 g, default 50, mass), $\kM$ (1.00 to 4.00 kg,
    default 2.00, mass). The disk's speed is held at the example's 30.0 m/s:
    a speed slider only scaled every bar and did not change the idea. The
    stick's length is the book's 1.20 m, so
@@ -123,7 +123,7 @@ headline · graph · 3D
    masses; the nail's push points with the disk's velocity when $p$ rises
    and against it when $p$ falls; $v'$ and $v_{CM}$ are drawn to one scale
    ($v_{CM} = v'/2$ when the disk strikes the end) and carry their numbers,
-   while $v$, fifteen times larger, is drawn at one fifth of that scale and
+   while $v$, fifteen times larger, is drawn at a quarter of that scale and
    carries its number; no bar passes its cap.
    read off the image · panel (a) "Before": disk labelled $m$ with velocity
    $\mathbf{v}$ at right angles to the stick, stick labelled $M$, "Nail

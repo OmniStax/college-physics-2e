@@ -129,11 +129,11 @@ book's one ramp.
    buys does · arrows: symbolic (force), kinematic (the stone turns) ·
    **moving**: one spin-up from rest per loop, transport · $\kF$ (100 to 300
    N, default 200), $\kr$ (0.20 to 0.40 m, default 0.320), $\kM$ (40 to 130
-   kg, default 85.0), $\ktheta$ (0.25 to 1.50 rad, default 1.00); the run
+   kg, default 85.0), $\ktheta$ (0.25 to 1.25 rad, default 1.00); the run
    ends on the example's 64.0 J and 5.42 rad/s · headline: time, angle,
-   work, kinetic energy · graphs beside, sharing the θ axis 0 to 1.5 rad:
-   energy 0 to 200 J (300 N × 0.40 m × 1.5 rad = 180 J), ω 0 to 15 rad/s
-   (the greatest is 15.0) · 2D. Readout: $\text{net}\,\kW$ chain and
+   work, kinetic energy · graphs beside, sharing the θ axis 0 to 1.25 rad:
+   energy 0 to 150 J (300 N × 0.40 m × 1.25 rad), ω 0 to 15 rad/s
+   (the greatest is 13.7) · 2D. Readout: $\text{net}\,\kW$ chain and
    $\kKErot = \frac12\kI\kw^2$ chain on two lines. Draws force, position,
    energy, rotational-inertia, angular-rate, mass, angle.
    works: parts: a large stone disk seen face on, turning on an axle at
@@ -185,15 +185,15 @@ book's one ramp.
    is run on the book's one ramp, and a bar for each can splits its mgh
    into what is still potential, translational and rotational as it goes ·
    arrows: kinematic (the book's arrows are the cans' travel) · **moving**:
-   a race, transport · $\kh$ (1.00 to 3.00 m, default 2.00, Example
+   a race, transport · $\kh$ (1.00 to 2.50 m, default 2.00, Example
    10.10's) and a choice for the third lane: thick soup (a solid cylinder),
    hoop, spherical shell, solid sphere, from the table of 10.3. The slope
    slider is gone: it changed the times and none of the speeds or shares,
-   so it did not change the idea, and the ramp is drawn at 25° · headline:
+   so it did not change the idea, and the ramp is drawn at 22° · headline:
    who leads, then the three speeds at the bottom · bars beside the ramp,
-   each as long as mgh · 2D, drawn obliquely as the book draws it so the
-   three lanes lie side by side on one ramp and each can's round end faces
-   the reader. The can is Example 10.10's, 0.750 kg and 4.00 cm, drawn
+   each as long as mgh · 2D, drawn obliquely as the book draws it, from in front
+   and above, so the three lanes stack up the page on one ramp, each can's
+   round end faces the reader and a lead is a distance to the right. The can is Example 10.10's, 0.750 kg and 4.00 cm, drawn
    larger so its turning shows; the thin soup's can carries one tenth of
    the mass in its wall, which turns as a hoop while the soup does not (the
    book gives no number; the caption says so). Readout: the energy
@@ -311,7 +311,7 @@ graph, the two bars of the grindstone, the two bars of the helicopter, the
 divided bars of the cans); the grindstone, the helicopter and the cans state
 a moment of inertia and an angular velocity; the disk and the grindstone
 draw a torque and a force and measure a radius; the helicopter and the cans
-draw a velocity and the cans measure a height. `ch10/COLOR.md` forecast the
+draw a velocity and the cans measure a height. Since the rebuild of 2026-11-30 the grindstone no longer draws a torque arrow (its torque is read in the readout) and the cans no longer bind an angle, the slope slider having gone; each row's `draws` says what its figure colours. `ch10/COLOR.md` forecast the
 same list without force; force is bound here because Figure 10.17 and 10.19
 are a force turning a disk and the force is what the reader drags. Mass,
 blade length, the angle $\theta$, the incline's slope, the counts and the

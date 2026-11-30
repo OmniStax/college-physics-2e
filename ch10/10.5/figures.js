@@ -35,7 +35,7 @@ function bar(ctx, x1, x2, y, h, v, cap, color, name, value, marks = []) {
     if (m.s) text(ctx, m.s, X(m.v), y + h / 2 + 24, PAL.muted, { size: 16, align: 'center' });
   });
   const vw = F.measure(ctx, value, { size: 19, weight: 600 });
-  if (marks.length > 1) text(ctx, value, Math.max(xe, x1 + vw), y - h / 2 - 20, color, { size: 19, weight: 600, align: 'right' });
+  if (marks.length > 1) text(ctx, value, Math.max(xe, x1 + vw), y - h / 2 - 26, color, { size: 19, weight: 600, align: 'right' });
   else if (xe + 14 + vw > 1392) text(ctx, value, x2, y - h / 2 - 18, color, { size: 19, weight: 600, align: 'right' });
   else text(ctx, value, xe + 14, y, color, { size: 19, weight: 600, align: 'left', bg: PAL.panel });
 }
@@ -55,15 +55,15 @@ function taper(ctx, x1, y1, r1, x2, y2, r2) {
 ===================================================================== */
 (function () {
   const d = sim('sim-lazy-susan', 770);
-  const Fs = ctl(d.controls, { label: '\\kF', cls: 'force', min: 0.5, max: 4, step: 0.05, value: 2.5, unit: 'N', dec: 2, onInput: reset, aria: 'the force of the push', detents: [{ v: 2.5, label: '2.50' }], snap: false });
-  const dts = ctl(d.controls, { label: '\\kdt', cls: 'time', min: 0.05, max: 0.3, step: 0.005, value: 0.15, unit: 's', dec: 3, onInput: reset, aria: 'how long the push lasts', detents: [{ v: 0.15, label: '0.150' }], snap: false });
-  const Is = ctl(d.controls, { label: '\\kI', cls: 'rotational-inertia', min: 0.05, max: 0.3, step: 0.0001, value: 0.1352, unit: 'kg·m²', dec: 3, onInput: reset, aria: 'the moment of inertia of the tray', detents: [{ v: 0.1352, label: '0.135' }], snap: false });   /* 0.1352 is the book's disk, ½(4.00 kg)(0.260 m)² */
+  const Fs = ctl(d.controls, { label: '\\kF', cls: 'force', min: 0.5, max: 3.5, step: 0.05, value: 2.5, unit: 'N', dec: 2, onInput: reset, aria: 'the force of the push', detents: [{ v: 2.5, label: '2.50' }], snap: false });
+  const dts = ctl(d.controls, { label: '\\kdt', cls: 'time', min: 0.05, max: 0.25, step: 0.005, value: 0.15, unit: 's', dec: 3, onInput: reset, aria: 'how long the push lasts', detents: [{ v: 0.15, label: '0.150' }], snap: false });
+  const Is = ctl(d.controls, { label: '\\kI', cls: 'rotational-inertia', min: 0.1, max: 0.4, step: 0.0001, value: 0.1352, unit: 'kg·m²', dec: 3, onInput: reset, aria: 'the moment of inertia of the tray', detents: [{ v: 0.1352, label: '0.135' }], snap: false });   /* 0.1352 is the book's disk, ½(4.00 kg)(0.260 m)² */
   const RR = 0.26;                                    /* the book's radius, m */
   const TT = 1.0;                                     /* model seconds in a loop: the graphs' time axis */
   const cy = cycle(() => TT, 1.2);
   function reset() { cy.reset(); }
   const CX = 400, CY = 420, R = 210;                  /* the tray from above */
-  const LMAX = 0.3, WMAX = 2.0;                       /* fixed axes: 0 to 0.30 kg·m²/s and 0 to 2.0 rad/s; the defaults reach a third of each */
+  const LMAX = 0.25, WMAX = 2.5;                      /* fixed axes: 0 to 0.25 kg·m²/s and 0 to 2.5 rad/s; the sliders reach 0.228 and 2.28 */
   let hits = [];
   /* what stands on the tray, in the tray's own frame (x right, y down, the centre at 0, 0), in units of R */
   function food(ctx) {
@@ -138,12 +138,13 @@ function taper(ctx, x1, y1, r1, x2, y2, r2) {
       text(ctx, 'ω = ' + sig3(w) + ' rad/s', CX, CY - R - 62, wc, { size: 22, weight: 600, align: 'center' });
     }
     /* the two graphs on one time axis */
-    const gL = graph(ctx, { l: 890, r: 1330, t: 160, b: 370 }, LMAX, 3, 'L (kg·m²/s)', Lc, 2, t, dt, Lf, L, 'L', 'kg·m²/s', timec);
-    graph(ctx, { l: 890, r: 1330, t: 480, b: 690 }, WMAX, 4, 'ω (rad/s)', wc, 1, t, dt, wf, w, 'ω', 'rad/s', timec);
+    const gL = graph(ctx, { l: 890, r: 1330, t: 160, b: 370 }, LMAX, 5, 'L (kg·m²/s)', Lc, 2, t, dt, Lf, L, 'L', 'kg·m²/s', timec);
+    graph(ctx, { l: 890, r: 1330, t: 480, b: 690 }, WMAX, 5, 'ω (rad/s)', wc, 1, t, dt, wf, w, 'ω', 'rad/s', timec);
     const lx = gL.X(dt);
-    text(ctx, 'the hand lets go', lx + 10, 160 + 16, timec, { size: 17, align: 'left', bg: PAL.panel });
-    if (Lf < 0.6 * LMAX) text(ctx, 'slope = net τ', lx + 10, gL.Y(Lf) + 26, tc, { size: 17, weight: 600, align: 'left', bg: PAL.panel });
-    else text(ctx, 'slope = net τ', 1330, 370 - 20, tc, { size: 17, weight: 600, align: 'right', bg: PAL.panel });
+    const high = Lf > 0.6 * LMAX;                      /* the level line runs near the top: the words go under it */
+    text(ctx, 'the hand lets go', lx + 10, high ? 370 - 20 : 160 + 16, timec, { size: 17, align: 'left', bg: PAL.panel });
+    if (high) text(ctx, 'slope = net τ', 1330, 370 - 20, tc, { size: 17, weight: 600, align: 'right', bg: PAL.panel });
+    else text(ctx, 'slope = net τ', lx + 10, Lf < 0.22 * LMAX ? 160 + 44 : gL.Y(Lf) + 26, tc, { size: 17, weight: 600, align: 'left', bg: PAL.panel });
     const rot = (x, y) => ({ x: CX + R * (x * Math.cos(th) - y * Math.sin(th)), y: CY + R * (x * Math.sin(th) + y * Math.cos(th)) });
     hits = [...FOOD.map(([x, y, r, name]) => ({ ...rot(x, y), r: r * R, name })), { ...rot(0.93, 0), r: 22, name: 'a mark on the rim' }, { x: CX + R + 15, y: CY, r: 16, name: 'where the mark began' },
       { x: CX + 70, y: CY + R + 6 + back, r: 50, name: 'the hand' }, { x: CX, y: CY, r: 18, name: 'the pivot' }, { x: CX, y: CY - R, r: 30, name: 'the lazy Susan, from above' }];
@@ -173,7 +174,7 @@ function taper(ctx, x1, y1, r1, x2, y2, r2) {
   const T = () => Math.sqrt((2 * ths.v) / alphaOf());
   const cy = cycle(T, 1.4);
   function reset() { cy.reset(); }
-  const KX = 440, KY = 290, SH = 240, FT = 92;        /* the knee, the shin's length and the foot's */
+  const KX = 380, KY = 290, SH = 240, FT = 92;        /* the knee, the shin's length and the foot's */
   const KEMAX = 100;                                  /* fixed axes: 0 to 1.5 rad and 0 to 100 J; the slider extremes reach 99 J */
   let shin = { x: KX, y: KY + 0.6 * SH };
   /* the lower leg at the angle a from hanging: its outline as two paths, shin then foot */
@@ -189,7 +190,7 @@ function taper(ctx, x1, y1, r1, x2, y2, r2) {
     const th = Math.min(thmax, 0.5 * al * t * t), w = al * t, KE = 0.5 * I * w * w, wf = Math.sqrt(2 * al * thmax);
     const tc = C('torque'), wc = C('angular-rate'), ec = C('energy'), ac = C('angle'), fc = C('force'), xc = C('position'), ic = C('rotational-inertia'), lgc = F.ref('leg');
     const lines = topline(ctx, t < 1e-9 ? 'The lower leg hangs at rest, and the muscle is about to pull with ' + fmt(Fv, 0) + ' N.'
-      : 'After ' + fmt(t, 3) + ' s the lower leg has turned through ' + fmt(th, 2) + ' rad and swings at ' + fmt(w, 2) + ' rad/s, with ' + sig3(KE) + ' J of rotational kinetic energy.');
+      : 'After ' + fmt(t, 3) + ' s the lower leg has turned through ' + fmt(th, 2) + ' rad and swings at ' + sig3(w) + ' rad/s, with ' + sig3(KE) + ' J of rotational kinetic energy.');
     const lab = F.labeller(ctx, H, { headline: lines });
     /* the thigh, running off the left edge, and the muscle along its top */
     ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = PAL.ink; ctx.fillStyle = PAL.soft;
@@ -207,7 +208,7 @@ function taper(ctx, x1, y1, r1, x2, y2, r2) {
     shin = { x: KX + 0.55 * SH * ux, y: KY + 0.55 * SH * uy };
     /* the tendon: from the muscle over the front of the knee to the top of the shin */
     const PX = KX + 22, PY = KY - 40, AX = KX + 56 * ux + 34 * fx, AY = KY + 56 * uy + 34 * fy;
-    ctx.save(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.save(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath(); ctx.moveTo(KX - 72, KY - 36); ctx.lineTo(PX, PY); ctx.quadraticCurveTo(KX + 52 * (fx + 0.25), KY + 52 * (fy - 0.25), AX, AY); ctx.stroke(); ctx.restore();
     dot(ctx, KX, KY, PAL.panel, true, 12); dot(ctx, KX, KY, PAL.ink, false, 12);
     /* the lever arm from the knee to the tendon's line, and the muscle's pull along the thigh */
@@ -220,7 +221,7 @@ function taper(ctx, x1, y1, r1, x2, y2, r2) {
     /* the torque about the knee, under the thigh, and the turning the leg has, beyond the foot */
     turnArc(ctx, KX, KY, 112, true, tc, 2.36, 0.3, 5);
     text(ctx, 'net τ = ' + sig3(tau) + ' N·m', KX - 104, KY + 128, tc, { size: 22, weight: 600, align: 'right' });
-    F.rich(ctx, ['the lower leg, ', ['I = ' + fmt(I, 2) + ' kg·m²', ic]], KX - 62, KY + 226, { size: 20, align: 'right' });
+    text(ctx, 'I = ' + fmt(I, 2) + ' kg·m²', KX - 62, KY + 226, ic, { size: 21, weight: 600, align: 'right' });
     const RA = SH + 62, span = 0.1 + Math.min(0.16, 0.012 * w), am = Math.PI / 2 - th - span - 0.12;
     if (w > 0.05) turnArc(ctx, KX, KY, RA, true, wc, am, span, 5);
     const arcBlock = (Rr, a0, a1) => { for (let i = 0; i <= 6; i++) { const a = a0 + ((a1 - a0) * i) / 6; lab.block(KX + Rr * Math.cos(a) - 12, KY + Rr * Math.sin(a) - 12, KX + Rr * Math.cos(a) + 12, KY + Rr * Math.sin(a) + 12); } };
@@ -230,9 +231,9 @@ function taper(ctx, x1, y1, r1, x2, y2, r2) {
     lab.block(0, KY - 160, KX + 240, KY + 50);                                             /* the thigh and the labels over it */
     lab.block(0, KY + 100, KX - 50, KY + 250);                                             /* the two labels under the thigh */
     if (th > 0.03) F.angleArc(ctx, { x: KX, y: KY }, 128, -Math.PI / 2, -Math.PI / 2 + th, 'θ = ' + fmt(th, 2) + ' rad', lab, ac);
-    if (w > 0.05) lab.add('ω = ' + fmt(w, 2) + ' rad/s', KX + RA * Math.cos(am), KY + RA * Math.sin(am), Math.cos(am + 0.5), Math.sin(am + 0.5), wc, 21, 22);
+    if (w > 0.05) lab.add('ω = ' + sig3(w) + ' rad/s', KX + RA * Math.cos(am), KY + RA * Math.sin(am), Math.cos(am + 0.5), Math.sin(am + 0.5), wc, 21, 22);
     /* the graph beside: KE_rot against θ, a straight line of slope net τ */
-    const box = { l: 900, r: 1330, t: 160, b: 500 };
+    const box = { l: 940, r: 1340, t: 160, b: 500 };
     const g = axes(ctx, box, [0, 1.5], [0, KEMAX], { xl: 'θ (rad)', xc: ac, yl: 'KE_rot (J)', yc: ec, nx: 3, ny: 4, fx: (v) => fmt(v, 1), fy: (v) => fmt(v, 0) });
     const end = { x1: g.X(0), y1: g.Y(0), x2: g.X(thmax), y2: g.Y(tau * thmax) };
     line(ctx, end.x1, end.y1, end.x2, end.y2, alpha(ec, 0.4), 3, [8, 8]);
@@ -273,7 +274,7 @@ function taper(ctx, x1, y1, r1, x2, y2, r2) {
   let phi = 0.6;                                      /* how far round she has turned */
   const L = () => IOUT * w0s.v * TAU;                 /* kg·m²/s, fixed by her arms-out state */
   const wNow = () => L() / Is.v / TAU;                /* rev/s at the current moment of inertia */
-  const SX = 360, SY = 395, RMAX = 215, SC = 2.3;     /* where she stands, her reach with arms out, the body's scale */
+  const SX = 360, SY = 395, RMAX = 215, SC = 2.8;     /* where she stands, her reach with arms out, the body's scale */
   function draw() {
     const { ctx } = begin(d.c);
     const I = Is.v, w0 = w0s.v, w = wNow(), Lv = L(), KE0 = 0.5 * IOUT * (w0 * TAU) ** 2, KE = 0.5 * I * (w * TAU) ** 2;
@@ -281,16 +282,23 @@ function taper(ctx, x1, y1, r1, x2, y2, r2) {
     const ic = C('rotational-inertia'), wc = C('angular-rate'), Lc = C('angular-momentum'), ec = C('energy'), skc = F.ref('skater');
     topline(ctx, s < 0.02 ? 'With her arms in she spins at ' + sig3(w) + ' rev/s, ' + sig3(IOUT / I) + ' times her ' + fmt(w0, 3) + ' rev/s with them out; the extra ' + sig3(KE - KE0) + ' J is work she did pulling them in.'
       : s > 0.98 ? 'With her arms out she spins at ' + fmt(w0, 3) + ' rev/s and has ' + sig3(Lv) + ' kg·m²/s of angular momentum, which she keeps.'
-      : 'With her moment of inertia at ' + fmt(I, 3) + ' kg·m² she spins at ' + sig3(w) + ' rev/s, ' + sig3(IOUT / I) + ' times as fast as with her arms out.');
+      : 'With her moment of inertia at ' + sig3(I) + ' kg·m² she spins at ' + sig3(w) + ' rev/s, ' + sig3(IOUT / I) + ' times as fast as with her arms out.');
     /* her reach with her arms out, and the circle her hands sweep now */
     ctx.save(); ctx.strokeStyle = alpha(PAL.ink, 0.4); ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
     ctx.beginPath(); ctx.arc(SX, SY, RMAX, 0, TAU); ctx.stroke(); ctx.restore();
     text(ctx, 'her reach with arms out', SX, SY + RMAX + 26, PAL.muted, { size: 18, align: 'center' });
     /* seen from above she turns counterclockwise: heading −φ on the canvas */
     const ux = Math.cos(-phi), uy = Math.sin(-phi), px = -uy, py = ux;
-    const lat = -16 + (RMAX + 16) * q, fw = 30 * (1 - q) * SC / 2.3;
-    const hands = [1, -1].map((sg) => ({ x: SX + sg * lat * px + fw * ux, y: SY + sg * lat * py + fw * uy, sx: SX + sg * 22 * SC * px, sy: SY + sg * 22 * SC * py }));
-    const rOut = Math.max(Math.hypot(lat, fw), 27 * SC);
+    const lat = -18 + (RMAX + 18) * q, fw = 20 * SC * (1 - q), SHO = 22 * SC, LINK = (RMAX - SHO) / 2;
+    /* each arm in the body's frame (across, forward): shoulder, elbow, hand; two equal links, the elbow bending forward */
+    const hands = [1, -1].map((sg) => {
+      const dx = sg * lat - sg * SHO, dy = fw, dd = Math.min(2 * LINK, Math.hypot(dx, dy)) || 1e-6, hgt = Math.sqrt(Math.max(0, LINK * LINK - (dd / 2) ** 2));
+      let nx = -dy / dd, ny = dx / dd; if (ny < 0 || (Math.abs(ny) < 1e-6 && nx * sg < 0)) { nx = -nx; ny = -ny; }
+      const el = { a: sg * SHO + dx / 2 + nx * hgt, f: dy / 2 + ny * hgt };
+      const at = (a, f) => ({ x: SX + a * px + f * ux, y: SY + a * py + f * uy });
+      return { s: at(sg * SHO, 0), e: at(el.a, el.f), h: at(sg * lat, fw), r: Math.max(Math.hypot(lat, fw), Math.hypot(el.a, el.f)) };
+    });
+    const rOut = Math.max(hands[0].r, 27 * SC);
     /* the streak each hand (or shoulder, arms in) leaves in 0.07 s: longer the faster she turns */
     const trail = Math.min(1.8 * Math.PI, w * TAU * 0.07);
     [0, Math.PI].forEach((side) => {
@@ -301,21 +309,25 @@ function taper(ctx, x1, y1, r1, x2, y2, r2) {
       }
     });
     ctx.save(); ctx.strokeStyle = skc; ctx.lineCap = 'round'; ctx.lineWidth = 20;
-    hands.forEach((h) => { ctx.beginPath(); ctx.moveTo(h.sx, h.sy); ctx.lineTo(h.x, h.y); ctx.stroke(); });
-    ctx.restore();
+    ctx.lineJoin = 'round';
     F.personTop(ctx, SX, SY, SC, -phi, skc);
-    hands.forEach((h) => { dot(ctx, h.x, h.y, PAL.panel, true, 11); dot(ctx, h.x, h.y, skc, false, 11); });
+    hands.forEach((h) => { ctx.strokeStyle = PAL.panel; ctx.lineWidth = 26; ctx.beginPath(); ctx.moveTo(h.s.x, h.s.y); ctx.lineTo(h.e.x, h.e.y); ctx.lineTo(h.h.x, h.h.y); ctx.stroke();
+      ctx.strokeStyle = skc; ctx.lineWidth = 20; ctx.beginPath(); ctx.moveTo(h.s.x, h.s.y); ctx.lineTo(h.e.x, h.e.y); ctx.lineTo(h.h.x, h.h.y); ctx.stroke(); });
+    ctx.fillStyle = PAL.panel; ctx.strokeStyle = skc; ctx.lineWidth = 3;                  /* her head again, over her arms */
+    ctx.beginPath(); ctx.arc(SX + ux * 3 * SC, SY + uy * 3 * SC, 12 * SC, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    hands.forEach((h) => { dot(ctx, h.h.x, h.h.y, PAL.panel, true, 12); dot(ctx, h.h.x, h.h.y, skc, false, 12); });
     turnArc(ctx, SX, SY, RMAX + 22, true, wc, -Math.PI / 2, 0.3, 5);
     text(ctx, 'ω = ' + sig3(w) + ' rev/s', SX, SY - RMAX - 56, wc, { size: 24, weight: 600, align: 'center' });
     /* the four bars, on fixed caps, each with a mark at its arms-out value */
     const bx1 = 900, bx2 = 1290;
     F.legend(ctx, { l: bx1, r: bx2, t: 178, b: 600 }, [{ s: 'with her arms out', color: PAL.ink, w: 3 }], { corner: 'above', size: 17 });
-    bar(ctx, bx1, bx2, 220, 42, I, 2.5, ic, 'I', fmt(I, 3) + ' kg·m²', [{ v: IOUT, s: fmt(IOUT, 2) }]);
+    bar(ctx, bx1, bx2, 220, 42, I, 2.5, ic, 'I', sig3(I) + ' kg·m²', [{ v: IOUT, s: fmt(IOUT, 2) }]);
     bar(ctx, bx1, bx2, 340, 42, w, 8, wc, 'ω', sig3(w) + ' rev/s', [{ v: w0, s: fmt(w0, 3) }]);
     bar(ctx, bx1, bx2, 460, 42, Lv, 15, Lc, 'L = Iω', sig3(Lv) + ' kg·m²/s', [{ v: Lv, s: 'the same' }]);
     bar(ctx, bx1, bx2, 580, 42, KE, 300, ec, 'KE_rot', sig3(KE) + ' J', [{ v: KE0, s: sig3(KE0) }]);
-    tex(d.readout, `\\kwprime = \\frac{\\kI}{\\kIprime}\\kw = \\left(\\frac{${fmt(IOUT, 2)}\\ \\text{kg}\\cdot\\text{m}^2}{${fmt(I, 3)}\\ \\text{kg}\\cdot\\text{m}^2}\\right)(${fmt(w0, 3)}\\ \\text{rev/s}) = ${sig3(w)}\\ \\text{rev/s} \\\\ `
-      + `\\kKErotprime = \\tfrac{1}{2}\\kIprime{\\kwprime}^2 = \\tfrac{1}{2}(${fmt(I, 3)}\\ \\text{kg}\\cdot\\text{m}^2)(${sig3(w * TAU)}\\ \\text{rad/s})^2 = ${sig3(KE)}\\ \\text{J}`);
+    tex(d.readout, `\\kwprime = \\frac{\\kI}{\\kIprime}\\kw = \\left(\\frac{${fmt(IOUT, 2)}\\ \\text{kg}\\cdot\\text{m}^2}{${sig3(I)}\\ \\text{kg}\\cdot\\text{m}^2}\\right)(${fmt(w0, 3)}\\ \\text{rev/s}) = ${sig3(w)}\\ \\text{rev/s} \\\\ `
+      + `\\kKErotprime = \\tfrac{1}{2}\\kIprime{\\kwprime}^2 = \\tfrac{1}{2}(${sig3(I)}\\ \\text{kg}\\cdot\\text{m}^2)(${sig3(w * TAU)}\\ \\text{rad/s})^2 = ${sig3(KE)}\\ \\text{J}`);
   }
   F.hover(d.stage, () => [{ x: SX, y: SY, r: 60, name: 'the skater, from above' }, { x: SX, y: SY - RMAX, r: 24, name: 'her reach with arms out' }]);
   register(d.fig, { update: (dt) => { cy.step(dt, () => 1); phi += wNow() * TAU * dt; }, draw });

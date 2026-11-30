@@ -154,8 +154,7 @@ the earlier lines are replaced, and what still holds of them is kept below.
    KE′_rot = ½I′ω′².
    works: read off the image (Figure 10.25, kept beside): arms straight out in (a), crossed on the chest
    in (b), spin arrows ω and ω′ running counterclockwise seen from above, "L = Iω" and "L = I′ω′" ·
-   must hold: she turns counterclockwise; her hands sit at a radius that goes as √(I − I_in), so the
-   swept circle's area follows the part of I her arms carry; the L bar and its mark coincide at every
+   must hold: she turns counterclockwise; her hands move out as √(I − I_in), so the square of their reach follows the part of I her arms carry; the L bar and its mark coincide at every
    setting; at the defaults ω′ = 5.16 rev/s, KE = 29.6 J and 191 J as the book prints.
 5. `sim-cloud` · replaces Figure 10.26 (the Solar System coalescing) ·
    conservation-of-angular-momentum, spin-rate-from-moment-of-inertia ·
@@ -206,7 +205,9 @@ Extra simulations (rule 15), considered and left:
 
 None built.
 
-Figure pass, 2026-09-15 (Claude Fable 5.1). All four figures were screenshot in both themes at every slider extreme and three points of the cycle; the lazy Susan's hand, the leg with its foot, the skater and the contracting cloud read without their labels and nothing clips or collides, so they are left as built.
+Figure pass, 2026-11-30 (Claude Fable 5.2): all four drawn figures rebuilt from the book's images, as the Figures section records; each was looked at in both themes, at its slider extremes and at several points of its loop.
+
+Earlier pass, superseded: Figure pass, 2026-09-15 (Claude Fable 5.1). All four figures were screenshot in both themes at every slider extreme and three points of the cycle; the lazy Susan's hand, the leg with its foot, the skater and the contracting cloud read without their labels and nothing clips or collides, so they are left as built.
 
 ## Exercises
 
@@ -279,10 +280,9 @@ The page binds angular-momentum, rotational-inertia, angular-rate, torque,
 energy and time, as `ch10/COLOR.md` lists for 10.5: two sims carry the
 torque and one the time on sliders, four carry a moment of inertia, every
 readout writes $\kL$ or $\kI\kw$, the skater and the kick colour the
-rotational kinetic energy. Force and position are not bound: the lazy Susan
-and the kick take the net torque on a slider rather than the force and the
-lever arm, so $F$, $r$ and $R$ stay in ink along with $M$, $\alpha$ and
-$\theta$. Bodies (the tray, the leg, the skater, the cloud) are ink.
+rotational kinetic energy. Since the 2026-11-30 rebuild the lazy Susan and the kick put the book's force on the
+slider with the book's radius and lever arm fixed, so those two figures also draw force and
+position (and the kick the angle and, in its readout, the angular acceleration); $M$ and $R$ stay in ink. Bodies (the tray, the leg, the skater, the cloud) are ink.
 
 ## Wanted at chapter level
 

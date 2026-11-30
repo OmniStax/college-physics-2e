@@ -81,7 +81,7 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
     /* the disk, face on: its drawn radius runs 120 to 215 units over the slider's range */
     const cx = 340, cy = 335, R = 120 + ((r - 0.1) / 0.4) * 95, dr = F.ref('disk');
     disc(ctx, cx, cy, R, PAL.soft, dr, 3);
-    ccw(ctx, cx, cy, 0.66 * R, 195 * RAD, 262 * RAD, alpha(PAL.ink, 0.45), 3, true);   /* the way the disk turns, as the book marks it */
+    ccw(ctx, cx, cy, 0.66 * R, 207 * RAD, 266 * RAD, alpha(PAL.ink, 0.45), 3, true);   /* the way the disk turns, as the book marks it */
     /* where the radius started, dashed, and where the push began, hollow */
     line(ctx, cx, cy, cx + R, cy, alpha(PAL.ink, 0.4), 2, [6, 8]);
     dot(ctx, cx + R, cy, cp, false, 8);
@@ -91,10 +91,10 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
     line(ctx, cx, cy, px, py, cp, 4);
     dot(ctx, cx, cy, dr, true, 7);
     const ux = -Math.sin(t), uy = -Math.cos(t);                  /* along the rim, the way the disk turns */
-    L.block(cx - 30, cy - 30, cx + 60, cy + 12);
-    text(ctx, 'θ = ' + fmt(t, 2) + ' rad', cx + 14, cy + 30, ca, { size: 22, weight: 600 });
-    L.block(cx + 10, cy + 14, cx + 190, cy + 46);
-    L.add('r = ' + fmt(r, 3) + ' m', cx + 0.62 * R * Math.cos(t), cy - 0.62 * R * Math.sin(t), ux, uy, cp, 22, 20);
+    L.block(cx - 30, cy - 62, cx + 62, cy + 12);
+    text(ctx, 'θ = ' + fmt(t, 2) + ' rad', cx - 18, cy, ca, { size: 22, weight: 600, align: 'right' });   /* beside the axis, on the side the angle does not open */
+    text(ctx, 'r = ' + fmt(r, 3) + ' m', cx + R / 2 + 8, cy + 26, cp, { size: 22, weight: 600, align: 'center' });   /* under the starting radius, where the book letters it */
+    L.block(cx + R / 2 - 70, cy + 12, cx + R / 2 + 86, cy + 40);
     const am = t / 2; L.add('Δs = ' + fmt(ds, 3) + ' m', cx + R * Math.cos(am), cy - R * Math.sin(am), Math.cos(am), -Math.sin(am), cp, 22, 24);
     /* the net force, tangent to the rim at the point of application: perpendicular to the radius at every angle */
     const Lf = 36 + Fv * 0.2;
@@ -155,7 +155,7 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
     if (phi > 0.01) { ccw(ctx, cx, cyy, 62, Math.PI / 2, a, ca, 3); ccw(ctx, cx, cyy, R, Math.PI / 2, a, cp, 7); }
     if (phi > 0.22) { const b = Math.PI / 2 + phi / 2; text(ctx, 'θ', cx + 82 * Math.cos(b), cyy - 82 * Math.sin(b), ca, { size: 24, weight: 600, align: 'center' }); }
     line(ctx, cx, cyy, px, py, cp, 4);
-    L.add('r = ' + fmt(rc.v, 3) + ' m', cx + 0.62 * R * Math.cos(a), cyy - 0.62 * R * Math.sin(a), -ux, -uy, cp, 22, 20);
+    L.add('r = ' + fmt(rc.v, 3) + ' m', cx + 0.6 * R * Math.cos(a), cyy - 0.6 * R * Math.sin(a), ux, uy, cp, 22, 18);
     disc(ctx, cx, cyy, 13, PAL.panel, gr, 3);
     /* the angular velocity so far: an arc under the axle that lengthens as the stone speeds up */
     if (w > 0.05) ccw(ctx, cx, cyy, 34, 200 * RAD, (200 + 40 + 100 * Math.min(1, w / 15)) * RAD, cw, 4, true);
@@ -171,8 +171,8 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
     dot(ctx, px, py, cf, true, 7);
     /* the two graphs share the angle axis, 0 to 1.25 rad (the slider's maximum). Energy to 150 J: 300 N × 0.40 m × 1.25 rad
        is 150 J. Angular velocity to 15 rad/s: 300 N at 0.20 m on 40 kg through 1.25 rad gives 13.7. Never rescaled. */
-    const g1 = axes(ctx, { l: 850, r: 1330, t: 150, b: 316 }, [0, 1.25], [0, 150], { yl: 'energy (J)', yc: ce, nx: 5, ny: 3 });
-    const g2 = axes(ctx, { l: 850, r: 1330, t: 400, b: 566 }, [0, 1.25], [0, 15], { xl: 'θ (rad)', xc: ca, yl: 'ω (rad/s)', yc: cw, nx: 5, ny: 3 });
+    const g1 = axes(ctx, { l: 830, r: 1270, t: 150, b: 316 }, [0, 1.25], [0, 150], { yl: 'energy (J)', yc: ce, nx: 5, ny: 3 });
+    const g2 = axes(ctx, { l: 830, r: 1270, t: 400, b: 566 }, [0, 1.25], [0, 15], { xl: 'θ (rad)', xc: ca, yl: 'ω (rad/s)', yc: cw, nx: 5, ny: 3 });
     const fW = (x) => m.tau * x, fw = (x) => Math.sqrt((2 * m.tau * x) / m.I);
     line(ctx, g1.X(phi), g1.Y(W), g2.X(phi), g2.box.b, alpha(PAL.ink, 0.35), 2, [4, 8]);
     F.plot(ctx, g1, fW, alpha(ce, 0.4), { w: 3, x: [0, th.v] });
@@ -181,9 +181,9 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
     dot(ctx, g1.X(th.v), g1.Y(WEnd), ce, false, 9); dot(ctx, g2.X(th.v), g2.Y(wEnd), cw, false, 9);
     dot(ctx, g1.X(phi), g1.Y(KE), ce, true, 10); dot(ctx, g2.X(phi), g2.Y(w), cw, true, 10);
     /* what the run ends on, written beside its end */
-    const endTag = (g, yv, s, c) => { const right = g.X(th.v) < g.box.r - 150; text(ctx, s, g.X(th.v) + (right ? 16 : -16), g.Y(yv) + (right ? 0 : 26), c, { size: 20, weight: 600, align: right ? 'left' : 'right', bg: alpha(PAL.panel, 0.85) }); };
+    const endTag = (g, yv, s, c) => text(ctx, s, g.X(th.v) + 16, g.Y(yv), c, { size: 20, weight: 600, bg: alpha(PAL.panel, 0.85) });   /* the run stops at this point, so the space to its right is clear */
     endTag(g1, WEnd, fmt(WEnd, 1) + ' J', ce); endTag(g2, wEnd, fmt(wEnd, 2) + ' rad/s', cw);
-    F.legend(ctx, g1, [{ s: 'work done so far, (net τ)θ', color: ce, w: 5 }, { s: 'the stone’s KE_{rot}', color: ce, kind: 'dot' }], { corner: 'above', size: 18 });
+    F.legend(ctx, g1, [{ s: 'net W so far', color: ce, w: 5 }, { s: 'KE_{rot}', color: ce, kind: 'dot' }], { corner: 'above', size: 18 });
     L.flush();
     hits.length = 0;
     hits.push({ x: px + ux * 30, y: py + uy * 30, r: 50, name: 'the person’s hand' }, { x: cx, y: cyy, r: 16, name: 'the axle' }, { x: cx, y: cyy - R / 2, r: 14, name: 'where the push began' }, { x: cx, y: (cyy + R + ground) / 2, r: 20, name: 'the stand' },
@@ -267,7 +267,7 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
     line(ctx, sx - 30, base, sx + 150, base, PAL.muted, 3);
     line(ctx, sx, base, sx, top, PAL.muted, 2);
     for (let v = 0; v <= HMAX + 1e-9; v += 50) { line(ctx, sx - 8, Y(v), sx + 8, Y(v), PAL.muted, 2); text(ctx, fmt(v, 0) + (v === HMAX ? ' m' : ''), sx - 16, Y(v), PAL.muted, { size: 17, align: 'right' }); }
-    text(ctx, 'how high the blades’ energy could lift it', sx + 40, top - 34, cp, { size: 18, weight: 600, align: 'center' });
+    text(ctx, 'how high the blades could lift it', sx + 30, top - 34, cp, { size: 18, weight: 600, align: 'center' });
     const p = pinned(ctx, box, X, Y, 0, h, cp);
     line(ctx, sx, base, sx, p.y, cp, 6);
     if (!p.out) F.helicopterSide(ctx, sx + 62, p.y - 4, 0.4, hc);
