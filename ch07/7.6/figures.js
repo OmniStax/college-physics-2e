@@ -35,111 +35,103 @@ function stack(ctx, X, Y, t0, t1, lo0, hi0, lo1, hi1, a) {
 }
 
 /* =====================================================================
-   SIM: the energy account of a whole process. The section's own example
-   of other energy is the person who eats, so a climber walks up a flight
-   of stairs and the four energies of the general equation are kept
-   beside her: the food energy still in her, the potential energy she has
-   gained, the thermal energy her body has released and her kinetic
-   energy, which does not change. The climb has a time in it, so the
-   figure loops once per climb and gets the scrubber.
+   SIM: the energy account of a climb. The section's own example of other
+   energy is the person who eats, so a 60.0-kg person walks up a flight of
+   stairs and the two sides of the general equation stand beside her as
+   two columns of one height: what she had at the bottom, and what that
+   has become by now. The climb has a time in it, so the figure loops
+   once per climb and gets the transport.
 ===================================================================== */
 (function () {
   const d = sim('sim-account', 560);
-  const H = ctl(d.controls, { label: '\\kh', cls: 'position', min: 2, max: 20, step: 0.5, value: 8, unit: 'm', dec: 1, onInput: reset, aria: 'height climbed' });
-  const V = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 0.4, max: 2, step: 0.1, value: 1, unit: 'm/s', dec: 1, onInput: reset, aria: 'walking speed' });
-  const M = ctl(d.controls, { label: '\\km', cls: 'mass', min: 40, max: 110, step: 1, value: 65, unit: 'kg', dec: 0, onInput: reset, aria: 'mass' });
-  const E = ctl(d.controls, { label: '\\text{Eff}', cls: '', min: 5, max: 25, step: 1, value: 20, unit: '%', dec: 0, onInput: reset, aria: 'efficiency of the body' });
-  /* the stairs rise at 30 degrees, so she gains height at half her walking speed */
-  const SIN = 0.5;
-  const T = () => H.v / (V.v * SIN);
+  const H = ctl(d.controls, { label: '\\kh', cls: 'position', min: 1, max: 4, step: 0.5, value: 3, unit: 'm', dec: 1, onInput: reset, aria: 'height of the stairs' });
+  const E = ctl(d.controls, { label: '\\text{Eff}', cls: '', min: 15, max: 25, step: 1, value: 20, unit: '%', dec: 0, onInput: reset, aria: 'efficiency of the body' });
+  /* 60.0 kg and 3.00 m are the stairs of the chapter's own climber (Example 7.11). She walks at a
+     steady 1.0 m/s up stairs that rise at 30 degrees, so she gains height at 0.50 m/s. */
+  const M = 60, V = 1.0, SIN = 0.5;
+  const T = () => H.v / (V * SIN);
   const cy = cycle(T, 1.2);
   function reset() { cy.reset(); }
+  /* every energy in units of 10 J, whole, so that the parts shown add up to the total shown */
   function state(tau) {
-    const f = Math.min(1, tau / T()), y = H.v * f;
-    const ke = 0.5 * M.v * V.v * V.v, peAll = M.v * G * H.v, eff = E.v / 100;
-    const foodAll = peAll / eff, pe = peAll * f, spent = foodAll * f;
-    return { f, y, ke, pe, th: spent - pe, chem: foodAll - spent, foodAll, peAll, spent, total: ke + foodAll };
+    const f = Math.min(1, Math.max(0, tau / T())), u = (x) => Math.round(x / 10);
+    const ke = u(0.5 * M * V * V), peAll = M * G * H.v, food = u(peAll / (E.v / 100));
+    const pe = u(peAll * f), chem = u((peAll / (E.v / 100)) * (1 - f)), total = ke + food;
+    return { f, y: H.v * f, ke, pe, chem, th: total - ke - pe - chem, food, total };
   }
+  const kj = (n) => fmt(n / 100, 2), KJ = (n) => kj(n) + ' kJ';
+  /* the scene's one scale: 72 units to the metre, risers of 0.25 m */
+  const PX = 72, X0 = 110, YB = 510, RISE = 0.25 * PX, TREAD = RISE / Math.tan(Math.PI / 6), PS = (1.7 * PX) / 150;
   function draw() {
     const { ctx } = begin(d.c);
-    const tau = cy.now(), done = tau >= T() - 1e-9, s = state(tau);
-    /* ---- the staircase, on the left ---- */
-    const x0 = 110, x1 = 560, yb = 500, yt = 190, N = 8;
-    for (let i = 0; i < N; i++) {
-      const xa = x0 + ((x1 - x0) * i) / N, xc = x0 + ((x1 - x0) * (i + 1)) / N;
-      const ya = yb - ((yb - yt) * i) / N, yc = yb - ((yb - yt) * (i + 1)) / N;
-      line(ctx, xa, ya, xc, ya, PAL.muted, 3); line(ctx, xc, ya, xc, yc, PAL.muted, 3);
-    }
-    line(ctx, 60, yb, x0, yb, PAL.muted, 3); line(ctx, x1, yt, 640, yt, PAL.muted, 3);
-    /* the climber, her feet on the tread she has reached and her body leaning into the climb */
-    const step = Math.min(N - 1, Math.floor(s.f * N)), within = done ? 1 : s.f * N - step, tread = (x1 - x0) / N;
-    const cx = done ? x1 + 24 : x0 + tread * (step + 0.3 + 0.4 * within), cyy = done ? yt : yb - ((yb - yt) * step) / N;
-    /* the climber stands to the stairs' own scale, her front foot on the step above while she climbs */
-    const stepUp = (yb - yt) / N, PS = 0.66, sw = done ? 0 : Math.sin(within * Math.PI);
-    F.silhouette(ctx, done ? { x: cx, y: cyy, s: PS, pose: 'stand', color: F.ref('climber') } : { x: cx, y: cyy, s: PS, pose: 'walk', color: F.ref('climber'), hands: [{ x: 18 + 10 * sw, y: -78 }, { x: -14 - 10 * sw, y: -80 }],
-      feet: [{ x: 16 + 8 * sw, y: -stepUp / PS }, { x: -18 - 6 * sw, y: 0 }] });
-    /* her speed, along the stairs */
-    const ax = 78, ay = -78 * ((yb - yt) / (x1 - x0));
+    const tau = cy.now(), done = tau >= T() - 1e-9, s = state(tau), N = Math.round(H.v * 4);
+    const lx = (L) => X0 + TREAD * (L - 0.5), ly = (L) => YB - RISE * L, yTop = ly(N);
+    /* ---- the stairs, to scale ---- */
+    line(ctx, X0, yTop, 690, yTop, PAL.rule, 2, [10, 10]);
+    line(ctx, 40, YB, 690, YB, PAL.rule, 2, [10, 10]);
+    ctx.save(); ctx.beginPath(); ctx.moveTo(40, YB); ctx.lineTo(X0, YB);
+    for (let i = 1; i <= N; i++) { ctx.lineTo(X0 + TREAD * (i - 1), ly(i)); ctx.lineTo(X0 + TREAD * i, ly(i)); }
+    ctx.lineTo(700, yTop); ctx.strokeStyle = PAL.muted; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
+    /* ---- the climber: one foot planted on the step above while the other swings past it ---- */
+    const u = s.f * N, L = Math.min(N, Math.max(1, Math.ceil(u - 1e-9))), p = Math.min(1, Math.max(0, u - (L - 1)));
+    const ox = lx(u) , oy = ly(u);
+    const toX = L < N ? lx(L + 1) : lx(N) + 0.45 * TREAD, toY = L < N ? ly(L + 1) : ly(N);
+    const stance = { x: (lx(L) - ox) / PS, y: (ly(L) - oy) / PS };
+    const swing = { x: (lx(L - 1) + (toX - lx(L - 1)) * p - ox) / PS, y: (ly(L - 1) + (toY - ly(L - 1)) * p - oy) / PS - 12 * Math.sin(Math.PI * p) };
+    if (done) F.silhouette(ctx, { x: lx(N) + 0.2 * TREAD, y: yTop, s: PS, pose: 'stand', color: F.ref('climber') });
+    else F.silhouette(ctx, { x: ox, y: oy, s: PS, pose: 'walk', color: F.ref('climber'), phase: ((L % 2) + p) / 2, feet: L % 2 ? [stance, swing] : [swing, stance] });
+    /* her steady speed, along the stairs */
     if (!done) {
-      arrow(ctx, cx + 34, cyy - 60, cx + 34 + ax, cyy - 60 + ay, C('velocity'), 5);
-      text(ctx, fmt(V.v, 1) + ' m/s', cx + 40 + ax, cyy - 68 + ay, C('velocity'), { weight: 600, size: 20, bg: PAL.panel });
+      const ax = ox + 34, ay = oy - 0.62 * 150 * PS;
+      arrow(ctx, ax, ay, ax + 70, ay - 70 * Math.tan(Math.PI / 6), C('velocity'), 5);
+      text(ctx, fmt(V, 1) + ' m/s', ax + 82, ay - 44, C('velocity'), { weight: 600, size: 20, bg: PAL.panel });
     }
-    /* the height gained so far, bracketed against the full climb */
-    line(ctx, x0, yt, 660, yt, PAL.rule, 2, [10, 10]);
-    line(ctx, x0, yb, 660, yb, PAL.rule, 2, [10, 10]);
-    vbracket(ctx, 630, yb - (yb - yt) * s.f, yb, C('position'), fmt(s.y, 1) + ' m', 1);
-    text(ctx, 'of ' + fmt(H.v, 1) + ' m', 646, yt + 22, C('position'), { size: 17, weight: 600 });
-    text(ctx, 't = ' + fmt(tau, 1) + ' s', 110, 130, C('time'), { weight: 600, size: 24 });
-    /* ---- the account, on the right ---- */
-    const box = { l: 800, r: 1330, t: 150, b: 470 };
-    /* fixed axes. The slowest, longest climb takes 20 m / (0.40 m/s × 0.5) = 100 s and the least
-       efficient one puts 431 kJ through the account, but the default climb is 16 s and 25.5 kJ and
-       would then be squeezed into a corner, so both ranges are fixed to hold the default climb
-       comfortably instead, 0 to 20 s by 0 to 30 kJ, ticked every 5 s and every 6 kJ. A longer or
-       hungrier climb is drawn only as far as the box reaches, with the total pinned at the edge.
-       Neither range moves. */
-    const TR = 20, ER = 30, kJ = 1 / 1000, tot = s.total * kJ, top = ER;
-    const { X, Y } = axes(ctx, box, [0, TR], [0, ER], { xl: 't (s)', xc: C('time'), yl: 'energy (kJ)', yc: C('energy'), nx: 4, ny: 5, fx: (v) => fmt(v, 0), fy: (v) => fmt(v, 0) });
-    const tEnd = Math.min(T(), TR), end = state(tEnd), ke = s.ke * kJ;
-    /* the four bands, stacked: kinetic, potential, thermal, chemical. Every one of them is
-       linear in the time, so each band is a quadrilateral between the start and the end. */
-    stack(ctx, X, Y, 0, tEnd, 0, ke, 0, ke, 0.75);
-    stack(ctx, X, Y, 0, tEnd, ke, ke, ke, ke + end.pe * kJ, 0.45);
-    stack(ctx, X, Y, 0, tEnd, ke, ke, ke + end.pe * kJ, ke + (end.pe + end.th) * kJ, 0.22);
-    stack(ctx, X, Y, 0, tEnd, ke, ke + end.foodAll * kJ, ke + (end.pe + end.th) * kJ, ke + end.foodAll * kJ, 0.08);
-    const totC = Math.min(tot, ER);
-    line(ctx, X(0), Y(totC), X(tEnd), Y(totC), C('energy'), 5);
-    if (ke * (box.b - box.t) / top < 26) text(ctx, 'the kinetic energy, ' + J(s.ke) + ' J, is too small to see here', box.l, box.b + 58, PAL.muted, { size: 17 });
-    /* where the clock stands */
-    line(ctx, X(Math.min(tau, TR)), box.t, X(Math.min(tau, TR)), box.b, C('time'), 3, [4, 8]);
-    F.pinned(ctx, box, X, Y, tau, tot, C('energy'), fmt(tot, 1) + ' kJ');
-    /* the names go over the clock's line, on panels */
-    if (X(tEnd) - X(0) > 240) text(ctx, 'the total never changes', X(tEnd * 0.5), Y(totC) - 20, C('energy'), { size: 17, align: 'center', weight: 600, bg: alpha(PAL.panel, 0.85) });
-    /* the bands named, each where it is thickest */
-    const name = (label, at, lo, hi) => { if (X(tEnd) - X(0) > 200 && (hi - lo) * (box.b - box.t) / top > 26 && (lo + hi) / 2 < ER) text(ctx, label, X(tEnd * at), Y((lo + hi) / 2), PAL.ink, { size: 17, align: 'center', bg: alpha(PAL.panel, 0.7) }); };
-    name('kinetic', 0.5, 0, ke);
-    name('potential', 0.78, ke, ke + end.pe * kJ);
-    name('thermal', 0.72, ke + end.pe * kJ, ke + (end.pe + end.th) * kJ);
-    name('chemical', 0.26, ke + 0.5 * end.foodAll * kJ, ke + end.foodAll * kJ);
-    topline(ctx, done
-      ? 'She has climbed the whole ' + fmt(H.v, 1) + ' m on ' + fmt(s.foodAll * kJ, 1) + ' kJ of food energy, ' + fmt(s.peAll * kJ, 1) + ' kJ of it now height.'
-      : 'At ' + fmt(tau, 1) + ' s she has climbed ' + fmt(s.y, 1) + ' m of the ' + fmt(H.v, 1) + ' m and spent ' + fmt(s.spent * kJ, 1) + ' kJ of the ' + fmt(s.foodAll * kJ, 1) + ' kJ.');
-    readout(d.readout, `\\kKEi + \\kPEi + \\kWnc + \\kOEi = ${Jtex(s.ke)} + 0 + 0 + ${Jtex(s.foodAll)} = ${Jtex(s.total)}\\ \\text{J}`,
-      'At this moment the other side of the equation reads ' + J(s.ke) + ' + ' + J(s.pe) + ' + ' + J(s.chem + s.th) + ' = ' + J(s.total)
-      + ' J, the same total.');
+    /* the height gained so far */
+    if (s.y > 0.02) vbracket(ctx, 712, YB - s.y * PX, YB, C('position'), fmt(s.y, 1) + ' m', 1);
+    text(ctx, 't = ' + fmt(tau, 1) + ' s', 60, 136, C('time'), { weight: 600, size: 24 });
+    /* ---- the two sides of the equation, as two columns on one fixed scale ----
+       The hungriest climb the sliders reach is 60.0 kg × 9.80 m/s² × 4.0 m / 0.15 = 15.7 kJ, so the
+       axis runs 0 to 16 kJ, ticked every 4 kJ, and never moves. */
+    const box = { l: 880, r: 1350, t: 124, b: 440 };
+    const { Y } = axes(ctx, box, [0, 1], [0, 16], { yl: 'energy (kJ)', yc: C('energy'), nx: 0, ny: 4, fy: (v) => fmt(v, 0) });
+    const A = [905, 1025], B = [1075, 1195], yv = (n) => Y(n / 100);
+    const seg = (c, lo, hi, a) => { if (hi > lo) band(ctx, c[0], yv(hi), c[1], yv(lo), a); };
+    seg(A, 0, s.ke, 0.95); seg(A, s.ke, s.total, 0.15);
+    seg(B, 0, s.ke, 0.95); seg(B, s.ke, s.ke + s.pe, 0.7); seg(B, s.ke + s.pe, s.ke + s.pe + s.th, 0.4); seg(B, s.ke + s.pe + s.th, s.total, 0.15);
+    line(ctx, A[0] - 14, yv(s.total), B[1] + 14, yv(s.total), C('energy'), 3, [10, 10]);
+    text(ctx, 'total ' + KJ(s.total), (A[1] + B[0]) / 2, yv(s.total) - 20, C('energy'), { size: 18, weight: 600, align: 'center', bg: PAL.panel });
+    /* the first column holds one thing worth naming */
+    text(ctx, 'chemical', (A[0] + A[1]) / 2, (yv(s.ke) + yv(s.total)) / 2 - 11, PAL.ink, { size: 17, align: 'center' });
+    text(ctx, KJ(s.food), (A[0] + A[1]) / 2, (yv(s.ke) + yv(s.total)) / 2 + 11, C('energy'), { size: 17, align: 'center', weight: 600 });
+    /* the second column's four, each beside its band and stepped clear of the one below */
+    const rows = [['kinetic', s.ke, 0, s.ke], ['potential', s.pe, s.ke, s.ke + s.pe], ['thermal', s.th, s.ke + s.pe, s.ke + s.pe + s.th], ['chemical', s.chem, s.ke + s.pe + s.th, s.total]];
+    let last = box.b + 14;
+    rows.forEach(([name, val, lo, hi]) => {
+      const mid = (yv(lo) + yv(hi)) / 2, y = Math.min(mid, last - 25); last = y;
+      line(ctx, B[1] + 2, mid, B[1] + 14, y, alpha(PAL.ink, 0.4), 2);
+      F.rich(ctx, [name + ' ', [KJ(val), C('energy')]], B[1] + 20, y, { size: 18 });
+    });
+    text(ctx, 'at the bottom', (A[0] + A[1]) / 2, box.b + 28, PAL.ink, { size: 18, align: 'center' });
+    text(ctx, 'KE_i + PE_i + OE_i', (A[0] + A[1]) / 2, box.b + 56, PAL.muted, { size: 17, align: 'center' });
+    text(ctx, done ? 'at the top' : 'at ' + fmt(tau, 1) + ' s', (B[0] + B[1]) / 2, box.b + 28, PAL.ink, { size: 18, align: 'center' });
+    text(ctx, 'KE_f + PE_f + OE_f', (B[0] + B[1]) / 2, box.b + 56, PAL.muted, { size: 17, align: 'center' });
+    topline(ctx, (done ? 'At the top, ' + fmt(H.v, 1) + ' m up, ' : 'After ' + fmt(tau, 1) + ' s she is ' + fmt(s.y, 1) + ' m up: ')
+      + KJ(s.food - s.chem) + ' of food energy has become ' + KJ(s.pe) + ' of potential energy and ' + KJ(s.th) + ' of thermal energy.');
+    const u2 = (n) => kj(n) + '\\ \\text{kJ}';
+    tex(d.readout, `\\kKEi + \\kPEi + \\kWnc + \\kOEi = ${u2(s.ke)} + 0\\ \\text{kJ} + 0\\ \\text{kJ} + ${u2(s.food)} = ${u2(s.total)} \\\\ `
+      + `\\kKEf + \\kPEf + \\kOEf = ${u2(s.ke)} + ${u2(s.pe)} + ${u2(s.chem + s.th)} = ${u2(s.total)}`);
   }
   register(d.fig, { update: (dt) => cy.step(dt, () => T() / 5), draw });
 })();
 
 /* =====================================================================
-   SIM: the ladder of Table 7.1. The energies of the table stand on one
-   logarithmic ladder, from the energy that breaks a strand of DNA to the
-   Big Bang, and two of them can be marked and compared. A list of
-   energies has no time in it, so the figure is still and gets no
-   transport; the sliders alone redraw it.
+   SIM: the ladder of Table 7.1. Every energy of the table stands on one
+   logarithmic ladder; two are chosen, and the stretch between them is
+   opened out underneath with what lies there named. A list of energies
+   has no time in it, so the figure is still.
 ===================================================================== */
 (function () {
-  const d = sim('sim-ladder', 400);
+  const d = sim('sim-ladder', 500);
   /* name, mantissa, exponent, and the value exactly as the book prints it */
   const ROW = [
     ['the Big Bang', 1, 68, '10⁶⁸'],
@@ -147,8 +139,8 @@ function stack(ctx, X, Y, t0, t1, lo0, hi0, lo1, hi1, a) {
     ['fusion of all the hydrogen in Earth’s oceans', 1, 34, '10³⁴'],
     ['annual world energy use', 4, 20, '4 × 10²⁰'],
     ['a large fusion bomb (9 megaton)', 3.8, 16, '3.8 × 10¹⁶'],
-    ['1 kg hydrogen, fused to helium', 6.4, 14, '6.4 × 10¹⁴'],
-    ['1 kg uranium, by nuclear fission', 8.0, 13, '8.0 × 10¹³'],
+    ['1 kg of hydrogen, fused to helium', 6.4, 14, '6.4 × 10¹⁴'],
+    ['1 kg of uranium, by nuclear fission', 8.0, 13, '8.0 × 10¹³'],
     ['a Hiroshima-size fission bomb (10 kiloton)', 4.2, 13, '4.2 × 10¹³'],
     ['a 90,000-metric ton aircraft carrier at 30 knots', 1.1, 10, '1.1 × 10¹⁰'],
     ['1 barrel of crude oil', 5.9, 9, '5.9 × 10⁹'],
@@ -158,7 +150,7 @@ function stack(ctx, X, Y, t0, t1, lo0, hi0, lo1, hi1, a) {
     ['the recommended daily adult food intake', 1.2, 7, '1.2 × 10⁷'],
     ['a 1000-kg car at 90 km/h', 3.1, 5, '3.1 × 10⁵'],
     ['1 g of fat (9.3 kcal)', 3.9, 4, '3.9 × 10⁴'],
-    ['one ATP hydrolysis reaction', 3.2, 4, '3.2 × 10⁴'],
+    ['an ATP hydrolysis reaction', 3.2, 4, '3.2 × 10⁴'],
     ['1 g of carbohydrate (4.1 kcal)', 1.7, 4, '1.7 × 10⁴'],
     ['1 g of protein (4.1 kcal)', 1.7, 4, '1.7 × 10⁴'],
     ['a tennis ball at 100 km/h', 2.2, 1, '22'],
@@ -166,58 +158,87 @@ function stack(ctx, X, Y, t0, t1, lo0, hi0, lo1, hi1, a) {
     ['a single electron in a TV tube beam', 4.0, -15, '4.0 × 10⁻¹⁵'],
     ['breaking one DNA strand', 1, -19, '10⁻¹⁹'],
   ];
-  const A = pickRow(d.controls, { label: '\\text{this}', aria: 'the row of Table 7.1 to mark', names: ROW.map((r) => r[0]), value: 11 });
-  const B = pickRow(d.controls, { label: '\\text{compared with}', aria: 'the row of Table 7.1 to compare it with', names: ROW.map((r) => r[0]), value: 14 });
-  /* a still picture: it registers no cycle, so it gets no transport, and a slider's input alone redraws it */
-  const LO = -20, HI = 70, L = 100, R = 1330;
+  const A = pickRow(d.controls, { label: '\\text{compare}', aria: 'the row of Table 7.1 to mark', names: ROW.map((r) => r[0]), value: 11 });
+  const B = pickRow(d.controls, { label: '\\text{with}', aria: 'the row of Table 7.1 to compare it with', names: ROW.map((r) => r[0]), value: 14 });
+  const LO = -20, HI = 70, L = 100, R = 1300, YT = 150, YZ = 356;
   const pos = (r) => r[2] + Math.log10(r[1]);
   const X = (e) => L + ((R - L) * (e - LO)) / (HI - LO);
-  const yl = 240;
-  /* a ratio written as the book writes a number: plainly when it is near one, in powers of ten when it is not */
   function ratio(x) {
-    if (x >= 0.01 && x < 1000) return fmt(x, x < 10 ? 2 : 0);
-    const e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e);
+    if (x < 1000) return fmt(x, x < 10 ? 2 : 0);
+    const e = Math.floor(Math.log10(x) + 1e-9), m = x / Math.pow(10, e);
     return fmt(m, 1) + ' × 10' + sup(e);
   }
   function ratioTex(x) {
-    if (x >= 0.01 && x < 1000) return fmt(x, x < 10 ? 2 : 0);
-    const e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e);
+    if (x < 1000) return fmt(x, x < 10 ? 2 : 0);
+    const e = Math.floor(Math.log10(x) + 1e-9), m = x / Math.pow(10, e);
     return fmt(m, 1) + ' \\times 10^{' + e + '}';
   }
+  /* the stretch opened out: whole powers of ten, one clear of each chosen row, at least four wide */
+  function windowOf(pa, pb) {
+    let lo = Math.floor(Math.min(pa, pb)) - 1, hi = Math.ceil(Math.max(pa, pb)) + 1;
+    while (hi - lo < 4) { hi++; if (hi - lo < 4) lo--; }
+    return [lo, hi];
+  }
+  let hits = [];
+  F.hover(d.stage, () => hits);
   function draw() {
     const { ctx } = begin(d.c);
-    const a = ROW[A.v], b = ROW[B.v], xa = X(pos(a)), xb = X(pos(b));
+    const a = ROW[A.v], b = ROW[B.v], pa = pos(a), pb = pos(b);
     const va = a[1] * Math.pow(10, a[2]), vb = b[1] * Math.pow(10, b[2]);
-    /* the ladder, a rung to the decade, labelled every ten */
-    line(ctx, X(LO), yl, X(HI), yl, PAL.ink, 3);
+    const [wl, wh] = windowOf(pa, pb), Z = (e) => L + ((R - L) * (e - wl)) / (wh - wl);
+    hits = [];
+    /* ---- the whole ladder, a tick to two powers of ten ---- */
+    ctx.save(); ctx.fillStyle = alpha(C('energy'), 0.16); ctx.fillRect(X(wl), YT - 18, X(wh) - X(wl), 36); ctx.restore();
+    line(ctx, X(wl), YT + 18, L, YZ - 14, PAL.rule, 2); line(ctx, X(wh), YT + 18, R, YZ - 14, PAL.rule, 2);
+    line(ctx, X(LO), YT, X(HI), YT, PAL.ink, 3);
     for (let e = LO; e <= HI; e += 2) {
       const big = (e - LO) % 10 === 0;
-      line(ctx, X(e), yl - (big ? 12 : 6), X(e), yl + (big ? 12 : 6), PAL.ink, 2);
-      if (big) text(ctx, '10' + sup(e), X(e), yl + 34, PAL.muted, { size: 17, align: 'center' });
+      line(ctx, X(e), YT - (big ? 12 : 6), X(e), YT + (big ? 12 : 6), PAL.ink, 2);
+      if (big) text(ctx, '10' + sup(e), X(e), YT + 34, PAL.muted, { size: 17, align: 'center' });
     }
-    text(ctx, 'energy in joules', X(HI), yl + 122, C('energy'), { size: 20, align: 'right', weight: 600 });
-    /* every row of the table, marked */
-    ROW.forEach((r) => dot(ctx, X(pos(r)), yl, PAL.muted, true, 5));
-    /* the two rows the sliders choose, named above the ladder on two lines */
-    const label = (r, x, y, filled) => {
-      line(ctx, x, yl - 14, x, y + 14, PAL.muted, 2);
-      const side = x > 1120 ? 'right' : x < 280 ? 'left' : 'center';
-      text(ctx, r[0] + ', ' + r[3] + ' J', x, y, PAL.ink, { size: 20, align: side, weight: 600, bg: PAL.panel });
-      dot(ctx, x, yl, C('energy'), filled, 11);
-    };
-    label(b, xb, 130, false);
-    label(a, xa, 186, true);
-    /* the distance between them, which is the ratio */
-    const same = Math.abs(va - vb) < 1e-12 * Math.max(va, vb);
-    if (!same) hbracket(ctx, Math.min(xa, xb), Math.max(xa, xb), 320, C('energy'), '× ' + ratio(Math.max(va, vb) / Math.min(va, vb)));
+    text(ctx, 'J', X(HI) + 34, YT + 34, PAL.muted, { size: 17 });
+    ROW.forEach((r) => { dot(ctx, X(pos(r)), YT, PAL.muted, true, 5); hits.push({ x: X(pos(r)), y: YT, r: 12, name: r[0] + ', ' + r[3] + ' J' }); });
+    [[22, 'left', 'breaking one DNA strand'], [3, 'center', 'annual world energy use'], [1, 'center', 'a supernova'], [0, 'right', 'the Big Bang']].forEach(([i, align, s]) => {
+      const x = X(pos(ROW[i])); line(ctx, x, YT - 12, x, YT - 30, PAL.muted, 2);
+      text(ctx, s, x + (align === 'left' ? -8 : align === 'right' ? 8 : 0), YT - 44, PAL.muted, { size: 17, align });
+    });
+    dot(ctx, X(pb), YT, C('energy'), false, 9); dot(ctx, X(pa), YT, C('energy'), true, 9);
+    /* ---- the stretch between the two, opened out ---- */
+    const span = wh - wl, stepE = span <= 12 ? 1 : span <= 24 ? 2 : span <= 60 ? 5 : 10;
+    ctx.save(); ctx.fillStyle = alpha(C('energy'), 0.08); ctx.fillRect(L, YZ - 14, R - L, 28); ctx.restore();
+    line(ctx, L, YZ, R, YZ, PAL.ink, 3);
+    for (let e = wl; e <= wh; e++) {
+      const big = (e - wl) % stepE === 0;
+      if (span <= 30 || big) line(ctx, Z(e), YZ - (big ? 12 : 6), Z(e), YZ + (big ? 12 : 6), PAL.ink, 2);
+      if (big) text(ctx, '10' + sup(e), Z(e), YZ + 34, PAL.muted, { size: 17, align: 'center' });
+    }
+    text(ctx, 'J', R + 34, YZ + 34, PAL.muted, { size: 17 });
+    /* names: the two chosen first, then whatever else lies there and finds room on one of four lines */
+    const inWin = ROW.map((r, i) => i).filter((i) => pos(ROW[i]) >= wl && pos(ROW[i]) <= wh);
+    const order = [A.v].concat(B.v === A.v ? [] : [B.v], inWin.filter((i) => i !== A.v && i !== B.v));
+    const LEV = [YZ - 46, YZ - 78, YZ - 110, YZ - 142], placed = [], leaders = [];
+    order.forEach((i, k) => {
+      const r = ROW[i], x = Z(pos(r)), chosen = k < (B.v === A.v ? 1 : 2);
+      const s = chosen ? r[0] + ', ' + r[3] + ' J' : r[0], size = chosen ? 20 : 17, weight = chosen ? 600 : 400;
+      const w = F.measure(ctx, s, { size, weight }) + 16, cx = Math.min(Math.max(x, 24 + w / 2), 1376 - w / 2);
+      const lev = LEV.findIndex((y, j) => !placed.some((q) => (q.j === j && cx - w / 2 < q.r + 12 && cx + w / 2 > q.l - 12) || (q.j < j && x > q.l - 6 && x < q.r + 6))
+        && !leaders.some((q) => q.j > j && q.x > cx - w / 2 - 6 && q.x < cx + w / 2 + 6));
+      if (!chosen) dot(ctx, x, YZ, PAL.muted, true, 6);
+      hits.push({ x, y: YZ, r: 13, name: r[0] + ', ' + r[3] + ' J' });
+      if (lev < 0) return;
+      placed.push({ j: lev, l: cx - w / 2, r: cx + w / 2 }); leaders.push({ j: lev, x });
+      line(ctx, x, YZ - 14, x, LEV[lev] + 13, chosen ? C('energy') : PAL.muted, 2);
+      text(ctx, s, cx, LEV[lev], chosen ? PAL.ink : PAL.muted, { size, weight, align: 'center', bg: PAL.panel });
+    });
+    dot(ctx, Z(pb), YZ, C('energy'), false, 11); dot(ctx, Z(pa), YZ, C('energy'), true, 11);
+    const same = Math.abs(va - vb) < 1e-12 * Math.max(va, vb), big = va >= vb ? a : b, small = va >= vb ? b : a;
+    const q = Math.max(va, vb) / Math.min(va, vb);
+    if (!same) hbracket(ctx, Math.min(Z(pa), Z(pb)), Math.max(Z(pa), Z(pb)), YZ + 76, C('energy'), '× ' + ratio(q), { side: 'below' });
     const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
     topline(ctx, same
-      ? cap(a[0]) + ' and ' + b[0] + ' carry the same energy, ' + a[3] + ' J.'
-      : va >= vb
-        ? cap(a[0]) + ' carries ' + a[3] + ' J, which is ' + ratio(va / vb) + ' times the energy of ' + b[0] + '.'
-        : cap(a[0]) + ' carries ' + a[3] + ' J, which is ' + ratio(vb / va) + ' times less than ' + b[0] + '.');
-    readout(d.readout, same ? `${tx(a)} = ${tx(b)}`
-      : `\\frac{${tx(va >= vb ? a : b)}}{${tx(va >= vb ? b : a)}} = ${ratioTex(Math.max(va, vb) / Math.min(va, vb))}`);
+      ? cap(a[0]) + ' and ' + b[0] + ' are the same energy, ' + a[3] + ' J.'
+      : cap(big[0]) + ', ' + big[3] + ' J, is ' + ratio(q) + ' times ' + small[0] + ', ' + small[3] + ' J.');
+    tex(d.readout, same ? `${tx(a)} = ${tx(b)}` : `\\frac{${tx(big)}}{${tx(small)}} = ${ratioTex(q)}`);
   }
   /* a row's value as LaTeX, so that the readout sets it the way the table prints it */
   function tx(r) {
@@ -228,112 +249,77 @@ function stack(ctx, X, Y, t0, t1, lo0, hi0, lo1, hi1, a) {
 })();
 
 /* =====================================================================
-   SIM: efficiency, and the chain of conversions. Energy goes into a
-   device of Table 7.2, part of it comes out as useful work and the rest
-   leaves as thermal energy; the useful part can be sent on through a
-   second device, which is the book's solar cell feeding an electric
-   motor. A ratio of two energies has no time in it, so the figure is
-   still and gets no transport.
+   SIM: efficiency, and a chain of conversions. A hundred joules flow in
+   from the left through a device of Table 7.2: the useful part flows on,
+   the rest turns down and leaves as thermal energy, and every stream is
+   as wide as its joules. The useful part can go on through a second
+   device, which is the book's solar cell feeding an electric motor, or a
+   coal power plant feeding a lamp. A ratio of two energies has no time
+   in it, so the figure is still.
 ===================================================================== */
 (function () {
-  const d = sim('sim-conversion', 545);
+  const d = sim('sim-conversion', 580);
+  /* Table 7.2, as the book prints it */
   const DEV = [
-    ['cycling and climbing', 20], ['swimming at the surface', 2], ['swimming submerged', 4], ['shoveling', 3],
-    ['weightlifting', 9], ['a steam engine', 17], ['a gasoline engine', 30], ['a diesel engine', 35],
-    ['a nuclear power plant', 35], ['a coal power plant', 42], ['an electric motor', 98], ['a compact fluorescent light', 20],
-    ['a residential gas heater', 90], ['a solar cell', 10],
+    ['Cycling and climbing', 20], ['Swimming, surface', 2], ['Swimming, submerged', 4], ['Shoveling', 3],
+    ['Weightlifting', 9], ['Steam engine', 17], ['Gasoline engine', 30], ['Diesel engine', 35],
+    ['Nuclear power plant', 35], ['Coal power plant', 42], ['Electric motor', 98], ['Compact fluorescent light', 20],
+    ['Gas heater (residential)', 90], ['Solar cell', 10],
   ];
-  const EIN = ctl(d.controls, { label: '\\kEin', cls: 'energy', min: 1, max: 100, step: 1, value: 10, unit: 'MJ', dec: 1, aria: 'the energy put in' });
-  const D1 = pickRow(d.controls, { label: '\\text{device}', aria: 'the device of Table 7.2 the energy passes through', names: DEV.map((r) => r[0] + ', ' + r[1] + '%'), value: 9 });
-  const D2 = pickRow(d.controls, { label: '\\text{then through}', aria: 'a second device of Table 7.2, or none', names: ['nothing further'].concat(DEV.map((r) => r[0] + ', ' + r[1] + '%')), value: 0 });
-  /* a still picture: it registers no cycle, so it gets no transport */
-  const L = 120, W = 1160, TH = 56;
-  /* one stage: the useful part of the bar, the rest of it, and what each is called */
-  function stage(ctx, y, from, to, eff, useful, waste) {
-    const cut = from + (to - from) * eff;
-    band(ctx, from, y, Math.max(cut, from + 5), y + TH, 0.75);
-    if (to - cut > 3) band(ctx, cut, y, to, y + TH, 0.12, [8, 8]);
-    const wide = cut - from > 300;
-    if (wide) text(ctx, useful, (from + cut) / 2, y - 20, C('energy'), { size: 20, weight: 600, align: 'center' });
-    else text(ctx, useful, from, y + TH + 22, C('energy'), { size: 20, weight: 600 });
-    if (to - cut > 280) text(ctx, waste, (cut + to) / 2, y + TH / 2, C('energy'), { size: 17, align: 'center' });
-    else if (to - cut > 3 && to < 1100) text(ctx, waste, to + 14, y + TH / 2, C('energy'), { size: 17 });
-    else if (to - cut > 3) text(ctx, waste, to, y + TH + 22, C('energy'), { size: 17, align: 'right' });
-    return cut;
+  const names = DEV.map((r) => r[0] + ', ' + r[1] + '%');
+  const D1 = pickRow(d.controls, { label: '\\text{through}', aria: 'the device or activity of Table 7.2 the energy passes through', names, value: 9 });
+  const D2 = pickRow(d.controls, { label: '\\text{then through}', aria: 'a second row of Table 7.2, or none', names: ['nothing further'].concat(names), value: 12 });
+  /* one scale: 2.4 units to the joule, so the 100 J that go in are 240 units deep */
+  const EIN = 100, K = 2.4, YT = 196, BT = YT - 22, BB = YT + EIN * K + 22, BW = 280, X1 = 330, X2 = 770, XE = 1290;
+  const sj = (x) => fmt(x, x >= 99.95 ? 0 : x >= 10 ? 1 : x >= 1 ? 2 : 3), SJ = (x) => sj(x) + ' J';
+  const se = (x) => fmt(x, x >= 0.1 ? 3 : x >= 0.01 ? 4 : 5);
+  function fill(ctx, a, path) { ctx.save(); ctx.beginPath(); path(); ctx.closePath(); ctx.fillStyle = alpha(C('energy'), a); ctx.fill(); ctx.strokeStyle = C('energy'); ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore(); }
+  const STRONG = 0.75, FAINT = 0.2;
+  /* a stream from x1 to x2, hj joules deep, with an arrowhead where it ends */
+  function stream(ctx, x1, x2, hj, head) {
+    const h = Math.max(hj * K, 2);
+    fill(ctx, STRONG, () => {
+      ctx.moveTo(x1, YT); ctx.lineTo(x2, YT);
+      if (head) { ctx.lineTo(x2, YT - 9); ctx.lineTo(x2 + 34, YT + h / 2); ctx.lineTo(x2, YT + h + 9); }
+      ctx.lineTo(x2, YT + h); ctx.lineTo(x1, YT + h);
+    });
+  }
+  /* a device: what comes in at its left side splits, the useful part straight on and the rest down and out */
+  function device(ctx, x, inJ, eff, name, pct) {
+    const hu = Math.max(inJ * eff * K, 2), hin = Math.max(inJ * K, 2), ww = Math.max(inJ * (1 - eff) * K, 2), wl = x + 22;
+    fill(ctx, FAINT, () => {
+      ctx.moveTo(x, YT + hu); ctx.quadraticCurveTo(wl + ww, YT + hu, wl + ww, BB);
+      ctx.lineTo(wl + ww, BB + 44); ctx.lineTo(wl + ww + 9, BB + 44); ctx.lineTo(wl + ww / 2, BB + 74); ctx.lineTo(wl - 9, BB + 44); ctx.lineTo(wl, BB + 44);
+      ctx.lineTo(wl, BB); ctx.quadraticCurveTo(wl, YT + hin, x, YT + hin);
+    });
+    fill(ctx, STRONG, () => { ctx.moveTo(x, YT); ctx.lineTo(x + BW, YT); ctx.lineTo(x + BW, YT + hu); ctx.lineTo(x, YT + hu); });
+    ctx.save(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(x, BT, BW, BB - BT, 10); ctx.stroke(); ctx.restore();
+    text(ctx, name, x + BW / 2, BT - 46, PAL.ink, { size: 20, weight: 600, align: 'center' });
+    text(ctx, 'efficiency ' + pct + '%', x + BW / 2, BT - 20, PAL.muted, { size: 17, align: 'center' });
+    const cx = Math.max(wl + ww / 2, x + 96);
+    F.rich(ctx, ['thermal energy ', [SJ(inJ * (1 - eff)), C('energy')]], cx, BB + 96, { size: 18, align: 'center' });
   }
   function draw() {
     const { ctx } = begin(d.c);
     const e1 = DEV[D1.v][1] / 100, two = D2.v > 0, e2 = two ? DEV[D2.v - 1][1] / 100 : 1;
-    const ein = EIN.v, out1 = ein * e1, out2 = out1 * e2;
-    const mj = (x) => fmt(x, x < 1 ? 3 : x < 10 ? 2 : 1), MJ = (x) => mj(x) + ' MJ';
-    /* what went in */
-    band(ctx, L, 122, L + W, 122 + TH, 0.75);
-    text(ctx, 'energy in, ' + MJ(ein), L + W / 2, 122 + TH / 2, C('energy'), { size: 20, weight: 600, align: 'center', bg: PAL.panel });
-    arrow(ctx, 200, 192, 200, 248, PAL.ink, 4);
-    text(ctx, 'through ' + DEV[D1.v][0] + ', ' + fmt(DEV[D1.v][1], 0) + '% efficient', 224, 212, PAL.ink, { size: 20 });
-    /* what the first device passed on, and what it did not */
-    const cut1 = stage(ctx, 272, L, L + W, e1, 'useful energy out, ' + MJ(out1), 'thermal energy, ' + MJ(ein - out1));
+    const out1 = EIN * e1, out2 = out1 * e2;
+    stream(ctx, 70, X1, EIN, false);
+    F.rich(ctx, ['energy in ', [SJ(EIN), C('energy')]], 70, YT - 22, { size: 18 });
+    device(ctx, X1, EIN, e1, DEV[D1.v][0], DEV[D1.v][1]);
     if (two) {
-      arrow(ctx, 200, 366, 200, 418, PAL.ink, 4);
-      text(ctx, 'through ' + DEV[D2.v - 1][0] + ', ' + fmt(DEV[D2.v - 1][1], 0) + '% efficient', 224, 384, PAL.ink, { size: 20 });
-      stage(ctx, 434, L, cut1, e2, 'useful energy out, ' + MJ(out2), 'thermal energy, ' + MJ(out1 - out2));
+      stream(ctx, X1 + BW, X2, out1, false);
+      text(ctx, 'useful', (X1 + BW + X2) / 2, YT - 44, PAL.ink, { size: 18, align: 'center' });
+      text(ctx, SJ(out1), (X1 + BW + X2) / 2, YT - 20, C('energy'), { size: 18, weight: 600, align: 'center' });
+      device(ctx, X2, out1, e2, DEV[D2.v - 1][0], DEV[D2.v - 1][1]);
+      stream(ctx, X2 + BW, XE, out2, true);
+      F.rich(ctx, ['useful energy out ', [SJ(out2), C('energy')]], (X2 + BW + XE) / 2 + 16, YT - 22, { size: 18, align: 'center' });
+    } else {
+      stream(ctx, X1 + BW, XE, out1, true);
+      F.rich(ctx, ['useful energy out ', [SJ(out1), C('energy')]], (X1 + BW + XE) / 2, YT - 22, { size: 18, align: 'center' });
     }
-    const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-    topline(ctx, two
-      ? cap(DEV[D1.v][0]) + ' turns ' + MJ(ein) + ' into ' + MJ(out1) + ', and ' + DEV[D2.v - 1][0] + ' turns that into ' + MJ(out2) + ', so ' + fmt(e1 * e2 * 100, 1) + ' percent of what went in is left.'
-      : cap(DEV[D1.v][0]) + ' turns ' + MJ(ein) + ' into ' + MJ(out1) + ' of useful energy, and the other ' + MJ(ein - out1) + ' leaves as thermal energy.');
-    readout(d.readout, `\\text{Eff} = \\frac{\\kWout}{\\kEin} = \\frac{${mj(two ? out2 : out1)}\\ \\text{MJ}}{${mj(ein)}\\ \\text{MJ}} = ${fmt(e1 * e2, 3)}`);
-  }
-  register(d.fig, { update: () => {}, draw });
-})();
-
-/* =====================================================================
-   FIGURE: the run the first conceptual question is set on, copied
-   faithfully from the book's own drawing. The car accelerates from rest
-   down the first hill, runs out of gasoline, coasts over a small crest,
-   coasts down the second hill and brakes to a stop at the gas station.
-   It answers nothing and has no sliders, so it is still and gets no
-   transport.
-===================================================================== */
-(function () {
-  const d = sim('fig-car', 430);
-  /* a fuel pump standing on (x, y) */
-  function pump(ctx, x, y, color) {
-    ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = color; ctx.lineWidth = 4;
-    ctx.fillRect(x - 22, y - 86, 44, 86); ctx.strokeRect(x - 22, y - 86, 44, 86);
-    ctx.fillStyle = color; ctx.fillRect(x - 14, y - 78, 28, 20);
-    ctx.beginPath(); ctx.moveTo(x + 22, y - 62); ctx.quadraticCurveTo(x + 52, y - 58, x + 48, y - 18); ctx.stroke();
-    ctx.fillRect(x + 40, y - 22, 16, 10); ctx.restore();
-  }
-  const PTS = [[110, 190], [470, 320], [640, 285], [980, 375], [1340, 375]];
-  function ground(x) {
-    for (let i = 0; i < PTS.length - 1; i++) {
-      const [x0, y0] = PTS[i], [x1, y1] = PTS[i + 1];
-      if (x <= x1 || i === PTS.length - 2) { const s = (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, (x - x0) / (x1 - x0))))) / 2; return y0 + (y1 - y0) * s; }
-    }
-    return PTS[PTS.length - 1][1];
-  }
-  const STOP = [[150, 'at rest, with a full tank'], [340, 'out of gasoline'], [640, 'over the crest'], [840, 'coasting down'], [1140, 'braking to a stop']];
-  function draw() {
-    const { ctx } = begin(d.c);
-    /* the hillside, drawn as the book draws it */
-    ctx.save(); ctx.beginPath(); ctx.moveTo(80, ground(80));
-    for (let x = 80; x <= 1350; x += 6) ctx.lineTo(x, ground(x));
-    ctx.lineTo(1350, 412); ctx.lineTo(80, 412); ctx.closePath();
-    ctx.fillStyle = PAL.soft; ctx.fill(); ctx.restore();
-    ctx.save(); ctx.beginPath(); ctx.moveTo(80, ground(80));
-    for (let x = 80; x <= 1350; x += 6) ctx.lineTo(x, ground(x));
-    ctx.strokeStyle = PAL.muted; ctx.lineWidth = 4; ctx.stroke(); ctx.restore();
-    pump(ctx, 1250, ground(1250) + 2, PAL.ink);
-    text(ctx, 'gas station', 1250, ground(1250) + 26, PAL.muted, { size: 17, align: 'center' });
-    /* the car at each of the positions the question asks about, leaning on the slope, with the book's arrow above it */
-    STOP.forEach(([x, label], i) => {
-      const y = ground(x), a = Math.atan2(ground(x + 8) - ground(x - 8), 16);
-      ctx.save(); ctx.translate(x, y - 10); ctx.rotate(a); F.car(ctx, 0, 0, F.ref('car'), 0.9); ctx.restore();
-      const ly = Math.max(84, y - 132), at = ly + 22, ab = y - 54;
-      if (ab - at > 14) arrow(ctx, x, at, x, ab, PAL.ink, 4);
-      text(ctx, label, x, ly, PAL.ink, { size: 17, align: i === 0 ? 'left' : i === STOP.length - 1 ? 'right' : 'center', bg: PAL.panel });
-    });
+    topline(ctx, 'Of every 100 J put in, ' + SJ(out2) + ' comes out as useful energy, and the other ' + SJ(EIN - out2) + ' has become thermal energy.');
+    tex(d.readout, `\\text{Eff} = \\frac{\\kWout}{\\kEin} = \\frac{${sj(out2)}\\ \\text{J}}{100\\ \\text{J}} = ${se(e1 * e2)}`
+      + (two ? ` \\\\ \\text{Eff} = ${fmt(e1, 2)} \\times ${fmt(e2, 2)} = ${se(e1 * e2)}` : ''));
   }
   register(d.fig, { update: () => {}, draw });
 })();

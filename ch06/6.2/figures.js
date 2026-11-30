@@ -54,7 +54,7 @@ const unit = (x, y) => { const n = Math.hypot(x, y) || 1; return [x / n, y / n];
    they meet as Δθ is made small.
 ===================================================================== */
 (function () {
-  const H = 820;
+  const H = 840;
   const d = sim('sim-triangles', H);
   const dth = ctl(d.controls, { label: '\\kdtheta', cls: 'angle', min: 5, max: 90, step: 1, value: 45, unit: '°', dec: 0, onInput: reset, aria: 'angle between the two points' });
   const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 1, max: 2.5, step: 0.1, value: 2, unit: 'm', dec: 1, onInput: reset, aria: 'radius of the circular path' });
@@ -64,7 +64,7 @@ const unit = (x, y) => { const n = Math.hypot(x, y) || 1; return [x / n, y / n];
   function reset() { cy.reset(); }
   /* fixed scales: 120 units to the metre (r up to 2.5 m is 300) and 50 to the m/s (v up to 5 m/s is 250),
      so the arrows on the circle and in the triangle PQR are the same arrows */
-  const AX = 420, AY = 500, PM = 120, PV = 50, aB = 20 * RAD, PX = 1220, PY = 520;
+  const AX = 420, AY = 525, PM = 120, PV = 50, aB = 20 * RAD, PX = 1220, PY = 540;
   let hits = [];
   F.hover(d.stage, () => hits);
   function draw() {
@@ -111,7 +111,9 @@ const unit = (x, y) => { const n = Math.hypot(x, y) || 1; return [x / n, y / n];
     blockSeg(L, AX, AY, B[0], B[1], 0); blockSeg(L, AX, AY, Cc[0], Cc[1], 0); blockSeg(L, B[0], B[1], Cc[0], Cc[1], 0);
     blockSeg(L, M[0], M[1], De[0], De[1], 0); blockSeg(L, B[0], B[1], e1[0], e1[1]); blockSeg(L, Cc[0], Cc[1], e2[0], e2[1]);
     blockSeg(L, PX, PY, Q[0], Q[1], 0); blockSeg(L, PX, PY, Rv[0], Rv[1], 0); blockSeg(L, Q[0], Q[1], Rv[0], Rv[1], 0);
-    const narrow = dth.v < 28, back = [-om[0], -om[1]];
+    const narrow = dth.v < 36 || R < 150 || Lv < 120, back = [-om[0], -om[1]];
+    { const a = out(aB); L.add('v₁', e1[0], e1[1], a[0], a[1], vel, 24, 20); }
+    { const a = unit(u2[0] + out(aC)[0], u2[1] + out(aC)[1]); L.add('v₂', e2[0], e2[1], a[0], a[1], vel, 24, 22); }
     { const a = rot(back, 0.9); L.add('A', AX, AY, a[0], a[1], PAL.ink, 24, 24); }
     { const a = rot(back, -0.9); L.add('Δθ', AX, AY, a[0], a[1], ang, 24, 26); }
     { const a = unit(out(aB)[0] - u1[0], out(aB)[1] - u1[1]); L.add('B', B[0], B[1], a[0], a[1], PAL.ink, 24, 26); }
@@ -123,10 +125,8 @@ const unit = (x, y) => { const n = Math.hypot(x, y) || 1; return [x / n, y / n];
     { const q = [AX + (Cc[0] - AX) * 0.55 + u2[0] * 22, AY + (Cc[1] - AY) * 0.55 + u2[1] * 22]; text(ctx, 'r', q[0], q[1], pos, { size: 24, weight: 600, align: 'center' }); L.block(q[0] - 14, q[1] - 16, q[0] + 14, q[1] + 16); }
     L.add('Δs = ' + fmt(ds, 2) + ' m', M[0], M[1], om[0], om[1], pos, 22, 28);
     /* Δv on the circle is named inside the triangle, between its arrow and the radius AC, while there is room */
-    if (dth.v >= 36 && Dl > 70 && R > 150) { const f = Math.min(0.4 * Dl, R - 150), q = [M[0] - om[0] * f + uM[0] * 28, M[1] - om[1] * f + uM[1] * 28]; text(ctx, 'Δv', q[0], q[1], vel, { size: 24, weight: 600, align: 'center' }); L.block(q[0] - 24, q[1] - 16, q[0] + 24, q[1] + 16); }
+    if (!narrow && Dl > 70) { const f = Math.min(0.4 * Dl, R - 150), q = [M[0] - om[0] * f + uM[0] * 28, M[1] - om[1] * f + uM[1] * 28]; text(ctx, 'Δv', q[0], q[1], vel, { size: 24, weight: 600, align: 'center' }); L.block(q[0] - 24, q[1] - 16, q[0] + 24, q[1] + 16); }
     else { const a = unit(back[0] + 0.8 * uM[0], back[1] + 0.8 * uM[1]); L.add('Δv', De[0], De[1], a[0], a[1], vel, 24, 44); }
-    { const a = unit(u1[0] + 1.6 * out(aB)[0], u1[1] + 1.6 * out(aB)[1]); L.add('v₁', e1[0], e1[1], a[0], a[1], vel, 24, 22); }
-    { const a = unit(u2[0] + out(aC)[0], u2[1] + out(aC)[1]); L.add('v₂', e2[0], e2[1], a[0], a[1], vel, 24, 22); }
     /* PQR: the vertices outward, the sides named on their outer faces */
     { const a = rot([-uM[0], -uM[1]], 0.9); L.add('P', PX, PY, a[0], a[1], PAL.ink, 24, 24); }
     if (narrow) { const a = rot([-uM[0], -uM[1]], -0.9); L.add('Δθ', PX, PY, a[0], a[1], ang, 24, 26); }
@@ -140,8 +140,8 @@ const unit = (x, y) => { const n = Math.hypot(x, y) || 1; return [x / n, y / n];
     L.flush();
 
     /* the two ratios the similar triangles make equal */
-    F.rich(ctx, ['Δr / r = ', [fmt(chord, 2) + ' m', pos], ' / ', [fmt(r.v, 1) + ' m', pos], ' = ', [fmt(chord / r.v, 3), PAL.ink, 700]], 1100, 722, { size: 24, align: 'center' });
-    F.rich(ctx, ['Δv / v = ', [fmt(dv, 2) + ' m/s', vel], ' / ', [fmt(v.v, 1) + ' m/s', vel], ' = ', [fmt(dv / v.v, 3), PAL.ink, 700]], 1100, 768, { size: 24, align: 'center' });
+    F.rich(ctx, ['Δr / r = ', [fmt(chord, 2) + ' m', pos], ' / ', [fmt(r.v, 1) + ' m', pos], ' = ', [fmt(chord / r.v, 3), PAL.ink, 700]], 1100, 745, { size: 24, align: 'center' });
+    F.rich(ctx, ['Δv / v = ', [fmt(dv, 2) + ' m/s', vel], ' / ', [fmt(v.v, 1) + ' m/s', vel], ' = ', [fmt(dv / v.v, 3), PAL.ink, 700]], 1100, 791, { size: 24, align: 'center' });
 
     hits = [{ x: N[0], y: N[1], r: 18, name: 'the object' }, { x: AX, y: AY, r: 14, name: 'center of the circle' }];
     if (moving) hits.push({ x: N[0] + uN[0] * Lv * 0.6, y: N[1] + uN[1] * Lv * 0.6, r: 22, name: 'the velocity now' }, { x: PX + uN[0] * Lv * 0.6, y: PY + uN[1] * Lv * 0.6, r: 22, name: 'the velocity now' });
@@ -282,7 +282,7 @@ const unit = (x, y) => { const n = Math.hypot(x, y) || 1; return [x / n, y / n];
     line(ctx, px, g.Y(0), px, py, pos, 2, [4, 8]);
     dot(ctx, hx, hy, acc, false, 9); dot(ctx, px, py, PAL.ink, true, 9);
     tag(ctx, count3(ratio) + ' g', px, py, acc, gbox);
-    if (hy - py > 28 && r.v > 9) tag(ctx, '½r, ½a_c', hx, hy, PAL.muted, gbox, { size: 18, weight: 400 });
+    if (r.v > 5.5 && hy + 44 < g.Y(0)) text(ctx, '½r, ½a_c', hx + 10, hy + 28, PAL.muted, { size: 18, align: 'center', bg: PAL.panel });
     tex(d.readout, `\\kac = \\kr\\kw^2 = (${fmt(rm, 4)}\\ \\text{m})(${Math.round(w)}\\ \\text{rad/s})^2 = ${scitex(ac)}\\ \\text{m/s}^2 \\\\ \\frac{\\kac}{\\kg} = \\frac{${scitex(ac)}\\ \\text{m/s}^2}{9.80\\ \\text{m/s}^2} = ${scitex(ratio)}`);
   }
   register(d.fig, { update: () => {}, draw });

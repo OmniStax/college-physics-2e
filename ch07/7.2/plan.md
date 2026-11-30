@@ -213,7 +213,7 @@ The three plan lines above describe the first build. These replace them.
    top crosses the force at its middle; for the steady and the rising force
    the sum equals the area at every strip count; for the curved force the
    sum is above the area and closes on it as strips are added (one strip
-   92.0 J against 61.3 J, sixteen 61.4 J).
+   92.0 J against 61.3 J, sixteen 61.5 J).
 2. `sim-package` · Figure 7.4 · net-work, work-energy-theorem,
    kinetic-energy, speed-from-work-energy · value add: flow and variation.
    The first build drew a small box in a wide blank band, the weight and

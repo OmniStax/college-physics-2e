@@ -374,7 +374,7 @@ lines above wherever they differ.
    with ONE velocity, so the tighter bend under the larger force is seen
    directly, and the radius is plotted against the force · arrows:
    kinematic (the two objects travel their circles) · moving: one turn of
-   the wider circle · sliders $\kv$ (10 to 20 m/s, velocity), $\kFc$ and
+   the wider circle · sliders $\kv$ (14 to 20 m/s, velocity), $\kFc$ and
    $\kFc'$ (500 to 1500 N, force); the mass is fixed at 2.00 kg · headline:
    how many times the force, how many times as tight · graph beside: $r$
    against $F_c$ at the set speed, both objects on it · 2D.
@@ -392,7 +392,7 @@ lines above wherever they differ.
    the car will move in a larger-radius curve and leave the roadway", is
    driven rather than read, and the friction the curve asks for is laid
    against the most the road can give · arrows: kinematic (the car drives
-   the curve) · moving: one pass through the curve · sliders $\kv$ (5 to 40
+   the curve) · moving: one pass through the curve · sliders $\kv$ (10 to 40
    m/s), $\kr$ (100 to 600 m), $\mu_{\text{s}}$ (0.05 to 1.00, marked at dry
    and wet concrete from Table 5.1 and at the least that holds); mass fixed
    at the example's 900 kg · headline: the coefficient needed against the

@@ -55,8 +55,7 @@
     "energy",
     "position",
     "velocity",
-    "time",
-    "mass"
+    "time"
    ],
    "ai": [
     {
@@ -78,6 +77,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "top landing, speed arrow kept under the headline, labels guarded, note"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: stairs to scale, two columns for the equation's two sides"
     }
    ]
   },
@@ -107,6 +110,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "note that repeated the caption dropped"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: the stretch between the two rows opened out and named"
     }
    ]
   },
@@ -145,15 +152,16 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "stage labels clear, in-canvas copy and note dropped, canvas taller"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt as streams as wide as their joules, split at each device"
     }
    ]
   },
   {
    "id": "fig-car",
    "kind": "figure",
-   "widths": [
-    500
-   ],
    "draws": [],
    "ai": [
     {

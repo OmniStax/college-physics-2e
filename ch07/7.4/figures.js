@@ -29,7 +29,7 @@ const tri = (ctx, pts, fill, stroke) => {
   const XM = 0.08, FR = 25, box = { l: 180, r: 1220, t: 380, b: 740 };
   function draw() {
     const { ctx } = begin(d.c);
-    const xv = Math.abs(x.v) < 1e-9 ? 0 : x.v, kv = k.v, Fv = kv * xv, pe = 0.5 * kv * xv * xv, sg = xv < 0 ? -1 : 1, on = xv !== 0, eJ = fmt(pe, pe < 0.1 ? 4 : 3);
+    const xv = Math.abs(x.v) < 1e-9 ? 0 : x.v, kv = k.v, Fv = kv * xv, pe = 0.5 * kv * xv * xv, sg = xv < 0 ? -1 : 1, on = xv !== 0, eJ = fmt(pe, on && pe < 0.1 ? 4 : 3);
     const cf = C('force'), ce = C('energy'), cp = C('position');
     const ax = axes(ctx, box, [-XM, XM], [-FR, FR], { xl: 'squeezed  ←  x (m)  →  stretched', xc: cp, yl: 'force applied, F (N)', yc: cf, nx: 8, ny: 10, fx: (v) => fmt(v, 2), fy: (v) => fmt(v, 0) });
     const { X, Y } = ax, x0 = X(0), plate = X(xv), y = 215;
@@ -286,7 +286,7 @@ const tri = (ctx, pts, fill, stroke) => {
     trace(ctx, T.A.all, PAL.ink, 4);
     if (hf.v > 0.005) vbracket(ctx, X1 + 44, GY, GY - hf.v * SC, C('position'), 'h_f = ' + fmt(hf.v, 2) + ' m', 1);
     text(ctx, 'path of the car', 300, GY - 84, F.ref('toy-car'), { size: 19, weight: 600 });
-    text(ctx, 'alternate path', 385, GY + 86, F.ref('loop-car'), { size: 19, weight: 600, align: 'right' });
+    text(ctx, 'alternate path', 350, GY + 98, F.ref('loop-car'), { size: 19, weight: 600, align: 'right' });
     const rear = (launching ? A.p[0] : X0) - 30;
     spring(ctx, 76, GY - 20, rear, GY - 20, 8, 15, F.ref('launcher'), 4);
     if (launching && xc > 0.001) hbracket(ctx, rear, X0 - 30, GY + 34, C('position'), 'x = ' + fmt(xc, 3) + ' m', { side: 'below' });

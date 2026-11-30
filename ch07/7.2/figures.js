@@ -76,7 +76,7 @@ function bar(ctx, x, w, y1, y2, color, a) {
       : kind === 'rising'
         ? many + sig3(sum) + ' J, the whole area under the line: what a strip leaves out on one side it adds on the other.'
         : many + sig3(sum) + ' J; the area under the curve is ' + sig3(exact) + ' J.');
-    const terms = n <= 4 ? Wi.map((w) => sig3(w) + '\\ \\text{J}').join(' + ') : `${sig3(Wi[0])}\\ \\text{J} + ${sig3(Wi[1])}\\ \\text{J} + \\cdots + ${sig3(Wi[n - 1])}\\ \\text{J}`;
+    const terms = n === 1 ? `(${sig3(Fi[0])}\\ \\text{N})(${fmt(D, 2)}\\ \\text{m})` : n <= 4 ? Wi.map((w) => sig3(w) + '\\ \\text{J}').join(' + ') : `${sig3(Wi[0])}\\ \\text{J} + ${sig3(Wi[1])}\\ \\text{J} + \\cdots + ${sig3(Wi[n - 1])}\\ \\text{J}`;
     const sumLine = `\\kW ${kind === 'hump' ? '\\approx' : '='} \\sum_i (\\kF\\cos\\ktheta)_{i(\\text{ave})}\\,{\\kd}_i = ${terms} = ${sig3(sum)}\\ \\text{J}`;
     const N = '\\ \\text{N}', M = '\\ \\text{m}';
     ro.set(kind === 'steady'

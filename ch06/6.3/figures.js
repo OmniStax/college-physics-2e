@@ -56,7 +56,7 @@ function planCar(ctx, x, y, a, color) {
 ===================================================================== */
 (function () {
   const H = 780, d = sim('sim-radius', H), M = 2.0, SC = 185, PX = 370, PY = 690;
-  const v = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 10, max: 20, step: 0.5, value: 20, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed of both objects' });
+  const v = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 14, max: 20, step: 0.5, value: 20, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed of both objects' });
   const f1 = ctl(d.controls, { label: '\\kFc', cls: 'force', min: 500, max: 1500, step: 25, value: 600, unit: 'N', dec: 0, onInput: reset, aria: 'centripetal force on the first object' });
   const f2 = ctl(d.controls, { label: "\\kFc'", cls: 'force', key: 'force-2', min: 500, max: 1500, step: 25, value: 1200, unit: 'N', dec: 0, onInput: reset, aria: 'centripetal force on the second object' });
   const ro = F.readout(d);
@@ -83,11 +83,9 @@ function planCar(ctx, x, y, a, color) {
       const p = at(o.r, tau), col = F.ref(o.who);
       line(ctx, p.cx, p.cy, p.x, p.y, C('position'), 2.5);
       dot(ctx, p.cx, p.cy, col, true, 6);
-      /* the wider circle's radius is named above its center; the tighter one's below its own, or beside the circle once that is too small to hold it */
+      /* the wider circle's radius is named left of its center and the tighter one's right of its own, so the two never meet */
       const wide = o.r > other(o).r || (o.r === other(o).r && o.side < 0), s = o.rsym + ' = ' + fmt(o.r, 2) + ' m';
-      if (wide) text(ctx, s, p.cx, p.cy - 26, C('position'), { size: 20, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.85) });
-      else if (p.R >= 80) text(ctx, s, p.cx, p.cy + 26, C('position'), { size: 20, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.85) });
-      else text(ctx, s, p.cx + p.R + 16, p.cy, C('position'), { size: 20, weight: 600, align: 'left', bg: alpha(PAL.panel, 0.85) });
+      text(ctx, s, p.cx + (wide ? -14 : 14), p.cy, C('position'), { size: 19, weight: 600, align: wide ? 'right' : 'left', bg: alpha(PAL.panel, 0.85) });
     });
     objs.forEach((o) => {
       const p = at(o.r, tau), col = F.ref(o.who), ix = (p.cx - p.x) / p.R, iy = (p.cy - p.y) / p.R;
@@ -134,7 +132,7 @@ function planCar(ctx, x, y, a, color) {
 ===================================================================== */
 (function () {
   const H = 740, d = sim('sim-level-curve', H), M = 900, S = 0.8, EX = 640, EY = 600, HALF = 22;
-  const v = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 5, max: 40, step: 0.5, value: 25, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed of the car',
+  const v = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 10, max: 40, step: 0.5, value: 25, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed of the car',
     specials: [{ at: () => Math.sqrt(mu.v * G * r.v), label: 'the fastest this road holds on this curve' }] });
   const r = ctl(d.controls, { label: '\\kr', cls: 'position', min: 100, max: 600, step: 10, value: 500, unit: 'm', dec: 0, onInput: reset, aria: 'radius of the curve' });
   const mu = ctl(d.controls, { label: '\\mu_{\\text{s}}', cls: '', key: 'mu', min: 0.05, max: 1, step: 0.01, value: 1, unit: '', dec: 2, onInput: reset, aria: 'coefficient of static friction between the tires and the road',
