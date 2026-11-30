@@ -205,7 +205,9 @@ function outline(ctx, l, t, r, b, color) {
     curveXY(ctx, (q) => X(f.cmx(q)), (q) => Y(f.cmy(q)), 0, f.T, PAL.muted, 3, [10, 10]);
     curveXY(ctx, (q) => X(f.cmx(q)), (q) => Y(f.cmy(q)), 0, Math.min(t, f.ts), cpr, 4);
     if (after) { curveXY(ctx, (q) => N(q).x, (q) => N(q).y, f.ts, t, cpr, 3); curveXY(ctx, (q) => B(q).x, (q) => B(q).y, f.ts, t, cpr, 3); }
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1400, box.b - 1); ctx.clip();   /* nothing is drawn under the ground */
     shape(ctx, BODY, pb.x, pb.y, ang(f.body), PS, cpr, 0.3); shape(ctx, NOSE, pn.x, pn.y, ang(f.nose), PS, cpr, 0.85);
+    ctx.restore();
     cross(ctx, pc.x, pc.y, PAL.panel, 17); cross(ctx, pc.x, pc.y, C('position'), 14);
     /* the momentum of the two pieces together, in a panel of its own as the book sets it apart, on one
        scale: 3,200 kg·m/s to the unit, so neither component passes 136 units */
@@ -298,8 +300,8 @@ function outline(ctx, l, t, r, b, color) {
     line(ctx, X(c), yT - 84, X(c), yC - 18, alpha(cx, 0.6), 2, [4, 6]);
     for (let q = 0; q <= tau + 1e-6; q += 0.1) dot(ctx, X(f.cm(q)), yC, alpha(cx, 0.45), true, 5);
     F.cart(ctx, X(a), yT - 50, W, 60, c1); F.cart(ctx, X(b), yT - 50, W, 60, c2);
-    text(ctx, '0.50 kg', X(a), yT - 50, C('mass'), { size: 20, weight: 600, align: 'center' });
-    text(ctx, fmt(f.M2, 2) + ' kg', X(b), yT - 50, C('mass'), { size: 20, weight: 600, align: 'center' });
+    if (X(a) > 50) text(ctx, '0.50 kg', X(a), yT - 50, C('mass'), { size: 20, weight: 600, align: 'center' });
+    if (X(b) < 1350) text(ctx, fmt(f.M2, 2) + ' kg', X(b), yT - 50, C('mass'), { size: 20, weight: 600, align: 'center' });
     cross(ctx, X(c), yC, PAL.panel, 17); cross(ctx, X(c), yC, cx, 14);
     /* velocities on one scale, 8 units to the m/s; cart 1's name to its left and cart 2's to its right */
     const LV = 8, yV = yT - 106, va = aft ? f.w1 : f.u1, vb = aft ? f.w2 : f.u2, nm = aft ? ['v′₁', 'v′₂'] : ['v₁', 'v₂'];

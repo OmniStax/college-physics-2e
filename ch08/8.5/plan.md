@@ -224,6 +224,8 @@ asks for on a page that cannot cite across sections.
 
 Figure pass, 2026-09-15 (Claude Fable 5.1). `sim-collision`: a faint leader ties each velocity and momentum row to its own object, every arrow label goes through `F.label` so that the longest arrows of Figure 8.9 no longer run their labels off either edge, and the names of the three lines in the momentum graph take their turn through the labeller instead of overprinting where two lines end together. `sim-recoil` looked at and left.
 
+Figure re-examination, 2026-11-30 (Claude Fable 5.2). Both figures rebuilt; see the two plan lines and their `works:` blocks. `sim-collision` had five sliders, a stick goalie in a blank stage, arrows floating on leaders and two step graphs that said only before and after; it now runs the book's three cases on their own numbers with one slider, $c$, and shows the momenta tip to tail beside two energy bars. `sim-recoil` repeated the goalie scene and plotted a log-log line; it now shows that the recoil velocity and the kinetic energy kept are the same fraction $m_1/(m_1+m_2)$, with equal masses marked at one half. The Colour paragraph above is superseded by this: `sim-collision` draws velocity, momentum and energy, `sim-recoil` velocity, energy and mass.
+
 ## Derivations
 
 - The coefficient of restitution $c = (h/H)^{1/2}$ ("can be shown") · score 7 · not built: it sits inside the Take-Home Experiment, a project set for the reader
