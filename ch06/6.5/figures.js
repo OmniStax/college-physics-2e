@@ -294,7 +294,7 @@ function sun(ctx, x, y, r, color) {
    zero. Runs a day, so it gets the transport.
 ===================================================================== */
 (function () {
-  const H = 700;
+  const H = 760;
   const d = sim('sim-tides', H);
   const th = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 180, step: 1, value: 0, unit: '°', dec: 0, onInput: reset, aria: 'the angle between the Moon and the Sun, seen from Earth', specials: [{ at: 0, label: 'spring' }, { at: 90, label: 'neap' }, { at: 180, label: 'spring' }] });
   const DAY = 24, cy = cycle(() => DAY, 1.2);
@@ -343,9 +343,9 @@ function sun(ctx, x, y, r, color) {
       arrow(ctx, q0.x, q0.y + 16, q1.x, q1.y + 16, C('force'), 3);
     });
     F.legend(ctx, { l: 760, r: 1250, t: 336, b: 430 }, [{ s: 'the Moon’s tidal force', color: C('force'), w: 5 }, { s: 'the Sun’s, about half as large', color: C('force'), w: 3 }], { corner: 'tl' });
-    text(ctx, 'sizes and distances not to scale', 760, 470, PAL.muted, { size: 17 });
-    /* the Moon's pull on 1.00 kg at three places, bars to scale from zero: 75 units to each 10⁻⁵ N */
-    const bx = 1000, by = 150, KB = 75, rows = [['water nearest the Moon', pull(R_MOON_ORBIT - R_EARTH)], ['Earth’s center', pull(R_MOON_ORBIT)], ['water farthest from it', pull(R_MOON_ORBIT + R_EARTH)]];
+    text(ctx, 'sizes and distances not to scale', 760, 478, PAL.muted, { size: 17 });
+    /* the Moon's pull on 1.00 kg at three places, bars to scale from zero: 62 units to each 10⁻⁵ N */
+    const bx = 1000, by = 150, KB = 62, rows = [['water nearest the Moon', pull(R_MOON_ORBIT - R_EARTH)], ['Earth’s center', pull(R_MOON_ORBIT)], ['water farthest from it', pull(R_MOON_ORBIT + R_EARTH)]];
     text(ctx, 'The Moon’s pull on 1.00 kg', 760, 112, PAL.ink, { size: 19, weight: 600 });
     const mid = bx + KB * rows[1][1] * 1e5;
     rows.forEach(([name, f], i) => {
@@ -353,11 +353,11 @@ function sun(ctx, x, y, r, color) {
       text(ctx, name, 760, y, PAL.muted, { size: 17 });
       line(ctx, bx, y, Math.min(e, mid), y, alpha(C('force'), 0.35), 14);
       if (i !== 1) line(ctx, mid, y, e, y, C('force'), 14);
-      text(ctx, sci(f, 2) + ' N', Math.max(e, mid) + 12, y, C('force'), { size: 17, weight: 600 });
+      text(ctx, sci(f, 2) + ' N', Math.max(e, mid) + 18, y, C('force'), { size: 17, weight: 600 });
     });
     line(ctx, mid, by - 20, mid, by + 96, PAL.ink, 2, [4, 6]);
     /* the water level at the coast over the day; fixed axes, a day by the largest joint tide, 1.46 */
-    const box = { l: 130, r: 1330, t: 548, b: 656 }, YM = 1.6;
+    const box = { l: 130, r: 1330, t: 566, b: 706 }, YM = 1.6;
     F.rich(ctx, ['water level at ', ['the marked coast', F.ref('coast')]], box.l, box.t - 24, { size: 19, weight: 600 });
     const ax = axes(ctx, box, [0, 24], [-YM, YM], { nx: 8, ny: 2, fx: (v) => fmt(v, 0) + ' h', fy: (v) => (v > 0 ? 'high' : v < 0 ? 'low' : '') });
     [1, -1].forEach((s) => line(ctx, box.l, ax.Y(s), box.r, ax.Y(s), alpha(PAL.ink, 0.4), 2, [10, 10]));
