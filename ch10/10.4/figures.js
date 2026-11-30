@@ -215,9 +215,9 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
   const KErot = () => { const w = (rpm.v * TAU) / 60, I = (4 * MB * ell.v * ell.v) / 3; return 0.5 * I * w * w; };
   const rpm = ctl(d.controls, { label: '\\kw', cls: 'angular-rate', min: 100, max: 400, step: 10, value: 300, unit: 'rpm', dec: 0, aria: 'rotor speed' });
   const ell = ctl(d.controls, { label: '\\ell', cls: 'position', min: 3, max: 5, step: 0.05, value: 4, unit: 'm', dec: 2, aria: 'blade length' });
+  const mc = ctl(d.controls, { label: '\\km', cls: 'mass', min: 800, max: 2000, step: 50, value: 1000, unit: 'kg', dec: 0, aria: 'loaded mass' });
   const vc = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 0, max: 40, step: 0.1, value: 20, unit: 'm/s', dec: 1, aria: 'flight speed',
     specials: [{ at: () => { const v = Math.sqrt((2 * KErot()) / mc.v); return v <= 40 ? v : null; }, label: 'as much energy in flight as in the blades' }] });
-  const mc = ctl(d.controls, { label: '\\km', cls: 'mass', min: 800, max: 2000, step: 50, value: 1000, unit: 'kg', dec: 0, aria: 'loaded mass' });
   const hits = [];
   function draw() {
     const { ctx, H } = begin(d.c);
