@@ -49,10 +49,10 @@ const money = (x) => '＄' + x.toFixed(2);
     stairs(ctx, rise, run, n);
     /* where she starts, at rest, as the book draws her */
     const ghost = F.mixColor(cw, PAL.panel, 0.68);
-    F.silhouette(ctx, { x: 110, y: y0, s: PS, pose: 'stand', color: ghost });
+    F.silhouette(ctx, { x: 110, y: y0, s: PS, pose: 'stand', color: tau < 1e-9 ? cw : ghost });
     text(ctx, 'v_0 = 0', 110, y0 + 30, C('velocity'), { size: 20, weight: 600, align: 'center' });
     /* she climbs: a foot on the tread above; at the top she runs on along the landing */
-    const xl = x0 + run + 70;
+    const xl = x0 + run + 55;
     if (done) F.silhouette(ctx, { x: xl, y: top, s: PS, pose: 'run', phase: 0.2, color: cw });
     else F.silhouette(ctx, { x: xl, y: top, s: PS, pose: 'run', phase: 0.2, color: ghost });
     if (!done && tau >= 1e-9) {
@@ -63,14 +63,14 @@ const money = (x) => '＄' + x.toFixed(2);
     /* the height of the stairs, inside the block as the book has it, and her speed at the top */
     vbracket(ctx, LAND - 30, y0, top, C('position'), 'h = ' + fmt(h.v, 2) + ' m', -1);
     if (vf.v > 0.05) {
-      const ax = xl + 62, ay = top - 0.62 * 1.7 * SC;
+      const ax = xl + 50, ay = top - 0.62 * 1.7 * SC;
       arrow(ctx, ax, ay, ax + vf.v * 30, ay, C('velocity'), 5);
       text(ctx, 'v_f = ' + fmt(vf.v, 2) + ' m/s', ax, ay - 26, C('velocity'), { size: 20, weight: 600 });
     }
     /* the graph: the work done against the time. Fixed axes: the time slider stops at 8 s and the
        most work the sliders ask for is ½ × 100 kg × (3 m/s)² + 100 kg × 9.80 m/s² × 4 m = 4370 J,
        so 0 to 12 s by 0 to 5000 J holds every case and leaves the right of the frame for the rays. */
-    const box = { l: 930, r: 1280, t: 150, b: 500 }, TR = 12, WR = 5000;
+    const box = { l: 905, r: 1255, t: 150, b: 500 }, TR = 12, WR = 5000;
     const { X, Y } = axes(ctx, box, [0, TR], [0, WR], { xl: 't (s)', xc: C('time'), yl: 'W (J)', yc: ce, nx: 4, ny: 5, fx: (v) => fmt(v, 0), fy: (v) => fmt(v, 0) });
     /* rays of constant power: every line through the origin with the same slope is the same power */
     [[0.5, '½ hp'], [1, '1 hp'], [2, '2 hp']].forEach(([k, s]) => {
@@ -90,7 +90,9 @@ const money = (x) => '＄' + x.toFixed(2);
     dot(ctx, X(T.v), Y(W), ce, false, 10);
     if (!done) dot(ctx, X(tau), Y(W * f), ce, true, 9);
     else dot(ctx, X(T.v), Y(W), ce, true, 10);
-    text(ctx, 'slope ' + whole(P) + ' W', X(T.v) + 16, Y(W) + 26 < box.b - 18 ? Y(W) + 26 : Y(W) - 26, cp, { size: 20, weight: 600, bg: PAL.panel });
+    /* her power beside the end of her line: below the level where there is room, above it near the axis, and left of the end near the frame's edge */
+    const far = X(T.v) + 170 > box.r, low = Y(W) + 26 > box.b - 18;
+    text(ctx, 'slope ' + whole(P) + ' W', far ? X(T.v) - 16 : X(T.v) + 16, far || low ? Y(W) - 26 : Y(W) + 26, cp, { size: 20, weight: 600, align: far ? 'right' : 'left', bg: PAL.panel });
     topline(ctx, 'She does ' + whole(W) + ' J of work in ' + fmt(T.v, 2) + ' s, a power output of ' + whole(P) + ' W.');
     tex(d.readout, `\\kP = \\frac{\\kW}{\\kt} = \\frac{\\tfrac{1}{2}\\km{\\kvf}^2 + \\km\\kg\\kh}{\\kt} = \\frac{${whole(KE)}\\ \\text{J} + ${whole(PE)}\\ \\text{J}}{${fmt(T.v, 2)}\\ \\text{s}} = ${whole(P)}\\ \\text{W}`
       + ` \\\\ ${whole(P)}\\ \\text{W} \\times \\frac{1\\ \\text{hp}}{746\\ \\text{W}} = ${fmt(P / HP, 2)}\\ \\text{hp}`);

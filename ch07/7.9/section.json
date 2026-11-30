@@ -38,6 +38,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -78,6 +81,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "chart moved under the headline, zero line breaks round the heading"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt from the book's image: shares 1965 to 2020 with a year slider"
     }
    ]
   },
@@ -115,6 +122,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "note cut to the fact the caption does not give"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt from the book's image: energy by source 2010 to 2050, amounts or shares"
     }
    ]
   },
@@ -153,6 +164,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "legend entries spaced apart, note cut to the leading country"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: countries ordered by the source the reader picks"
     }
    ]
   },
@@ -191,6 +206,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "narrow values set in their own row, note dropped"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rows fill the stage, the coal plant marked on the slider, caption cut"
     }
    ]
   }

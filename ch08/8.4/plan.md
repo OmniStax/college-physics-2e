@@ -66,47 +66,84 @@ text uses it.
 
 id · replaces · concepts · what moves · sliders · headline · graph · 3D
 
-1. `sim-elastic-collision` · replaces Figure 8.6 (the two masses before and
-   after an elastic collision with their momenta labelled) · elastic-collision,
-   internal-kinetic-energy, elastic-collision-1d · **moves**: a collision has a
-   time in it, so the two blocks slide toward one another, touch, and separate
-   at the velocities the elastic equations give, once per loop with the
-   scrubber and a hold that leaves the reader at the moment after the impact;
-   each block carries its velocity arrow and, below it, its momentum arrow,
-   which is a different length because the masses differ, and the total
-   momentum arrow is drawn on a line of its own · $m_1$ (0.10 to 5.00 kg,
-   default 0.500, ink), $m_2$ (0.10 to 5.00 kg, default 3.50, ink), $\kvone$
-   (1.00 to 6.00 m/s, default 4.00, velocity), $\kvtwo$ (−6.00 to 0.50 m/s,
-   default 0, velocity) · "After the collision v′₁ = −3.00 m/s and
-   v′₂ = 1.00 m/s." · each block is numbered beside it, under the surface,
-   rather than on it, and the velocity and momentum arrows are on fixed
-   scales, 26 units per m/s and 12.5 units per kg·m/s · graph below, two
-   panels of paired bars: the total momentum before and after, and the internal
-   kinetic energy before and after, both pairs the same height because both are
-   conserved · no. Readout: $\kpone + \kptwo = \kponeprime + \kptwoprime$ with
-   the numbers; small line on the internal kinetic energy before and after.
-   Draws velocity, momentum, energy.
-   Manim pass, 2026-09-28: a dashed circle on each mass slider at the other mass marks the equal masses the section's items name, where the blocks trade velocities.
+1. `sim-elastic-collision` · replaces Figure 8.6 · elastic-collision,
+   internal-kinetic-energy, elastic-collision-1d · value add: the book's two
+   stills carry only symbols; here the reader sees each object's momentum and
+   kinetic energy change at the impact while the two sums do not · arrows:
+   kinematic (the velocity of each block; the momenta laid tip to tail) ·
+   **moves**: the two blocks slide together, touch and separate at the
+   velocities the two equations give, one run per loop with a hold after the
+   impact · $m_1$ (0.10 to 5.00 kg, default 0.50, mass), $m_2$ (0.10 to
+   5.00 kg, default 3.50, mass), $\kvone$ (1.00 to 6.00 m/s, default 4.00,
+   velocity), $\kvtwo$ (−6.00 to 0.50 m/s, default 0, velocity): Example 8.4
+   on load · no headline: each velocity arrow carries its value, and the two
+   panels are titled with the conserved totals · graph below, two panels with a
+   "before" and an "after" row each: the momenta of the two objects as arrows
+   laid tip to tail from zero, both rows ending on one dashed line at
+   $\kptot$; the two kinetic energies as one stacked bar per row, both bars
+   the same length · 2D. Readout, two lines that follow the run:
+   $\kmone\kvone + \kmtwo\kvtwo$ (primed after the impact) with the numbers
+   and the sum, and the two kinetic energies likewise.
+   A dashed circle on each mass slider at the other mass marks equal masses,
+   where the blocks trade velocities.
+
+   works: parts (a frictionless surface; block 1, the smaller in the book, and
+   block 2, each a square whose side grows with its mass, named $m_1$ and
+   $m_2$ on the block as the book does; a velocity arrow over each block,
+   joined to it by a drop line; the momentum panel; the kinetic energy panel)
+   · flow (block 1 comes from the left and block 2 stands or comes toward it;
+   they touch at the middle of the stage at t = 1 s and leave at $v'_1$ and
+   $v'_2$; at the impact the "after" rows of both panels come up from faint to
+   full) · must hold (the blocks meet edge to edge and never pass through one
+   another; velocity arrows are one scale, 26 units per m/s, and reverse when
+   the sign does; in each momentum row the second arrow starts at the head of
+   the first and ends on the $\kptot$ line, before and after; each momentum
+   panel is fitted to its own extent and carries no ticks, so lengths compare
+   within the panel only; both energy bars are the full panel width, and only
+   the split moves; default reads $v'_1 = -3.00$ m/s, $v'_2 = 1.00$ m/s,
+   $p$: 2.00 + 0 before and −1.50 + 3.50 after, total 2.00 kg·m/s; KE:
+   4.00 + 0 before and 2.25 + 1.75 after, total 4.00 J, the book's check in the
+   Discussion; no label covers an arrow or a block at any slider setting) ·
+   read off the image (Figure_09_04_01a.jpg: two panels, "Before" and "After",
+   each a "system of interest" ellipse on a "Frictionless surface"; grey cubes
+   $m_1$ small on the left and $m_2$ large on the right; green velocity arrows
+   $v_1$ and $v_2$ both to the right before, $v'_1$ to the left and $v'_2$ to
+   the right after; "net F = 0"; "$p_1 + p_2 = p_{tot}$",
+   "$p'_1 + p'_2 = p_{tot}$", "Elastic ⇒ KE′₁ + KE′₂ = KE₁ + KE₂". The alt text
+   says the same. The image has no numbers; the figure opens on Example 8.4,
+   where $v_2 = 0$, and the book's own case of both moving right is reached at
+   $\kvtwo = 0.50$ m/s.)
 2. `sim-two-solutions` · a Sim; replaces nothing in the book ·
-   elastic-collision-1d, physical-solution, internal-kinetic-energy ·
-   **still**: the picture answers its sliders and nothing else, so it registers
-   no cycle and carries no transport (rule 14). The two conservation laws are
-   drawn as two curves in the plane of the final velocities: conservation of
-   momentum is the straight line ${v'}_2 = (m_1/m_2)(\kvone - {v'}_1)$ and
-   conservation of internal kinetic energy is the ellipse
-   $m_1{{v'}_1}^2 + m_2{{v'}_2}^2 = m_1{\kvone}^2$, and they meet at exactly
-   two points: the hollow one, $({v'}_1, {v'}_2) = (\kvone, 0)$, which repeats
-   the initial condition and is the root the example discards, and the filled
-   one, which is the collision · $m_1$ (0.10 to 5.00 kg, default 0.500, ink),
-   $m_2$ (0.10 to 5.00 kg, default 3.50, ink), $\kvone$ (1.0 to 6.0 m/s,
-   default 4.00, velocity); the second object starts at rest, as it does in the
-   example whose algebra this draws · "The curves meet twice, at v′₁ = 4.00
-   m/s before the collision and at v′₁ = −3.00 m/s after it." · the graph is
-   the figure, on the fixed −6 to 6 m/s square the plan set · no.
-   Readout: ${v'}_1 = \frac{m_1 - m_2}{m_1 + m_2}\kvone$ and
-   ${v'}_2 = \frac{2m_1}{m_1 + m_2}\kvone$ with the numbers; small line on why
-   the first root is thrown away. Draws velocity, momentum, energy.
-   Manim pass, 2026-09-28: the readout is the one equation for ${v'}_1$, drawn with `F.morph`; the equal-mass circles on both mass sliders fire a morph by meaning into ${v'}_1 = 0$ (the fraction and $\kvone$ bend into the zero), and the small line then says the second object leaves with $\kvone$. ${v'}_2$ lives in the small line.
+   elastic-collision-1d, physical-solution, internal-kinetic-energy · value
+   add: the example says its quadratic has two roots and that one "is the same
+   as the initial condition"; drawn as a line and an ellipse the reader sees
+   why there are exactly two, and a small picture of the two blocks beside the
+   plane shows what each crossing is · arrows: kinematic (the velocities of
+   the blocks at each crossing) · **still**: the idea has no time in it, so no
+   cycle and no transport · $m_1$ and $m_2$ (0.50 to 5.00 kg, defaults 0.50
+   and 3.50, mass), $\kvone$ (1.00 to 5.00 m/s, default 4.00, velocity); the
+   second object starts at rest, as in the example · no headline · the plane
+   of the final velocities on a square frame of one scale, $v'_1$ from −6 to
+   6 m/s and $v'_2$ from −2 to 10 m/s (the largest $v'_2$ the sliders reach is
+   9.09 m/s); momentum is the line $v'_2 = (m_1/m_2)(\kvone - v'_1)$, internal
+   kinetic energy the ellipse $m_1{v'_1}^2 + m_2{v'_2}^2 = m_1{\kvone}^2$,
+   clipped at the frame; hollow dot at $(\kvone, 0)$, filled dot at the
+   collision with drop lines to both axes; to the right, two small scenes of
+   the blocks with their velocity arrows, headed by the same two dots · 2D.
+   Readout: the book's line for $v'_2$ from the momentum equation with the
+   numbers, and under it the two kinetic energies after the collision summing
+   to the energy before. The `F.morph` readout of the Manim pass is gone: with
+   the numbers substituted, equal masses show the zero themselves.
+
+   works: read off the image (no book image. From Example 8.4: $m_1$ = 0.500
+   kg, $m_2$ = 3.50 kg, $v_1$ = 4.00 m/s, $v_2$ = 0; roots $v'_1$ = 4.00 m/s,
+   discarded, and −3.00 m/s; $v'_2$ = 1.00 m/s; internal kinetic energy 4.00 J
+   before and after, 2.25 J + 1.75 J.) · must hold (the line and the ellipse
+   cross at exactly the two dots at every setting; the hollow dot stays at
+   $(\kvone, 0)$ whatever the masses; equal masses put the filled dot at
+   $(0, \kvone)$; the small scenes show the same numbers as the dots; the
+   block arrows in both scenes share one scale; nothing is labelled on top of
+   a curve.)
 
 The section has one book figure and it is a sketch, so it is replaced; there is
 no photograph to keep or drop, and nothing folds, since the book draws the
@@ -279,3 +316,5 @@ Figure pass, 2026-09-15 (Claude Fable 5.1). Both figures looked at in light and 
 ## Derivations
 
 - Example 8.4, the final velocities of an elastic collision · score 6 · built as drv-elastic-collision-velocities: four nodes, the momentum line solved for $v_2'$ and the kinetic-energy line joined into the quadratic in $v_1'$ the book leaves to the reader ("the algebra is left as an exercise for the reader"), then the numbers through the quadratic formula of 2.5 to $4.00$ and $-3.00$ m/s; replaces the Solution up to the two roots, and the Sim, the discarding of the first root and $v_2' = 1.00$ m/s stay as printed
+
+Figure re-examination, 2026-11-30 (Claude Fable 5.2). Both figures rebuilt. `sim-elastic-collision` had small blocks under arrows that floated far above them, and two pairs of identical bars that showed only that a total equals itself; it now shows how each object's momentum and kinetic energy change while the sums stay. `sim-two-solutions` drew a flat ellipse on a squat frame with a label on the curve and nothing to say what the crossings mean; it is now a square frame of one scale beside the two block pictures the crossings stand for.

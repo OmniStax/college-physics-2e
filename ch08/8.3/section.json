@@ -40,6 +40,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -84,6 +87,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "mass labels off the scale, curve names by height, note through the macros"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: full-size cars, stacked momentum bar, slowed bump"
     }
    ]
   },
@@ -117,6 +124,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "curve names at their curves' ends, note dropped"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: fixed track, stick or bounce choice, strobe marks"
     }
    ]
   },
@@ -158,27 +169,21 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "rewritten: split probe on a fitted sky, momentum in a corner panel"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: nose and body on their own arcs, their p_x on the graph"
     }
    ]
   },
   {
    "id": "sim-scatter",
-   "kind": "sim",
+   "kind": "photo",
    "number": "8.5",
-   "originals": [
-    "/media/ch08/Figure_09_03_04a.jpg"
-   ],
-   "original_caption": "A subatomic particle scatters straight backward from a target particle. In experiments seeking evidence for quarks, electrons were observed to occasionally scatter straight backward from a proton.",
    "widths": [
     350
    ],
-   "draws": [
-    "momentum",
-    "velocity"
-   ],
-   "conventions": [
-    "e-"
-   ],
+   "draws": [],
    "ai": [
     {
      "model": "claude-opus-5",
@@ -199,20 +204,17 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "labels re-dealt clear of each other, note dropped, caption corrected"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "reverted to the book's image"
     }
    ]
   },
   {
    "id": "fig-cart-graph",
    "kind": "figure",
-   "originals": [
-    "/media/ch08/Figure_08_M3_Graph.jpg"
-   ],
-   "original_caption": "The image shows a graph with position in meters on the vertical axis and time in seconds on the horizontal axis.",
-   "draws": [
-    "position",
-    "time"
-   ],
+   "draws": [],
    "ai": [
     {
      "model": "claude-opus-5",
@@ -233,6 +235,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "both carts shown where they meet; headline and readout dropped"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "reverted to the book's image"
     }
    ]
   }
@@ -885,27 +891,6 @@
    "label": "the space probe and its two halves",
    "figures": [
     "sim-probe"
-   ]
-  },
-  {
-   "id": "target",
-   "label": "the target particle",
-   "figures": [
-    "sim-scatter"
-   ]
-  },
-  {
-   "id": "cart-a",
-   "label": "cart A",
-   "figures": [
-    "fig-cart-graph"
-   ]
-  },
-  {
-   "id": "cart-b",
-   "label": "cart B",
-   "figures": [
-    "fig-cart-graph"
    ]
   }
  ],

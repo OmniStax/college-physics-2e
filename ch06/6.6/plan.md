@@ -218,13 +218,11 @@ body that never moves.
 
 Extra simulations (rule 15), thought through and judged:
 
-- Table 6.2 as a scatter of $r^3$ against $T^2$ for all thirteen satellites
-  the book lists, the Sun's on one line and Jupiter's on another: it would
-  show at a glance that the ratio is a property of the parent and not of
-  the satellite. Judged against the rule: `sim-third-law` already draws
-  that line and already moves it when the parent's mass changes, and the
-  table itself prints the ratio in its last column, so the scatter would
-  animate what the reader can already see. Left.
+- Table 6.2 as a scatter of $r$ against $T$ for all thirteen satellites
+  the book lists: first left, then built in the pass of 2026-11-30 as
+  `sim-third-law` itself, since one slider for the parent's mass carries
+  the line through each family in turn and that is the weighing the
+  section describes.
 - Two satellites of the same parent at once, so that the ratio of the
   periods can be read straight off the scene: the radii the section works
   with differ by a factor of fifty, so one orbit would be a ring against
@@ -299,14 +297,14 @@ draws the satellite as a small craft with two panels rather than a dot.
 
 ## Colour
 
-The page binds position, velocity, acceleration, force and time. Every
-figure draws a radius in the position hue and three of them carry one on a
-slider; the orbital speed is an arrow and a readout in the velocity hue; the
-gravitational force on the satellite is drawn toward its parent in the force
-hue and the centripetal acceleration is written in the readout beside it;
-and the period is a slider, a readout and an axis in the time hue. The
-masses $m$ and $M$, the gravitational constant $G$, the eccentricity and the
-angles stay in ink, as the book's rules say.
+The page's figures bind position, velocity, time, area, mass and angle.
+Every figure draws a distance or a radius in the position hue and each
+carries one on a slider; the planet's speed is an arrow, a graph and a
+readout in the velocity hue; the swept sectors wear the area hue; the
+period is a readout and an axis in the time hue; and the parent's mass is
+a slider in the mass hue. The gravitational constant $G$ stays in ink.
+(Figure pass of 2026-11-30: no figure of the section draws a force or an
+acceleration any longer; the derivation figure carries them.)
 
 ## Wanted at chapter level
 

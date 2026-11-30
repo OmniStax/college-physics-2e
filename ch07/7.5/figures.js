@@ -9,7 +9,7 @@ const G = 9.80, TAU = 2 * Math.PI, RAD = Math.PI / 180;
 const commas = (s) => String(s).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const num = (x, d) => commas(fmt(x, d)).replace('-', '−');
 const numT = (x, d) => commas(fmt(x, d)).replace(/,/g, '{,}');
-const signed = (x, d) => (x >= 0 ? '+' : '') + num(x, d);
+const signed = (x, d) => (+fmt(x, d) > 0 ? '+' : '') + num(x, d);
 const fillRect = (ctx, x, y, w, h, color) => { ctx.save(); ctx.fillStyle = color; ctx.fillRect(x, y, w, h); ctx.restore(); };
 
 /* a happy face of radius R centred on (cx, cy), filled so that what the eraser takes is seen to be gone */
@@ -195,7 +195,7 @@ function slidingPlayer(ctx, x, y, a, color, s) {
   /* the text's third case: on level ground a push equal to the friction keeps the mechanical energy where it is */
   fa.mark([{ at: () => (th.v === 0 ? ff.v : null), label: 'W_nc = 0' }]);
   th.mark([{ at: 0, label: 'level' }]);
-  const M = 50, D = 4.0, SC = 84, FX = 40, YB = 540, U0 = 200, CW = 96, CH = 80, PS = 0.9, NPU = 0.3;   /* a 50.0-kg crate; 0.3 units to the newton */
+  const M = 50, D = 4.0, SC = 84, FX = 100, YB = 540, U0 = 240, CW = 96, CH = 80, PS = 0.9, NPU = 0.3;   /* a 50.0-kg crate; 0.3 units to the newton */
   /* The crate is already moving at 1.00 m/s when the push begins, and the net force along the ramp
      decides the rest: it speeds up over the 4.00 m, or slows and stops where its kinetic energy runs out. */
   const V0 = 1.0;
@@ -226,8 +226,7 @@ function slidingPlayer(ctx, x, y, a, color, s) {
     ctx.save(); ctx.fillStyle = PAL.soft; ctx.beginPath(); ctx.moveTo(FX, YB); ctx.lineTo(top.x, top.y); ctx.lineTo(top.x, YB); ctx.closePath(); ctx.fill(); ctx.restore();
     line(ctx, FX, YB, top.x, top.y, PAL.muted, 5);
     line(ctx, FX - 20, YB, top.x + 20, YB, PAL.muted, 2);
-    const lab = F.labeller(ctx, 600, { headline: 2 });
-    if (th.v > 0) F.angleArc(ctx, { x: FX, y: YB }, 80, 0, a, fmt(th.v, 0) + '°', lab, C('angle'));
+    if (th.v > 0) F.angleArc(ctx, { x: FX, y: YB }, 80, 0, a, fmt(th.v, 0) + '°', undefined, C('angle'));
     /* the crate and the person behind it, both hands on its back face */
     const c = P(U0 + s * SC);
     const walking = s > 0.02 && s < tr.end - 0.02, sw = walking ? Math.sin(s * 5) : 0;
@@ -240,22 +239,24 @@ function slidingPlayer(ctx, x, y, a, color, s) {
     const cc = P(U0 + s * SC, CH / 2), pp = P(U0 + s * SC - CW / 2 - 54 * PS, 60);
     hits.push({ x: cc.x, y: cc.y, r: 50, name: 'crate, 50.0 kg' }, { x: pp.x, y: pp.y, r: 55, name: 'person pushing' });
     if (vNow > 0.02) {
-      const v1 = P(U0 + s * SC - 20, CH + 22), v2 = P(U0 + s * SC - 20 + 26 * vNow, CH + 22);
+      const v1 = P(U0 + s * SC - 20, CH + 22), v2 = P(U0 + s * SC - 20 + 16 * vNow, CH + 22);
       arrow(ctx, v1.x, v1.y, v2.x, v2.y, C('velocity'), 5);
       hits.push({ x: (v1.x + v2.x) / 2, y: (v1.y + v2.y) / 2, r: 30, name: 'velocity of the crate' });
     }
     if (fa.v > 0) {
       /* the push, drawn beside the person as the book draws it, its head on the back face of the crate */
       const p2 = P(U0 + s * SC - CW / 2 - 4, 22), p1 = P(U0 + s * SC - CW / 2 - 4 - fa.v * NPU, 22);
-      lab.halo({ x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y }, 12);
+      line(ctx, p1.x, p1.y, p2.x, p2.y, PAL.panel, 12);
       arrow(ctx, p1.x, p1.y, p2.x, p2.y, C('force'), 5);
-      lab.add('F_{app}', p1.x, p1.y, -ca, sa + 0.5, C('force'), 22, 16);
+      const pl = P(Math.min(U0 + s * SC - CW / 2 - 16 - fa.v * NPU, U0 + s * SC - 172), 22);
+      text(ctx, 'F_{app}', pl.x, pl.y, C('force'), { size: 22, weight: 600, align: 'right', bg: alpha(PAL.panel, 0.85) });
     }
     if (ff.v > 0) {
       /* friction, ahead of the crate and pointing back down the ramp at it */
       const p2 = P(U0 + s * SC + CW / 2 + 6, 26), p1 = P(U0 + s * SC + CW / 2 + 6 + ff.v * NPU, 26);
       arrow(ctx, p1.x, p1.y, p2.x, p2.y, C('force'), 5);
-      lab.add('f', p1.x, p1.y, ca * 0.4 + sa, -ca, C('force'), 22, 18);
+      const pf = P(U0 + s * SC + CW / 2 + 20 + ff.v * NPU, 26);
+      text(ctx, 'f', pf.x, pf.y, C('force'), { size: 22, weight: 600, bg: alpha(PAL.panel, 0.85) });
     }
     /* the distance pushed, laid along the ramp just under its surface */
     if (s > 0.01) {
@@ -264,13 +265,12 @@ function slidingPlayer(ctx, x, y, a, color, s) {
       [U0, U0 + s * SC].forEach((u) => { const q1 = P(u, -14), q2 = P(u, -34); line(ctx, q1.x, q1.y, q2.x, q2.y, C('position'), 3); });
       text(ctx, 'd = ' + fmt(s, 2) + ' m', mid.x + 40 * sa, mid.y, C('position'), { size: 20, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.85) });
     }
-    lab.flush();
-    /* the account: one fixed scale, 500 units to the 2,400 J the hardest push does over 4.00 m */
-    const Z = 800, X = (j) => Z + (j * 500) / 2400;
+    /* the account: one fixed scale, 450 units to the 2,400 J the hardest push does over 4.00 m */
+    const Z = 810, X = (j) => Z + (j * 450) / 2400;
     const row = (y, from, to, shade, name, val) => {
       text(ctx, name, Z + 8, y, PAL.ink, { size: 18, bg: PAL.panel });
       fillRect(ctx, Math.min(X(from), X(to)), y + 14, Math.abs(X(to) - X(from)), 26, shade);
-      text(ctx, val, Math.max(X(from), X(to)) + 12, y + 27, C('energy'), { size: 19, weight: 600 });
+      text(ctx, val, Math.max(X(from), X(to)) + 12, y + 27, C('energy'), { size: 19, weight: 600, bg: PAL.panel });
     };
     line(ctx, Z, 150, Z, 458, PAL.muted, 2);
     line(ctx, X(Wnc), 150, X(Wnc), 476, C('energy'), 2.5, [8, 6]);
@@ -280,15 +280,15 @@ function slidingPlayer(ctx, x, y, a, color, s) {
     text(ctx, 'change in the crate\u2019s mechanical energy', Z + 8, 318, PAL.muted, { size: 17, weight: 600, bg: PAL.panel });
     row(346, 0, dPE, alpha(C('energy'), 0.4), '\u0394PE, from the height gained', signed(dPE, 0) + ' J');
     row(408, dPE, Wnc, C('energy'), dKE < 0 ? '\u0394KE, from the speed lost' : '\u0394KE, from the speed gained', signed(dKE, 0) + ' J');
-    const wl = Math.min(Math.max(X(Wnc), Z + 120), 1270);
+    const wl = Math.min(Math.max(X(Wnc), Z + 130), 1230);
     rich(ctx, ['both end at W_{nc} = ', [signed(Wnc, 0) + ' J', C('energy')]], wl, 496, { size: 19, align: 'center' });
     const gain = Wnc >= 0 ? 'gained ' : 'lost ';
     headline(ctx, th.v === 0 && fa.v === ff.v ? 'On level ground a push equal to the friction leaves the mechanical energy unchanged.'
       : stalled && s >= tr.end - 1e-6
         ? 'The push is too weak, so the crate stops after ' + fmt(s, 2) + ' m, having ' + gain + num(Math.abs(Wnc), 0) + ' J of mechanical energy.'
         : 'After ' + fmt(s, 2) + ' m the crate has ' + gain + num(Math.abs(Wnc), 0) + ' J of mechanical energy: ' + num(Wa, 0) + ' J from the person less ' + num(-Wf, 0) + ' J to friction.');
-    const par = (x) => (x < 0 ? `(-${numT(-x, 0)}\\ \\text{J})` : `${numT(x, 0)}\\ \\text{J}`);
-    tex(d.readout, `\\kWnc = \\kWapp + \\kWfr = ${numT(Wa, 0)}\\ \\text{J} - ${numT(-Wf, 0)}\\ \\text{J} = ${par(Wnc)} \\\\ \\kdKE + \\kdPE = ${par(dKE)} + ${numT(dPE, 0)}\\ \\text{J} = ${par(Wnc)}`);
+    const par = (x) => (x < 0 ? `(-${numT(-x, 0)}\\ \\text{J})` : `${numT(x, 0)}\\ \\text{J}`), res = `${numT(Wnc, 0)}\\ \\text{J}`;
+    tex(d.readout, `\\kWnc = \\kWapp + \\kWfr = ${numT(Wa, 0)}\\ \\text{J} - ${numT(-Wf, 0)}\\ \\text{J} = ${res} \\\\ \\kdKE + \\kdPE = ${par(dKE)} + ${numT(dPE, 0)}\\ \\text{J} = ${res}`);
   }
   register(d.fig, { update: (dt) => cy.step(dt, () => travel().T / 4.5), draw });
 })();
@@ -305,8 +305,8 @@ function slidingPlayer(ctx, x, y, a, color, s) {
   const ff = ctl(d.controls, { label: '\\kff', cls: 'force', min: 400, max: 800, step: 10, value: 450, unit: 'N', dec: 0, onInput: reset, aria: 'force of friction against the player' });
   const th = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 8, step: 0.25, value: 5, unit: '\u00b0', dec: 2, onInput: reset, aria: 'angle of the slope', specials: [{ at: 5, label: 'Example 7.10' }] });
   /* one scale for both lanes and the graph, a fixed 0 to 4 m: the longest slide the sliders allow,
-     ½ × 65.0 kg × (7 m/s)² against 400 N, is 3.98 m, and that same 1,593 J sets the energy axis at 0 to 1,600 J */
-  const M = 65, L = 330, R = 1310, XM = 4, X = (m) => L + ((R - L) * m) / XM, PSC = 1.3;
+     ½ × 65.0 kg × (7 m/s)² against 400 N, is 3.98 m, and that same 1,593 J sets the energy axis at 0 to 2,000 J */
+  const M = 65, L = 330, R = 1230, XM = 4, X = (m) => L + ((R - L) * m) / XM, PSC = 1.3;
   const opp = (a) => ff.v + M * G * Math.sin(a), KEi = () => 0.5 * M * vi.v * vi.v, stop = (a) => KEi() / opp(a);
   const at = (a, t) => { const acc = opp(a) / M, tt = Math.min(t, vi.v / acc); return { s: vi.v * tt - 0.5 * acc * tt * tt, v: vi.v - acc * tt }; };
   const cy = cycle(() => (M * vi.v) / ff.v, 1.4);
@@ -327,9 +327,11 @@ function slidingPlayer(ctx, x, y, a, color, s) {
       text(ctx, name, 24, y - 84, PAL.ink, { size: 22, weight: 600 });
       if (an > 0) {
         line(ctx, x0, yf, x1, yf, PAL.muted, 2, [8, 8]);
-        text(ctx, fmt(th.v, 2) + '°', x0 + 150 + 300 / Math.max(1, th.v), yf - 14, C('angle'), { size: 19, weight: 600, bg: alpha(PAL.panel, 0.85) });
+        ctx.save(); ctx.strokeStyle = C('angle'); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x0, yf, 90, -an, 0); ctx.stroke(); ctx.restore();
+        text(ctx, fmt(th.v, 2) + '°', x0 + 8, yf + 17, C('angle'), { size: 18, weight: 600 });
         vbracket(ctx, X(ds), yf, gy(X(ds)), C('position'));
-        text(ctx, 'h = d sin \u03b8 = ' + fmt(ds * Math.sin(an), 2) + ' m', X(ds) + 18, (yf + gy(X(ds))) / 2 + 2, C('position'), { size: 18, weight: 600, bg: alpha(PAL.panel, 0.85) });
+        const far = X(ds) + 250 > 1380;
+        text(ctx, 'h = d sin \u03b8 = ' + fmt(ds * Math.sin(an), 2) + ' m', X(ds) + (far ? -16 : 16), yf + 17, C('position'), { size: 18, weight: 600, align: far ? 'right' : 'left' });
       }
       dot(ctx, X(0), y, C('position'), false, 9);
       line(ctx, X(ds), gy(X(ds)) - 12, X(ds), gy(X(ds)) + 12, C('position'), 4);
@@ -349,7 +351,7 @@ function slidingPlayer(ctx, x, y, a, color, s) {
     });
     /* kinetic energy against the distance slid, under the lanes and on their scale */
     const box = { l: L, r: R, t: 560, b: 730 };
-    const ax = axes(ctx, box, [0, XM], [0, 1600], { xl: 'distance slid (m)', xc: C('position'), yl: 'KE (J)', yc: C('energy'), nx: 4, ny: 4, fy: (u) => num(u, 0) });
+    const ax = axes(ctx, box, [0, XM], [0, 2000], { xl: 'distance slid (m)', xc: C('position'), yl: 'KE (J)', yc: C('energy'), nx: 4, ny: 4, fy: (u) => num(u, 0) });
     const kl = (dd) => K0 - opp(0) * dd, ks = (dd) => K0 - opp(a) * dd;
     plot(ctx, ax, [{ f: kl, x: [0, d1] }], C('energy'));
     plot(ctx, ax, [{ f: ks, x: [0, d2] }], C('energy'), { dash: [10, 10] });

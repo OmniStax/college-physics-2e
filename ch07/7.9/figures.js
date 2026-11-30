@@ -132,11 +132,11 @@ function yearBar(ctx, x, w, Y, parts, top, bot) {
     const { ctx } = begin(d.c);
     const yr = Math.round(YR.v), row = MIX[yr - 1965], w = whole(row.map((v) => (v * 100) / row.reduce((s, x) => s + x, 0)));
     const box = { l: 120, r: 850, t: 132, b: 500 };
-    const S = axes(ctx, box, [1965, 2020], [0, 100], { xl: 'year', yl: 'share of the world’s energy', nx: 11, ny: 5, fx: (v) => fmt(v, 0), fy: (v) => fmt(v, 0) + '%' });
+    const S = axes(ctx, box, [1965, 2020], [0, 100], { xl: 'year', yl: 'share of the world’s energy', yc: C('energy'), nx: 11, ny: 5, fx: (v) => fmt(v, 0), fy: (v) => fmt(v, 0) + '%' });
     stack(ctx, S, YEARS, KEYS.map((k, j) => ({ key: k, at: (i) => MIX[i][j] })));
     line(ctx, S.X(yr), box.t - 8, S.X(yr), box.b, PAL.ink, 3);
-    text(ctx, fmt(yr, 0), Math.min(Math.max(S.X(yr), box.l + 60), box.r - 30), box.t - 24, PAL.ink, { size: 22, weight: 600, align: 'center' });
     const BX = 920, BW = 64;
+    text(ctx, fmt(yr, 0), BX, box.t - 24, PAL.ink, { size: 22, weight: 600 });
     yearBar(ctx, BX, BW, S.Y, KEYS.map((k, j) => ({ key: k, v: row[j], label: w[j] + '%' })), box.t, box.b);
     const fos = w[0] + w[1] + w[2], ren = w[4] + w[5];
     const yF = S.Y(row[0] + row[1] + row[2]), yN = S.Y(row[0] + row[1] + row[2] + row[3]);
@@ -161,7 +161,7 @@ function yearBar(ctx, x, w, Y, parts, top, bot) {
 (function () {
   const d = sim('sim-growth', 600);
   const YR = ctl(d.controls, { label: '\\text{year}', cls: '', min: 2010, max: 2050, step: 1, value: 2050, unit: '', dec: 0, detents: [2020], aria: 'year' });
-  const M = F.choice(d.controls, { label: '\\text{each band is}', options: [{ value: 'amount', label: 'an amount of energy' }, { value: 'share', label: 'a share of the year’s total' }], value: 'amount', aria: 'what each band measures' });
+  const M = F.choice(d.controls, { label: '\\text{bands show}', options: [{ value: 'amount', label: 'amounts' }, { value: 'share', label: 'shares' }], value: 'amount', aria: 'what each band measures' });
   /* quadrillion Btu in each year 2010 … 2050, read off the book's chart to about 2 quadrillion
      Btu: nuclear, coal, natural gas, petroleum and other liquids, renewables */
   const USE = [[25,159,120,179,58],[25,165,124,177,62],[23,171,124,181,64],[23,173,126,184,66],[23,171,128,186,70],[23,167,130,190,72],[23,159,132,192,76],[25,161,136,196,80],[25,165,144,196,85],[25,165,148,198,91],[27,157,146,184,91],[27,163,146,192,89],[28,162,151,198,96],[28,160,154,202,101],[29,158,156,204,106],[29,158,158,207,111],[29,157,160,208,117],[29,157,162,210,122],[29,157,162,212,125],[29,157,164,212,130],[30,156,165,212,136],[30,156,166,214,140],[31,157,168,216,144],[31,159,168,219,148],[31,161,169,222,153],[31,162,170,222,158],[31,164,171,223,164],[31,164,173,225,169],[31,166,174,226,174],[31,167,176,228,180],[31,168,177,230,185],[31,170,178,232,188],[31,170,180,234,192],[31,172,180,236,198],[31,172,182,237,204],[31,173,185,239,208],[31,174,187,241,213],[31,174,187,242,219],[31,175,188,244,224],[31,175,191,244,230],[31,175,192,245,235]];
@@ -176,7 +176,7 @@ function yearBar(ctx, x, w, Y, parts, top, bot) {
     /* one frame for both readings: full height is 1,000 quadrillion Btu or 100% */
     const u = (v, t) => (1 - k) * (v / 1000) + k * (v / t);
     const box = { l: 130, r: 830, t: 132, b: 500 };
-    const S = axes(ctx, box, [2010, 2050], [0, 1], { xl: 'year', yl: share ? 'share of the year’s energy' : 'E (quadrillion Btu, or quad)', yc: share ? undefined : C('energy'), nx: 8, ny: 5, fx: (v) => fmt(v, 0), fy: (v) => (share ? fmt(v * 100, 0) + '%' : fmt(v * 1000, 0)) });
+    const S = axes(ctx, box, [2010, 2050], [0, 1], { xl: 'year', yl: share ? 'share of the year’s energy' : 'E (quadrillion Btu, or quad)', yc: C('energy'), nx: 8, ny: 5, fx: (v) => fmt(v, 0), fy: (v) => (share ? fmt(v * 100, 0) + '%' : fmt(v * 1000, 0)) });
     stack(ctx, S, YEARS, KEYS.map((key, j) => ({ key, at: (i) => u(USE[i][j], TOT[i]) })));
     line(ctx, S.X(2020), box.t, S.X(2020), box.b, PAL.ink, 2, [10, 10]);
     if (k < 0.5) {
@@ -184,18 +184,19 @@ function yearBar(ctx, x, w, Y, parts, top, bot) {
       text(ctx, 'projection', S.X(2020) + 12, box.t + 22, PAL.ink, { size: 18 });
     }
     line(ctx, S.X(yr), box.t - 8, S.X(yr), box.b, PAL.ink, 3);
-    text(ctx, fmt(yr, 0), Math.min(Math.max(S.X(yr), box.l + 60), box.r - 30), box.t - 24, PAL.ink, { size: 22, weight: 600, align: 'center' });
     const pc = whole(row.map((v) => (v * 100) / tot));
     const BX = 900, BW = 64;
     const NM = KEYS.map((key, j) => ({ key, v: u(row[j], tot), label: share ? pc[j] + '%' : fmt(row[j], 0) }));
     const keep = SRC.oil.name; SRC.oil.name = NAMES.oil;
     yearBar(ctx, BX, BW, S.Y, NM, box.t, box.b);
     SRC.oil.name = keep;
-    if (!share) F.rich(ctx, [[fmt(tot, 0) + ' quad', C('energy'), 600], ' in all'], BX + BW + 30, Math.min(S.Y(u(tot, tot)) - 4, box.b - 5 * 26 - 36), { size: 20 });
+    const head = Math.min(S.Y(u(tot, tot)), box.b - 4 * 26 - 20) - 22;
+    if (k < 0.5) F.rich(ctx, [[fmt(tot, 0) + ' quad', C('energy'), 600], [' in ' + fmt(yr, 0), PAL.ink, 600]], BX, head, { size: 22 });
+    else text(ctx, fmt(yr, 0), BX, head, PAL.ink, { size: 22, weight: 600 });
     const then = yr <= 2020 ? 'the world used ' : 'the world is projected to use ';
     topline(ctx, share
       ? 'Renewables are ' + pc[4] + '% of the energy ' + (yr <= 2020 ? 'used' : 'projected') + ' for ' + fmt(yr, 0) + ', and coal, natural gas and petroleum are ' + (pc[1] + pc[2] + pc[3]) + '%.'
-      : 'In ' + fmt(yr, 0) + ' ' + then + fmt(tot, 0) + ' quadrillion Btu of energy, ' + fmt(tot / TOT[0], 2) + ' times the ' + fmt(TOT[0], 0) + ' of 2010.');
+      : 'In ' + fmt(yr, 0) + ' ' + then + fmt(tot, 0) + ' quadrillion Btu of energy' + (yr === 2010 ? '.' : ', ' + fmt(tot / TOT[0], 2) + ' times the ' + fmt(TOT[0], 0) + ' of 2010.'));
     tex(d.readout, share
       ? `\\frac{\\kE_{\\text{renewables}}}{\\kE_{${yr}}} = \\frac{${fmt(row[4], 0)}\\ \\text{quad}}{${fmt(tot, 0)}\\ \\text{quad}} = ${fmt((row[4] * 100) / tot, 1)}\\%`
       : `\\frac{\\kE_{${yr}}}{\\kE_{2010}} = \\frac{${fmt(tot, 0)}\\ \\text{quad}}{${fmt(TOT[0], 0)}\\ \\text{quad}} = ${fmt(tot / TOT[0], 2)}`);
@@ -274,7 +275,7 @@ function yearBar(ctx, x, w, Y, parts, top, bot) {
     const lead = DATA.filter((r) => r.name !== 'World').sort((a, b) => RANK[g].get(a.name) - RANK[g].get(b.name))[0];
     const wd = DATA.find((r) => r.name === 'World');
     const of = g === 'renew' ? 'from renewable sources' : g === 'fossil' ? 'from fossil fuels' : g === 'nuclear' ? 'from nuclear power' : 'from ' + grp.label;
-    topline(ctx, lead.name + ' draws ' + num((part(lead, g) / lead.sum) * 100) + '% of its energy ' + of + ', the largest share of the countries listed. The world draws ' + num((part(wd, g) / wd.sum) * 100) + '%.');
+    topline(ctx, (/^U/.test(lead.name) ? 'The ' : '') + lead.name + ' draws ' + num((part(lead, g) / lead.sum) * 100) + '% of its energy ' + of + ', the largest share of the countries listed. The world draws ' + num((part(wd, g) / wd.sum) * 100) + '%.');
     const top = grp.keys.map((k) => `${num(lead.e[k])}\\ \\text{EJ}`).join(' + ');
     tex(d.readout, `\\text{${lead.name}: }\\frac{\\kE_{\\text{${grp.label}}}}{\\kE_{\\text{all six sources}}} = \\frac{${top}}{${num(lead.sum)}\\ \\text{EJ}} = ${num((part(lead, g) / lead.sum) * 100)}\\%`);
   }
@@ -296,28 +297,30 @@ function yearBar(ctx, x, w, Y, parts, top, bot) {
   function draw() {
     const { ctx } = begin(d.c);
     const f = EF.v / 100, n = Number(N.value), nb = N.mix(Number);   /* nb runs between the old count and the new while rows arrive or leave */
-    const dy = (BOT - TOP) / nb, h = Math.min(dy * 0.62, 46);          /* the rows share the stage, however many there are */
+    /* the rows share the stage, however many there are; one transformation alone is centred in it */
+    const dy = Math.min((BOT - TOP) / nb, 120), h = Math.min(dy * 0.62, 50), y0 = TOP + (BOT - TOP - dy * nb) / 2;
+    const dec = (v) => (v >= 0.1 || v === 0 ? 1 : v >= 0.01 ? 2 : 3);
     text(ctx, 'able to do work', L, 108, C('energy'), { size: 19, weight: 600 });
     text(ctx, 'degraded to waste heat', RX - 8, 108, PAL.ink, { size: 19, weight: 600, align: 'right' });
     for (let k = 0; k <= Math.ceil(nb); k++) {
       const a = Math.max(0, Math.min(1, nb - k + 1));
       if (a <= 0) continue;
-      const y = TOP + k * dy, use = 100 * Math.pow(f, k), lost = 100 - use;
+      const y = y0 + k * dy, use = 100 * Math.pow(f, k), lost = 100 - use;
       ctx.save(); ctx.globalAlpha = a;
       text(ctx, k === 0 ? 'as it arrives' : k === 1 ? 'after 1 transformation' : 'after ' + k + ' transformations', L - 20, y, PAL.ink, { size: 19, align: 'right' });
       ctx.fillStyle = alpha(C('energy'), 0.9); ctx.fillRect(X(0), y - h / 2, Math.max(X(use) - X(0), 2), h);
       ctx.fillStyle = alpha(C('energy'), 0.18); ctx.fillRect(X(use), y - h / 2, X(100) - X(use), h);
-      const lab = fmt(use, 1) + ' J', wl = F.measure(ctx, lab, { size: 19, weight: 600 });
+      const lab = fmt(use, dec(use)) + ' J', wl = F.measure(ctx, lab, { size: 19, weight: 600 });
       const inside = X(use) - X(0) > wl + 24;
       text(ctx, lab, inside ? X(use) - 12 : X(use) + 10, y, inside ? PAL.bg : C('energy'), { size: 19, weight: 600, align: inside ? 'right' : 'left' });
-      if (k > 0 && X(100) - X(use) > (inside ? 0 : wl + 20) + 110) text(ctx, fmt(lost, 1) + ' J', RX - 12, y, PAL.ink, { size: 19, align: 'right' });
+      if (k > 0 && X(100) - X(use) > (inside ? 0 : wl + 20) + 110) text(ctx, fmt(lost, dec(use)) + ' J', RX - 12, y, PAL.ink, { size: 19, align: 'right' });
       ctx.restore();
     }
-    line(ctx, X(100), TOP - h / 2 - 8, X(100), BOT + h / 2 + 8, PAL.ink, 3);
-    text(ctx, 'every row is still 100 J', X(100), BOT + h / 2 + 30, PAL.ink, { size: 19, align: 'right' });
+    line(ctx, X(100), y0 - h / 2 - 8, X(100), y0 + dy * nb + h / 2 + 8, PAL.ink, 3);
+    text(ctx, 'every row is still 100 J', X(100), y0 + dy * nb + h / 2 + 30, PAL.ink, { size: 19, align: 'right' });
     const use = 100 * Math.pow(f, n);
-    topline(ctx, 'At ' + fmt(EF.v, 0) + '% each, ' + n + (n === 1 ? ' transformation leaves ' : ' transformations leave ') + fmt(use, 1) + ' J of the original 100 J able to do work.');
-    tex(d.readout, `\\kE_{\\text{useful}} = (100\\ \\text{J})\\,\\text{Eff}^{\\,${n}} = (100\\ \\text{J})(${fmt(f, 2)})^{${n}} = ${fmt(use, 1)}\\ \\text{J}`);
+    topline(ctx, 'At ' + fmt(EF.v, 0) + '% each, ' + n + (n === 1 ? ' transformation leaves ' : ' transformations leave ') + fmt(use, dec(use)) + ' J of the original 100 J able to do work.');
+    tex(d.readout, `\\kE_{\\text{useful}} = (100\\ \\text{J})\\,\\text{Eff}^{\\,${n}} = (100\\ \\text{J})(${fmt(f, 2)})^{${n}} = ${fmt(use, dec(use))}\\ \\text{J}`);
   }
   register(d.fig, { update: () => {}, draw });
 })();

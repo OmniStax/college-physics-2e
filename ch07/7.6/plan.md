@@ -84,78 +84,77 @@ id · replaces or Sim · concepts · what moves, or still and why · sliders ·
 headline · graph · 3D
 
 1. `sim-account` · Sim, since the section draws no scene of its own ·
-   conservation-of-energy, energy-problem-solving · **moves**: the section's
-   own example of other energy is the person who eats, so a climber walks up
-   a flight of stairs while the account beside her is kept; her food energy
-   $\kOE$ falls, her gravitational potential energy rises with her height,
-   her kinetic energy holds steady at the speed she walks, and the rest of
-   what her body spends leaves as thermal energy, which is other energy as
-   well; the idea has a time in it, since the account is accumulating as she
-   climbs, so it loops once per climb and gets the scrubber · the height
-   $\kh$ she climbs (2.0 to 20.0 m, default 8.0, position), her walking speed
-   $\kv$ (0.4 to 2.0 m/s, default 1.0, velocity), her mass $m$ (40 to 110 kg,
-   default 65, ink) and the efficiency of her body (5 to 25 %, default 20,
-   ink, since a ratio of two energies stays in ink; the stairs rise at
-   $30^\circ$, so she gains height at half her walking speed) · "At 8.0 s she
-   has climbed 4.0 m of the 8.0 m and spent 12.7 kJ of the 25.5 kJ.", and at
-   the end of the climb "She has climbed the whole 8.0 m on 25.5 kJ of food
-   energy, 5.1 kJ of it now height." · graph beside the tall scene: the four
-   energies stacked against time on fixed axes, the stack level all the way
-   across, since the total is what does not change · 2D. Labels are on: each
-   band is named where it is thick enough to hold its name, and the kinetic
-   energy, which is too thin to label at most settings, says so in a note
-   under the graph. Readout: $\kKEi + \kPEi + \kWnc + \kOEi =
-   \kKEf + \kPEf + \kOEf$ with the numbers; small line saying that no outside
-   nonconservative force does work on the climber and the Earth together, so
-   $\kWnc$ is zero here and every joule she loses from her food is one she has
-   put somewhere else. Draws energy, position, velocity and time.
-2. `sim-ladder` · Sim · forms-of-energy · **still**: the table's energies
-   answer the two sliders and nothing else, and there is no time in a list of
-   energies (rule 14) · the row of Table 7.1 to mark and the row to compare
-   it with, each a dropdown of the table's own twenty-three entries by name
-   rather than a slider running over their indices, since a table row is a
-   named state and not a quantity (rule 26.1); the defaults are the gallon
-   of gasoline and the 1000-kg car at 90 km/h · "1 gallon of gasoline
-   carries $1.2\times 10^{8}$ J, which is 387 times the energy of a 1000-kg
-   car at 90 km/h." · none: the ladder is the picture, on a fixed scale of
-   $10^{-20}$ to $10^{70}$ J · 2D. Labels are on: every entry of the table
-   is a mark on the ladder and the two chosen ones are named above it on two
-   lines, so no two names can sit on one another. Readout: the ratio of the
-   two energies written out; small line on the span of the whole table, from
-   the energy that breaks one DNA strand to the Big Bang, which is 87 powers
-   of ten. Draws energy.
-3. `sim-conversion` · Sim · energy-transformation, efficiency · **still**: a
-   conversion's efficiency is a ratio and has no time in it, and the figure
-   answers its sliders and nothing else (rule 14) · the energy put in $\kEin$
-   (1 to 100 MJ, default 10, energy), the device the energy passes through
-   (a dropdown of Table 7.2's own entries by name and efficiency, default
-   the coal power plant) and a second device to pass the useful output
-   through (the same list with "nothing further" at its head, default
-   nothing further; set the first to the solar cell and the second to the
-   electric motor and the figure is the book's own chain from sunlight to the
-   turning of a motor) · "A coal power plant turns 10.0 MJ into 4.20 MJ of
-   useful energy, and the other 5.80 MJ leaves as thermal energy." · none:
-   the branching bar is the picture · 2D. Labels are on: four of them, each
-   set inside its band where the band is wide enough to hold it and beneath
-   the bar where it is not. Readout:
-   $\text{Eff} = \kWout / \kEin$ with the numbers; small line giving the
-   efficiency of the whole chain as the product of the two, when a second
-   device is set. Draws energy.
+   conservation-of-energy, energy-problem-solving · value add: the two sides
+   of the general equation stand as two columns of one height, the first what
+   the climber had at the bottom and the second what that has become by now,
+   so the reader watches food energy turn into potential and thermal energy
+   under a total that does not move · arrows: kinematic (her speed up the
+   stairs) · **moves**: she walks up the stairs once per loop · sliders: the
+   height of the stairs $\kh$ (1.0 to 4.0 m, default 3.0, position) and the
+   efficiency of her body (15 to 25 %, default 20, the value Table 7.2 gives
+   for climbing; untyped). Her mass is 60.0 kg and the default height 3.00 m,
+   the woman and the stairs of the chapter's own Example 7.11; she walks at a
+   steady 1.0 m/s up stairs that rise at 30°. The speed and mass sliders went:
+   neither changed the picture · headline: "After 2.5 s she is 1.2 m up:
+   3.67 kJ of food energy has become 0.73 kJ of potential energy and 2.94 kJ
+   of thermal energy." · graph beside: two stacked columns on a fixed axis of
+   0 to 16 kJ (the hungriest climb is 15.7 kJ) · 2D. Readout: the left side
+   of the equation with its numbers on one line and the right side on the
+   next, both ending in the same total. Draws energy, position, velocity and
+   time.
+   works: parts: stairs to one scale (72 units to the metre, risers of
+   0.25 m), a climber 1.7 m tall with one foot planted on the step above
+   while the other swings past, a bracket for the height gained, two columns
+   · must hold: PE = 60.0 kg × 9.80 m/s² × h (1.76 kJ at 3.00 m); food spent =
+   PE / Eff (8.82 kJ at 20 %); thermal = spent − PE; KE = 30 J on both sides;
+   the parts of each column add to the total printed (every energy is rounded
+   to 10 J before it is added); the two columns are always the same height;
+   at the top the chemical band is gone · read off the book: Table 7.2's 20 %
+   for cycling and climbing, Example 7.11's 60.0 kg and 3.00 m.
+2. `sim-ladder` · Sim · forms-of-energy · value add: the stretch of the
+   ladder between two chosen rows of Table 7.1 is opened out underneath, a
+   power of ten to the tick, with the rows that lie between them named, so a
+   ratio is seen as a distance and placed among things the reader knows ·
+   arrows: none · **still** · two dropdowns of the table's twenty-three rows
+   (a row is a named state, rule 26.1), default the gallon of gasoline and
+   the 1000-kg car at 90 km/h · headline: "1 gallon of gasoline, 1.2 × 10⁸ J,
+   is 387 times a 1000-kg car at 90 km/h, 3.1 × 10⁵ J." · 2D. Labels: the two
+   chosen rows always; other rows in the window where a name finds room on
+   one of four lines, the rest by hover name, as every dot of the whole
+   ladder is. Readout: the ratio as a fraction with its result. Draws energy.
+   works: read off the table: all twenty-three values as printed · must hold:
+   the window on the upper ladder is the lower line's range; both marks sit
+   at the same energies on both lines; the bracket spans the two marks and
+   reads the ratio (387 for the default, 10⁴ for the Hiroshima bomb against a
+   ton of TNT); two rows of equal energy read as equal.
+3. `sim-conversion` · Sim · energy-transformation, efficiency · value add:
+   a hundred joules flow through a device of Table 7.2 as a stream as wide as
+   its energy, the useful part going on and the rest turning down as thermal
+   energy, and on through a second device, so the reader sees both that
+   nothing is lost and that efficiencies multiply · arrows: symbolic (the
+   streams' heads) · **still**: a ratio has no time in it · two dropdowns of
+   Table 7.2's rows, the second headed by "nothing further"; default the coal
+   power plant and then the compact fluorescent light; the solar cell and the
+   electric motor are the book's own chain and Figure 7.19. The slider for
+   the energy put in went: it changed the numbers and not the picture ·
+   headline: "Of every 100 J put in, 8.40 J comes out as useful energy, and
+   the other 91.6 J has become thermal energy." · 2D. Readout:
+   $\text{Eff} = \kWout / \kEin$ with the numbers, and on a second line the
+   product of the two efficiencies. Draws energy.
+   works: read off the table: the fourteen names and efficiencies as printed
+   · must hold: every stream's depth is 2.4 units to the joule; useful +
+   thermal = what came in at every device; the thermal streams and the output
+   add to 100 J; with one device the output runs straight to the right edge.
 4. `fig-solar` · photograph, Figure 7.19, kept · the text points the reader at
    it ("Sunlight impinging on a solar cell (see Figure 7.19) produces
    electricity"), and it shows the thing the passage is about, so rule 14
    keeps it, with the book's caption and its credit to NASA · `widths` [300],
    the width the CNXML gives the image.
-5. `fig-car` · the unnumbered drawing the first conceptual question is set on,
-   copied faithfully with the book's own positions and nothing else; the
-   eyebrow reads "Figure" with no number, since the book numbers no figure
-   inside an exercise · **still**: it answers nothing and shows the reader
-   what the question is about (rule 14) · no sliders · "The car accelerates
-   down the first hill, runs out of gasoline, coasts over the crest and down
-   again, and brakes to a stop." · none · 2D. Labels are on: five of them, one at
-   each position the question asks about, each clamped clear of the headline
-   band. `widths` [500]. The
-   book's image is carried on the question's card as well. Draws nothing.
+5. `fig-car` · the unnumbered drawing the first conceptual question is set
+   on, kept as the book's image with the book's caption, eyebrow "Figure".
+   Reverted 2026-11-30: the still redraw showed five cars with labels of its
+   own where the book's drawing marks four stretches of one run, and it gave
+   the reader nothing the image does not. The referent `car` went with it.
 
 The section has no sketch figure of the book's to replace and folds nothing:
 its one numbered figure is a photograph and its other image sits inside a
@@ -180,6 +179,7 @@ Extra simulations (rule 15), considered and left:
 Built: none beyond the three figures the section's own ideas call for above.
 
 - 2026-09-15, figure pass (Claude Fable 5.1): `sim-account` climber is a silhouette to the stairs' scale, front foot on the step above, the speed arrow raised above her head. Other figures unchanged.
+- 2026-11-30, figure re-examination (Claude Fable 5.2): the three Sims rebuilt and `fig-car` reverted, as the lines above now say.
 
 ## Exercises
 

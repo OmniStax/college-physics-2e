@@ -74,7 +74,7 @@ function stack(ctx, X, Y, t0, t1, lo0, hi0, lo1, hi1, a) {
     ctx.lineTo(700, yTop); ctx.strokeStyle = PAL.muted; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
     /* ---- the climber: one foot planted on the step above while the other swings past it ---- */
     const u = s.f * N, L = Math.min(N, Math.max(1, Math.ceil(u - 1e-9))), p = Math.min(1, Math.max(0, u - (L - 1)));
-    const ox = lx(u) , oy = ly(u);
+    const ox = lx(u) + 0.3 * TREAD, oy = ly(u);
     const toX = L < N ? lx(L + 1) : lx(N) + 0.45 * TREAD, toY = L < N ? ly(L + 1) : ly(N);
     const stance = { x: (lx(L) - ox) / PS, y: (ly(L) - oy) / PS };
     const swing = { x: (lx(L - 1) + (toX - lx(L - 1)) * p - ox) / PS, y: (ly(L - 1) + (toY - ly(L - 1)) * p - oy) / PS - 12 * Math.sin(Math.PI * p) };
@@ -82,9 +82,9 @@ function stack(ctx, X, Y, t0, t1, lo0, hi0, lo1, hi1, a) {
     else F.silhouette(ctx, { x: ox, y: oy, s: PS, pose: 'walk', color: F.ref('climber'), phase: ((L % 2) + p) / 2, feet: L % 2 ? [stance, swing] : [swing, stance] });
     /* her steady speed, along the stairs */
     if (!done) {
-      const ax = ox + 34, ay = oy - 0.62 * 150 * PS;
+      const ax = ox + 40, ay = oy - 0.62 * 150 * PS;
       arrow(ctx, ax, ay, ax + 70, ay - 70 * Math.tan(Math.PI / 6), C('velocity'), 5);
-      text(ctx, fmt(V, 1) + ' m/s', ax + 82, ay - 44, C('velocity'), { weight: 600, size: 20, bg: PAL.panel });
+      text(ctx, fmt(V, 1) + ' m/s', ax + 20, ay - 64, C('velocity'), { weight: 600, size: 20, align: 'center' });
     }
     /* the height gained so far */
     if (s.y > 0.02) vbracket(ctx, 712, YB - s.y * PX, YB, C('position'), fmt(s.y, 1) + ' m', 1);

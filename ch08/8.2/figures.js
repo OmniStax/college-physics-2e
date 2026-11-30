@@ -12,244 +12,250 @@ const whole = (x) => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 const wholeT = (x) => whole(x).replace(/,/g, '{,}');
 
 /* ---------- sprites drawn here ---------- */
-/* a seat facing right, its foot at (x, y): a cushion and a backrest, in the muted ink of the scene's furniture */
+/* a car seat facing right, the hips of its passenger over (x, y − 74): a cushion and a backrest, in the muted ink of the scene's furniture */
 function seat(ctx, x, y) {
-  ctx.save(); ctx.fillStyle = PAL.muted; ctx.strokeStyle = PAL.muted; ctx.lineWidth = 3; ctx.lineJoin = 'round';
-  ctx.fillRect(x - 34, y - 46, 46, 12);                       /* the cushion, under the hips */
-  ctx.fillRect(x - 40, y - 98, 10, 64);                        /* the backrest */
-  ctx.beginPath(); ctx.moveTo(x - 28, y - 34); ctx.lineTo(x - 28, y); ctx.moveTo(x + 6, y - 34); ctx.lineTo(x + 6, y); ctx.stroke();   /* the legs */
+  ctx.save(); ctx.fillStyle = PAL.muted; ctx.strokeStyle = PAL.muted; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(x - 58, y - 190); ctx.lineTo(x - 44, y - 58); ctx.lineTo(x + 34, y - 58); ctx.stroke();
+  ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x - 30, y - 50); ctx.lineTo(x - 30, y); ctx.moveTo(x + 16, y - 50); ctx.lineTo(x + 16, y); ctx.stroke();
   ctx.restore();
 }
-/* a billiard ball centered on (x, y) */
-function ball(ctx, x, y, color, r = 18) {
+/* a rounded block from x1 to x2 between y1 and y2, tinted in its colour and outlined */
+function pad(ctx, x1, y1, x2, y2, r, color) {
+  ctx.save(); ctx.fillStyle = alpha(color, 0.3); ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.beginPath();
+  r = Math.min(r, (x2 - x1) / 2);
+  ctx.moveTo(x1 + r, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y2); ctx.lineTo(x1 + r, y2);
+  ctx.quadraticCurveTo(x1, y2, x1, y2 - r); ctx.lineTo(x1, y1 + r); ctx.quadraticCurveTo(x1, y1, x1 + r, y1);
+  ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+}
+/* a billiard ball centered on (x, y), its number in a pale disc as a pool ball carries it */
+function ball(ctx, x, y, color, n, r = 20) {
   ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-  ctx.fillStyle = PAL.panel; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.28, 0, TAU); ctx.fill(); ctx.restore();
+  ctx.fillStyle = PAL.panel; ctx.beginPath(); ctx.arc(x, y, r * 0.56, 0, TAU); ctx.fill(); ctx.restore();
+  text(ctx, String(n), x, y + 1, PAL.ink, { size: 17, weight: 600, align: 'center', base: 'middle' });
 }
 /* =====================================================================
-   SIM: the passenger brought to rest by the padding. The momentum has to
-   go whatever the padding is like, and the contact time is what sets the
-   force. The stop happens in time, so the figure runs a finite loop and
-   takes the transport; the contact is drawn in slow motion, since it is
-   over in a few hundredths of a second.
+   SIM: two passengers of 75 kg ride into a sudden stop, one against the
+   dashboard and one against an airbag. Both lose the same momentum; the
+   airbag takes longer over it and pushes with less force. The scene is a
+   close-up in slow motion on one scale: 150 units to the metre and 60
+   seconds of the drawing's clock to the second, so the approach, the give
+   of each surface (v Δt / 2) and the two contact times are all in
+   proportion. Below, each stop is a rectangle of force against time, and
+   the two rectangles have the same area.
 ===================================================================== */
 (function () {
   const d = sim('sim-impulse', 860);
-  const m = ctl(d.controls, { label: '\\km', cls: 'mass', min: 40, max: 120, step: 5, value: 75, unit: 'kg', dec: 0, onInput: reset, aria: 'mass of the passenger' });
-  const v = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 5, max: 30, step: 0.5, value: 20, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed before the stop' });
-  const dt = ctl(d.controls, { label: '\\kdt', cls: 'time', min: 0.02, max: 0.5, step: 0.01, value: 0.1, unit: 's', dec: 2, onInput: reset, aria: 'contact time' });
-  const APPROACH = 1.6, CONTACT = 1.8;            /* seconds of the drawing's own clock */
-  const cy = cycle(() => APPROACH + CONTACT, 1.2);
+  const M = 75, TH = 0.004, SC = 150, SLOW = 60, GAP = 60;
+  const v = ctl(d.controls, { label: '\\kv', cls: 'velocity', min: 10, max: 30, step: 1, value: 20, unit: 'm/s', dec: 0, onInput: reset, aria: 'speed before the stop' });
+  const dt = ctl(d.controls, { label: '\\kdt', cls: 'time', min: 0.005, max: 0.04, step: 0.001, value: 0.02, unit: 's', dec: 3, onInput: reset, aria: 'time the airbag takes to stop the passenger' });
+  const approach = () => GAP / ((SC * v.v) / SLOW);
+  const cy = cycle(() => approach() + SLOW * Math.max(dt.v, TH), 1.2);
   function reset() { cy.reset(); }
-  const DTMIN = 0.02;
+  /* the arrows are on scales fixed from the slider maxima: 200 units at 2,250 kg·m/s (75 kg at 30 m/s)
+     and 300 units at 600,000 N, which holds the dashboard's 562,500 N at 30 m/s. Neither is capped. */
+  const PK = 200 / 2250, FK = 300 / 600000, FL = 430;
   function draw() {
     const { ctx } = begin(d.c);
-    const p = m.v * v.v, Fn = p / dt.v;
-    const tau = cy.now(), hit = tau >= APPROACH;
-    const c = hit ? Math.min(1, (tau - APPROACH) / CONTACT) : 0, done = c > 0.999;
-    const left = p * (1 - c), tin = c * dt.v;
-    const cp = C('momentum'), cf = C('force');
-    /* the scene: the strip, the padded barrier and the passenger */
-    const y = 300, wallX = 1000, depth = 70, startX = 250;
-    strip(ctx, 90, wallX, y + 22, 44);
-    const cpad = F.ref('padding');
-    const squash = c * c * (3 - 2 * c) * depth * 0.7, face = wallX + squash;
-    /* the padding gives as the passenger presses into it; the dashed line is where its face stood */
-    ctx.save(); ctx.fillStyle = alpha(cpad, 0.3); ctx.fillRect(face, 190, wallX + depth - face, 260); ctx.restore();
-    fixed(ctx, wallX + depth, 190, 110, 260);
-    line(ctx, wallX, 190, wallX, 450, cpad, 3, [10, 10]);
-    text(ctx, 'the padding', wallX + depth / 2, 474, cpad, { size: 17, align: 'center' });
-    const px = hit ? wallX - 44 + squash : startX + (wallX - 44 - startX) * (tau / APPROACH);
-    /* the passenger sits facing the padding, a filled body 0.85 of the library's height; the
-       shoulder, where the momentum is drawn from and where the padding's push is drawn to, is at
-       (px − 5, y − 78) in the sit pose at this scale */
-    seat(ctx, px, y);
-    F.silhouette(ctx, { x: px, y, s: 0.85, pose: 'sit', color: F.ref('passenger') });
-    const sx = px - 5, sy = y - 78;
-    text(ctx, fmt(m.v, 0) + ' kg', px - 50, y + 66, C('mass'), { size: 20, weight: 600, align: 'center' });
-    /* the momentum still to be taken away, and the force the padding pushes back with. Both arrows
-       are on scales fixed from the slider maxima and never move: 320 units at 3,600 kg·m/s, which is
-       120 kg at 30 m/s, and 250 units at 180,000 N, which is that momentum taken away in 0.02 s. */
-    const PMAX = 120 * 30, FMAX = PMAX / 0.02;
-    const len = (320 * left) / PMAX;
-    /* both arrows ride above the passenger and stop at the padding's face, so neither crosses it */
-    const pHead = Math.min(sx + len, face - 8);
-    if (left > 1) {
-      arrow(ctx, pHead - len, sy - 40, pHead, sy - 40, cp, 5);
-      F.label(ctx, 'p = ' + whole(left) + ' kg·m/s', pHead - len / 2, sy - 40, { side: 'above', color: cp, gap: 22, leader: false, H: 860 });
-    } else F.label(ctx, 'p = 0, and the passenger is at rest', sx, sy - 40, { side: 'above', color: cp, gap: 22, leader: false, H: 860 });
-    if (hit && !done) {
-      /* the padding's push, drawn from the padding into the passenger's chest */
-      const fl = 70 + 180 * Math.min(1, Fn / FMAX);
-      arrow(ctx, face - 8, sy - 110, face - 8 - fl, sy - 110, cf, 5);
-      F.label(ctx, 'F = ' + whole(Fn) + ' N', face - 8 - fl / 2, sy - 110, { side: 'above', color: cf, gap: 22, leader: false, H: 860 });
-    }
-    /* the graph: the force the stop needs against the time it is given */
-    const box = { l: 230, r: 1290, t: 560, b: 750 };
-    /* fixed axes: the time is the slider's own range, 0 to 0.5 s. The force could reach
-       120 kg × 30 m/s / 0.02 s = 180,000 N, but the default stop asks 15,000 N and would then lie
-       against the base line, so the force axis is fixed at 0 to 40,000 N, ticked every 10,000,
-       which holds the default stop comfortably; the curve is clipped where it leaves the top and a
-       harder stop is read off the pinned marker. Neither range moves. */
-    const FR = 40000;
-    const g = axes(ctx, box, [0, 0.5], [0, FR], { xl: 'Δt (s)', xc: C('time'), yl: 'F (N)', yc: cf, nx: 5, ny: 4, fx: (t) => fmt(t, 1), fy: (q) => whole(q) });
-    const FnC = Math.min(Fn, FR);
-    ctx.save(); ctx.fillStyle = alpha(cp, 0.24); ctx.fillRect(g.X(0), g.Y(FnC), g.X(dt.v) - g.X(0), g.Y(0) - g.Y(FnC)); ctx.restore();
-    curve(ctx, (t) => p / t, Math.max(DTMIN, p / FR), 0.5, g.X, g.Y, cf, 5, 200);
-    line(ctx, g.X(dt.v), g.Y(0), g.X(dt.v), g.Y(FnC), C('time'), 2, [4, 8]);
-    line(ctx, g.X(0), g.Y(FnC), g.X(dt.v), g.Y(FnC), cf, 2, [4, 8]);
-    pinned(ctx, box, g.X, g.Y, dt.v, Fn, PAL.ink, whole(Fn) + ' N');
-    text(ctx, 'Every rectangle under this curve has the same area, Δp = ' + whole(p) + ' kg·m/s.', box.l, box.b + 96, cp, { size: 21, weight: 600 });
-    topline(ctx, !hit
-      ? 'The passenger is riding at ' + fmt(v.v, 1) + ' m/s and carries ' + whole(p) + ' kg·m/s of momentum.'
-      : !done
-        ? 'After ' + fmt(tin, 3) + ' s of contact, ' + whole(left) + ' kg·m/s is left and the padding pushes back with ' + whole(Fn) + ' N.'
-        : 'All ' + whole(p) + ' kg·m/s has been taken away in ' + fmt(dt.v, 2) + ' s, which took a force of ' + whole(Fn) + ' N.');
-    readout(d.readout, `\\kFnet = \\frac{\\kdp}{\\kdt} = \\frac{(${fmt(m.v, 0)}\\ \\text{kg})(${fmt(v.v, 1)}\\ \\text{m/s})}{${fmt(dt.v, 2)}\\ \\text{s}} = ${wholeT(Fn)}\\ \\text{N}`);
+    const p = M * v.v, tr = (cy.now() - approach()) / SLOW;
+    const cp = C('momentum'), cf = C('force'), cpass = F.ref('passenger');
+    const lanes = [
+      { x: 200, T: TH, color: F.ref('dashboard'), name: 'no airbag: the dashboard', bag: 0 },
+      { x: 880, T: dt.v, color: F.ref('airbag'), name: 'an airbag', bag: 120 },
+    ];
+    lanes.forEach((L) => {
+      const k = Math.min(1, Math.max(0, tr / L.T)), Fn = p / L.T;
+      /* the chest closes the gap at v, then is slowed evenly to rest over T, sinking v T / 2 into the surface */
+      const give = v.v * L.T * (k - (k * k) / 2) * SC, gap = tr < 0 ? -tr * v.v * SC : 0;
+      const face0 = L.x + 16 + GAP, face = face0 + give, px = face - 16 - gap, dash = face0 + L.bag;
+      line(ctx, L.x - 130, FL, L.x + 470, FL, PAL.muted, 3);
+      /* the dashboard over the footwell, and the airbag standing out of it */
+      ctx.save(); ctx.fillStyle = alpha(lanes[0].color, 0.3); ctx.strokeStyle = lanes[0].color; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath();
+      const dx = dash + (L.bag ? 0 : give);
+      ctx.moveTo(dx, FL - 235); ctx.lineTo(L.x + 470, FL - 235); ctx.lineTo(L.x + 470, FL); ctx.lineTo(dash + 150, FL); ctx.lineTo(dash + 150, FL - 100); ctx.lineTo(dx, FL - 100);
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      if (L.bag) pad(ctx, face, FL - 228, dash, FL - 108, 46, L.color);
+      text(ctx, L.name, L.x + 170, 104, L.color, { size: 22, weight: 600, align: 'center' });
+      seat(ctx, L.x, FL);
+      F.silhouette(ctx, { x: px, y: FL, s: 1.6, pose: 'sit', color: cpass });
+      /* the momentum still to be taken away, above the passenger's head */
+      const len = p * (1 - k) * PK;
+      if (k < 1) {
+        arrow(ctx, px - 20, FL - 262, px - 20 + len, FL - 262, cp, 5);
+        text(ctx, 'p = ' + whole(p * (1 - k)) + ' kg·m/s', px - 20, FL - 290, cp, { size: 20, weight: 600 });
+      } else text(ctx, 'p = 0', px - 20, FL - 290, cp, { size: 20, weight: 600 });
+      /* the push of the surface on the chest, its head where it acts; it stays, faint, once the stop is over */
+      if (tr >= 0) {
+        ctx.save(); ctx.globalAlpha = k < 1 ? 1 : 0.4; arrow(ctx, face + 6 + Fn * FK, FL - 150, face + 6, FL - 150, cf, 5); ctx.restore();
+        text(ctx, 'F = ' + whole(Fn) + ' N for ' + fmt(L.T, 3) + ' s', L.x - 130, FL + 44, cf, { size: 20, weight: 600 });
+      }
+    });
+    /* the graph: each stop as a rectangle of force against time. Fixed axes: the time is the slider's
+       own range, 0 to 0.04 s, and the force runs to 600,000 N, above the 562,500 N of the dashboard at 30 m/s. */
+    const box = { l: 230, r: 1290, t: 560, b: 770 };
+    const g = axes(ctx, box, [0, 0.04], [0, 600000], { xl: 't (s)', xc: C('time'), yl: 'F (N)', yc: cf, nx: 4, ny: 3, fx: (t) => fmt(t, 2), fy: (q) => whole(q) });
+    lanes.forEach((L) => {
+      const Fn = p / L.T;
+      ctx.save(); ctx.fillStyle = alpha(cp, 0.22); ctx.fillRect(g.X(0), g.Y(Fn), g.X(L.T) - g.X(0), g.Y(0) - g.Y(Fn));
+      ctx.strokeStyle = L.color; ctx.lineWidth = 4; ctx.strokeRect(g.X(0), g.Y(Fn), g.X(L.T) - g.X(0), g.Y(0) - g.Y(Fn)); ctx.restore();
+    });
+    if (tr > 0) line(ctx, g.X(Math.min(tr, 0.04)), box.t, g.X(Math.min(tr, 0.04)), box.b, C('time'), 2, [4, 8]);
+    F.legend(ctx, g, [
+      { s: 'the dashboard', color: lanes[0].color, w: 4 },
+      { s: 'the airbag', color: lanes[1].color, w: 4 },
+      { s: 'each area is Δp = ' + whole(p) + ' kg·m/s', color: alpha(cp, 0.3), kind: 'swatch' },
+    ], { corner: 'tr' });
+    const ratio = String(+(dt.v / TH).toFixed(2));
+    topline(ctx, 'The airbag takes ' + ratio + ' times as long to stop the passenger, so its force is ' + ratio + ' times smaller.');
+    const row = (name, T) => `\\text{${name}: }\\kFnet = \\frac{\\kdp}{\\kdt} = \\frac{(${M}\\ \\text{kg})(${fmt(v.v, 0)}\\ \\text{m/s})}{${fmt(T, 3)}\\ \\text{s}} = ${wholeT(p / T)}\\ \\text{N}`;
+    readout(d.readout, row('dashboard', TH) + ' \\\\ ' + row('airbag', dt.v));
   }
   register(d.fig, { update: (s) => cy.step(s, () => 1), draw });
 })();
 
 /* =====================================================================
-   SIM: the billiard ball of Example 8.3 bouncing off the rigid wall. The
-   momentum along the wall is untouched and the momentum across it is
-   reversed, so the impulse is normal to the wall. The ball travels, so
-   the figure runs a finite loop and takes the transport. The scene is on
-   the left; on the right the two momenta are drawn from one tail and the
-   change between them closes the triangle.
+   SIM: the two billiard balls of Example 8.3 striking the rigid wall,
+   ball 1 along the perpendicular and ball 2 at θ from it, at one speed.
+   The wall reverses the momentum across it and leaves the momentum along
+   it alone, so each impulse is normal to the wall and ball 2's is the
+   smaller. The scene is on the left; on the right each ball's two momenta
+   are drawn from one tail with the change between their heads, the two
+   changes one under the other so their lengths can be compared.
 ===================================================================== */
 (function () {
-  const d = sim('sim-billiard', 820);
-  const th = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 60, step: 1, value: 30, unit: '°', dec: 0, onInput: reset, aria: 'angle from the perpendicular' });
-  const u = ctl(d.controls, { label: '\\ku', cls: 'velocity', min: 1, max: 10, step: 0.5, value: 5, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed of the ball' });
-  const m = ctl(d.controls, { label: '\\km', cls: 'mass', min: 0.1, max: 0.3, step: 0.01, value: 0.16, unit: 'kg', dec: 2, onInput: reset, aria: 'mass of the ball' });
+  const d = sim('sim-billiard', 790);
+  const M = 0.16;
+  const th = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0, max: 60, step: 1, value: 30, unit: '°', dec: 0, onInput: reset, aria: 'angle of ball 2 from the perpendicular' });
+  const u = ctl(d.controls, { label: '\\ku', cls: 'velocity', min: 1, max: 5, step: 0.5, value: 4, unit: 'm/s', dec: 1, onInput: reset, aria: 'speed of each ball' });
   const IN = 1.8, OUT = 1.8;
   const cy = cycle(() => IN + OUT, 1.2);
   function reset() { cy.reset(); }
-  /* the momentum arrows are on one scale fixed from the slider maxima and never move: 80 units per
-     kg·m/s, so the largest momentum the sliders reach, 0.3 kg at 10 m/s, is 270 units, and the
-     largest change in momentum, twice that at the perpendicular, is 540 units, which the panel
-     between the wall's back (740) and the right edge holds. No arrow is capped. */
-  const K = 90;
+  /* every momentum arrow is on one fixed scale, 300 units per kg·m/s: the largest momentum the slider
+     reaches, 0.16 kg at 5 m/s, is 240 units, and the largest change, twice that, is 480. None is capped. */
+  const K = 300, RUN = 280, R = 20;
   function draw() {
     const { ctx } = begin(d.c);
-    const a = th.v * RAD, p = m.v * u.v, dp = 2 * p * Math.cos(a);
+    const a = th.v * RAD, p = M * u.v, L = p * K, ca = Math.cos(a), sa = Math.sin(a);
     const tau = cy.now(), hit = tau >= IN, q = hit ? (tau - IN) / OUT : 1 - tau / IN;
-    const cp = C('momentum'), cf = C('force');
-    const lab = F.labeller(ctx, 820);
-    /* the scene: the wall, the perpendicular, and the two legs of the ball's path */
-    const cx = 640, cyy = 380, run = Math.min(560, 250 / Math.max(Math.sin(a), 0.02));
-    const cw = F.ref('wall'), ca = C('angle');
-    fixed(ctx, cx, 90, 100, 580);
-    line(ctx, cx, 90, cx, 670, cw, 4);
-    text(ctx, 'a rigid wall', cx + 50, 694, cw, { size: 17, align: 'center' });
-    line(ctx, cx - 560, cyy, cx, cyy, PAL.muted, 2, [10, 10]);
-    text(ctx, 'the perpendicular to the wall', cx - 556, cyy - 30, PAL.muted, { size: 17 });
-    line(ctx, cx - run * Math.cos(a), cyy - run * Math.sin(a), cx, cyy, PAL.rule, 3, [8, 8]);
-    line(ctx, cx, cyy, cx - run * Math.cos(a), cyy + run * Math.sin(a), PAL.rule, 3, [8, 8]);
-    /* the momentum on the way in, drawn to the point of contact, and on the way out, drawn from it */
-    const L = p * K;
-    arrow(ctx, cx - L * Math.cos(a), cyy - L * Math.sin(a), cx - 22 * Math.cos(a), cyy - 22 * Math.sin(a), cp, 5);
-    if (hit) arrow(ctx, cx - 22 * Math.cos(a), cyy + 22 * Math.sin(a), cx - L * Math.cos(a), cyy + L * Math.sin(a), cp, 5);
-    /* the angle between each leg and the perpendicular, measured counterclockwise from +x on the page */
+    const cp = C('momentum'), cf = C('force'), cw = F.ref('wall'), cb = F.ref('ball'), cang = C('angle');
+    const lab = F.labeller(ctx, 790);
+    const WX = 560;
+    fixed(ctx, WX, 100, 120, 620);
+    line(ctx, WX, 100, WX, 720, cw, 4);
+    text(ctx, 'a rigid wall', WX + 60, 746, cw, { size: 17, align: 'center' });
+    /* the two balls: where each touches the wall, and the angle its path makes with the perpendicular */
+    const balls = [{ n: 1, y: 180, c: 1, s: 0, row: 170 }, { n: 2, y: 500, c: ca, s: sa, row: 350 }];
+    balls.forEach((B) => {
+      const X = WX - R, Y = B.y;
+      line(ctx, X - RUN * B.c, Y - RUN * B.s, X, Y, PAL.rule, 3, [8, 8]);
+      if (B.s > 0) line(ctx, X, Y, X - RUN * B.c, Y + RUN * B.s, PAL.rule, 3, [8, 8]);
+      /* the momentum on the way in and on the way out, each beside its leg of the path and clear of the wall */
+      const ox = 44 * B.c - 40 * B.s, oy = 44 * B.s + 40 * B.c;
+      arrow(ctx, X - ox - L * B.c, Y - oy - L * B.s, X - ox, Y - oy, cp, 5);
+      if (hit) arrow(ctx, X - ox, Y + oy, X - ox - L * B.c, Y + oy + L * B.s, cp, 5);
+      const bx = X - (q * RUN) * B.c, by = Y + (hit ? 1 : -1) * (q * RUN) * B.s;
+      ball(ctx, bx, by, cb, B.n, R);
+      if (hit) arrow(ctx, WX + 4, Y, WX + 4 + 2 * p * B.c * 60, Y, cf, 5);
+    });
+    if (hit) text(ctx, 'force on the wall', WX + 60, 180 - 34, cf, { size: 17, weight: 600, align: 'center', bg: PAL.panel });
+    const X2 = WX - R, Y2 = 500;
+    line(ctx, X2 - 420, Y2, X2, Y2, PAL.muted, 2, [10, 10]);
+    text(ctx, 'perpendicular', X2 - 420, Y2 + 24, PAL.muted, { size: 17 });
     if (th.v > 4) {
-      F.angleArc(ctx, { x: cx, y: cyy }, 118, Math.PI - a, Math.PI, 'θ = ' + fmt(th.v, 0) + '°', lab, ca);
-      if (hit) F.angleArc(ctx, { x: cx, y: cyy }, 118, Math.PI, Math.PI + a, 'θ = ' + fmt(th.v, 0) + '°', lab, ca);
+      F.angleArc(ctx, { x: X2, y: Y2 }, 110, Math.PI - a, Math.PI, 'θ = ' + fmt(th.v, 0) + '°', lab, cang);
+      if (hit) F.angleArc(ctx, { x: X2, y: Y2 }, 110, Math.PI, Math.PI + a, 'θ = ' + fmt(th.v, 0) + '°', lab, cang);
     }
-    /* the ball, drawn last so that it rides over its own path */
-    ball(ctx, cx - (22 + q * (run - 22)) * Math.cos(a), cyy + (hit ? 1 : -1) * (22 + q * (run - 22)) * Math.sin(a), F.ref('ball'), 22);
-    if (hit) {
-      arrow(ctx, cx + 2, cyy, cx + 92, cyy, cf, 5);
-      F.label(ctx, 'the force on the wall', cx + 50, cyy + 12, { side: 'below', color: cf, gap: 30, leader: false, H: 820 });
-    }
-    /* the triangle: both momenta from one tail, and the change from the head of one to the head of the other */
-    const ox = 1100, oy = 270;
-    text(ctx, 'the two momenta, and the change between them', ox, 140, PAL.ink, { size: 19, weight: 600, align: 'center' });
-    const bx = ox + L * Math.cos(a), by = oy + L * Math.sin(a), ax = ox - L * Math.cos(a), ay = by;
-    dot(ctx, ox, oy, PAL.ink, true, 5);
-    arrow(ctx, ox, oy, bx, by, cp, 5);
-    lab.beside({ x1: ox, y1: oy, x2: bx, y2: by }, 'left', 'p before = ' + fmt(p, 2) + ' kg·m/s', cp, 20);
-    if (hit) {
-      arrow(ctx, ox, oy, ax, ay, cp, 5);
-      lab.beside({ x1: ox, y1: oy, x2: ax, y2: ay }, 'right', 'p after = ' + fmt(p, 2) + ' kg·m/s', cp, 20);
-      /* the change is drawn a row under the two heads, with a faint drop from each, so that it never
-         lies along the momenta themselves when the ball comes in along the perpendicular */
-      const dy = ay + 44;
-      line(ctx, bx, by + 8, bx, dy, alpha(PAL.ink, 0.4), 1.5, [4, 6]); line(ctx, ax, ay + 8, ax, dy, alpha(PAL.ink, 0.4), 1.5, [4, 6]);
-      arrow(ctx, bx, dy, ax, dy, cp, 7);
-      F.label(ctx, 'Δp = ' + fmt(dp, 2) + ' kg·m/s, straight away from the wall', (ax + bx) / 2, dy + 8, { side: 'below', color: cp, gap: 22, leader: false, H: 820 });
-    }
+    /* on the right: both momenta of a ball from one tail, and the change from the head of one to the head of the
+       other, drawn a row under the heads with a faint drop from each so that it never lies along the momenta */
+    const OX = 1060, dps = [];
+    balls.forEach((B) => {
+      const oy = B.row, hx = L * B.c, hy = L * B.s, dy = oy + hy + 48, dp = 2 * p * B.c;
+      text(ctx, 'ball ' + B.n, 716, oy, PAL.ink, { size: 22, weight: 600, base: 'middle' });
+      dot(ctx, OX, oy, PAL.ink, true, 5);
+      arrow(ctx, OX, oy, OX + hx, oy + hy, cp, 5);
+      lab.beside({ x1: OX, y1: oy, x2: OX + hx, y2: oy + hy }, 'left', 'p before', cp, 20);
+      if (hit) {
+        arrow(ctx, OX, oy, OX - hx, oy + hy, cp, 5);
+        lab.beside({ x1: OX, y1: oy, x2: OX - hx, y2: oy + hy }, 'right', 'p after', cp, 20);
+        line(ctx, OX + hx, oy + hy + 8, OX + hx, dy, alpha(PAL.ink, 0.4), 1.5, [4, 6]); line(ctx, OX - hx, oy + hy + 8, OX - hx, dy, alpha(PAL.ink, 0.4), 1.5, [4, 6]);
+        arrow(ctx, OX + hx, dy, OX - hx, dy, cp, 7);
+        F.label(ctx, 'Δp = ' + fmt(dp, 2) + ' kg·m/s', OX, dy + 8, { side: 'below', color: cp, gap: 22, leader: false, H: 790 });
+        dps.push(dy);
+      }
+    });
+    /* ball 1's change carried down beside ball 2's, so the shortfall shows */
+    if (hit && th.v > 0) [-1, 1].forEach((sg) => line(ctx, OX + sg * L, dps[0] + 62, OX + sg * L, dps[1] + 14, alpha(cp, 0.45), 2, [10, 10]));
     lab.flush();
-    text(ctx, 'Along the wall the momentum keeps its ' + fmt(p * Math.sin(a), 2) + ' kg·m/s, and across the wall ' + fmt(p * Math.cos(a), 2) + ' kg·m/s is reversed.',
-      700, 780, PAL.ink, { size: 20, align: 'center' });
+    F.rich(ctx, ['Along the wall ball 2 keeps its ', [fmt(p * sa, 2) + ' kg·m/s', cp], '; across the wall ', [fmt(p * ca, 2) + ' kg·m/s', cp], ' is reversed.'], 1050, 752, { size: 20, align: 'center' });
     topline(ctx, !hit
-      ? 'The ball comes in at ' + fmt(u.v, 1) + ' m/s, ' + fmt(th.v, 0) + '° from the perpendicular.'
-      : 'The speed is the same on the way out, and the impulse the wall gives the ball is ' + fmt(dp, 2) + ' kg·m/s.');
-    readout(d.readout, `\\Delta p_x = -2\\km\\ku\\cos\\ktheta = -2(${fmt(m.v, 2)}\\ \\text{kg})(${fmt(u.v, 1)}\\ \\text{m/s})\\cos ${fmt(th.v, 0)}^\\circ = -${fmt(dp, 2)}\\ \\text{kg}\\cdot\\text{m/s}`,
-      th.v === 0
-        ? 'At the perpendicular the whole of the momentum is reversed, and that is the largest impulse the wall can give a ball of this speed.'
-        : 'A ball that strikes head-on gets the larger impulse: the ratio of the two is 1/cos ' + fmt(th.v, 0) + '° = ' + fmt(1 / Math.cos(a), 3) + '.');
+      ? 'Each ball carries ' + fmt(p, 2) + ' kg·m/s into the wall at ' + fmt(u.v, 1) + ' m/s.'
+      : th.v === 0
+        ? 'Both balls strike head-on, and the wall gives them the same impulse.'
+        : 'The wall gives ball 1 ' + fmt(1 / ca, 3) + ' times the impulse it gives ball 2, at any speed.');
+    const sub = `(${fmt(M, 2)}\\ \\text{kg})(${fmt(u.v, 1)}\\ \\text{m/s})`;
+    readout(d.readout, `\\text{ball 1: }\\Delta p_x = -2\\km\\ku = -2${sub} = -${fmt(2 * p, 2)}\\ \\text{kg}\\cdot\\text{m/s} \\\\ `
+      + `\\text{ball 2: }\\Delta p_x = -2\\km\\ku\\cos\\ktheta = -2${sub}\\cos ${fmt(th.v, 0)}^\\circ = -${fmt(2 * p * ca, 2)}\\ \\text{kg}\\cdot\\text{m/s}`);
   }
   register(d.fig, { update: (s) => cy.step(s, () => 1), draw });
 })();
 
 /* =====================================================================
-   FIGURE 8.2: the actual force on a bouncing ball and the effective
-   force that has the same area under it. The idea is one area against
-   another and no clock runs in it, so this is a still picture that
-   answers its sliders and carries no transport.
+   FIGURE 8.2: the actual force on a bouncing ball and the steady force
+   that gives the same impulse. The reader sets the steady force; where
+   the part of the bump above it equals the gaps under it, the two areas
+   are the same and the steady force is the effective force. No clock
+   runs in it, so it is a still picture that answers its sliders.
 ===================================================================== */
 (function () {
-  const d = sim('sim-effective-force', 680);
-  const fp = ctl(d.controls, { label: '\\kF', cls: 'force', min: 200, max: 2000, step: 50, value: 1000, unit: 'N', dec: 0, aria: 'peak of the actual force' });
-  const dur = ctl(d.controls, { label: '\\kdt', cls: 'time', min: 0.02, max: 0.3, step: 0.01, value: 0.1, unit: 's', dec: 2, aria: 'length of the contact' });
-  const sh = ctl(d.controls, { label: '\\text{shape}', cls: '', min: 1, max: 6, step: 0.1, value: 1.6, unit: '', dec: 1, aria: 'shape of the bump' });
-  const T1 = 0.05;
-  /* the mean of sin(πs) raised to the shape exponent: the fraction of the peak the effective force is */
-  const mean = (k) => { let a = 0; const N = 400; for (let i = 0; i < N; i++) a += Math.pow(Math.sin((Math.PI * (i + 0.5)) / N), k); return a / N; };
+  const d = sim('sim-effective-force', 640);
+  const fp = ctl(d.controls, { label: '\\kF_{\\text{peak}}', cls: 'force', min: 100, max: 400, step: 10, value: 300, unit: 'N', dec: 0, aria: 'peak of the actual force' });
+  const dur = ctl(d.controls, { label: '\\kdt', cls: 'time', min: 0.01, max: 0.04, step: 0.002, value: 0.03, unit: 's', dec: 3, aria: 'length of the contact' });
+  /* the bump is F_peak sin²: its mean over the contact is half its peak, which is where the circle on the track sits */
+  const lv = ctl(d.controls, { label: '\\text{steady }\\kF', cls: 'force', key: 'steady', min: 20, max: 400, step: 5, value: 150, unit: 'N', dec: 0, aria: 'steady force', specials: [{ at: () => fp.v / 2, label: 'the effective force' }] });
+  const T1 = 0.005;
   function draw() {
     const { ctx } = begin(d.c);
-    const D = dur.v, t2 = T1 + D, feff = fp.v * mean(sh.v), imp = feff * D;
-    const box = { l: 230, r: 1250, t: 150, b: 520 };
+    const D = dur.v, t2 = T1 + D, P = fp.v, Lv = lv.v, feff = P / 2, imp = feff * D, match = Math.abs(Lv - feff) < 0.5;
     const cf = C('force'), ct = C('time'), cp = C('momentum');
-    const g = axes(ctx, box, [0, 0.4], [0, 2500], { xl: 't (s)', xc: ct, yl: 'F (N)', yc: cf, nx: 4, ny: 5, fx: (t) => fmt(t, 1), fy: (q) => whole(q) });
-    const Fa = (t) => (t <= T1 || t >= t2 ? 0 : fp.v * Math.pow(Math.sin((Math.PI * (t - T1)) / D), sh.v));
-    /* the area under the actual force is the impulse, so it is shaded as the momentum it is */
-    ctx.save(); ctx.fillStyle = alpha(cp, 0.28); ctx.beginPath(); ctx.moveTo(g.X(T1), g.Y(0));
-    for (let i = 0; i <= 200; i++) { const t = T1 + (D * i) / 200; ctx.lineTo(g.X(t), g.Y(Fa(t))); }
-    ctx.lineTo(g.X(t2), g.Y(0)); ctx.closePath(); ctx.fill(); ctx.restore();
-    ctx.save(); ctx.fillStyle = alpha(cp, 0.12); ctx.fillRect(g.X(T1), g.Y(feff), g.X(t2) - g.X(T1), g.Y(0) - g.Y(feff)); ctx.restore();
+    /* fixed axes: 0 to 0.05 s holds the longest contact, which ends at 0.045 s, and 0 to 400 N is the two force sliders' range */
+    const box = { l: 200, r: 1300, t: 130, b: 500 };
+    const g = axes(ctx, box, [0, 0.05], [0, 400], { xl: 't (s)', xc: ct, yl: 'F (N)', yc: cf, nx: 5, ny: 4, fx: (t) => fmt(t, 2), fy: (q) => fmt(q, 0) });
+    const Fa = (t) => (t <= T1 || t >= t2 ? 0 : P * Math.pow(Math.sin((Math.PI * (t - T1)) / D), 2));
+    const N = 240, ts = Array.from({ length: N + 1 }, (_, i) => T1 + (D * i) / N);
+    const region = (top, bot, fill) => {
+      ctx.save(); ctx.beginPath(); ts.forEach((t, i) => (i ? ctx.lineTo(g.X(t), g.Y(top(t))) : ctx.moveTo(g.X(t), g.Y(top(t)))));
+      for (let i = N; i >= 0; i--) ctx.lineTo(g.X(ts[i]), g.Y(bot(ts[i])));
+      ctx.closePath(); fill(); ctx.restore();
+    };
+    /* what the two share, pale; the bump above the steady force, solid; the gaps under the steady force, hatched */
+    region((t) => Math.min(Fa(t), Lv), () => 0, () => { ctx.fillStyle = alpha(cp, 0.14); ctx.fill(); });
+    region((t) => Math.max(Fa(t), Lv), () => Lv, () => { ctx.fillStyle = alpha(cp, 0.5); ctx.fill(); });
+    const hatch = (x, y, w, h) => { ctx.strokeStyle = alpha(cp, 0.75); ctx.lineWidth = 2; ctx.beginPath(); for (let s = x - h; s < x + w; s += 11) { ctx.moveTo(s, y + h); ctx.lineTo(s + h, y); } ctx.stroke(); };
+    region(() => Lv, (t) => Math.min(Fa(t), Lv), () => { ctx.clip(); hatch(g.X(T1), g.Y(Lv), g.X(t2) - g.X(T1), g.Y(0) - g.Y(Lv)); });
+    let above = 0, below = 0;
+    for (let i = 0; i < N; i++) { const f = Fa(T1 + (D * (i + 0.5)) / N) - Lv; if (f > 0) above += (f * D) / N; else below -= (f * D) / N; }
     ctx.save(); ctx.strokeStyle = cf; ctx.lineWidth = 3; ctx.setLineDash([10, 10]);
-    ctx.strokeRect(g.X(T1), g.Y(feff), g.X(t2) - g.X(T1), g.Y(0) - g.Y(feff)); ctx.restore();
-    curve(ctx, Fa, 0, 0.4, g.X, g.Y, cf, 5, 260);
-    text(ctx, 'F actual', g.X(T1 + D / 2), g.Y(fp.v) - 28, cf, { size: 21, weight: 600, align: 'center' });
-    text(ctx, 'F effective = ' + whole(feff) + ' N', Math.min(g.X(t2) + 16, box.r - 250), g.Y(feff) - 26, cf, { size: 21, weight: 600 });
+    ctx.strokeRect(g.X(T1), g.Y(Lv), g.X(t2) - g.X(T1), g.Y(0) - g.Y(Lv)); ctx.restore();
+    line(ctx, g.X(0), g.Y(Lv), g.X(T1), g.Y(Lv), alpha(cf, 0.5), 2, [4, 8]);
+    curve(ctx, Fa, 0, 0.05, g.X, g.Y, cf, 5, 300);
+    if (P > Lv + 30) text(ctx, 'F_{actual}', g.X(T1 + D / 2), g.Y(P) - 24, cf, { size: 21, weight: 600, align: 'center' });
+    else text(ctx, 'F_{actual}', g.X(T1 + D * 0.5), g.Y(Math.max(P, Lv)) - 24, cf, { size: 21, weight: 600, align: 'center' });
+    text(ctx, (match ? 'F_{eff} = ' : 'steady F = ') + fmt(Lv, 0) + ' N', g.X(t2) + 14, g.Y(Lv), cf, { size: 21, weight: 600, base: 'middle' });
     line(ctx, g.X(T1), g.Y(0) + 10, g.X(T1), g.Y(0) + 34, PAL.muted, 2);
     line(ctx, g.X(t2), g.Y(0) + 10, g.X(t2), g.Y(0) + 34, PAL.muted, 2);
     text(ctx, 't₁', g.X(T1), g.Y(0) + 54, PAL.ink, { size: 21, weight: 600, align: 'center' });
     text(ctx, 't₂', g.X(t2), g.Y(0) + 54, PAL.ink, { size: 21, weight: 600, align: 'center' });
-    text(ctx, 'The shaded bump and the dashed rectangle have the same area, ' + fmt(imp, 1) + ' kg·m/s.', box.l, box.b + 110, cp, { size: 21, weight: 600 });
-    topline(ctx, 'A push of up to ' + whole(fp.v) + ' N for ' + fmt(D, 2) + ' s gives the same impulse as a steady ' + whole(feff) + ' N.');
-    readout(d.readout, `\\kdp = \\kFeff\\kdt = (${wholeT(feff)}\\ \\text{N})(${fmt(D, 2)}\\ \\text{s}) = ${fmt(imp, 1)}\\ \\text{kg}\\cdot\\text{m/s}`);
+    F.legend(ctx, g, [
+      { s: 'above the steady force, ' + fmt(above, 2) + ' kg·m/s', color: alpha(cp, 0.5), kind: 'swatch' },
+      { s: 'gaps under it, ' + fmt(below, 2) + ' kg·m/s', draw: (c, x, y) => { c.save(); c.beginPath(); c.rect(x, y, 44, 22); c.clip(); hatch(x, y, 44, 22); c.restore(); c.save(); c.strokeStyle = alpha(cp, 0.75); c.lineWidth = 1.5; c.strokeRect(x, y, 44, 22); c.restore(); } },
+    ], { corner: 'above' });
+    const st = fmt(Lv * D, 2), ac = fmt(imp, 2);
+    topline(ctx, match
+      ? 'A steady ' + fmt(Lv, 0) + ' N over the same ' + fmt(D, 3) + ' s gives the ball the same impulse, ' + ac + ' kg·m/s.'
+      : 'A steady ' + fmt(Lv, 0) + ' N would give ' + st + ' kg·m/s, ' + (Lv > feff ? 'more' : 'less') + ' than the ' + ac + ' kg·m/s of the actual force.');
+    readout(d.readout, match
+      ? `\\kdp = \\kFeff\\kdt = (${fmt(Lv, 0)}\\ \\text{N})(${fmt(D, 3)}\\ \\text{s}) = ${ac}\\ \\text{kg}\\cdot\\text{m/s}`
+      : `\\kF\\kdt = (${fmt(Lv, 0)}\\ \\text{N})(${fmt(D, 3)}\\ \\text{s}) = ${st}\\ \\text{kg}\\cdot\\text{m/s} ${Lv > feff ? '>' : '<'} \\kdp = ${ac}\\ \\text{kg}\\cdot\\text{m/s}`);
   }
   register(d.fig, { update: () => {}, draw });
 })();
-
-/* =====================================================================
-   The two graphs the test prep items are set on, copied over as the book
-   draws them: no sliders, and nothing moving.
-===================================================================== */
-function wallGraph(id, pts) {
-  const d = sim(id, 480);
-  function draw() {
-    const { ctx } = begin(d.c);
-    const cf = C('force'), ct = C('time');
-    const g = axes(ctx, { l: 230, r: 1250, t: 70, b: 360 }, [0, 0.32], [0, 20], { xl: 't (s)', xc: ct, yl: 'F (N)', yc: cf, nx: 4, ny: 4, fx: (t) => fmt(t, 2), fy: (q) => fmt(q, 0) });
-    ctx.save(); ctx.strokeStyle = cf; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.beginPath();
-    pts.forEach(([t, f], i) => (i ? ctx.lineTo(g.X(t), g.Y(f)) : ctx.moveTo(g.X(t), g.Y(f))));
-    ctx.stroke(); ctx.restore();
-  }
-  register(d.fig, { update: () => {}, draw });
-}
-wallGraph('fig-bounce', [[0, 0], [0.08, 0], [0.08, 15], [0.24, 15], [0.24, 0], [0.32, 0]]);
-wallGraph('fig-collision', [[0, 0], [0.08, 15], [0.24, 15], [0.32, 0]]);
 };

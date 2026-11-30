@@ -248,3 +248,49 @@ written into `ch07/chapter.json`, the ten variable rows and the four equation
 rows.
 
 Figure pass, 2026-09-28 (Claude Opus 5.5, house style). `sim-power-ladder` measures its label widths with `F.measure`, and no longer sets `ctx.font` (rule 26.8).
+
+## Figure re-examination, 2026-11-30 (Claude Fable 5.2)
+
+All three drawn figures rebuilt; the two photographs are untouched. The plan lines 2, 4 and 5 above are
+superseded by these.
+
+- `sim-stairs` · replaces Figure 7.21 · power, watt, calculate-power · value add: the book's picture has no
+  time in it, and power is the work against the time; here the work is plotted against the time, so her power
+  is a slope the reader can compare with rays of ½, 1 and 2 hp · arrows: kinematic ($\kvf$ at the top) ·
+  moving: she climbs in the time set while the point runs up her line · sliders $m$ (40 to 100 kg, 60.0),
+  $\kh$ (1 to 4 m, 3.00), $\kt$ (1.5 to 8 s, 3.50), $\kvf$ (0 to 3 m/s, 2.00), the givens of Example 7.11 ·
+  headline "She does 1884 J of work in 3.50 s, a power output of 538 W." · graph beside (the scene is tall):
+  work against time on fixed axes 0 to 12 s by 0 to 5000 J · 2D.
+  works: parts (ground line; a solid block of stairs with a landing, as the book draws it; the woman standing
+  at rest at the foot, pale, marked v₀ = 0; the woman running on the landing, pale until she arrives; the
+  height h bracketed inside the block; the speed arrow v_f at the top; the graph with her line from the
+  origin to (t, W), the dashed level of W across the frame, three dashed rays of constant power) · flow (she
+  goes from the foot to the landing in the time t; the filled point goes up her line with her) · must hold
+  (the opening state is Example 7.11: 120 J + 1764 J = 1884 J in 3.50 s, 538 W, 0.72 hp; a change of t alone
+  leaves the level W where it is and only turns the line; a change of m, h or v_f moves the level; a taller
+  flight is drawn taller on one fixed scale, 86 units to the metre, and the woman is 1.7 m on that scale; the
+  1 hp ray has slope 746 W; no label sits on the line, the drop line or an axis at any slider end) · read off
+  the image (woman at the foot with v₀ = 0; w = mg and N = −w on her there, left out since they are not about
+  power; seven steps to a landing; h marked inside the block; she runs on the landing with v_f to the right;
+  KE + PE_g written at the top, which the readout's two terms carry).
+- `sim-power-ladder` · Sim · power, watt, order-of-magnitude · value add: Table 7.3 lists forty orders of
+  magnitude as a column; on a scale of powers of ten the distance between two rows is the factor between
+  them, which is what problems 1 and 2 ask for · arrows: none · still · two dropdowns of the table's
+  seventeen rows (opens on the Sun and a nuclear power plant) · headline "The Sun puts out 1.3 × 10¹⁷ times
+  the power of a nuclear power plant." · the chart is the picture · 2D. The mantissa and exponent sliders
+  are gone: they set a power that belonged to nothing, and the bars measured from an arbitrary 10⁻⁴ W.
+  works: read off the table (the seventeen rows in the book's order with the book's figures: 5 × 10³⁷, 10³⁷,
+  10²⁸, 4 × 10²⁶, 4 × 10¹⁵, 2 × 10¹², 3 × 10⁹, 10⁸, 2 × 10⁶, 8 × 10⁴, 5 × 10³, 4 × 10³, 100, 60, 8, 3,
+  10⁻³ W; the bracketed qualifiers of the table's names are left to the table).
+- `sim-bill` · Sim · energy-from-power, cost-of-energy · value add: $\kE = \kP\kt$ as an area, power standing
+  on hours a day, with the curves of equal monthly cost, so the closing paragraphs' point is visible (only
+  an appliance both strong and long-running costs much; a 3 W clock on all day costs almost nothing) ·
+  arrows: none · still (the month's staircase and the turning meter are gone; they showed a straight
+  accumulation and left the default flat on the axis) · sliders $\kP$ (0.01 to 2 kW, 0.200), $\kt$ (0.25 to
+  24 h/d, 6.00), price (＄0.05 to ＄0.40 per kW·h, 0.120), and the corner of the rectangle drags the first
+  two · headline "Every power and time on the dashed curve costs ＄4.32 a month." · the graph is the scene,
+  fixed axes 0 to 24 h by 0 to 2 kW · 2D.
+  works: read off the text (Example 7.12: 0.200 kW, 6.00 h/d, 30.0 d, ＄0.120 per kW·h, 36.0 kW·h, ＄4.32;
+  the electric clock's 3 W is Table 7.3's and its 24 hours a day the closing paragraph's) · must hold (the
+  opening readout is the example's two lines; the dashed curve passes through the corner at every setting;
+  the equal-cost curves move with the price and their names never stack).
