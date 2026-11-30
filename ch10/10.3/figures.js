@@ -207,7 +207,7 @@ function gauge(ctx, x, y, w, frac, tick, color) {
   function hold() { const u = cur().uses; Rs.disable(!u.R); ls.disable(!u.l); R1s.disable(!u.R1); }
   hold();
   /* the locked view: one viewpoint above and to the right of the body, as the book draws each shape */
-  const M = 50, YAW = 0.62, PITCH = 0.42, DIST = 3400, CX = 350, CY = 410, S = 130;      /* 1 m of body is 130 canvas units; the mass is the merry-go-round's 50.0 kg */
+  const M = 50, YAW = 0.62, PITCH = 0.42, DIST = 3400, CX = 350, CY = 410, S = 115;      /* 1 m of body is 115 canvas units; the mass is the merry-go-round's 50.0 kg */
   const fI = (v) => fmt(v, v < 100 ? 2 : 1);
   const V = view({ yaw: YAW, pitch: PITCH, dist: DIST, cx: CX, cy: CY });
   const EYE = [DIST * Math.sin(YAW) * Math.cos(PITCH), DIST * Math.sin(PITCH), DIST * Math.cos(YAW) * Math.cos(PITCH)];
