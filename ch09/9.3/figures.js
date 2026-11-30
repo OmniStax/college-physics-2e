@@ -152,7 +152,7 @@ function chicken(ctx, h, a, sc, color) {
     const cgx = ex + SC * (a * cs - HC * sn), cgy = GY - SC * (a * sn + HC * cs), cf = C('force'), cp = C('position'), ct = C('torque');
     fixed(ctx, 80, GY, 640, 28);
     ctx.save(); ctx.translate(ex, GY); ctx.rotate(-th); pencilStub(ctx, WD.v, LEN, SC, F.ref('pencil')); ctx.restore();
-    line(ctx, cgx, cgy, cgx, GY + 96, alpha(PAL.ink, 0.4), 2, [4, 8]);
+    line(ctx, cgx, cgy, cgx, up ? GY : GY + 96, alpha(PAL.ink, 0.4), 2, [4, 8]);
     const out = topple ? -1 : 1;                           /* the side of the pivot the weight acts on */
     force(ctx, cgx, cgy, cgx, cgy + FL); text(ctx, 'w', cgx + out * 14, cgy + FL - 20, cf, { weight: 600, size: 24, align: out > 0 ? 'left' : 'right' });
     force(ctx, px, GY, px, GY - FL); text(ctx, 'N', px - out * 14, GY - FL + 16, cf, { weight: 600, size: 24, align: out > 0 ? 'right' : 'left' });
@@ -173,7 +173,7 @@ function chicken(ctx, h, a, sc, color) {
     const xc = ax.X(crit);
     line(ctx, xc, box.t, xc, box.b, PAL.muted, 2, [10, 10]);
     dot(ctx, xc, ax.Y(0), ct, false, 9);
-    text(ctx, fmt(crit, 1) + '°', xc, box.t - 16, PAL.muted, { size: 17, align: 'center' });
+    text(ctx, fmt(crit, 1) + '°', xc + (box.r - xc > 70 ? 9 : -9), box.b - 18, PAL.muted, { size: 17, align: box.r - xc > 70 ? 'left' : 'right' });
     if (xc - box.l > 120) text(ctx, 'turns back', (box.l + xc) / 2, box.t + 22, PAL.muted, { size: 17, align: 'center' });
     if (box.r - xc > 120) text(ctx, 'tips over', (box.r + xc) / 2, box.t + 22, PAL.muted, { size: 17, align: 'center' });
     dot(ctx, ax.X(0), ax.Y(f(0)), ct, false, 6);          /* exactly upright the whole base carries the weight and the torque is zero */
@@ -316,9 +316,9 @@ function chicken(ctx, h, a, sc, color) {
     force(ctx, cgx, cgy, cgx, cgy + FL);
     text(ctx, 'w', cgx - 14, cgy + FL - 16, cf, { weight: 600, size: 24, align: 'right', bg: alpha(PAL.panel, 0.85) });
     if (g.up) for (const sg of [-1, 1]) { force(ctx, bx + sg * a * SC, GY, bx + sg * a * SC, GY - FL / 2); text(ctx, 'N/2', bx + sg * (a * SC + 12), GY - 24, cf, { weight: 600, size: 22, align: sg > 0 ? 'left' : 'right' }); }
-    else { force(ctx, g.px, GY, g.px, GY - FL); text(ctx, 'N', g.px + 14, GY - FL + 14, cf, { weight: 600, size: 24 }); dot(ctx, g.px, GY, PAL.ink, true, 7); }
+    else { force(ctx, g.px, GY, g.px, GY - FL); text(ctx, 'N', g.px + 14, GY - FL + 14, cf, { weight: 600, size: 24, bg: alpha(PAL.panel, 0.85) }); dot(ctx, g.px, GY, PAL.ink, true, 7); }
     cgDot(ctx, cgx, cgy);
-    lead(ctx, cgx - 10, cgy, cgx - 110, cgy - 6, 'cg', PAL.ink, 'right');
+    text(ctx, 'cg', cgx + 14, cgy - 14, PAL.ink, { size: 18, bg: alpha(PAL.panel, 0.85) });
     hbracket(ctx, bx - a * SC, bx + a * SC, GY + 52, cp);
     dot(ctx, cgx, GY + 52, cf, true, 6);                  /* where the weight's line meets the ground, set on the base's own bracket */
     text(ctx, 'base of support', bx, GY + 80, cp, { size: 19, align: 'center' });
@@ -380,11 +380,11 @@ function chicken(ctx, h, a, sc, color) {
     force(ctx, cgx, cgy, cgx, cgy + FL);
     text(ctx, 'w', cgx + 14, cgy + FL - 14, cf, { weight: 600, size: 24, bg: alpha(PAL.panel, 0.85) });
     if (g.up) for (const sg of [-1, 1]) { force(ctx, BX + sg * a * SC, GY, BX + sg * a * SC, GY - FL / 2); text(ctx, 'N/2', BX + sg * (a * SC + 12), GY - 22, cf, { weight: 600, size: 22, align: sg > 0 ? 'left' : 'right' }); }
-    else { force(ctx, g.px, GY, g.px, GY - FL); text(ctx, 'N', g.px + 12, GY - FL + 14, cf, { weight: 600, size: 24 }); dot(ctx, g.px, GY, PAL.ink, true, 7); }
+    else { force(ctx, g.px, GY, g.px, GY - FL); text(ctx, 'N', g.px + 12, GY - FL + 14, cf, { weight: 600, size: 24, bg: alpha(PAL.panel, 0.85) }); dot(ctx, g.px, GY, PAL.ink, true, 7); }
     cgDot(ctx, cgx, cgy);
     const tx = Math.min(lx, hx, cgx - 60) - 34;
     lead(ctx, hx - 8, hy, tx, hy - 22, 'hip joint', PAL.muted, 'right');
-    lead(ctx, cgx - 10, cgy, tx, cgy + 14, 'cg', PAL.ink, 'right');
+    text(ctx, 'cg', cgx - 14, cgy - 14, PAL.ink, { size: 18, align: 'right', bg: alpha(PAL.panel, 0.85) });
     hbracket(ctx, BX - a * SC, BX + a * SC, GY + 52, cp);
     dot(ctx, cgx, GY + 52, cf, true, 6);
     text(ctx, 'base of support', BX, GY + 80, cp, { size: 19, align: 'center' });

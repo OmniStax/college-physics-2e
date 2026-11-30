@@ -175,8 +175,7 @@ id · replaces · concepts · still or moving · sliders · headline · graph ·
    each the center of gravity (a dot at the belly, above the hips), $\kwgt$
    from it straight down, the line it acts along carried to the ground, the
    base of support marked on the ground from the outside of one foot to the
-   outside of the other, $\kN$ up at the feet, and a faint triangle from the
-   center of gravity to the two edges of the base · flow: the lean slider turns
+   outside of the other, and $\kN$ up at the feet · flow: the lean slider turns
    both bodies rigidly about the outer edge of the right foot · must hold: (1)
    upright, each foot carries half the normal force and the weight's line meets
    the middle of the base; (2) leaned, the whole normal force is on the pivot
@@ -198,13 +197,13 @@ id · replaces · concepts · still or moving · sliders · headline · graph ·
    value add: how far the chicken can lean, set against the person of Figure
    9.16 on one map of every body's proportions · arrows: symbolic · **still** ·
    the lean $\theta$ (0° to 50°, default 15°, a dashed circle at the critical
-   lean), the height $h$ of the center of gravity (10 to 40 cm, default 18) and
+   lean), the height $h$ of the center of gravity (12 to 26 cm, default 18) and
    the width $d$ of the base (8 to 28 cm, default 20) · "Leaned 15.0°, the
    chicken's weight still falls inside its base. A person standing straight
    went over at 8.5°." · graph beside: the lean at which a body tips against
    its height-to-base ratio $h/d$, the plane split into "comes back" and "tips
    over", the chicken a point at its own ratio and lean, the two people of
-   Figure 9.16 marked on the curve · 2D, seen from the front as the book draws
+   Figure 9.16 marked a and b on the curve · 2D, seen from the front as the book draws
    it. Readout: $\theta_c = \tan^{-1}\frac{d/2}{h}$ with the numbers.
    works: parts: the chicken from the front: a broad round body with the tail
    rising behind it, the head low in front with comb, beak and wattle, two hip
@@ -282,6 +281,8 @@ Extra simulations (rule 15), considered:
   sentence and no drawing, and the chapter config keeps the whole chapter
   planar.
 
+**Figure pass (2026-11-30, Claude Fable 5.2).** The six drawn figures were judged as a set: four of them were a leaned body beside the same torque graph. The graph stays with the pencil alone; the person became the book's two stances leaned together; the chicken got a map of lean against proportions with those two people on it; the ball is let go and moves; Figures 9.13, 9.14 and 9.15 are the book's images again. The chapter config's line that no figure of the chapter moves no longer holds for `sim-marble`. What follows is the earlier pass.
+
 **Figure pass (2026-09-14, Claude Fable 5.1).** `sim-stance` draws the person as the library's silhouette seen from the front, its feet the base of support apart and its hips at the height the center of gravity asks, so the knees bend outward as the body is lowered. `sim-neutral` draws the sphere and the lying pencil larger, with the weight and the normal force beside the outline on panels. The pencil figures, the marble and the chicken stand as they were.
 
 ## Exercises
@@ -333,20 +334,17 @@ Extra simulations (rule 15), considered:
 
 ## Colour
 
-The four figures that carry a torque graph print a sign key under the lean
-axis, because the axis is signed and the readout states a size, and the reader
-has to be told which sign carries the body over and which brings it back
-(rule 26.5).
+`sim-eraser` carries the section's one torque graph and names its two sides
+"turns back" and "tips over", since the axis is signed (rule 26.5).
 
-The page binds force, position and torque. Every figure draws the weight and
-the normal force as arrows in the force hue and states them in its readout;
-five of the six bracket the perpendicular lever arm in the position hue; five
-draw the turning arc about the pivot and state the torque in the torque hue.
+The page binds force, position and torque. The three leaned bodies draw the weight and
+the normal force in the force hue and the turning arc in the torque hue; the
+pencil brackets the perpendicular lever arm in the position hue, and the
+person and the chicken bracket the base of support in it. The ball draws the
+force along the surface and its displacement.
 The leans, the stance widths, the heights of a center of gravity and the
 shape of a surface are angles and lengths of a
-scene, so they stay untyped and in ink. `sim-neutral` is the exception to the
-sentence above: it brackets no lever arm and draws no turning arc, so it
-binds force alone.
+scene, so they stay untyped and in ink. 
 
 ## Wanted at chapter level
 

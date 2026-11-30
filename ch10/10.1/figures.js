@@ -232,7 +232,7 @@ function trace(ctx, f, t0, t1, tNow, X, Y, color) {
     lab.add('r', (CX + px) / 2, (CY + py) / 2, ux, uy, pc, 24, 18);
     dot(ctx, px, py, F.ref('point'), true, 10);
     lab.flush();
-    text(ctx, 'faint arrows: the velocity every ' + fmt(STAMP, 2) + ' s', 50, H - 28, PAL.muted, { size: 17, align: 'left' });
+    text(ctx, 'faint arrows: the velocity every ' + fmt(STAMP, 2) + ' s', box.l, H - 28, PAL.muted, { size: 17, align: 'left' });
     /* the graph of speed against time: a straight line whose slope is the tangential acceleration */
     const { X, Y } = axes(ctx, box, [0, T], [0, 3], { xl: 't (s)', xc: tc, yl: 'v (m/s)', yc: vc, nx: 4, ny: 6 });
     trace(ctx, vOf, 0, Math.min(T, ts), t, X, Y, vc);
@@ -308,7 +308,7 @@ function trace(ctx, f, t0, t1, tNow, X, Y, color) {
     trace(ctx, (s) => (a * s) / r, 0, T, t, X, Y, wc);
     line(ctx, X(t), Y(w), X(t), box.b, tc, 2, [4, 8]);
     pinned(ctx, box, X, Y, t, w, wc);
-    if (other) F.legend(ctx, ax, [{ s: 'r = ' + fmt(r, 3) + ' m', color: wc, w: 5 }, { s: 'the example’s 0.320 m wheel', color: PAL.muted, w: 3, dash: [10, 10] }], { corner: 'br' });
+    if (other) F.legend(ctx, ax, [{ s: 'r = ' + fmt(r, 3) + ' m', color: wc, w: 5 }, { s: 'the example’s 0.320 m wheel', color: PAL.muted, w: 3, dash: [10, 10] }], { corner: al * 6 > 150 ? 'br' : 'tl' });
     F.rich(ctx, ['slope = ', ['α = ' + fmt(al, 1) + ' rad/s²', ac]], box.r, box.t - 26, { size: 19, align: 'right' });
     topline(ctx, t < 1e-9 ? 'The motorcycle is at rest, about to reach ' + fmt(vf, 1) + ' m/s in ' + fmt(T, 2) + ' s.'
       : 'At ' + fmt(t, 2) + ' s the motorcycle moves at ' + fmt(v, 1) + ' m/s and its wheels turn at ' + fmt(w, 1) + ' rad/s.');

@@ -151,9 +151,9 @@ function gauge(ctx, x, y, w, frac, tick, color) {
       const q = 18;
       ctx.save(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(mx - rx * (16 + q), my - ry * (16 + q)); ctx.lineTo(mx - rx * (16 + q) + ux * q, my - ry * (16 + q) + uy * q); ctx.lineTo(mx - rx * 16 + ux * q, my - ry * 16 + uy * q); ctx.stroke(); ctx.restore();
       const LF = Fv * KF, La = Math.min(a * KA, AMAX), ox = rx * 32, oy = ry * 32;
-      arrow(ctx, mx, my, mx + LF * ux, my + LF * uy, fc, 6);
+      arrow(ctx, mx + 16 * ux, my + 16 * uy, mx + (16 + LF) * ux, my + (16 + LF) * uy, fc, 6);                 /* from the rim of the puck, so a small force still shows */
       arrow(ctx, mx + ox, my + oy, mx + ox + La * ux, my + oy + La * uy, ac, 4);
-      hits.unshift({ x: mx + LF * ux / 2, y: my + LF * uy / 2, r: 22, name: 'the force, F = ' + fmt(Fv, 1) + ' N, square to the cord' },
+      hits.unshift({ x: mx + (16 + LF / 2) * ux, y: my + (16 + LF / 2) * uy, r: 22, name: 'the force, F = ' + fmt(Fv, 1) + ' N, square to the cord' },
         { x: mx + ox + La * ux / 2, y: my + oy + La * uy / 2, r: 22, name: 'the acceleration along the path, a = ' + fmt(a, 1) + ' m/s²' + (a * KA > AMAX ? ' (arrow held short)' : '') });
     }
     ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = pmr; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(mx, my, 16, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
