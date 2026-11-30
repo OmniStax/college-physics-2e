@@ -61,57 +61,182 @@ The section leans on `angular-momentum` and `torque-changes-angular-momentum`
 
 ## Figures
 
-id · replaces · concepts · value add · motion · sliders and choices · headline · graph · depth
+id · replaces · concepts · value add · arrows · motion · sliders and choices · headline · graph · depth
 
-1. Rebuilt 2026-10-05: sim-right-hand-rule · Figure 10.37 · right-hand-rule · variation: flip the sense and the thumb, ω and L reverse together · still, as now · choice ccw / cw, ω (2–20 rad/s) · headline as now · none · 2D, locked view of the disk as now. The hand is the library's F.hand (view 'palm', curl 0.8, thumb 'up', right: the book's thumbs-up seen from the fingers' side, since 'side' with the thumb 'out' curls the fingers about an axis across the thumb) beside the disk, its fingers curling the way the rim moves and its thumb along the axis and a turning arrow round the fist, turned through 180° in the page on a change of sense as now; labels through the labeller inside the canvas. No fold or split.
-   Manim pass, 2026-09-28: a change of sense no longer cuts: $\kw$ and $\kL$ run down through nothing and out the other way, the hand turns through 180° in the page, and the turning arrow on the disk fades to its reverse.
-2. Rebuilt 2026-10-05: sim-torque-direction · Figure 10.38 · torque-sets-the-direction-of-angular-momentum, right-hand-rule · variation: the push's size and sense, the torque and ΔL standing up or down the axis together · still, as now · F (10–100 N, force), the platform's radius R (1.0–2.5 m, position; the push is at the rim, so r = R), push sense as a choice · headline as now · none · 2D, locked view as now. The person is F.silhouette in the 'push' pose standing on the ground outside the rim, hands on a handle at the rim, placed from the rim each frame (0.9 m behind the handle along her push, 0.25 m out) so she never stands on the platform, the handle on the near rim mirrored for a clockwise push; r drawn from the axis to the handle; labels through the labeller. No fold or split.
-   Manim pass, 2026-09-28: a change of push no longer cuts: $\kF$, $\ktau$ and $\kdLang$ run through nothing to the other side, and the turning arrow fades to its reverse.
-3. Rebuilt 2026-10-05: sim-bike-wheel · Figure 10.39 · torque-sets-the-direction-of-angular-momentum, right-hand-rule, head-to-tail-method · motion: the axle swings toward her instead of tipping, ΔL growing head to tail on L in the diagram beside · moving, one push of 1.5 s then hold, as now · ω (10–60 rad/s), F (0.5–10 N) · headline as now · diagram beside · 2D locked view as now. The woman is F.silhouette scaled to stand below the headline band, seen from the side the view looks along, both hands set by joint on the two handles (one lifting, one pressing, the two F arrows at them) and kept in front of the rim; the wheel and axle drawn after her body and far arm and before her near arm; the hub 1.2 m up and 0.62 m in front of her, so both hands hold at the widest swing (79°). No fold or split.
-   Manim pass, 2026-09-28: the Labels button was removed (rule 26.7); the scene's arrows are named under the pointer and the diagram beside it names each kind; the readout is the one equation $\kdLang = \ktau\,\Delta t$, $\kL$ in the small line.
-4. `sim-gyroscope` · replaces Figure 10.40 (a) and (b) (the forces on a
-   spinning gyroscope and the cone its angular momentum sweeps) ·
-   gyroscopic-precession, torque-sets-the-direction-of-angular-momentum,
-   weight (4.3) · **motion and shape in 3D**: the gyroscope precesses in
-   front of the reader, the horizontal torque and the horizontal $\kdLang$
-   turn with it, the tip of $\kL$ traces the book's dotted circle, and a
-   choice stops the spin so the same gyroscope falls over as the book says
-   it must · **moving**: one precession per loop while spinning (the axle
-   sweeps the cone once, 1.3 s at the defaults), or one fall to the
-   horizontal when it is not spinning, drawn six times slower than life and
-   held 1.2 s, with the transport · a choice spinning or not spinning (rule
-   26.1), the spin $\kw$ (40 to 200 rad/s, default 100, angular-rate), the
-   tilt $\theta$ of the axle from the vertical (10° to 80°, default 30°,
-   ink); the flywheel is a fixed 0.50 kg rim of radius 0.050 m, 0.060 m from
-   the pivot, in ink · "The axle sweeps round once every 1.34 s: the torque
-   is always horizontal and perpendicular to L, so L turns and does not
-   shrink." · none · **3D, a full scene** (rule 28.3), argued: the lesson is
-   an arrangement of three perpendicular directions in space, the tilted
-   $\kL$, the vertical weight and normal force, and the horizontal torque
-   perpendicular to both, and the motion it explains is a cone swept by the
-   axle. The book's own (a) is a perspective drawing and its (b) a cone,
-   and a flat drawing has to lie about which arrow is in front, whether the
-   torque points at the reader or across the page, and how the axle sweeps
-   round without coming down. Built on `F.view3d` with the chrome of rule
-   26.2: auto-rotate off by default (the scene moves itself; the button is
-   there for a reader who wants to walk round it), snap views "Side" (the
-   book's viewpoint, the tilt in the plane of the page), "Above" (the circle
-   the tip of $\kL$ traces, the book's (b)) and "Front" (along the tilt, so
-   the horizontal torque is seen full length), zoom in and out with the
-   wheel doing the same; the scene opens three quarters on, between Side and
-   Front, so the tilt and the torque are both seen at once. The orbit is bounded to pitches between 5° and 75° above the foot of the stand
-   (a gyroscope on a stand is never seen from beneath) and the yaw is free,
-   since the precession has no front. Bodies in ink and grey; $\kL$ and
-   $\kdLang$ in the angular-momentum hue, $w$ and $N$ in the force hue,
-   $\ktau$ in the torque hue. The spin is drawn at one twentieth of its true
-   rate so the spokes can be followed, and the readout says so (rule 28.4).
-   Six labels would sit on things that move, so none is drawn and every
-   arrow and body has a hover name (rule 26.7). Where WebGL is missing the
-   stage says so. Readout: $\ktau = mgr\sin\theta$ with the numbers; small
-   line on $\kL = I\kw$, the precession period $2\pi I\kw / mgr$ and the drawn
-   spin rate. Draws angular-momentum, torque,
-   angular-rate, force.
-   Manim pass, 2026-09-28: the Labels button was removed (rule 26.7); every arrow is named under the pointer; the readout is the one torque equation, $\kL$ in the small line.
+Re-examined 2026-11-30 (Claude Fable 5.2). All four drawn figures were flat or
+small: a thumbs-up drawn in the page whose fingers did not visibly curl, a
+stick figure pushing a platform, a stick figure behind a small wheel with its
+arrows on top of one another, and a gyroscope a third of its stage high with
+its arrows hidden inside the flywheel under three view buttons. The section is
+about directions in space, so all four are now three-dimensional scenes that
+open on a view showing the point, with every arrow labelled at its tip and no
+view buttons (root rule 26.2). The four are a sequence and no two teach the
+same thing: the rule (10.37), a torque making angular momentum along itself
+from rest (10.38), a torque perpendicular to the angular momentum already
+there, one push (10.39), and the same torque acting all the time (10.40).
+
+1. `sim-right-hand-rule` · Figure 10.37 · right-hand-rule · depth and
+   variation: the fingers are seen to curl the way the rim moves from any
+   side, and reversing the turn turns the hand over and sends both arrows out
+   of the other face · arrows symbolic ($\kw$, $\kL$), the turning of the
+   disk kinematic · moving: the disk turns at its true rate, one revolution a
+   loop, no hold · choice counterclockwise / clockwise seen from above,
+   $\kw$ (2 to 10 rad/s, default 6, angular-rate) · "Seen from above the disk
+   turns counterclockwise, so the thumb, ω and L point up." · none ·
+   **3D, mathematical with one body** (rule 28.3): the lesson is a direction
+   out of the plane of the motion and a curl about it. Orbit: yaw free, pitch
+   −0.45 to 1.5 rad (from below the downward arrows are seen end on, from
+   above the turning is); opens three quarters on from above, the hand's
+   fingers toward the reader. No spin, zoom or view button.
+   works: parts · a disk on a vertical axis (2.0 kg, 0.25 m, so
+   I = ½MR² = 0.0625 kg·m², in ink; the book gives no numbers), translucent so
+   an arrow below it is seen through it, a stripe on its face that turns with
+   it; a curved arrow over the rim in the sense of the turn; ω and L from the
+   face the thumb points out of, side by side on the axis, L the longer as
+   the book draws it; the library's right hand (F.mesh.hand) beside the disk,
+   closed round a dashed line parallel to the axis, thumb along that line, a
+   curved arrow round the fist in the fingers' sense · flow · the disk turns
+   about the axis at ω; nothing else moves; on a change of sense ω and L run
+   down through nothing and out of the other face and the hand turns over
+   about its forearm · must hold · (1) seen from above, counterclockwise
+   turning puts ω and L up, clockwise down; (2) the fingers curl from knuckle
+   to tip in the same sense as the rim arrow, in both states, and it is a
+   right hand in both; (3) ω and L always point the same way, L = Iω to
+   scale (ω 10 rad/s = 1.5 units, L 0.625 kg·m²/s = 2.6 units); (4) labels ω,
+   L, the rim's sense and the hand's two parts stand clear of the arrows at
+   the opening view · read off the image · labels "L = Iω", "ω", "Direction
+   of rotation" on disk and hand, "Right hand", "ω, L" at the thumb; the
+   book's L is the long arrow at the centre with a right-angle mark and ω a
+   short one beside it; the alt text agrees.
+
+2. `sim-torque-direction` · Figure 10.38 · torque-sets-the-direction-of-
+   angular-momentum, right-hand-rule · motion: a merry-go-round at rest is
+   pushed for 2 s and its angular momentum grows from nothing straight along
+   the torque while the platform turns faster the way of the push · F and r
+   symbolic, the turning kinematic · moving: one push of 2.0 s, then held ·
+   $\kF$ (50 to 250 N, default 250, force), $\kr$ (0.5 to 1.5 m, default 1.5,
+   position: where on the platform the push lands), push counterclockwise /
+   clockwise · "After 1.20 s of pushing counterclockwise the angular momentum
+   is 450 kg·m²/s, straight up along the torque." · none · **3D,
+   mathematical with one body**: r and F lie in the platform's plane and τ
+   and L stand out of it, the book's RULES candidate. Orbit: yaw free, pitch
+   −0.45 to 1.5 rad; opens from the front and above with r and F toward the
+   reader. The person of the earlier drawing is gone: the book draws only the
+   force, and the stick figure read as a toy.
+   works: parts · the merry-go-round of Example 10.7 in 10.3 (50.0 kg,
+   1.50 m, I = ½MR² = 56.25 kg·m², opening on that example's 250 N at
+   1.50 m, 375 N·m), a translucent platform with eight radial lines and four
+   rim posts so its turning shows, on a centre post; r from the axis along
+   the platform to the point of the push, fixed in space; F at that point,
+   tangent, in the plane; τ along the axis from the centre, constant during
+   the push; L beside it from the same face, growing as τΔt; a curved arrow
+   for the sense of the turn · flow · the platform turns from rest through
+   ½αt² with α = τ/I; L grows linearly from zero along τ; r, F and τ stay ·
+   must hold · (1) F is perpendicular to r and both lie in the platform's
+   plane; (2) a counterclockwise push (seen from above) gives τ and L up, a
+   clockwise one down; (3) L is zero at t = 0 and reaches τ·2.0 s, to scale
+   (750 kg·m²/s = 3.0 units), τ to its own scale (375 N·m = 2.0 units); (4)
+   the platform turns the way F pushes, faster and faster; (5) the readout
+   chain ΔL = τΔt = rFΔt is true every frame · read off the image · (a) a
+   plane "formed by r and F", τ up from the foot of r with a right-angle
+   mark, a small thumbs-up hand; (b) the merry-go-round with "τ, ω, L" on
+   one arrow up the axis, r from the centre to the foot of a horse's pole
+   and F tangent there. The alt text calls F "along the plane" without
+   saying it is tangent; the image shows it perpendicular to r.
+
+3. `sim-bike-wheel` · Figure 10.39 · torque-sets-the-direction-of-angular-
+   momentum, right-hand-rule, head-to-tail-method · motion and depth: the
+   axle swings toward her instead of tipping, and ΔL grows head to tail on L
+   in the horizontal plane of the axle, the book's (b) laid where it happens
+   · forces, τ and L symbolic, the swing and the spin kinematic · moving:
+   one push of 1.5 s, then held · $\kw$ (20 to 60 rad/s, default 30),
+   $\kF$ of each hand (0.5 to 3 N, default 2) · "After 1.50 s the axle has
+   swung 18° toward her. The wheel has not tipped." · none (the vector
+   triangle is in the scene) · **3D, physical**: three mutually
+   perpendicular directions (the forces vertical, L along the axle, τ and ΔL
+   toward her). Orbit: yaw free, pitch 0 to 1.5 rad (never from under the
+   floor she stands on; from straight above the triangle is the book's (b));
+   opens from her front left and above, as the book's (a) does.
+   works: parts · a bicycle wheel (0.33 m, I = 0.15 kg·m², in ink) on an
+   axle with a handle each side, 0.25 m from the hub; the woman behind it
+   facing the reader, head, trunk and two arms, a hand closed on each handle
+   (F.mesh.hand, a right and a left); F up at her right hand, F down at her
+   left; τ from the hub toward her; L before the push along the axle to her
+   left, ΔL from its head toward her, L + ΔL along the axle as it now lies ·
+   flow · the wheel spins about its axle (drawn at a tenth of its rate); the
+   axle turns about the vertical through tan⁻¹(ΔL/L), her left hand coming
+   toward her and her right going away; the wheel stays upright · must hold
+   · (1) her right hand lifts and her left presses down; (2) L is to her
+   left and the spin is counterclockwise seen from her left; (3) τ and ΔL
+   point from the wheel toward her and are horizontal; (4) L, ΔL and L + ΔL
+   close head to tail and the axle lies along L + ΔL; (5) the wheel's plane
+   stays vertical; (6) both hands stay on the handles at the widest swing
+   (37° at 20 rad/s and 3 N); (7) one scale for the three angular momenta
+   (9 kg·m²/s = 3.6 units) · read off the image · (a) F up at the hand on the
+   image's left (her right), F down at her left, τ short at the hub pointing
+   back toward her, L and ω out of the handle on her left, "Direction of
+   rotation" at the rim; (b) L, ΔL "(parallel to τ)" and L + ΔL as a
+   triangle with ω_p about a vertical line. The model is the book's triangle:
+   a torque that keeps its direction for the 1.5 s, so ΔL = τΔt exactly and
+   the swing is kept under 40° by the slider ranges.
+
+4. `sim-gyroscope` · Figure 10.40 (a) and (b) · gyroscopic-precession,
+   torque-sets-the-direction-of-angular-momentum, weight (4.3) · motion and
+   depth: the gyroscope precesses in front of the reader with the horizontal
+   torque and ΔL turning with it and the tip of L tracing the book's dotted
+   circle; stopping the spin lets the same gyroscope fall · forces, τ, L
+   symbolic; precession, spin and fall kinematic · moving: one turn of the
+   precession a loop (4.3 s at the defaults), or one fall drawn 20 times
+   slower than life and held · choice spinning / not spinning, $\kw$ (200 to
+   400 rad/s, default 300), tilt $\ktheta$ (10° to 60°, default 30°) · "L
+   keeps its size and its tilt; its tip goes round once every 4.3 s." ·
+   none · **3D, physical** (book RULES): the tilted L, the vertical forces
+   and the horizontal torque perpendicular to both, and a cone swept in
+   space. Orbit: yaw free, pitch 0.05 to 1.5 rad (a stand is never seen from
+   beneath; from above the circle is the book's (b)); opens side-on and a
+   little above with the axle leaning to the right, as the book's (a), τ
+   pointing away to the left. No view buttons: dragging reaches every view.
+   The numbers were changed from the first build (0.50 kg, period 1.3 s) so
+   that one precession takes 3 to 6 s and the arrows can be followed.
+   works: parts · a cone stand with the pivot at its tip; an axle from the
+   pivot; a flywheel (0.10 kg ring of radius 0.030 m, I = mR² = 9.0 × 10⁻⁵
+   kg·m², its centre r = 0.040 m up the axle, in ink); the weight w down
+   from the flywheel's centre and the supporting force up from the pivot,
+   equal in length as the book draws them; τ = wr sin θ horizontal at the
+   pivot, perpendicular to the axle; L from the pivot along the axle; the
+   dotted horizontal circle its tip traces; L + ΔL a quarter second on,
+   faint, and ΔL between the two tips · flow · the axle sweeps the cone at
+   τ/(L sin θ) = wr/(Iω) about the vertical, counterclockwise seen from
+   above for a flywheel turning counterclockwise seen from its top; the
+   flywheel spins (drawn at one fiftieth of its rate); not spinning, the
+   axle falls about the horizontal line of τ · must hold · (1) τ is
+   horizontal and perpendicular to L at every instant, along (pivot → centre)
+   × (weight); (2) ΔL is parallel to τ; (3) the tip of L stays on the dotted
+   circle and L keeps its length; (4) the tilt does not change while it
+   spins; (5) the sense of precession is ΔL's; (6) not spinning, it falls
+   away from the vertical in the plane of the tilt, the angular momentum it
+   gains lying along τ; (7) the precession period does not change with the
+   tilt and grows with ω; (8) L and ΔL share a scale (0.036 kg·m²/s =
+   3.3 units) · read off the image · (a) w down at the centre and an equal
+   arrow up at the pivot (the book labels both w; the text calls the upper
+   one the supporting force), τ horizontal from the centre with a 90° mark
+   to the axle, ω and "Direction of rotation" on the flywheel, L along the
+   axle past its top, a dashed circle with ω_p; (b) L, L + ΔL from one point
+   to a dashed circle, ΔL between their heads, ω_p counterclockwise. The
+   gimbal rings of the book's drawing are left out: nothing in the argument
+   uses them. The alt text says the torque acts "along the radius of the
+   horizontal circular part"; in the image it is horizontal and
+   perpendicular to the axle.
+
+Labels: every arrow carries its symbol at its head as page text that rides
+with it (five or six a scene, clear of each other at the opening view),
+since a scene of unnamed arrows cannot be read at first sight; bodies are
+named under the pointer (rule 26.7).
+
+Earlier notes that still hold: a change of sense in 10.37 does not cut (the
+arrows run through nothing and the hand turns over); the bodies wear their
+referents' colours and the arrows their categories'; where WebGL is missing
+each stage says so.
 
 Figure 10.41, Earth's axis precessing, sits inside the section's one problem
 and travels on that problem's card as its `figure` field, as the chapter
@@ -126,8 +251,6 @@ Extra simulations (rule 15), considered and left:
   sweeps the cone, and the Earth adds only a change of scale. Left.
 
 None built.
-
-Figure pass, 2026-09-15 (Claude Fable 5.1). `sim-torque-direction`: the person on the platform is `F.silhouette()` in the push pose with the hands on the handle. `sim-bike-wheel`: the woman is `F.silhouette()` standing, drawn in two clipped halves as before so each arm reaches its own handle. `sim-gyroscope`: the headline hangs from the top of the stage instead of rising above it (its two-line form was clipped), and the spinning readout is shortened to one line; the scene itself is kept. `sim-right-hand-rule` looked at and left as built.
 
 ## Exercises
 

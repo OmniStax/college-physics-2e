@@ -224,18 +224,18 @@ const drop = (ctx, x, y1, y2) => line(ctx, x, y1, x, y2, guide(), 2, [4, 8]);
    tall one for the lift, and the two areas are equal at every angle.
 ===================================================================== */
 (function () {
-  const d = sim('sim-incline', 850);
+  const d = sim('sim-incline', 870);
   const TH = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 15, max: 60, step: 1, value: 20, unit: '°', dec: 0, aria: 'angle of the ramp' });
-  const HT = ctl(d.controls, { label: 'h', cls: 'position', min: 0.5, max: 1.5, step: 0.05, value: 1.5, unit: 'm', dec: 2, aria: 'height to be climbed' });
+  const HT = ctl(d.controls, { label: 'h', cls: 'position', min: 0.75, max: 1.5, step: 0.05, value: 1.5, unit: 'm', dec: 2, aria: 'height to be climbed' });
   /* 180 units a metre in the scene and along the graph, 0.3 units a newton in the scene; the
      graph runs to 6 m and 600 N, past the longest ramp (5.80 m) and the cart's 500 N */
-  const WT = 500, U = 180, KF = 0.3, X0 = 130, GY = 420, BOX = { l: X0, r: X0 + 6 * U, t: 540, b: 770 };
+  const WT = 500, U = 180, KF = 0.3, X0 = 200, GY = 440, BOX = { l: 130, r: 130 + 6 * U, t: 560, b: 790 };
 
   /* a cart standing on the point (x, y) of a surface tilted th radians */
   function cart(ctx, x, y, th) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(-th); ctx.strokeStyle = F.ref('cart'); ctx.fillStyle = PAL.panel; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.rect(-50, -66, 100, 46); ctx.fill(); ctx.stroke();
-    for (const q of [-30, 30]) { ctx.beginPath(); ctx.arc(q, -11, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    ctx.beginPath(); ctx.rect(-45, -66, 90, 46); ctx.fill(); ctx.stroke();
+    for (const q of [-27, 27]) { ctx.beginPath(); ctx.arc(q, -11, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
     ctx.restore();
   }
   function draw() {
@@ -247,28 +247,29 @@ const drop = (ctx, x, y1, y2) => line(ctx, x, y1, x, y2, guide(), 2, [4, 8]);
 
     topline(ctx, 'At ' + fmt(TH.v, 0) + '° the push is ' + sig3(Fi) + ' N, not the ' + WT + ' N of a straight lift, and the path is ' + fmt(L, 2) + ' m, not ' + fmt(h, 2) + ' m.');
 
-    line(ctx, 60, GY, 1340, GY, PAL.muted, 3);                                  /* the ground */
+    line(ctx, 60, GY, 1385, GY, PAL.muted, 3);                                  /* the ground */
     ctx.save(); ctx.fillStyle = PAL.soft; ctx.beginPath(); ctx.moveTo(X0, GY); ctx.lineTo(tx, ty); ctx.lineTo(tx, GY); ctx.closePath(); ctx.fill(); ctx.restore();
     line(ctx, X0, GY, tx, ty, cr, 5); line(ctx, tx, ty, tx, GY, cr, 5);
     /* the angle: its arc inside the ramp, its value past the arc where the ramp is long enough and before the foot where it is not */
-    const ra = Math.min(120, 0.6 * run * U), fits = X0 + (ra + 48) * Math.cos(th / 2) + 30 < tx - 10;
+    const ra = Math.min(120, 0.5 * run * U), fits = X0 + (ra + 48) * Math.cos(th / 2) + 30 < tx - 10 && TH.v < 40;
     ctx.save(); ctx.strokeStyle = C('angle'); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X0, GY, ra, -th, 0); ctx.stroke(); ctx.restore();
     if (fits) text(ctx, fmt(TH.v, 0) + '°', X0 + (ra + 48) * Math.cos(th / 2), GY - (ra + 48) * Math.sin(th / 2) + 2, C('angle'), { size: 22, weight: 600, align: 'center' });
-    else text(ctx, fmt(TH.v, 0) + '°', X0 - 14, GY - 20, C('angle'), { size: 22, weight: 600, align: 'right' });
+    else text(ctx, fmt(TH.v, 0) + '°', X0 - 16, GY - 20, C('angle'), { size: 22, weight: 600, align: 'right' });
 
-    /* both carts a third of the way up, at one height */
-    const f = 0.36, mx = X0 + f * run * U, my = GY - f * h * U;
+    /* both carts half-way up, at one height; the push from the cart's front, the lift from its top */
+    const mx = X0 + 0.5 * run * U, my = GY - 0.5 * h * U;
     cart(ctx, mx, my, th);
-    const bx = mx - 43 * s, by = my - 43 * c;                                   /* the middle of the cart's body */
-    arrow(ctx, bx, by, bx + Fi * KF * c, by - Fi * KF * s, cf, 5);
-    text(ctx, 'Fᵢ = ' + sig3(Fi) + ' N', bx + Fi * KF * c + 14, by - Fi * KF * s - 14, cf, { size: 22, weight: 600, align: 'left', bg: PAL.panel });
-    const xl = tx + 170;
-    line(ctx, xl, GY, xl, ty, guide(), 2, [4, 8]); line(ctx, tx, ty, xl + 70, ty, guide(), 2, [4, 8]);
+    const bx = mx - 43 * s, by = my - 43 * c, fx = bx + 45 * c, fy = by - 45 * s;   /* the middle of the cart's body, and of its front */
+    arrow(ctx, fx, fy, fx + Fi * KF * c, fy - Fi * KF * s, cf, 5);
+    text(ctx, 'Fᵢ = ' + sig3(Fi) + ' N', bx - 40 * s, by - 40 * c, cf, { size: 22, weight: 600, align: 'right' });
+    const xl = tx + 120;
+    line(ctx, xl, GY, xl, ty, guide(), 2, [4, 8]); line(ctx, tx, ty, xl + 60, ty, guide(), 2, [4, 8]);
     cart(ctx, xl, my, 0);
-    arrow(ctx, xl, my - 43, xl, my - 43 - WT * KF, cf, 5);
-    text(ctx, 'w = ' + WT + ' N', xl - 18, my - 43 - WT * KF * 0.7, cf, { size: 22, weight: 600, align: 'right', bg: PAL.panel });
+    arrow(ctx, xl, my - 66, xl, my - 66 - WT * KF, cf, 5);
+    const right = xl + 170 < 1390;
+    text(ctx, 'w = ' + WT + ' N', xl + (right ? 18 : -18), my - 66 - WT * KF * 0.6, cf, { size: 22, weight: 600, align: right ? 'left' : 'right', bg: PAL.panel });
     F.rich(ctx, ['along the ramp ', [fmt(L, 2) + ' m', cp]], X0 - 30, GY + 32, { size: 20, align: 'left' });
-    F.rich(ctx, ['straight up ', [fmt(h, 2) + ' m', cp]], Math.max(tx + 20, X0 + 260), GY + 32, { size: 20, align: 'left' });
+    F.rich(ctx, ['straight up ', [fmt(h, 2) + ' m', cp]], Math.min(Math.max(tx + 20, X0 + 260), 1180), GY + 32, { size: 20, align: 'left' });
 
     /* work as area: force against distance, the distance axis at the scene's 180 units a metre */
     const ax = F.axes(ctx, BOX, [0, 6], [0, 600], { xl: 'distance moved (m)', xc: cp, yl: 'force (N)', yc: cf, nx: 6, ny: 3 });
@@ -345,7 +346,7 @@ const drop = (ctx, x, y1, y2) => line(ctx, x, y1, x, y2, guide(), 2, [4, 8]);
     /* where the load and the rope's end started, and how far each has come */
     const boxT = (a) => a + r + 16, BW = 180, BH = 80;
     if (pull > 0.02) {
-      line(ctx, CX - BW / 2 - 110, boxT(AX0) + BH, CX + BW / 2, boxT(AX0) + BH, guide(), 2, [6, 8]);
+      line(ctx, CX - BW / 2 - 120, boxT(AX0) + BH, CX - BW / 2 - 40, boxT(AX0) + BH, guide(), 2, [6, 8]);
       line(ctx, Xk(n) - 22, HAND0, Xk(n) + 60, HAND0, guide(), 2, [6, 8]);
       vbracket(ctx, Xk(n) + 40, HAND0, HANDY, cp, 'rope pulled ' + fmt(pull, 2) + ' m', 1);
       vbracket(ctx, CX - BW / 2 - 80, boxT(AXY) + BH, boxT(AX0) + BH, cp, 'load raised ' + fmt(rise, 2) + ' m', -1);

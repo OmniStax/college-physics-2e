@@ -114,7 +114,7 @@ as two equal areas, the pulleys show the rope taken in against the rise of the l
    below, the same lever as a straight line with its forces · flow: none · must hold: heel on the
    plank and claw under the nail head at every setting; the hand, pivot and nail of the scene
    stand directly over the three forces of the diagram (dashed drops); $F_\text{i}$ and
-   $F_\text{n}$ point down and $N$ up, all at 0.2 units per newton, $N = F_\text{i} +
+   $F_\text{n}$ point down and $N$ up, all at 0.18 units per newton, $N = F_\text{i} +
    F_\text{n}$; the two rectangles have equal area at every setting; the horizontal scale is one
    scale (1,500 units a metre) for both lever arms · read off the image: no numbers; labels
    $F_\text{i}$, $F_\text{n}$, $N$, $F_\text{o}$, $l_\text{i} = r_{\text{i}\perp}$,
@@ -126,7 +126,7 @@ as two equal areas, the pulleys show the rope taken in against the rise of the l
    to them; the shovel as the case with MA below one · arrows: symbolic · still · choice
    wheelbarrow / shovel; $\klo$ and $\kli$ (position), their ranges set by the machine: barrow
    $\klo$ 0.05 to 0.60 m (default 0.075), $\kli$ 0.80 to 1.30 m (default 1.02), mass fixed at
-   the example's 45.0 kg; shovel $\kli$ 0.30 to 0.90 m (default 0.60), $\klo$ 0.90 to 1.30 m
+   the example's 45.0 kg; shovel $\kli$ 0.40 to 0.90 m (default 0.60), $\klo$ 0.90 to 1.30 m
    (default 1.10), load fixed at 5.00 kg (the book gives the shovel no numbers; its picture's
    arms are about 0.55 to 1) · headline: the lift against the weight and the MA · no graph · 2D.
    works: parts: (a) a wheel on the ground, its axle the pivot; a frame from the axle up to the
@@ -138,7 +138,7 @@ as two equal areas, the pulleys show the rope taken in against the rise of the l
    = w$; opens on 441 N, 32.4 N and 409 N. Shovel: $F_\text{i}$ up at the front hand,
    $F_\text{rh}$ down at the rear hand, $w$ down at the CG, $F_\text{i} = F_\text{rh} + w$,
    $F_\text{i} > w$. Arrows of one machine share one scale (0.45 units per newton on the barrow,
-   0.9 on the shovel, whose forces are a tenth the size) · read off the image: (a) $w$,
+   1.5 on the shovel, whose forces are a tenth the size) · read off the image: (a) $w$,
    $F_\text{o}$, $F_\text{i}$, $N$, CG, $l_\text{i}$, $l_\text{o}$; (b) $F_\text{rh}$,
    $F_\text{i}$, $F_\text{o}$, $w$, CG, $l_\text{i}$ (rear hand to front hand), $l_\text{o}$
    (rear hand to CG). $F_\text{o}$ is the lever's force on the load and is left off, as in 9.21.
@@ -147,7 +147,7 @@ as two equal areas, the pulleys show the rope taken in against the rise of the l
    add: the book says the force is less and the work the same and draws neither; the push and
    the lift are drawn to scale on the ramp, and below it the two paths are laid flat at the
    scene's own scale with the force standing on each, so the two works are two equal areas ·
-   arrows: symbolic · still · sliders $\theta$ (15° to 60°, angle, default 20°) and $h$ (0.5 to
+   arrows: symbolic · still · sliders $\theta$ (15° to 60°, angle, default 20°) and $h$ (0.75 to
    1.5 m, position, default 1.5); the cart weighs a fixed 500 N · headline: push against weight,
    path against height, one work · graph below, force against distance, 0 to 6 m and 0 to 600 N,
    its metre the scene's metre (180 units) · 2D.
@@ -164,7 +164,7 @@ as two equal areas, the pulleys show the rope taken in against the rise of the l
    mechanical-advantage · value add: the count of cables against the pull, to scale, and what
    the book's picture cannot show: the rope taken in is $n$ times the rise of the load ·
    arrows: symbolic; the rope moves only as the reader drags · still · choice $n$ = 1, 2, 3, 4
-   cables (default 2, the book's panel (a)); slider: rope pulled $d$ (0 to 1.5 m, position,
+   cables (default 2, the book's panel (a)); slider: rope pulled $d$ (0 to 1.2 m, position,
    default 1.0); load fixed at 100 kg, 980 N (problems 6 and 7 use the 115 kg engine, so the
    figure does not) · headline: the share each cable carries and how far the load has risen ·
    no graph · 2D.

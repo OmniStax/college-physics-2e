@@ -78,8 +78,8 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
     const Fv = Fc.v, r = rc.v, t = th.v, tau = Fv * r, ds = r * t, W = tau * t;
     const cp = C('position'), cf = C('force'), ca = C('angle');
     const L = labeller(ctx, H);
-    /* the disk, face on: its drawn radius runs 110 to 210 units over the slider's range */
-    const cx = 330, cy = 350, R = 110 + ((r - 0.1) / 0.4) * 100, dr = F.ref('disk');
+    /* the disk, face on: its drawn radius runs 120 to 215 units over the slider's range */
+    const cx = 340, cy = 335, R = 120 + ((r - 0.1) / 0.4) * 95, dr = F.ref('disk');
     disc(ctx, cx, cy, R, PAL.soft, dr, 3);
     ccw(ctx, cx, cy, 0.66 * R, 195 * RAD, 262 * RAD, alpha(PAL.ink, 0.45), 3, true);   /* the way the disk turns, as the book marks it */
     /* where the radius started, dashed, and where the push began, hollow */
@@ -130,7 +130,7 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
   const Fc = ctl(d.controls, { label: '\\kF', cls: 'force', min: 100, max: 300, step: 5, value: 200, unit: 'N', dec: 0, onInput: reset, aria: 'force at the edge' });
   const rc = ctl(d.controls, { label: '\\kr', cls: 'position', min: 0.2, max: 0.4, step: 0.005, value: 0.32, unit: 'm', dec: 3, onInput: reset, aria: 'radius of the grindstone' });
   const Mc = ctl(d.controls, { label: '\\kM', cls: 'mass', min: 40, max: 130, step: 0.5, value: 85, unit: 'kg', dec: 1, onInput: reset, aria: 'mass of the grindstone' });
-  const th = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0.25, max: 1.5, step: 0.01, value: 1, unit: 'rad', dec: 2, onInput: reset, aria: 'angle the push lasts' });
+  const th = ctl(d.controls, { label: '\\ktheta', cls: 'angle', min: 0.25, max: 1.25, step: 0.01, value: 1, unit: 'rad', dec: 2, onInput: reset, aria: 'angle the push lasts' });
   /* the model: a uniform disk of radius r pushed at its edge with F, starting from rest */
   const model = () => { const tau = Fc.v * rc.v, I = 0.5 * Mc.v * rc.v * rc.v, a = tau / I; return { tau, I, a, T: Math.sqrt((2 * th.v) / a) }; };
   const cy = cycle(() => model().T, 1.4);
@@ -169,10 +169,10 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
     arrow(ctx, fx, fy, fx + ux * Lf, fy + uy * Lf, cf, 5);
     L.add('F = ' + fmt(Fc.v, 0) + ' N', fx + ux * Lf, fy + uy * Lf, ux, uy, cf, 22, 18);
     dot(ctx, px, py, cf, true, 7);
-    /* the two graphs share the angle axis, 0 to 1.5 rad (the slider's maximum). Energy to 200 J: 300 N × 0.40 m × 1.5 rad
-       is 180 J. Angular velocity to 15 rad/s: 300 N at 0.20 m on 40 kg through 1.5 rad gives 15.0. Never rescaled. */
-    const g1 = axes(ctx, { l: 850, r: 1330, t: 150, b: 316 }, [0, 1.5], [0, 200], { yl: 'energy (J)', yc: ce, nx: 3, ny: 4 });
-    const g2 = axes(ctx, { l: 850, r: 1330, t: 400, b: 566 }, [0, 1.5], [0, 15], { xl: 'θ (rad)', xc: ca, yl: 'ω (rad/s)', yc: cw, nx: 3, ny: 3 });
+    /* the two graphs share the angle axis, 0 to 1.25 rad (the slider's maximum). Energy to 150 J: 300 N × 0.40 m × 1.25 rad
+       is 150 J. Angular velocity to 15 rad/s: 300 N at 0.20 m on 40 kg through 1.25 rad gives 13.7. Never rescaled. */
+    const g1 = axes(ctx, { l: 850, r: 1330, t: 150, b: 316 }, [0, 1.25], [0, 150], { yl: 'energy (J)', yc: ce, nx: 5, ny: 3 });
+    const g2 = axes(ctx, { l: 850, r: 1330, t: 400, b: 566 }, [0, 1.25], [0, 15], { xl: 'θ (rad)', xc: ca, yl: 'ω (rad/s)', yc: cw, nx: 5, ny: 3 });
     const fW = (x) => m.tau * x, fw = (x) => Math.sqrt((2 * m.tau * x) / m.I);
     line(ctx, g1.X(phi), g1.Y(W), g2.X(phi), g2.box.b, alpha(PAL.ink, 0.35), 2, [4, 8]);
     F.plot(ctx, g1, fW, alpha(ce, 0.4), { w: 3, x: [0, th.v] });
@@ -183,7 +183,7 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
     /* what the run ends on, written beside its end */
     const endTag = (g, yv, s, c) => { const right = g.X(th.v) < g.box.r - 150; text(ctx, s, g.X(th.v) + (right ? 16 : -16), g.Y(yv) + (right ? 0 : 26), c, { size: 20, weight: 600, align: right ? 'left' : 'right', bg: alpha(PAL.panel, 0.85) }); };
     endTag(g1, WEnd, fmt(WEnd, 1) + ' J', ce); endTag(g2, wEnd, fmt(wEnd, 2) + ' rad/s', cw);
-    F.legend(ctx, g1, [{ s: 'work done so far, (net τ)θ', color: ce, w: 5 }, { s: 'the stone’s KE_{rot}', color: ce, kind: 'dot' }], { corner: 'tl', size: 18 });
+    F.legend(ctx, g1, [{ s: 'work done so far, (net τ)θ', color: ce, w: 5 }, { s: 'the stone’s KE_{rot}', color: ce, kind: 'dot' }], { corner: 'above', size: 18 });
     L.flush();
     hits.length = 0;
     hits.push({ x: px + ux * 30, y: py + uy * 30, r: 50, name: 'the person’s hand' }, { x: cx, y: cyy, r: 16, name: 'the axle' }, { x: cx, y: cyy - R / 2, r: 14, name: 'where the push began' }, { x: cx, y: (cyy + R + ground) / 2, r: 20, name: 'the stand' },
@@ -267,7 +267,7 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
     line(ctx, sx - 30, base, sx + 150, base, PAL.muted, 3);
     line(ctx, sx, base, sx, top, PAL.muted, 2);
     for (let v = 0; v <= HMAX + 1e-9; v += 50) { line(ctx, sx - 8, Y(v), sx + 8, Y(v), PAL.muted, 2); text(ctx, fmt(v, 0) + (v === HMAX ? ' m' : ''), sx - 16, Y(v), PAL.muted, { size: 17, align: 'right' }); }
-    text(ctx, 'height the blades’ energy could buy', sx + 40, top - 34, cp, { size: 18, weight: 600, align: 'center' });
+    text(ctx, 'how high the blades’ energy could lift it', sx + 40, top - 34, cp, { size: 18, weight: 600, align: 'center' });
     const p = pinned(ctx, box, X, Y, 0, h, cp);
     line(ctx, sx, base, sx, p.y, cp, 6);
     if (!p.out) F.helicopterSide(ctx, sx + 62, p.y - 4, 0.4, hc);
@@ -286,24 +286,24 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
 
 /* =====================================================================
    FIGURE 10.21: three cans of soup race down one ramp, drawn obliquely as
-   the book draws it so that the lanes lie side by side and each can's
-   round end faces the reader. The first slides, the second holds thin
-   soup so that only the can's wall turns, and the third holds thick soup
+   the book draws it so that the lanes lie side by side, each can's round
+   end faces the reader and a lead is a distance to the right. The first
+   slides, the second holds thin soup so that only the can's wall turns, and the third holds thick soup
    that turns with the can, or a body of the reader's choice. A bar for
    each can divides its starting energy into translational, rotational
    and what is still potential. A race has a start and a finish, so the
    figure gets the transport.
 ===================================================================== */
 (function () {
-  const d = sim('sim-cans-race', 610);
+  const d = sim('sim-cans-race', 720);
   const hc = ctl(d.controls, { label: '\\kh', cls: 'position', min: 1, max: 2.5, step: 0.05, value: 2, unit: 'm', dec: 2, onInput: reset, aria: 'height of the ramp' });
   const BODIES = { cylinder: { beta: 0.5, name: 'thick soup', frac: '\\tfrac{1}{2}' }, hoop: { beta: 1, name: 'hoop', frac: '1' }, shell: { beta: 2 / 3, name: 'spherical shell', frac: '\\tfrac{2}{3}' }, sphere: { beta: 0.4, name: 'solid sphere', frac: '\\tfrac{2}{5}' } };
   const pick = choice(d.controls, { label: '\\text{third lane}', options: [{ value: 'cylinder', label: 'thick soup' }, { value: 'hoop', label: 'hoop' }, { value: 'shell', label: 'spherical shell' }, { value: 'sphere', label: 'solid sphere' }], value: 'cylinder', aria: 'what rolls in the third lane', onInput: reset });
   const CANS = ['sliding-can', 'thin-can', 'thick-can'];
   const M = 0.75;              /* kg, the can of Example 10.10 */
   const THIN = 0.1;            /* the share of the mass in the wall of the thin-soup can, which turns as a hoop while the soup does not */
-  const SL = 25 * RAD, SN = Math.sin(SL), CS = Math.cos(SL);   /* the ramp as drawn; the speeds at the bottom do not depend on it */
-  const U = 100, DX = 40, DY = -30, LAND = 56, CR = 22;         /* units per metre of height, a lane's step into the page, the landing, the drawn can */
+  const SL = 22 * RAD, SN = Math.sin(SL), CS = Math.cos(SL);   /* the ramp as drawn; the speeds at the bottom do not depend on it */
+  const U = 100, DX = 0, DY = -90, LAND = 56, CR = 30;         /* units per metre of height, a lane's step into the page, the landing, the drawn can */
   const lanes = () => { const b3 = BODIES[pick.value]; return [{ beta: 0, name: 'slides', kind: 'slide' }, { beta: THIN, name: 'thin soup', kind: 'thin' }, { beta: b3.beta, name: b3.name, kind: pick.value, frac: b3.frac }]; };
   /* the model: each can runs the ramp of length L = h / sin(slope) from rest with a = g sin(slope) / (1 + β), β = I / mR² */
   function model() {
@@ -327,7 +327,7 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
       return [cx, cyy];
     }
     /* a can lying across the lane: its far end, its side, then the near end that faces the reader */
-    const x0 = x + nx * CR - 0.36 * DX, y0 = y + ny * CR - 0.36 * DY, x1 = x0 + 0.72 * DX, y1 = y0 + 0.72 * DY;
+    const x0 = x + nx * CR - 0.15 * DX, y0 = y + ny * CR - 0.15 * DY, x1 = x0 + 0.3 * DX, y1 = y0 + 0.3 * DY;
     const dl = Math.hypot(DX, DY), wx = -DY / dl, wy = DX / dl, aw = Math.atan2(wy, wx);
     ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineJoin = 'round';
     const side = () => { ctx.beginPath(); ctx.moveTo(x0 + wx * CR, y0 + wy * CR); ctx.lineTo(x1 + wx * CR, y1 + wy * CR); ctx.arc(x1, y1, CR, aw, aw - Math.PI, true); ctx.lineTo(x0 - wx * CR, y0 - wy * CR); ctx.closePath(); };
@@ -344,17 +344,15 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
     const { ctx } = begin(d.c);
     const m = model(), t = cy.now(), done = t >= m.T - 1e-9;
     const cp = C('position'), ce = C('energy'), cv = C('velocity');
-    /* the ramp: h is to scale (100 units to the metre) at 25°, centred in the left of the stage with its bracket */
+    /* the ramp: h is to scale (100 units to the metre) at 22°, seen from in front and above so that the lanes stack up the
+       page and a can's lead is its distance to the right; centred in the left of the stage with its bracket */
     const rise = U * hc.v, run = rise / Math.tan(SL), total = 150 + LAND + run + 3 * DX + 44;
-    const xL = 30 + (930 - total) / 2 + 150, xA = xL + LAND, xB = xA + run, yB = 556, yA = yB - rise;
+    const xL = 30 + (930 - total) / 2 + 150, xA = xL + LAND, xB = xA + run, yB = 664, yA = yB - rise;
     const quad = (pts, fill) => { ctx.save(); ctx.fillStyle = fill; ctx.strokeStyle = PAL.muted; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); };
     line(ctx, 40, yB, 950, yB, PAL.muted, 2);
-    quad([[xB, yB], [xB + 3 * DX, yB + 3 * DY], [xB + 3 * DX + 60, yB + 3 * DY]], PAL.panel);   /* hides the floor line behind the ramp's foot */
-    quad([[xL, yA], [xA, yA], [xA + 3 * DX, yA + 3 * DY], [xL + 3 * DX, yA + 3 * DY]], PAL.panel);
-    quad([[xA, yA], [xB, yB], [xB + 3 * DX, yB + 3 * DY], [xA + 3 * DX, yA + 3 * DY]], PAL.panel);
-    quad([[xL, yA], [xA, yA], [xB, yB], [xL, yB]], PAL.soft);
-    ctx.save(); ctx.fillStyle = PAL.panel; ctx.fillRect(xB + 2, yB + 1, 3 * DX + 60, 4); ctx.restore();
-    line(ctx, xB, yB, 950, yB, PAL.muted, 2);
+    quad([[xL, yA], [xA, yA], [xA + 3 * DX, yA + 3 * DY], [xL + 3 * DX, yA + 3 * DY]], PAL.soft);
+    quad([[xA, yA], [xB, yB], [xB + 3 * DX, yB + 3 * DY], [xA + 3 * DX, yA + 3 * DY]], PAL.soft);
+    quad([[xL, yA], [xA, yA], [xB, yB], [xL, yB]], PAL.soft); quad([[xL, yA], [xA, yA], [xB, yB], [xL, yB]], alpha(PAL.muted, 0.28));   /* the ramp's near side, darker than its top */
     for (const k of [1, 2]) { line(ctx, xA + k * DX, yA + k * DY, xB + k * DX, yB + k * DY, alpha(PAL.ink, 0.3), 2, [6, 8]); line(ctx, xL + k * DX, yA + k * DY, xA + k * DX, yA + k * DY, alpha(PAL.ink, 0.3), 2, [6, 8]); }
     vbracket(ctx, xL - 26, yA, yB, cp, 'h = ' + fmt(hc.v, 2) + ' m', -1);
     /* the cans, the far lane first */
@@ -364,12 +362,12 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
       const l = m.ls[i], f = state[i].s / m.Lm, col = F.ref(CANS[i]);
       const [hx, hy] = body(ctx, xA + f * run + (i + 0.5) * DX, yA + f * rise + (i + 0.5) * DY, l.beta > 0 ? (f * drawnL) / CR : 0, col, l.kind);
       hits.push({ x: hx, y: hy, r: CR + 6, name: i === 0 ? 'can 1, which slides without turning' : i === 1 ? 'can 2, thin soup: only the can’s wall turns' : 'lane 3, the ' + l.name + (l.kind === 'cylinder' ? ': soup and can turn together' : '') });
-      text(ctx, String(i + 1), xB + (i + 0.5) * DX + 34, yB + (i + 0.5) * DY + 4, col, { size: 24, weight: 600, align: 'center' });
+      text(ctx, String(i + 1), xB + (i + 0.5) * DX + 30, yB + (i + 0.5) * DY, col, { size: 24, weight: 600, align: 'center' });
     }
     /* a bar for each can: its mgh divided, at this instant, into translational, rotational and what is still potential */
     const bx = 1000, bw = 340, bh = 40, k = bw / m.E;
     m.ls.forEach((l, i) => {
-      const yc = 222 + i * 132, by = yc - 14, col = F.ref(CANS[i]), v = state[i].v;
+      const yc = 250 + i * 165, by = yc - 14, col = F.ref(CANS[i]), v = state[i].v;
       const KEt = 0.5 * M * v * v, KEr = l.beta * KEt, wT = KEt * k, wR = KEr * k;
       text(ctx, String(i + 1) + '  ' + l.name, bx, yc - 38, col, { size: 22, weight: 600 });
       text(ctx, 'v = ' + fmt(v, 2) + ' m/s', bx + bw, yc - 38, cv, { size: 22, weight: 600, align: 'right' });
@@ -384,7 +382,7 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
       if (wP > 62) text(ctx, pct(Math.max(0, m.E - KEt - KEr)), bx + wT + wR + wP / 2, by + bh / 2, ce, { size: 18, weight: 600, align: 'center' });
       if (state[i].fin && t > 0) text(ctx, 'at the bottom after ' + fmt(l.T, 2) + ' s', bx, by + bh + 22, PAL.muted, { size: 18 });
     });
-    F.legend(ctx, { l: bx, r: bx + bw, t: 152, b: 560 }, [
+    F.legend(ctx, { l: bx, r: bx + bw, t: 172, b: 660 }, [
       { s: 'KE_{trans}', draw: (c, x, y) => { c.save(); c.fillStyle = ce; c.fillRect(x - 16, y - 9, 32, 18); c.restore(); } },
       { s: 'KE_{rot}', draw: (c, x, y) => { hatch(c, x - 16, y - 9, 32, 18, ce); c.save(); c.strokeStyle = ce; c.lineWidth = 2; c.strokeRect(x - 16, y - 9, 32, 18); c.restore(); } },
       { s: 'PE_{grav}', draw: (c, x, y) => { c.save(); c.strokeStyle = ce; c.lineWidth = 2; c.strokeRect(x - 16, y - 9, 32, 18); c.restore(); } }], { corner: 'above', size: 18 });

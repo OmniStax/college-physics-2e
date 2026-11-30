@@ -42,6 +42,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -60,6 +63,8 @@
     250
    ],
    "draws": [
+    "force",
+    "position",
     "torque",
     "time",
     "rotational-inertia",
@@ -86,6 +91,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "library hand in place of the drawn one; note via macros"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: large top view, F at r, L and ω graphs on one time axis"
     }
    ]
   },
@@ -101,8 +110,11 @@
     250
    ],
    "draws": [
+    "force",
+    "position",
     "torque",
     "rotational-inertia",
+    "angular-acceleration",
     "angular-rate",
     "energy",
     "angle"
@@ -132,6 +144,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "rewritten: seated library silhouette, labels through the labeller"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: the leg as the book draws it, F and r⊥, θ in rad"
     }
    ]
   },
@@ -181,6 +197,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "rewritten: library silhouette from the front, arms set by joint"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: seen from above, bars marked at arms-out values"
     }
    ]
   },
@@ -220,6 +240,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "note via macros, 'center' spelled as the book does, caption"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt larger: streaks, spin bar marked at R/2, R/3, R/4"
     }
    ]
   }

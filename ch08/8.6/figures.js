@@ -38,7 +38,9 @@ function sideName(ctx, lab, seg, apex, s, color, lo, hi) {
   const w = F.measure(ctx, s, { size: 21, weight: 600 }) + 14, mx = (seg.x1 + seg.x2) / 2, L = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1) || 1;
   const nx = (seg.y2 - seg.y1) / L, x = mx + 22 * nx;
   const fits = nx < -0.3 ? x - w >= lo : nx > 0.3 ? x + w <= hi : x - w / 2 >= lo && x + w / 2 <= hi;
-  if (fits) lab.beside(seg, 'left', s, color, 21); else lab.add(s, apex.x, apex.y, 0, -1, color, 21, 26);
+  /* over a sloping side a centered name stands off far enough for its ends to clear the shaft */
+  const ny = Math.abs(seg.x2 - seg.x1) / L, gap = Math.abs(nx) <= 0.3 ? 22 + (w / 2) * (Math.abs(nx) / ny) : 22;
+  if (fits) lab.beside(seg, 'left', s, color, 21, { gap }); else lab.add(s, apex.x, apex.y, 0, -1, color, 21, 26);
 }
 
 /* =====================================================================
@@ -285,8 +287,9 @@ function sideName(ctx, lab, seg, apex, s, color, lo, hi) {
     /* what is measured outside, named on the tracks; what is worked out, named inside */
     lab.add('v₁ = ' + fmt(V1, 2) + ' m/s', 180, Cp.y, 0, -1, cv, 21, 46);
     lab.beside({ x1: E.x, y1: E.y, x2: E.x + 124 * u1.x, y2: E.y + 124 * u1.y }, 'left', 'v′₁ = ' + fmt(v1p.v, 2) + ' m/s', cv, 21, { gap: 54 });
-    const far = Math.min(d2, 250) * 0.6;
-    lab.add('v′₂ = ' + sig3(s.v2p) + ' m/s', O.x + far * u2.x, O.y + far * u2.y, -u2.y, u2.x, cv, 21, 30);
+    /* beside where object 2 ends up, on the side away from the nearer wall */
+    const e2 = { x: O.x + d2 * u2.x, y: O.y + d2 * u2.y }, sd = e2.y > RB - 110 ? -1 : 1;
+    lab.add('v′₂ = ' + sig3(s.v2p) + ' m/s', e2.x, e2.y, -u2.y * sd, u2.x * sd, cv, 21, r2 + 30);
     F.legend(ctx, { l: 30, r: 900, t: H - 70, b: H - 6 }, [
       { s: 'object 1, ' + fmt(M1, 3) + ' kg', draw: (c, x, y) => disc(c, x, y, 9, c1, 0.9) },
       { s: 'unseen in the room', draw: (c, x, y) => disc(c, x, y, 9, PAL.ink, 0.1, 1, [5, 4]) },
@@ -370,13 +373,14 @@ function sideName(ctx, lab, seg, apex, s, color, lo, hi) {
     const lab = F.labeller(ctx, H, { headline: rows });
 
     /* ---- the table: rails, felt and six pockets; 18 units per meter, arrows 10 units per m/s ---- */
-    const T = { l: 30, r: 610, t: 140, b: 640 }, rail = 24, S = 18, K = 10;
+    const T = { l: 30, r: 640, t: 140, b: 640 }, rail = 24, S = 18, K = 10;
     const felt = { l: T.l + rail, r: T.r - rail, t: T.t + rail, b: T.b - rail };
     ctx.save(); ctx.fillStyle = alpha(PAL.ink, 0.42); ctx.beginPath(); ctx.roundRect(T.l, T.t, T.r - T.l, T.b - T.t, 22); ctx.fill();
     ctx.fillStyle = PAL.soft; ctx.fillRect(felt.l, felt.t, felt.r - felt.l, felt.b - felt.t);
-    ctx.fillStyle = alpha(PAL.ink, 0.82);
+    /* a pocket is a hole: the page shows through it, in either theme */
+    ctx.fillStyle = PAL.panel; ctx.strokeStyle = alpha(PAL.ink, 0.6); ctx.lineWidth = 3;
     [[felt.l, felt.t], [(felt.l + felt.r) / 2, felt.t - 6], [felt.r, felt.t], [felt.l, felt.b], [(felt.l + felt.r) / 2, felt.b + 6], [felt.r, felt.b]]
-      .forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 19, 0, TAU); ctx.fill(); });
+      .forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 19, 0, TAU); ctx.fill(); ctx.stroke(); });
     ctx.restore();
     const O = { x: 345, y: 390 };
     const u1 = { x: Math.cos(s.a1), y: -Math.sin(s.a1) }, u2 = { x: Math.cos(s.a2), y: -Math.sin(s.a2) };
@@ -389,13 +393,13 @@ function sideName(ctx, lab, seg, apex, s, color, lo, hi) {
     ctx.restore();
     /* the angles, all three at the point the two paths leave from */
     if (two && s.sep > 4) {
-      ctx.save(); ctx.strokeStyle = ca; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.arc(Cp.x, Cp.y, 140, -s.a1, -s.a2); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.strokeStyle = ca; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.arc(Cp.x, Cp.y, 124, -s.a1, -s.a2); ctx.stroke(); ctx.restore();
       const m = (s.a1 + s.a2) / 2;
-      lab.add('θ₁ − θ₂ = ' + fmt(s.sep, 0) + '°', Cp.x + 140 * Math.cos(m), Cp.y - 140 * Math.sin(m), Math.cos(m), -Math.sin(m), ca, 23, 22);
+      lab.add('θ₁ − θ₂ = ' + fmt(s.sep, 0) + '°', Cp.x + 124 * Math.cos(m), Cp.y - 124 * Math.sin(m), Math.cos(m), -Math.sin(m), ca, 23, 22);
       if (right) square(ctx, Cp, u1, u2, 30, ca);
     }
-    if (!stops && s.a1 > 4 * RAD) F.angleArc(ctx, Cp, 98, 0, s.a1, 'θ₁ = ' + fmt(s.a1 / RAD, 0) + '°', lab, ca);
-    if (s.phi > 4 * RAD) F.angleArc(ctx, Cp, 98, 0, s.a2, 'θ₂ = ' + num(t2.v, 0) + '°', lab, ca);
+    if (!stops && s.a1 > 4 * RAD) F.angleArc(ctx, Cp, 86, 0, s.a1, 'θ₁ = ' + fmt(s.a1 / RAD, 0) + '°', lab, ca);
+    if (s.phi > 4 * RAD) F.angleArc(ctx, Cp, 86, 0, s.a2, 'θ₂ = ' + num(t2.v, 0) + '°', lab, ca);
     const pos1 = (tt) => (tt < TA ? { x: Cp.x - (TA - tt) * V1 * S, y: Cp.y } : { x: Cp.x + s.v1p * (tt - TA) * S * u1.x, y: Cp.y + s.v1p * (tt - TA) * S * u1.y });
     const pos2 = (tt) => (tt < TA ? O : { x: O.x + s.v2p * (tt - TA) * S * u2.x, y: O.y + s.v2p * (tt - TA) * S * u2.y });
     [0.5, 0.25].forEach((back, i) => {
@@ -410,7 +414,7 @@ function sideName(ctx, lab, seg, apex, s, color, lo, hi) {
     if (hit) arrow(ctx, A2.x + RB * u2.x, A2.y + RB * u2.y, A2.x + (RB + s.v2p * K) * u2.x, A2.y + (RB + s.v2p * K) * u2.y, cv, 5);
     hits = [{ x: A1.x, y: A1.y, r: RB + 6, name: 'the cue ball, ' + fmt(sp1, 2) + ' m/s' },
       { x: A2.x, y: A2.y, r: RB + 6, name: 'the struck ball, ' + (hit ? fmt(s.v2p, 2) + ' m/s' : 'at rest') }];
-    F.legend(ctx, { l: 30, r: 610, t: H - 96, b: H - 6 }, [
+    F.legend(ctx, { l: 30, r: 640, t: H - 96, b: H - 6 }, [
       { s: 'cue ball', draw: (c, x, y) => disc(c, x, y, 9, c1, 0.9) },
       { s: 'struck ball, the same mass', draw: (c, x, y) => disc(c, x, y, 9, c2, 0.9) },
       { s: 'velocity', draw: arrowSample(cv) }], { corner: 'bottom', row: true, panel: false, size: 19 });
@@ -426,8 +430,8 @@ function sideName(ctx, lab, seg, apex, s, color, lo, hi) {
     arrow(ctx, P.x, P.y, B.x, B.y, cv, 5);
     if (right) square(ctx, P, { x: -u1.x, y: -u1.y }, u2, 24, ca);
     text(ctx, 'v₁ = ' + fmt(V1, 2) + ' m/s', M.x, A.y + 34, cv, { size: 22, weight: 600, align: 'center' });
-    if (s.v1p * PS > 40) sideName(ctx, lab, { x1: A.x, y1: A.y, x2: P.x, y2: P.y }, P, 'v′₁ = ' + fmt(s.v1p, 2) + ' m/s', cv, 616, 1392);
-    if (s.v2p * PS > 40) sideName(ctx, lab, { x1: P.x, y1: P.y, x2: B.x, y2: B.y }, P, 'v′₂ = ' + fmt(s.v2p, 2) + ' m/s', cv, 616, 1392);
+    if (s.v1p * PS > 40) sideName(ctx, lab, { x1: A.x, y1: A.y, x2: P.x, y2: P.y }, P, 'v′₁ = ' + fmt(s.v1p, 2) + ' m/s', cv, 646, 1392);
+    if (s.v2p * PS > 40) sideName(ctx, lab, { x1: P.x, y1: P.y, x2: B.x, y2: B.y }, P, 'v′₂ = ' + fmt(s.v2p, 2) + ' m/s', cv, 646, 1392);
     lab.flush();
     /* the section's identity over ½m; the last term is written as what the first two leave of v₁², so the
        numbers shown add up, and it is what the kinetic energy fell by */

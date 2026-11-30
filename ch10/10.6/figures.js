@@ -180,7 +180,7 @@ const sig4 = (x) => { const s = x.toPrecision(4); return s.includes('e') ? Strin
     const lab = labeller(ctx, H); lab.block(0, 0, 1400, 92);
     const sc = F.ref('stick'), nc = F.ref('nail'), bc = F.ref('ball'), rc = F.ref('racquet'), hc = F.ref('hand'), fc = C('force');
     /* the graph: strike point up, level with the bodies; force on the pivot across, positive along the blow */
-    const ax = F.axes(ctx, G, [-0.5, 1], [0, 1], { nx: 3, ny: 3, fy: (v) => ['0', '⅓', '⅔', '1'][Math.round(v * 3)], yl: 'strike point, r/ℓ' });
+    const ax = F.axes(ctx, G, [-0.5, 1], [0, 1], { nx: 3, ny: 3, fy: (v) => ['0', '1/3', '2/3', '1'][Math.round(v * 3)], yl: 'strike point, r/ℓ' });
     F.plot(ctx, ax, (q) => ((1 - q) * 2) / 3, fc, { w: 5 });
     /* the percussion level through both bodies and the graph */
     line(ctx, SX - 34, yp, G.r, yp, alpha(PAL.ink, 0.4), 2, [10, 10]);

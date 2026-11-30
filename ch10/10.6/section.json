@@ -41,6 +41,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -78,7 +81,8 @@
     "velocity",
     "energy",
     "position",
-    "mass"
+    "mass",
+    "force"
    ],
    "ai": [
     {
@@ -100,6 +104,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "labels kept off the stick; note one sentence"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: table fills the stage, bars with numbers, nail's push shown"
     }
    ]
   },
@@ -138,6 +146,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "library fist on the handle; note one sentence"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: tall bodies beside a graph of pivot force against strike point"
     }
    ]
   }
