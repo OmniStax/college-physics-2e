@@ -327,7 +327,7 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
       return [cx, cyy];
     }
     /* a can lying across the lane: its far end, its side, then the near end that faces the reader */
-    const x0 = x + nx * CR - 0.15 * DX, y0 = y + ny * CR - 0.15 * DY, x1 = x0 + 0.3 * DX, y1 = y0 + 0.3 * DY;
+    const x0 = x + nx * CR - 0.12 * DX, y0 = y + ny * CR - 0.12 * DY, x1 = x0 + 0.24 * DX, y1 = y0 + 0.24 * DY;
     const dl = Math.hypot(DX, DY), wx = -DY / dl, wy = DX / dl, aw = Math.atan2(wy, wx);
     ctx.save(); ctx.fillStyle = PAL.panel; ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineJoin = 'round';
     const side = () => { ctx.beginPath(); ctx.moveTo(x0 + wx * CR, y0 + wy * CR); ctx.lineTo(x1 + wx * CR, y1 + wy * CR); ctx.arc(x1, y1, CR, aw, aw - Math.PI, true); ctx.lineTo(x0 - wx * CR, y0 - wy * CR); ctx.closePath(); };
@@ -346,7 +346,7 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
     const cp = C('position'), ce = C('energy'), cv = C('velocity');
     /* the ramp: h is to scale (100 units to the metre) at 22°, seen from in front and above so that the lanes stack up the
        page and a can's lead is its distance to the right; centred in the left of the stage with its bracket */
-    const rise = U * hc.v, run = rise / Math.tan(SL), total = 150 + LAND + run + 3 * DX + 44;
+    const rise = U * hc.v, run = rise / Math.tan(SL), total = 150 + LAND + run + 3 * DX + 84;
     const xL = 30 + (930 - total) / 2 + 150, xA = xL + LAND, xB = xA + run, yB = 664, yA = yB - rise;
     const quad = (pts, fill) => { ctx.save(); ctx.fillStyle = fill; ctx.strokeStyle = PAL.muted; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); };
     line(ctx, 40, yB, 950, yB, PAL.muted, 2);
@@ -362,7 +362,7 @@ function workArea(ctx, g, xv, yv, lineColor, levelName, W) {
       const l = m.ls[i], f = state[i].s / m.Lm, col = F.ref(CANS[i]);
       const [hx, hy] = body(ctx, xA + f * run + (i + 0.5) * DX, yA + f * rise + (i + 0.5) * DY, l.beta > 0 ? (f * drawnL) / CR : 0, col, l.kind);
       hits.push({ x: hx, y: hy, r: CR + 6, name: i === 0 ? 'can 1, which slides without turning' : i === 1 ? 'can 2, thin soup: only the can’s wall turns' : 'lane 3, the ' + l.name + (l.kind === 'cylinder' ? ': soup and can turn together' : '') });
-      text(ctx, String(i + 1), xB + (i + 0.5) * DX + 30, yB + (i + 0.5) * DY, col, { size: 24, weight: 600, align: 'center' });
+      text(ctx, String(i + 1), xB + (i + 0.5) * DX + 64, yB + (i + 0.5) * DY, col, { size: 24, weight: 600, align: 'center' });
     }
     /* a bar for each can: its mgh divided, at this instant, into translational, rotational and what is still potential */
     const bx = 1000, bw = 340, bh = 40, k = bw / m.E;
