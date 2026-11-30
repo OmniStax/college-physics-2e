@@ -361,10 +361,11 @@ The page binds force, position, acceleration and angular rate, and time
 through the period of the Moon’s orbit. Every sim draws the gravitational
 force or the acceleration it produces: `sim-two-masses` and
 `sim-cavendish` draw $\kF$ and carry $\kr$ on a slider,
-`sim-surface-gravity` draws $\kg$ against $\kr$, `sim-earth-moon` states
-$\kac$ and $\kg$ and carries $\kr$ and $\kT$ on sliders and $\kw$ in its
-readout, and `sim-tides` draws the Moon’s pull on the near and the far
-water. The masses $m$ and $M$, the constant $G$, the angle of the Sun and
+`sim-surface-gravity` draws $\kg$ against $\kr$, `sim-earth-moon` draws
+the equal forces on Earth and the Moon and carries the Moon’s mass on its
+slider (since the pass of 2026-11-30), and `sim-tides` draws the Moon’s and
+the Sun’s tidal forces, the Moon’s velocity and the Moon’s pull on the near
+and the far water. The masses $m$ and $M$, the constant $G$, the angle of the Sun and
 the two slider ratios of `sim-surface-gravity` stay untyped and in ink, as
 the book’s rules say. `sim-cavendish` is the one figure of the chapter with
 colors that are neither a type’s hue nor ink: the wood of the frame, the
