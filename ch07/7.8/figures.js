@@ -3,7 +3,6 @@ window.OMNISTAX_FIGURES = window.OMNISTAX_FIGURES || {};
 window.OMNISTAX_FIGURES['7.8'] = function (root, F) {
 const { el, fmt, tex, C, PAL, alpha, ctl, cycle, register, begin, line, arrow, dot, text, headline, topline } = F;
 const sim = (id, H) => F.sim(root, id, H);
-function readout(host, main, small) { tex(host, main); if (small) host.appendChild(el('small', null, small)); }
 
 /* ---------- small helpers shared by the two figures ---------- */
 const commas = (s) => String(s).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -13,7 +12,7 @@ const kj = (v) => commas(Math.round(v));
 const tkj = (v) => kj(v).replace(/,/g, '{,}');
 /* the time of day as a clock reads it */
 function clock(h) {
-  const tot = Math.min(1439, Math.max(0, Math.round(h * 60))), hh = Math.floor(tot / 60), mm = tot % 60;
+  const tot = Math.min(1440, Math.max(0, Math.round(h * 60))), hh = Math.floor(tot / 60), mm = tot % 60;
   return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
 }
 /* a filled and outlined rectangle, which is how every share of an energy is drawn here */
@@ -23,139 +22,163 @@ function bar(ctx, x1, x2, y, h, fill, stroke, dash) {
   ctx.strokeStyle = stroke; ctx.lineWidth = 3; if (dash) ctx.setLineDash(dash);
   ctx.strokeRect(x1, y, x2 - x1, h); ctx.restore();
 }
-/* the width a label takes at a given size, close enough to keep it inside the canvas */
-const width = (s, size) => s.length * size * 0.52;
 
 /* =====================================================================
-   FIGURE 7.23: where the food energy goes. The energy eaten in a day is
-   the upper bar, and the lower bar divides the energy the body spends
-   into the useful work it does on the outside world and the thermal
-   energy it gives off, with whatever is eaten beyond that stored as fat.
-   The figure answers its sliders and has no time in it, so it is a still
-   picture and takes no transport.
+   FIGURE 7.23: where the food energy goes, as the book draws it (food
+   energy on the left, arrows to work, thermal energy and stored fat on
+   the right), with every box and every arrow as tall as its energy. When
+   the body spends more than it eats, the fat moves to the left and
+   becomes a second source. No time runs in it, so it is still.
 ===================================================================== */
 (function () {
-  const d = sim('sim-food-energy', 560);
-  const Ee = ctl(d.controls, { label: '\\kE', cls: 'energy', min: 6000, max: 18000, step: 100, value: 13000, unit: 'kJ', dec: 0, aria: 'food energy eaten today' });
-  const Ei = ctl(d.controls, { label: '\\kEin', cls: 'energy', min: 6000, max: 18000, step: 100, value: 12000, unit: 'kJ', dec: 0, aria: 'food energy the body spends today' });
+  const d = sim('sim-food-energy', 600);
+  const Ee = ctl(d.controls, { label: '\\kE_{\\text{food}}', cls: 'energy', min: 6000, max: 18000, step: 100, value: 13000, unit: 'kJ', dec: 0, aria: 'food energy eaten today' });
+  const Ei = ctl(d.controls, { label: '\\kE_{\\text{used}}', cls: 'energy', key: 'energy-2', min: 6000, max: 18000, step: 100, value: 12000, unit: 'kJ', dec: 0, aria: 'energy the body uses today' });
   const ef = ctl(d.controls, { label: '\\text{Eff}', cls: '', min: 2, max: 25, step: 1, value: 10, unit: '%', dec: 0, aria: 'efficiency with which the body does useful work' });
-  /* eating exactly what the body spends stores no fat and draws on none */
+  /* eating exactly what the body uses stores no fat and draws on none */
   Ee.mark([{ at: () => Ei.v, label: 'balance' }]); Ei.mark([{ at: () => Ee.v, label: 'balance' }]);
-  const XL = 150, XR = 1330, MAX = 18000, K = (XR - XL) / MAX;
-  const TOP = 132, TH = 56, BOT = 306, ROWA = 404, ROWB = 466;
-  /* a label under one share of the lower bar, with a leader up to the share it names */
-  function share(ctx, s, cx, y, color) {
-    const w = width(s, 20), x = Math.max(XL + w / 2, Math.min(XR - w / 2, cx));
-    line(ctx, cx, BOT + TH + 6, x, y - 20, PAL.rule, 2, [4, 8]);
-    text(ctx, s, x, y, color, { size: 20, weight: 600, align: 'center' });
+  /* one scale for every energy: 18,000 kJ and two gaps fit between the headline and the foot of the canvas */
+  const K = 0.022, GAP = 30, CY = 344, SL = 270, SR = 450, TL = 790, TIP = 808, TR = 848, LX = 866;
+  let hits = [];
+  F.hover(d.stage, () => hits);
+  function box(ctx, x1, x2, y, h, a, ce, name) {
+    bar(ctx, x1, x2, y, Math.max(h, 1), alpha(ce, a), ce);
+    hits.push({ x: (x1 + x2) / 2, y: y + h / 2, r: Math.max(20, Math.min(h, x2 - x1) / 2), name });
+  }
+  /* an arrow as tall as the energy it carries, from a slice of a source to a slice of a destination */
+  function flow(ctx, ya, yb, h, a, ce) {
+    const xm = (SR + TL) / 2, hh = Math.max(h, 1.5);
+    ctx.save(); ctx.fillStyle = alpha(ce, a); ctx.beginPath();
+    ctx.moveTo(SR, ya); ctx.bezierCurveTo(xm, ya, xm, yb, TL, yb);
+    ctx.lineTo(TL, yb - Math.min(8, hh)); ctx.lineTo(TIP, yb + hh / 2); ctx.lineTo(TL, yb + hh + Math.min(8, hh)); ctx.lineTo(TL, yb + hh);
+    ctx.bezierCurveTo(xm, yb + hh, xm, ya + hh, SR, ya + hh); ctx.closePath(); ctx.fill(); ctx.restore();
   }
   function draw() {
     const { ctx } = begin(d.c);
-    const E = Ee.v, Ein = Ei.v, eff = ef.v / 100;
+    const E = Ee.v, Ein = Ei.v, eff = ef.v / 100, ce = C('energy');
     const Wout = eff * Ein, therm = Ein - Wout, fat = E - Ein, grams = Math.abs(fat) / 39;
-    const OEf = E - Wout, ce = C('energy');
-    /* the food energy eaten today */
-    bar(ctx, XL, XL + E * K, TOP, TH, alpha(ce, 0.4), ce);
-    text(ctx, 'the food energy you eat today', XL + 16, TOP + TH / 2, PAL.ink, { size: 20, bg: PAL.panel });
-    text(ctx, 'E = ' + kj(E) + ' kJ', XL + E * K - 16, TOP + TH / 2, ce, { size: 22, weight: 600, align: 'right' });
-    /* where it goes: the useful work, the thermal energy, and the fat stored or drawn upon */
-    const xw = XL + Wout * K, xt = XL + Ein * K, xe = XL + E * K;
-    text(ctx, 'where it goes', XL, BOT - 28, PAL.muted, { size: 20 });
-    bar(ctx, XL, xw, BOT, TH, alpha(ce, 0.85), ce);
-    bar(ctx, xw, xt, BOT, TH, alpha(ce, 0.28), ce);
-    if (Math.abs(fat) > 40) bar(ctx, Math.min(xt, xe), Math.max(xt, xe), BOT, TH, fat > 0 ? alpha(ce, 0.1) : null, ce, fat > 0 ? null : [10, 10]);
-    /* the three arrows that carry the food energy down to its destinations */
-    [[(XL + xw) / 2, 1], [(xw + xt) / 2, 1], [(xt + xe) / 2, Math.abs(fat) > 40 ? 1 : 0]].forEach(([cx, on]) => {
-      if (on) arrow(ctx, cx, TOP + TH + 10, cx, BOT - 56, alpha(ce, 0.6), 4);
-    });
-    share(ctx, 'useful work, ' + kj(Wout) + ' kJ', (XL + xw) / 2, ROWA, ce);
-    share(ctx, 'thermal energy, ' + kj(therm) + ' kJ', (xw + xt) / 2, ROWB, ce);
-    if (fat > 40) share(ctx, 'stored as fat, ' + kj(fat) + ' kJ, which is ' + fmt(grams, 0) + ' g', (xt + xe) / 2, ROWA, ce);
-    else if (fat < -40) share(ctx, 'drawn from fat, ' + kj(-fat) + ' kJ, which is ' + fmt(grams, 0) + ' g', (xt + xe) / 2, ROWA, ce);
+    const store = fat > 40, burn = fat < -40;
+    hits = [];
+    /* the two columns, each centred on the same line */
+    const hl = E * K + (burn ? GAP + -fat * K : 0), hr = Ein * K + GAP + (store ? GAP + fat * K : 0);
+    const yl = CY - hl / 2, yr = CY - hr / 2;
+    const yW = yr, yT = yW + Wout * K + GAP, yF = yT + therm * K + GAP, yB = yl + E * K + GAP;
+    /* the arrows first, so that the boxes and their names sit on top */
+    flow(ctx, yl, yW, Wout * K, 0.8, ce);
+    flow(ctx, yl + Wout * K, yT, (burn ? E - Wout : therm) * K, 0.3, ce);
+    if (store) flow(ctx, yl + Ein * K, yF, fat * K, 0.14, ce);
+    if (burn) flow(ctx, yB, yT + (E - Wout) * K, -fat * K, 0.3, ce);
+    /* what goes in */
+    box(ctx, SL, SR, yl, E * K, 0.4, ce, 'the food energy eaten today');
+    text(ctx, 'food energy', (SL + SR) / 2, yl + E * K / 2 - 15, PAL.ink, { size: 21, align: 'center' });
+    text(ctx, kj(E) + ' kJ', (SL + SR) / 2, yl + E * K / 2 + 15, ce, { size: 22, weight: 600, align: 'center' });
+    if (burn) {
+      box(ctx, SL, SR, yB, -fat * K, 0.14, ce, 'the energy drawn from body fat');
+      F.rich(ctx, ['from body fat ', [kj(-fat) + ' kJ', ce], ' = ', [fmt(grams, 0) + ' g', PAL.ink]], SR, yB + -fat * K + 26, { size: 20, align: 'right' });
+    }
+    F.vbracket(ctx, SL - 26, yl, yl + hl, ce, 'OE_i = ' + kj(E + (burn ? -fat : 0)) + ' kJ', -1, { size: 21 });
+    /* where it goes */
+    box(ctx, TIP, TR, yW, Wout * K, 0.8, ce, 'the useful work done on the outside world');
+    F.rich(ctx, ['work ', [kj(Wout) + ' kJ', ce], ', so W_{nc} = ', ['−' + kj(Wout) + ' kJ', ce]], LX, yW + Wout * K / 2, { size: 20 });
+    box(ctx, TIP, TR, yT, therm * K, 0.3, ce, 'the thermal energy the body gives off');
+    F.rich(ctx, ['thermal energy ', [kj(therm) + ' kJ', ce]], LX, yT + therm * K / 2, { size: 20 });
+    if (store) {
+      box(ctx, TIP, TR, yF, fat * K, 0.14, ce, 'the energy stored as fat');
+      F.rich(ctx, ['stored fat ', [kj(fat) + ' kJ', ce], ' = ', [fmt(grams, 0) + ' g', PAL.ink]], LX, yF + fat * K / 2, { size: 20 });
+    }
+    F.vbracket(ctx, 1178, yT, yr + hr, ce, 'OE_f = ' + kj(therm + (store ? fat : 0)) + ' kJ', 1, { size: 21 });
     /* the headline and the readout */
-    topline(ctx, Math.abs(fat) <= 40
-      ? 'You eat ' + kj(E) + ' kJ and spend the same, so nothing is stored as fat and nothing is drawn from it.'
-      : fat > 0
-        ? 'You spend ' + kj(Ein) + ' kJ today, ' + kj(Wout) + ' kJ of it as useful work, and the ' + kj(fat) + ' kJ you eat beyond that is stored as ' + fmt(grams, 0) + ' g of fat.'
-        : 'You spend ' + kj(Ein) + ' kJ today and eat only ' + kj(E) + ' kJ, so the body finds the missing ' + kj(-fat) + ' kJ by metabolizing about ' + fmt(grams, 0) + ' g of fat.');
-    readout(d.readout,
-      `\\kOEi + \\kWnc = \\kOEf : \\quad (${tkj(E)}\\ \\text{kJ}) + (-${tkj(Wout)}\\ \\text{kJ}) = ${tkj(OEf)}\\ \\text{kJ}`);
+    topline(ctx, !store && !burn
+      ? 'You eat ' + kj(E) + ' kJ and use the same, so no fat is stored and none is used.'
+      : store
+        ? 'You eat ' + kj(E) + ' kJ and use ' + kj(Ein) + ' kJ, so ' + kj(fat) + ' kJ is stored as ' + fmt(grams, 0) + ' g of fat.'
+        : 'You eat ' + kj(E) + ' kJ and use ' + kj(Ein) + ' kJ, so ' + kj(-fat) + ' kJ comes from ' + fmt(grams, 0) + ' g of body fat.');
+    const OEi = E + (burn ? -fat : 0), OEf = OEi - Wout;
+    tex(d.readout, `\\kOEi + \\kWnc = ${tkj(OEi)}\\ \\text{kJ} + (-${tkj(Wout)}\\ \\text{kJ}) = ${tkj(OEf)}\\ \\text{kJ} = \\kOEf`
+      + (store || burn ? ` \\\\ \\text{fat ${store ? 'gain' : 'loss'}} = (${tkj(Math.abs(fat))}\\ \\text{kJ})\\left(\\frac{1.0\\ \\text{g fat}}{39\\ \\text{kJ}}\\right) = ${fmt(grams, 0)}\\ \\text{g}` : ''));
   }
   register(d.fig, { update: () => {}, draw });
 })();
 
 /* =====================================================================
-   SIM: a day's energy budget, built from the rates of Table 7.5. The day
-   runs from midnight to midnight, the power steps between the rates for
-   sleeping, for sitting in class or studying, for cycling and for
-   sitting at rest, and the energy spent accumulates as the area under
-   the power line. The energy accumulates as a clock runs, so the figure
-   moves and takes the transport.
+   SIM: a day's energy budget, built from the rates of Table 7.5. The
+   power steps between the rates for sleeping, for sitting in class, for
+   cycling and for sitting at rest, each block of the graph is one
+   activity's power times its hours, and the area fills as the day runs.
+   The energy accumulates as a clock runs, so the figure moves.
 ===================================================================== */
 (function () {
-  const d = sim('sim-day', 700);
+  const d = sim('sim-day', 690);
   const sl = ctl(d.controls, { label: '\\kt_{\\text{sleep}}', cls: 'time', min: 4, max: 12, step: 0.5, value: 8, unit: 'h', dec: 1, onInput: reset, aria: 'hours asleep' });
-  const cl = ctl(d.controls, { label: '\\kt_{\\text{class}}', cls: 'time', min: 0, max: 8, step: 0.5, value: 6, unit: 'h', dec: 1, onInput: reset, aria: 'hours in class or studying' });
+  const cl = ctl(d.controls, { label: '\\kt_{\\text{class}}', cls: 'time', min: 0, max: 8, step: 0.5, value: 6, unit: 'h', dec: 1, onInput: reset, aria: 'hours sitting in class' });
   const cy = ctl(d.controls, { label: '\\kt_{\\text{cycle}}', cls: 'time', min: 0, max: 4, step: 0.5, value: 1, unit: 'h', dec: 1, onInput: reset, aria: 'hours cycling' });
   const cyc = cycle(() => 24, 1.2);                  /* one day per loop, five real seconds long */
   function reset() { cyc.reset(); }
-  const SL = 200, SR = 1330, ST = 100, SH = 52;      /* the strip of the day */
-  const BOX = { l: 200, r: 1330, t: 252, b: 470 };   /* the power against the hour of the day */
-  const PMAX = 450, BARY = 574, BARH = 46, EMAX = 16000, TYPICAL = 12000;
-  const Xh = (h) => SL + (h / 24) * (SR - SL);
-  const Yp = (p) => BOX.b - (p / PMAX) * (BOX.b - BOX.t);
-  const Xe = (e) => SL + (e / EMAX) * (SR - SL);
-  /* the day as the sliders lay it out: sleep, then class or study, then cycling, then whatever is left sitting at rest */
+  /* power to 500 W (cycling is 400 W, the largest rate used); the bar to 18,000 kJ (the costliest day the sliders allow is 16,459 kJ) */
+  const BOX = { l: 200, r: 1330, t: 128, b: 478 }, PMAX = 500;
+  const BARY = 582, BARH = 44, EMAX = 18000, TYPICAL = 12000;
+  const Xe = (e) => BOX.l + (e / EMAX) * (BOX.r - BOX.l);
+  /* the day as the sliders lay it out: sleep, then class, then cycling, then whatever is left sitting at rest */
   function day() {
-    const runs = [{ name: 'sleeping', verb: 'asleep', P: 83, h: sl.v }, { name: 'in class or studying', verb: 'in class or studying', P: 210, h: cl.v }, { name: 'cycling', verb: 'cycling', P: 400, h: cy.v }];
+    const runs = [{ name: 'sleeping', P: 83, h: sl.v }, { name: 'sitting in class', P: 210, h: cl.v }, { name: 'cycling', P: 400, h: cy.v }];
     const used = runs.reduce((s, r) => s + r.h, 0);
-    runs.push({ name: 'sitting at rest', verb: 'sitting at rest', P: 120, h: Math.max(0, 24 - used) });
+    runs.push({ name: 'sitting at rest', P: 120, h: Math.max(0, 24 - used) });
     let t = 0;
     return runs.filter((r) => r.h > 0.01).map((r) => { const b = { ...r, t0: t, t1: t + r.h, kJ: r.P * r.h * 3.6 }; t = b.t1; return b; });
   }
   /* the energy spent by the hour h, in kilojoules */
   const spentBy = (runs, h) => runs.reduce((s, r) => s + r.P * Math.max(0, Math.min(r.h, h - r.t0)) * 3.6, 0);
   const runAt = (runs, h) => runs.find((r) => h < r.t1) ?? runs[runs.length - 1];
+  let hits = [];
+  F.hover(d.stage, () => hits);
   function draw() {
     const { ctx } = begin(d.c);
-    const runs = day(), now = Math.min(23.999, cyc.now()), here = runAt(runs, now);
-    const spent = spentBy(runs, now), total = spentBy(runs, 24), ce = C('energy'), cp = C('power');
-    /* the strip: the twenty-four hours blocked out by activity, with the hours already lived filled in */
-    runs.forEach((r) => {
-      const x0 = Xh(r.t0), x1 = Xh(r.t1);
-      ctx.save(); ctx.fillStyle = alpha(cp, 0.08 + 0.3 * (r.P / PMAX)); ctx.fillRect(x0, ST, x1 - x0, SH); ctx.restore();
-      if (now > r.t0) { ctx.save(); ctx.fillStyle = alpha(ce, 0.22); ctx.fillRect(x0, ST, Math.min(x1, Xh(now)) - x0, SH); ctx.restore(); }
-      line(ctx, x1, ST, x1, ST + SH, PAL.panel, 2);
-      const label = r.name + ', ' + r.P + ' W';
-      if (x1 - x0 > width(label, 18) + 20) text(ctx, label, (x0 + x1) / 2, ST + SH / 2, PAL.ink, { size: 18, align: 'center' });
-    });
-    bar(ctx, SL, SR, ST, SH, null, PAL.muted);
-    /* the clock marks the strip at its edges, clear of the activity names */
-    line(ctx, Xh(now), ST - 12, Xh(now), ST + 6, PAL.ink, 3); line(ctx, Xh(now), ST + SH - 6, Xh(now), ST + SH + 12, PAL.ink, 3);
-    text(ctx, clock(now), Math.max(SL + 40, Math.min(SR - 40, Xh(now))), ST + SH + 32, PAL.ink, { size: 22, weight: 600, align: 'center' });
+    const runs = day(), now = Math.min(24, cyc.now()), here = runAt(runs, Math.min(23.999, now));
+    const spent = spentBy(runs, now), total = spentBy(runs, 24), ce = C('energy'), cp = C('power'), ct = C('time');
+    hits = [];
     /* the graph: the power against the hour of the day, whose area up to now is the energy spent */
     const { X, Y } = F.axes(ctx, BOX, [0, 24], [0, PMAX], {
-      xl: 'hour of the day', xc: C('time'), yl: 'power (W)', yc: cp, nx: 6, ny: 3, fx: (v) => fmt(v, 0), fy: (v) => fmt(v, 0),
+      xl: 'hour of the day', xc: ct, yl: 'power (W)', yc: cp, nx: 6, ny: 5, fx: (v) => fmt(v, 0), fy: (v) => fmt(v, 0),
     });
     runs.forEach((r, i) => {
-      if (now > r.t0) { ctx.save(); ctx.fillStyle = alpha(ce, 0.22); ctx.fillRect(X(r.t0), Y(r.P), X(Math.min(r.t1, now)) - X(r.t0), Y(0) - Y(r.P)); ctx.restore(); }
+      if (now > r.t0) { ctx.save(); ctx.fillStyle = alpha(ce, 0.26); ctx.fillRect(X(r.t0), Y(r.P), X(Math.min(r.t1, now)) - X(r.t0), Y(0) - Y(r.P)); ctx.restore(); }
+      if (i) line(ctx, X(r.t0), Y(0), X(r.t0), Y(Math.min(r.P, runs[i - 1].P)), alpha(PAL.ink, 0.3), 2, [4, 8]);
+    });
+    runs.forEach((r, i) => {
       line(ctx, X(r.t0), Y(r.P), X(r.t1), Y(r.P), cp, 5);
       if (i) line(ctx, X(r.t0), Y(runs[i - 1].P), X(r.t0), Y(r.P), cp, 5);
     });
-    line(ctx, X(now), BOX.t, X(now), BOX.b, PAL.ink, 2, [4, 8]);
-    dot(ctx, X(now), Y(here.P), cp, true, 9);
-    /* the bar: the day's running total against a typical day's food energy */
-    text(ctx, 'energy spent so far', SL, BARY - 24, PAL.muted, { size: 19 });
-    bar(ctx, SL, SR, BARY, BARH, null, PAL.rule);
-    bar(ctx, SL, Xe(Math.min(spent, EMAX)), BARY, BARH, alpha(ce, 0.5), ce);
-    line(ctx, Xe(TYPICAL), BARY - 14, Xe(TYPICAL), BARY + BARH + 14, PAL.muted, 3, [10, 10]);
-    text(ctx, 'an average day’s food energy, 12,000 kJ', Xe(TYPICAL), BARY + BARH + 36, PAL.muted, { size: 18, align: 'center' });
-    if (spent > 900) text(ctx, kj(spent) + ' kJ', Xe(Math.min(spent, EMAX)) - 14, BARY + BARH / 2, ce, { size: 22, weight: 600, align: 'right' });
-    /* the headline and the readout */
-    topline(ctx, 'At ' + clock(now) + ' you are ' + here.verb + ' at ' + here.P + ' W, and the day has cost ' + kj(spent) + ' kJ so far.');
-    readout(d.readout, `\\kE = \\sum \\kP\\kt = ${tkj(total)}\\ \\text{kJ}\\ \\text{in the day}`,
-      'The day costs ' + runs.map((r) => kj(r.kJ) + ' kJ ' + r.verb).join(', ').replace(/, ([^,]*)$/, ' and $1')
-      + ', and that much energy takes about ' + kj(total / 20) + ' liters of oxygen, since roughly 20 kJ comes from each liter a person breathes in.');
+    /* each block's name and its power times its hours, above its step; a block too narrow for that keeps its energy, or its hover name alone */
+    runs.forEach((r) => {
+      const x0 = X(r.t0), x1 = X(r.t1), w = x1 - x0, y = Y(r.P);
+      const parts = [[r.P + ' W', cp], ' × ', [fmt(r.h, 1) + ' h', ct], ' = ', [kj(r.kJ) + ' kJ', ce]];
+      const full = F.measure(ctx, r.P + ' W × ' + fmt(r.h, 1) + ' h = ' + kj(r.kJ) + ' kJ', { size: 18, weight: 600 });
+      const top = r.P === 400;
+      hits.push({ x: (x0 + x1) / 2, y: (y + Y(0)) / 2, r: Math.max(16, Math.min(w, Y(0) - y) / 2), name: r.name + ', ' + r.P + ' W for ' + fmt(r.h, 1) + ' h' });
+      if (w >= full + 16 || top) {
+        const cx = Math.max(BOX.l + full / 2 + 8, Math.min(BOX.r - full / 2 - 8, (x0 + x1) / 2));
+        text(ctx, r.name, cx, y - 52, PAL.ink, { size: 18, align: 'center' });
+        F.rich(ctx, parts, cx, y - 27, { size: 18, align: 'center' });
+      } else if (w >= 96) text(ctx, kj(r.kJ) + ' kJ', (x0 + x1) / 2, y - 27, ce, { size: 18, weight: 600, align: 'center' });
+    });
+    if (now < 24) line(ctx, X(now), Y(here.P), X(now), BOX.b, PAL.ink, 2, [4, 8]);
+    if (now < 24) dot(ctx, X(now), Y(here.P), cp, true, 9);
+    /* the bar: the day's running total, an activity to a segment, against a typical day's food energy */
+    F.rich(ctx, ['energy spent by ' + clock(now) + ': ', [kj(spent) + ' kJ', ce]], BOX.l, BARY - 24, { size: 20 });
+    bar(ctx, BOX.l, BOX.r, BARY, BARH, null, PAL.rule);
+    let e0 = 0;
+    runs.forEach((r) => {
+      const e1 = e0 + r.kJ, upto = Math.min(e1, spent);
+      if (upto > e0) bar(ctx, Xe(e0), Xe(upto), BARY, BARH, alpha(ce, 0.26), ce);
+      hits.push({ x: (Xe(e0) + Xe(e1)) / 2, y: BARY + BARH / 2, r: Math.max(14, Math.min(BARH, Xe(e1) - Xe(e0)) / 2), name: r.name + ', ' + kj(r.kJ) + ' kJ' });
+      e0 = e1;
+    });
+    line(ctx, Xe(TYPICAL), BARY - 12, Xe(TYPICAL), BARY + BARH + 12, PAL.ink, 3, [10, 10]);
+    text(ctx, 'an average day’s food energy, 12,000 kJ', Xe(TYPICAL), BARY + BARH + 34, PAL.muted, { size: 18, align: 'center' });
+    topline(ctx, now >= 24 ? 'The day is over, and it cost ' + kj(total) + ' kJ.' : 'At ' + clock(now) + ' you are ' + here.name + ', using ' + here.P + ' W.');
+    /* the readout: the day's sum, and the oxygen it takes */
+    tex(d.readout, `\\kE = \\sum \\kP\\kt = ${runs.map((r) => tkj(r.kJ) + '\\ \\text{kJ}').join(' + ')} = ${tkj(total)}\\ \\text{kJ}`
+      + ` \\\\ \\text{oxygen} = \\frac{${tkj(total)}\\ \\text{kJ}}{20\\ \\text{kJ/L}} = ${tkj(total / 20)}\\ \\text{L}`);
   }
   register(d.fig, { update: (dt) => cyc.step(dt, () => 24 / 5), draw });
 })();

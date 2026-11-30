@@ -92,9 +92,9 @@ function stack(ctx, X, Y, t0, t1, lo0, hi0, lo1, hi1, a) {
     /* ---- the two sides of the equation, as two columns on one fixed scale ----
        The hungriest climb the sliders reach is 60.0 kg × 9.80 m/s² × 4.0 m / 0.15 = 15.7 kJ, so the
        axis runs 0 to 16 kJ, ticked every 4 kJ, and never moves. */
-    const box = { l: 880, r: 1350, t: 124, b: 440 };
+    const box = { l: 856, r: 1350, t: 124, b: 440 };
     const { Y } = axes(ctx, box, [0, 1], [0, 16], { yl: 'energy (kJ)', yc: C('energy'), nx: 0, ny: 4, fy: (v) => fmt(v, 0) });
-    const A = [905, 1025], B = [1075, 1195], yv = (n) => Y(n / 100);
+    const A = [882, 1002], B = [1082, 1202], yv = (n) => Y(n / 100);
     const seg = (c, lo, hi, a) => { if (hi > lo) band(ctx, c[0], yv(hi), c[1], yv(lo), a); };
     seg(A, 0, s.ke, 0.95); seg(A, s.ke, s.total, 0.15);
     seg(B, 0, s.ke, 0.95); seg(B, s.ke, s.ke + s.pe, 0.7); seg(B, s.ke + s.pe, s.ke + s.pe + s.th, 0.4); seg(B, s.ke + s.pe + s.th, s.total, 0.15);

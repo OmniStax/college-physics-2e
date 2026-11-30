@@ -217,7 +217,7 @@ function sun(ctx, x, y, r, color) {
    once a month, so the figure runs two months and gets the transport.
 ===================================================================== */
 (function () {
-  const d = sim('sim-earth-moon', 620);
+  const d = sim('sim-earth-moon', 634);
   const mm = ctl(d.controls, { label: '\\km', cls: 'mass', min: 2, max: 20, step: 0.05, value: 7.35, unit: '× 10²² kg', dec: 2, aria: 'the mass of the Moon', snap: true, detents: [{ v: 7.35, label: 'the Moon' }] });
   const TURNS = 2;
   const cy = cycle(() => TURNS, 1.2);
@@ -267,7 +267,7 @@ function sun(ctx, x, y, r, color) {
     text(ctx, 'the Moon', mx + 34 * ux, my + 34 * uy, F.ref('moon'), { weight: 600, align: side(ux) });
     text(ctx, 'F', ex + (L + 6) * ux + (o + 24) * nx, ey + (L + 6) * uy + (o + 24) * ny, C('force'), { size: 24, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.8) });
     text(ctx, 'F', mx - (L + 6) * ux - (o + 24) * nx, my - (L + 6) * uy - (o + 24) * ny, C('force'), { size: 24, weight: 600, align: 'center', bg: alpha(PAL.panel, 0.8) });
-    text(ctx, 'the Moon’s distance is not to scale', cx, 606, PAL.muted, { size: 17, align: 'center' });
+    text(ctx, 'the Moon’s distance is not to scale', cx, 612, PAL.muted, { size: 17, align: 'center' });
     headline(ctx, 'The center of mass is ' + km2(off) + ' km from Earth’s center, ' + (off < R_EARTH ? 'inside Earth.' : 'outside Earth.'));
     hits = [
       { x: mx, y: my, r: 22, name: 'the Moon' },

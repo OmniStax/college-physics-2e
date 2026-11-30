@@ -38,6 +38,9 @@
    {
     "model": "claude-opus-5-5",
     "effort": "low"
+   },
+   {
+    "model": "claude-fable-5-2"
    }
   ]
  },
@@ -93,6 +96,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "graph labels moved off the rising line and under the graph"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: book scene, work-time graph with horsepower rays, fixed work level"
     }
    ]
   },
@@ -131,6 +138,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "names inside the stage, factors and values on panels, ticks thinned, note"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: pick two rows of Table 7.3, the gap on the scale is their factor"
     }
    ]
   },
@@ -162,6 +173,10 @@
      "model": "claude-opus-5-5",
      "effort": "high",
      "part": "meter caption shortened, clipped total stated, labels guarded, note"
+    },
+    {
+     "model": "claude-fable-5-2",
+     "part": "rebuilt: energy as the area of power by hours, equal-cost curves, drag"
     }
    ]
   }

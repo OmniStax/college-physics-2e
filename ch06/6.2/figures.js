@@ -111,7 +111,7 @@ const unit = (x, y) => { const n = Math.hypot(x, y) || 1; return [x / n, y / n];
     blockSeg(L, AX, AY, B[0], B[1], 0); blockSeg(L, AX, AY, Cc[0], Cc[1], 0); blockSeg(L, B[0], B[1], Cc[0], Cc[1], 0);
     blockSeg(L, M[0], M[1], De[0], De[1], 0); blockSeg(L, B[0], B[1], e1[0], e1[1]); blockSeg(L, Cc[0], Cc[1], e2[0], e2[1]);
     blockSeg(L, PX, PY, Q[0], Q[1], 0); blockSeg(L, PX, PY, Rv[0], Rv[1], 0); blockSeg(L, Q[0], Q[1], Rv[0], Rv[1], 0);
-    const narrow = dth.v < 36 || R < 150 || Lv < 120, back = [-om[0], -om[1]];
+    const narrow = dth.v < 36 || R < 150, narrowP = dth.v < 36 || Lv < 120, back = [-om[0], -om[1]];
     { const a = out(aB); L.add('v₁', e1[0], e1[1], a[0], a[1], vel, 24, 20); }
     { const a = unit(u2[0] + out(aC)[0], u2[1] + out(aC)[1]); L.add('v₂', e2[0], e2[1], a[0], a[1], vel, 24, 22); }
     { const a = rot(back, 0.9); L.add('A', AX, AY, a[0], a[1], PAL.ink, 24, 24); }
@@ -129,7 +129,7 @@ const unit = (x, y) => { const n = Math.hypot(x, y) || 1; return [x / n, y / n];
     else { const a = unit(back[0] + 0.8 * uM[0], back[1] + 0.8 * uM[1]); L.add('Δv', De[0], De[1], a[0], a[1], vel, 24, 44); }
     /* PQR: the vertices outward, the sides named on their outer faces */
     { const a = rot([-uM[0], -uM[1]], 0.9); L.add('P', PX, PY, a[0], a[1], PAL.ink, 24, 24); }
-    if (narrow) { const a = rot([-uM[0], -uM[1]], -0.9); L.add('Δθ', PX, PY, a[0], a[1], ang, 24, 26); }
+    if (narrowP) { const a = rot([-uM[0], -uM[1]], -0.9); L.add('Δθ', PX, PY, a[0], a[1], ang, 24, 26); }
     else L.add('Δθ', PX + uM[0] * rp, PY + uM[1] * rp, uM[0], uM[1], ang, 24, 20);
     const n1 = out(aB), n2 = [-out(aC)[0], -out(aC)[1]];   /* the outer normals of PQ and PR */
     { const a = unit(u1[0] + n1[0], u1[1] + n1[1]); L.add('Q', Q[0], Q[1], a[0], a[1], PAL.ink, 24, 24); }
